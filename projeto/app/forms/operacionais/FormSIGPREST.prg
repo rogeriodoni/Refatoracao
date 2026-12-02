@@ -194,7 +194,6 @@ DEFINE CLASS FormSIGPREST AS FormBase
         IF !((TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI) OR ;
              (TYPE("gb_4c_ModoTeste") = "L" AND gb_4c_ModoTeste))
             THIS.WindowType = 1
-            THIS.ShowWindow = 1
         ENDIF
 
         RETURN DODEFAULT()
@@ -327,14 +326,22 @@ DEFINE CLASS FormSIGPREST AS FormBase
         TRY
             THIS.AddObject("cmd_4c_OK", "CommandButton")
             WITH THIS.cmd_4c_OK
+                *-- Width/Height NAO sao declarados no SCX para OK/Cancela: os dois
+                *-- herdam da classe fwbtng do framework.vcx, que eh 80 x 100
+                *-- (docs/FRAMEWORK_class_codigo_fonte.txt). 75 x 75 era invencao do
+                *-- migrador - mesma familia da regra #54 (dimensao ausente no dump
+                *-- vem da CLASSE, nunca de palpite).
                 .Top             = 3
                 .Left            = 450
-                .Width           = 75
-                .Height          = 75
+                .Width           = 80
+                .Height          = 100
                 .Caption         = "\<Gerar"
                 .Picture         = loc_cIcones + "geral_processar_60.jpg"
                 .DisabledPicture = loc_cIcones + "geral_processar_60.jpg"
-                .Themes          = .T.
+                .Themes          = .F.   && fwbtng declara Themes = .F.; com .T. o tema do
+                                         && Windows desenha o botao e IGNORA o BackColor
+                                         && branco da classe, deixando Gerar/Encerrar com
+                                         && aparencia diferente dos CheckBox irmaos (erro403)
                 .FontName        = "Comic Sans MS"
                 .FontBold        = .T.
                 .FontItalic      = .T.
@@ -355,14 +362,23 @@ DEFINE CLASS FormSIGPREST AS FormBase
                 *-- NAO eh o cmd_4c_Encerrar do bloco canonico de saida CRUD
                 *-- (regra #10, Left = 5): este form nao tem cnt_4c_Saida, os
                 *-- dois botoes sao standalone lado a lado como no legado.
+                *-- Left = 525 e Width/Height 80 x 100 da classe fwbtng - ver o
+                *-- comentario do cmd_4c_OK acima. O ".Left = 5" que estava aqui foi
+                *-- injetado pelo CorretorAutomatico (Pattern #182/#223) CONTRA o
+                *-- comentario logo acima: 5 eh relativo a cnt_4c_Saida (regra #10) e
+                *-- este form nao tem esse container - o botao ficava sobre a faixa,
+                *-- cobrindo a palavra "Gerar" do titulo (erro403).
                 .Top             = 3
-                .Left = 5
-                .Width           = 75
-                .Height          = 75
+                .Left            = 525
+                .Width           = 80
+                .Height          = 100
                 .Caption         = "Encerrar"
                 .Picture         = loc_cIcones + "cadastro_sair_60.jpg"
                 .DisabledPicture = loc_cIcones + "cadastro_sair_60.jpg"
-                .Themes          = .T.
+                .Themes          = .F.   && fwbtng declara Themes = .F.; com .T. o tema do
+                                         && Windows desenha o botao e IGNORA o BackColor
+                                         && branco da classe, deixando Gerar/Encerrar com
+                                         && aparencia diferente dos CheckBox irmaos (erro403)
                 .Cancel          = .T.
                 .FontName        = "Comic Sans MS"
                 .FontBold        = .T.

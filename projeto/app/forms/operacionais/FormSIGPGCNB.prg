@@ -2103,7 +2103,7 @@ DEFINE CLASS FormSIGPGCNB AS FormBase
             *-- "valos". Mesmo dado, grafia diferente - o alias resolve sem tocar no
             *-- nome que a geracao CNAB e a grade usam.
             SELECT *, SPACE(11) AS SeqNums, Valors AS valos ;
-                FROM cursor_4c_Filtro WHERE marca INTO CURSOR crFiltro2
+                FROM cursor_4c_Filtro WHERE marca INTO CURSOR crFiltro2 NOFILTER
 
             *-- Legado (SIGPGCNB:1591-1595): "Select crFiltro2 / Go Top" ANTES do
             *-- Report Form. Os campos de detalhe nao sao qualificados, entao o
@@ -2150,12 +2150,12 @@ DEFINE CLASS FormSIGPGCNB AS FormBase
         IF USED("crFiltro20")
             USE IN crFiltro20
         ENDIF
-        *-- READWRITE eh obrigatorio aqui. "SELECT * FROM <cur> INTO CURSOR <novo>" sem
-        *-- transformacao nenhuma NAO copia dados: o VFP devolve um cursor read-only que
-        *-- COMPARTILHA o arquivo temporario da origem. Como crFiltro2 eh fechado e
-        *-- recriado logo abaixo, crFiltro20 fica orfao e qualquer uso dele estoura
-        *-- "'CRFILTRO20' must be created with SELECT...INTO TABLE." (erro399).
-        *-- Com READWRITE o VFP materializa um cursor independente.
+        *-- READWRITE (ou NOFILTER) eh obrigatorio aqui. "SELECT * FROM <cur> INTO
+        *-- CURSOR <novo>" sem transformacao nenhuma pode ser REEMPACOTADO pelo VFP
+        *-- como cursor-FILTRO da origem, em vez de um cursor proprio. Cursor-filtro
+        *-- NAO pode ser fonte de outro SELECT: estoura o erro 1815
+        *-- "'CRFILTRO20' must be created with SELECT...INTO TABLE." (erro399/erro400)
+        *-- na consulta de titulos sem dados bancarios, logo abaixo.
         SELECT * FROM crFiltro2 INTO CURSOR crFiltro20 READWRITE
 
         *-- Separa boletos (com barras) de transferencias (sem barras)
@@ -2208,6 +2208,9 @@ DEFINE CLASS FormSIGPGCNB AS FormBase
         IF USED("crErro")
             USE IN crErro
         ENDIF
+        *-- NOFILTER: crErro eh FONTE do SELECT que recria crFiltro20 no fim deste
+        *-- metodo. Sem ele o VFP pode devolver crErro como cursor-filtro e aquele
+        *-- SELECT estoura o erro 1815 (mesma familia do crFiltro20 acima).
         SELECT * FROM crFiltro20 ;
             WHERE Grupos + contas NOT IN (SELECT Grupos + contas FROM crFiltro2) ;
             AND   Grupos + contas NOT IN (SELECT Grupos + contas FROM crFiltro3) ;
@@ -2215,7 +2218,7 @@ DEFINE CLASS FormSIGPGCNB AS FormBase
             AND   Grupos + contas NOT IN (SELECT Grupos + contas FROM crFiltro5) ;
             AND   Grupos + contas NOT IN (SELECT Grupos + contas FROM crFiltroTr) ;
             AND   Grupos + contas NOT IN (SELECT Grupos + contas FROM crFiltro6) ;
-            INTO CURSOR crErro
+            INTO CURSOR crErro NOFILTER
 
         SELECT crErro
         GO TOP

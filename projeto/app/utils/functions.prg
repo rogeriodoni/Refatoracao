@@ -2103,6 +2103,14 @@ ENDFUNC
 *==============================================================================
 FUNCTION fGerUniqueKey(par_cChave)
     LOCAL loc_cChave, loc_nNovo, loc_nRet, loc_nSeed, loc_oErro, loc_lManual
+    LOCAL loc_nAreaAnt
+
+    *-- SQLEXEC TROCA a area de trabalho corrente para o cursor de resultado e o
+    *-- "USE IN" logo abaixo a deixa VAZIA. Sem restaurar, o chamador que le campo
+    *-- NAO QUALIFICADO depois da chamada estoura "Erro 12: Variable 'X' is not
+    *-- found." (erro401: CnabBrades240LoteCC lia "nopers"/"titulos" crus logo apos
+    *-- fGerUniqueKey). SELECT(<numero>) de area ja fechada eh inofensivo - medido.
+    loc_nAreaAnt = SELECT()
 
     loc_cChave = ALLTRIM(NVL(par_cChave, ""))
     loc_nNovo  = 0
@@ -2190,6 +2198,8 @@ FUNCTION fGerUniqueKey(par_cChave)
         loc_nNovo = 0
     ENDTRY
 
+    SELECT (loc_nAreaAnt)
+
     *-- Regra #1: RETURN so FORA do TRY/CATCH
     RETURN loc_nNovo
 ENDFUNC
@@ -2204,6 +2214,15 @@ ENDFUNC
 *==============================================================================
 FUNCTION fGerUniqueKeySemente(par_cChave)
     LOCAL loc_nSeed, loc_nRet
+    LOCAL loc_nAreaAnt
+
+    *-- SQLEXEC TROCA a area de trabalho corrente para o cursor de resultado e o
+    *-- "USE IN" logo abaixo a deixa VAZIA. Sem restaurar, o chamador que le campo
+    *-- NAO QUALIFICADO depois da chamada estoura "Erro 12: Variable 'X' is not
+    *-- found." (erro401: CnabBrades240LoteCC lia "nopers"/"titulos" crus logo apos
+    *-- fGerUniqueKey). SELECT(<numero>) de area ja fechada eh inofensivo - medido.
+    loc_nAreaAnt = SELECT()
+
     loc_nSeed = 1
 
     IF UPPER(ALLTRIM(NVL(par_cChave, ""))) == "BRNOSSONUM" ;
@@ -2220,6 +2239,8 @@ FUNCTION fGerUniqueKeySemente(par_cChave)
             USE IN cursor_4c_fGUKSeed
         ENDIF
     ENDIF
+
+    SELECT (loc_nAreaAnt)
 
     RETURN loc_nSeed
 ENDFUNC
@@ -2262,6 +2283,14 @@ ENDFUNC
 *==============================================================================
 FUNCTION fCanUniqueKey(par_nCodigo, par_cChave)
     LOCAL loc_cChave, loc_nCodigo, loc_lDevolveu, loc_nRet, loc_oErro, loc_lManual
+    LOCAL loc_nAreaAnt
+
+    *-- SQLEXEC TROCA a area de trabalho corrente para o cursor de resultado e o
+    *-- "USE IN" logo abaixo a deixa VAZIA. Sem restaurar, o chamador que le campo
+    *-- NAO QUALIFICADO depois da chamada estoura "Erro 12: Variable 'X' is not
+    *-- found." (erro401: CnabBrades240LoteCC lia "nopers"/"titulos" crus logo apos
+    *-- fGerUniqueKey). SELECT(<numero>) de area ja fechada eh inofensivo - medido.
+    loc_nAreaAnt = SELECT()
 
     loc_lDevolveu = .F.
     loc_cChave    = ALLTRIM(NVL(par_cChave, ""))
@@ -2318,6 +2347,8 @@ FUNCTION fCanUniqueKey(par_nCodigo, par_cChave)
             loc_cChave + "]: " + loc_oErro.Message, "Sequencial")
         loc_lDevolveu = .F.
     ENDTRY
+
+    SELECT (loc_nAreaAnt)
 
     RETURN loc_lDevolveu
 ENDFUNC

@@ -47,7 +47,6 @@ DEFINE CLASS FormICO AS FormBase
     PROCEDURE Init()
     *--------------------------------------------------------------------------
         IF TYPE("gb_4c_ModoTeste") = "L" AND gb_4c_ModoTeste
-            THIS.ShowWindow = 2
             THIS.Visible    = .F.
             RETURN DODEFAULT()
         ENDIF

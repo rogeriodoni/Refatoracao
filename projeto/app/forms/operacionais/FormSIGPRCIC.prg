@@ -63,7 +63,6 @@ DEFINE CLASS FormSIGPRCIC AS FormBase
         IF !((TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI) OR ;
              (TYPE("gb_4c_ModoTeste") = "L" AND gb_4c_ModoTeste))
             THIS.WindowType = 1
-            THIS.ShowWindow = 1
         ENDIF
 
         RETURN DODEFAULT()
