@@ -167,6 +167,24 @@ DEFINE CLASS Formsigprsen AS FormBase
     *--------------------------------------------------------------------------
     PROTECTED PROCEDURE ConfigurarBotoes()
         *-- Botao Gerar Senha (replica btnGerSen, posicao original Top=4 Left=348)
+        *-- Width/Height/FontName/Themes NAO sao declarados no SCX para
+        *-- btnGerSen/Saida: os dois herdam da classe fwbtng (framework.vcx).
+        *--
+        *-- ATENCAO - 75 x 75, NAO o 80 x 100 da classe no acervo. O registro
+        *-- de fwbtng em Framework\framework.vcx diz Height = 100 / Width = 80
+        *-- (lido como DBF em 2026-12-02), mas essa copia eh POSTERIOR aos SCX:
+        *-- a geometria dos proprios SCX prova 75. Medido sobre TODOS os dumps
+        *-- de tasks\ na mesma data:
+        *--   . 167 pares de fwbtng vizinhos (mesmo Top) distam exatamente 75,
+        *--     sem Width declarada - mais 13 pares distando 75 COM Width = 75;
+        *--   . quando a instancia declara tamanho, eh 75 x 75 em 64 de 74
+        *--     casos, e Height = 100 nao aparece NENHUMA vez.
+        *-- Aqui fecha nas tres dimensoes: 348 + 75 = 423 (o Left exato do
+        *-- Saida, botoes encostados sem sobrepor), 423 + 75 = 498 <= 500 (a
+        *-- largura do form) e 4 + 75 = 79 <= 80 (a altura da faixa). Com
+        *-- 80 x 100 os dois botoes se SOBREPOEM 5px, o Encerrar estoura 3px
+        *-- fora do form e o bloco vaza para fora da faixa (erro405).
+        *-- "Tahoma" era invencao do migrador; a fonte vem da classe.
         THIS.AddObject("cmd_4c_GerarSenha", "CommandButton")
         WITH THIS.cmd_4c_GerarSenha
             .Top             = 4
@@ -175,13 +193,16 @@ DEFINE CLASS Formsigprsen AS FormBase
             .Height          = 75
             .Caption         = "Gerar Senha"
             .Picture         = gc_4c_CaminhoIcones + "geral_chaves_60.jpg"
-            .FontName        = "Tahoma"
+            .DisabledPicture = gc_4c_CaminhoIcones + "geral_chaves_60.jpg"
+            .FontName        = "Comic Sans MS"
             .FontBold        = .T.
             .FontItalic      = .T.
             .FontSize        = 8
             .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
-            .Themes           = .T.
+            .Themes          = .F.   && fwbtng declara Themes = .F.; com .T. o tema do
+                                     && Windows desenha o botao e IGNORA o BackColor
+                                     && branco da classe (erro404)
             .SpecialEffect   = 0
             .PicturePosition = 13
             .MousePointer    = 15
@@ -191,22 +212,31 @@ DEFINE CLASS Formsigprsen AS FormBase
         ENDWITH
 
         *-- Botao Encerrar (replica Saida, posicao original Top=4 Left=423)
+        *-- Left = 423 eh o do SCX (Saida), ao lado do btnGerSen em 348. NAO eh
+        *-- o cmd_4c_Encerrar do bloco canonico de saida CRUD (regra #10,
+        *-- Left = 5): aquele 5 eh relativo ao container cnt_4c_Saida, que este
+        *-- form nao tem - os dois botoes sao standalone sobre o Form, como no
+        *-- legado. O ".Left = 5" que estava aqui foi injetado pelo
+        *-- CorretorAutomatico (Pattern #182/#223) e punha o botao sobre a faixa
+        *-- do cabecalho, cobrindo "4Cont" do titulo - na tela sobrava "rol"
+        *-- (erro404). Width/Height/FontName/Themes: ver cmd_4c_GerarSenha.
         THIS.AddObject("cmd_4c_Encerrar", "CommandButton")
         WITH THIS.cmd_4c_Encerrar
             .Top             = 4
-            .Left = 5
+            .Left            = 423
             .Width           = 75
             .Height          = 75
             .Caption         = "Encerrar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_sair_60.jpg"
+            .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_sair_60.jpg"
             .Cancel          = .T.
-            .FontName        = "Tahoma"
+            .FontName        = "Comic Sans MS"
             .FontBold        = .T.
             .FontItalic      = .T.
             .FontSize        = 8
             .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
-            .Themes           = .T.
+            .Themes          = .F.   && fwbtng declara Themes = .F. - ver cmd_4c_GerarSenha
             .SpecialEffect   = 0
             .PicturePosition = 13
             .MousePointer    = 15

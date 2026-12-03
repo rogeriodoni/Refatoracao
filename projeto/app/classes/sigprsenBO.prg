@@ -36,8 +36,24 @@ DEFINE CLASS sigprsenBO AS BusinessBase
         LOCAL loc_lSucesso, loc_oErro
         loc_lSucesso = .F.
 
+        *-- fGerPswDiarioMC, NAO fGerPswDiario: o SCX desta tela chama
+        *--     lcSenha = fGerPswDiarioMC(Val(Sys(1)), Date(), 0)
+        *-- e esta eh a UNICA tela do acervo que usa a variante "MC" (medido em
+        *-- 2026-12-02 sobre os dumps de tasks\: 13 ocorrencias de
+        *-- fGerPswDiarioMC, todas em sigprsen; as outras 89 sao fGerPswDiario,
+        *-- em sigopsen/sigopcks/sigprsdd/sigtosen). O migrador trocou pelo nome
+        *-- comum. Hoje as DUAS estao ausentes, entao o sintoma eh o mesmo
+        *-- ("File 'fgerpswdiario.prg' does not exist"); quando forem portadas,
+        *-- porem, o nome errado geraria a senha pelo algoritmo ERRADO, em
+        *-- silencio e sem erro nenhum (regra #17 - formula do legado se
+        *-- transcreve, nao se reescreve).
+        *-- AUSENTE DE PROPOSITO, sem wrapper: fGerPswDiario/fGerPswDiarioMC
+        *-- devolvem VALOR DE CALCULO, e a regra #27 proibe stub nesse caso -
+        *-- um stub retornando "" ou senha fixa faria a tela anunciar e enviar
+        *-- por e-mail uma senha invalida sem nenhum aviso. Ausente, o erro
+        *-- aparece alto. Mesma decisao ja registrada em sigopsenBO.prg.
         TRY
-            THIS.this_cSenha = fGerPswDiario(VAL(SYS(1)), DATE(), 0)
+            THIS.this_cSenha = fGerPswDiarioMC(VAL(SYS(1)), DATE(), 0)
             loc_lSucesso = !EMPTY(THIS.this_cSenha)
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Erro ao gerar senha")
