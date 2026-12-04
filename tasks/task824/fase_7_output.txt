@@ -1,0 +1,35 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+**Phase 7 complete.** `FormSIGIMAGE.prg` updated, compiles clean (`ERROS=0`), gate `VEREDITO=PASSA`.
+
+## What I did ÔÇö and the deviation I had to declare
+
+The phase-7 roteiro asked for `BtnIncluirClick` / `BtnAlterarClick` / `BtnVisualizarClick` / `BtnExcluirClick`. **SIGIMAGE has no CRUD surface at all** ÔÇö it's a webcam capture dialog. I measured the dump: zero `frmcadastro`, zero `Grupo_Op`, zero `pcEscolha`, zero `cmdIncluir/cmdAlterar/cmdVisualizar/cmdExcluir`. Its four buttons are Encerrar / Capturar / Visualizar / Gravar, and that "Visualizar" is the **live webcam preview** (`cmdPreview.Click = ThisForm.StartPreview()`), not a record view. Writing those four handlers would have been inventing CRUD (PILAR 1) or four empty stubs (completeness rule). The orchestrator's own gate already carries the `legado sem botao CRUD algum` exception for exactly this.
+
+So I delivered the main event that was **genuinely missing** ÔÇö flagged as pending by phase 4 itself:
+
+**`PROCEDURE Activate()`** ÔÇö the event that actually turns the camera on. Without it the four buttons existed and responded, but no capture session was ever created: black preview, Capturar/Gravar producing nothing. It transcribes the legacy `Activate` + the interface half of `driverconnect`: mounts the session once, appends `": Conectado, LxA"` / `": Falha na Conexao"` to the Caption in both branches, enables Capturar/Visualizar on success, and on failure closes the tela *then* warns ÔÇö the legacy's order.
+
+Plus `this_lSessaoIniciada`, the one-shot guard. The BO already guards internally, but the *form* also appends to the Caption, so without its own latch the Caption would grow on every refocus.
+
+## Two things worth your attention
+
+**The gate first passed for the wrong reason.** My header comment spelled the four literal token names, and the gate's check is a substring match over the whole file ÔÇö so *a comment* satisfied it and the real exception branch was never evaluated. That's the known `comentario_citando_nome_satisfaz_gate` trap, and it would have flipped to FAIL the moment anyone reworded the prose. I reworded to `Btn<Verbo>Click`; the gate now passes on the legitimate branch (`legado sem botao CRUD algum - validado pelos 4 handler(s)`, all four tokens `presente=False`).
+
+**Buttons deliberately NOT created disabled.** The legacy's `STORE .T. TO cmdGetFrame.Enabled, cmdPreview.Enabled` implies they start `.F.`, but `fwbtng` doesn't declare `Enabled = .F.` ÔÇö so it's a no-op in the legacy too. Starting them disabled would invent state *and* hit Pattern #99 (standalone button with `.Picture` + `Themes = .F.` doesn't draw its icon when disabled). I reproduced the `STORE` as a documented no-op.
+
+Divergences I declared in-code: `MsgAviso` (icon 48) replaces the forbidden `MESSAGEBOX` (icon 64), and the legacy's 1000 ms auto-dismiss is lost ÔÇö no `messages.prg` helper takes a timeout, so the warning waits for OK.
+
+## Verification
+
+- Compile: `ERROS=0`, no `.err`, fresh `.FXP` (deleted first, timestamp confirmed)
+- Headless probe: instantiates `VARTYPE=O`; `Activate` reachable; flag `.F.`ÔåÆ`.T.`; **Caption unchanged in test mode** (guard blocks the `avicap32` DECLARE + `SendMessage`, which would hang the harness with no dialog to dismiss); all 4 buttons present; clean Release
+- `VerificarFuncoesNaoDefinidas`, `VerificarPropriedadesInexistentes`, `VerificarMetodoProtegidoChamadoDeFora`, `VerificarLookupEmKeyPress`: zero findings
+- No TODO/stub; no `RETURN` inside TRY; no accented literals outside comments
+
+Not done, and outside this phase's scope: menu integration (`popMovimentos` + `AbrirFormSIGIMAGE` with `GarantirClasse`) and `config.prg`/index registration ÔÇö those belong to phase 8.
+
+One note on the pipeline: phases 6 and 7 both previously fired with **empty prompts** (`fase_6_output.txt` / `fase_7_output.txt` show the CLI receiving only system context). This run got the prompt. Phase 6's work may never have been applied ÔÇö worth checking before phase 8 runs.

@@ -1,0 +1,574 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SIGIMAGE.SCX
+* Data/Hora: 04/12/2026 14:05:38
+* Total de registros: 13
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGIMAGE
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: cntSombra
+  Parent: SIGIMAGE
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGIMAGE.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGIMAGE.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: Shape1
+  Parent: SIGIMAGE
+  Class: shape
+  BaseClass: shape
+
+Objeto: shpEncerrar
+  Parent: SIGIMAGE
+  Class: shape
+  BaseClass: shape
+
+Objeto: cmdEncerrar
+  Parent: SIGIMAGE
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: cmdGetFrame
+  Parent: SIGIMAGE
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: cmdPreview
+  Parent: SIGIMAGE
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: btnGravar
+  Parent: SIGIMAGE
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 220
+  Left = 1
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE
+------------------------------------------------------------
+  DataSession = 2
+  Height = 600
+  Width = 800
+  DoCreate = .T.
+  ShowTips = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  BorderStyle = 2
+  Caption = "Captura de Imagem"
+  ControlBox = .F.
+  ClipControls = .F.
+  TitleBar = 0
+  WindowType = 1
+  capheight = .F.
+  capoverlay = .F.
+  capwidth = .F.
+  hcapture = .F.
+  hwindow = .F.
+  imagem = .F.
+  Name = "SIGIMAGE"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 25
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 24
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.Shape1
+------------------------------------------------------------
+  Top = 9
+  Left = 444
+  Height = 110
+  Width = 253
+  BackStyle = 0
+  BorderStyle = 0
+  BorderColor = 136,189,188
+  Name = "Shape1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.shpEncerrar
+------------------------------------------------------------
+  Top = 9
+  Left = 701
+  Height = 110
+  Width = 90
+  BackStyle = 0
+  BorderStyle = 0
+  BorderColor = 136,189,188
+  Name = "shpEncerrar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.cmdEncerrar
+------------------------------------------------------------
+  Top = 3
+  Left = 725
+  Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Cancel = .T.
+  Caption = "Encerrar"
+  TabIndex = 1
+  Name = "cmdEncerrar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.cmdGetFrame
+------------------------------------------------------------
+  Top = 3
+  Left = 500
+  Picture = ..\framework\imagens\geral_pasta_60.jpg
+  Caption = "Capturar"
+  Name = "cmdGetFrame"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.cmdPreview
+------------------------------------------------------------
+  Top = 3
+  Left = 575
+  Picture = ..\framework\imagens\geral_lupa_60.jpg
+  Caption = "Visualizar"
+  Name = "cmdPreview"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMAGE.btnGravar
+------------------------------------------------------------
+  Top = 3
+  Left = 650
+  Picture = ..\framework\imagens\cadastro_salvar_60.jpg
+  Caption = "Gravar"
+  Name = "btnGravar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGIMAGE
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE buf2dword
+------------------------------------------------------------
+PROCEDURE buf2dword
+Lparameters lcBuffer
+
+RETURN Asc(SUBSTR(lcBuffer, 1,1)) + ;
+	BitLShift(Asc(SUBSTR(lcBuffer, 2,1)), 8) +;
+	BitLShift(Asc(SUBSTR(lcBuffer, 3,1)), 16) +;
+	BitLShift(Asc(SUBSTR(lcBuffer, 4,1)), 24)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE createcapturewindow
+------------------------------------------------------------
+PROCEDURE createcapturewindow
+#DEFINE WS_CHILD 0x40000000
+#DEFINE WS_VISIBLE 0x10000000
+
+DECLARE INTEGER capCreateCaptureWindow IN avicap32;
+	STRING lpszWindowName, LONG dwStyle,;
+	INTEGER x, INTEGER y,;
+	INTEGER nWidth, INTEGER nHeight,;
+	INTEGER hParent, INTEGER nID
+
+ThisForm.hCapture = capCreateCaptureWindow("",WS_CHILD+WS_VISIBLE,100,130,640,460, ThisForm.hWindow, 1)
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE driverconnect
+------------------------------------------------------------
+PROCEDURE driverconnect
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_DRIVER_CONNECT (WM_CAP_START+10)
+
+ThisForm.msg(WM_CAP_DRIVER_CONNECT, 0,0)
+IF ThisForm.IsCaptureConnected()
+	ThisForm.GetCaptureDimensions
+	STORE .T. TO ThisForm.cmdGetFrame.Enabled,;
+		ThisForm.cmdPreview.Enabled
+	ThisForm.Caption = ThisForm.Caption + ": Conectado, " +;
+		LTRIM(STR(ThisForm.capWidth)) + "x" +;
+		LTRIM(STR(ThisForm.capHeight))
+ELSE
+	ThisForm.Caption = ThisForm.Caption + ": Falha na Conexão"
+	Thisform.Release()
+	=MessageBox([Falha na Conexão com a Webcam],0+64,[Atenção],1000)
+ENDIF
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE driverdisconnect
+------------------------------------------------------------
+PROCEDURE driverdisconnect
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_DRIVER_DISCONNECT (WM_CAP_START+11)
+
+ThisForm.msg(WM_CAP_DRIVER_DISCONNECT, 0,0)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE getcapturedimensions
+------------------------------------------------------------
+PROCEDURE getcapturedimensions
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_GET_STATUS (WM_CAP_START+54)
+
+* reading uiImageWidth and uiImageHeight members
+* of the CAPSTATUS structure
+#DEFINE CAPSTATUS_SIZE 76
+LOCAL cBuffer
+cBuffer = Repli(Chr(0), CAPSTATUS_SIZE)
+ThisForm.msg(WM_CAP_GET_STATUS, Len(cBuffer), @cBuffer, 1)
+ThisForm.capWidth = ThisForm.buf2dword(SUBSTR(cBuffer,1,4))
+ThisForm.capHeight = ThisForm.buf2dword(SUBSTR(cBuffer,5,4))
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE getframe
+------------------------------------------------------------
+PROCEDURE getframe
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_GRAB_FRAME (WM_CAP_START+60)
+
+ThisForm.Msg(WM_CAP_GRAB_FRAME, 0,0)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE iscaptureconnected
+------------------------------------------------------------
+PROCEDURE iscaptureconnected
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_DRIVER_GET_CAPS (WM_CAP_START+14)
+
+* analyzing fCaptureInitialized member of the CAPDRIVERCAPS structure
+#DEFINE CAPDRIVERCAPS_SIZE 44
+LOCAL cBuffer, nResult
+cBuffer = Repli(Chr(0),CAPDRIVERCAPS_SIZE)
+ThisForm.msg(WM_CAP_DRIVER_GET_CAPS, Len(cBuffer), @cBuffer, 1)
+ThisForm.capOverlay = ThisForm.buf2dword(SUBSTR(cBuffer,5,4))
+nResult = Asc(SUBSTR(cBuffer, 21,1))
+RETURN (nResult<>0)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE msg
+------------------------------------------------------------
+PROCEDURE msg
+Lparameters msg, wParam, lParam, nMode
+ 
+IF ThisForm.hCapture <> 0
+	IF VARTYPE(nMode) <> "N" Or nMode=0
+		DECLARE INTEGER SendMessage IN user32;
+			INTEGER hWnd, INTEGER Msg,;
+			INTEGER wParam, INTEGER lParam
+		=SendMessage(ThisForm.hCapture, msg, wParam, lParam)
+	Else
+		DECLARE INTEGER SendMessage IN user32;
+			INTEGER hWnd, INTEGER Msg,;
+			INTEGER wParam, STRING @lParam
+		=SendMessage(ThisForm.hCapture, msg, wParam, @lParam)
+	EndIf
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE releasecapturewindow
+------------------------------------------------------------
+PROCEDURE releasecapturewindow
+IF ThisForm.hCapture <> 0
+	ThisForm.DriverDisconnect
+	DECLARE INTEGER DestroyWindow IN user32 INTEGER hWnd
+	=DestroyWindow(ThisForm.hCapture)
+	ThisForm.hCapture = 0
+ENDIF
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE startpreview
+------------------------------------------------------------
+PROCEDURE startpreview
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_SET_PREVIEW (WM_CAP_START+50)
+#DEFINE WM_CAP_SET_OVERLAY (WM_CAP_START+51)
+#DEFINE WM_CAP_SET_PREVIEWRATE (WM_CAP_START+52)
+
+ThisForm.msg(WM_CAP_SET_PREVIEWRATE, 30,0)
+ThisForm.msg(WM_CAP_SET_PREVIEW, 1,0)
+IF ThisForm.capOverlay <> 0
+	ThisForm.msg(WM_CAP_SET_OVERLAY, 1,0)
+ENDIF
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE stoppreview
+------------------------------------------------------------
+PROCEDURE stoppreview
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_SET_PREVIEW (WM_CAP_START+50)
+
+ThisForm.msg(WM_CAP_SET_PREVIEW, 0,0)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Unload
+------------------------------------------------------------
+PROCEDURE Unload
+Return(ThisForm.Imagem)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+ThisForm.Imagem = []
+ThisForm.hWindow=0
+ThisForm.hCapture=0
+ThisForm.capWidth=0
+ThisForm.capHeight=0
+ThisForm.capOverlay=0
+
+ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
+ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Destroy
+------------------------------------------------------------
+PROCEDURE Destroy
+ThisForm.ReleaseCaptureWindow
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Activate
+------------------------------------------------------------
+PROCEDURE Activate
+If (ThisForm.hWindow = 0)
+	Declare Integer GetFocus In User32
+	ThisForm.hWindow = GetFocus()
+	ThisForm.CreateCaptureWindow
+	ThisForm.DriverConnect
+	ThisForm.StartPreview()
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMAGE.cmdEncerrar
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 9
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+*!*	ThisForm.ParentForm.Enabled = .t.
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_DRIVER_DISCONNECT (WM_CAP_START+11)
+
+ThisForm.msg(WM_CAP_DRIVER_DISCONNECT, 0,0)
+
+ThisForm.Release
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMAGE.cmdGetFrame
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.GetFrame()
+
+
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMAGE.cmdPreview
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.StartPreview()
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMAGE.btnGravar
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+*!*	By implementing the code below into the getframe method
+*!*	the captured frame will save to a bmp file when the getframe
+*!*	button is clicked.
+#DEFINE WM_CAP_START 0x0400
+#DEFINE WM_CAP_FILE_SAVEDIB (WM_CAP_START + 25)
+#DEFINE WM_CAP_GRAB_FRAME (WM_CAP_START+60)
+
+LOCAL lcFile
+lcFile = "" && File name to create
+lcFile = Addbs(Sys(2023))+Sys(2015)+[.jpg]
+
+ThisForm.Imagem = lcFile
+
+ThisForm.msg(WM_CAP_GRAB_FRAME, 0,0)
+ThisForm.msg(WM_CAP_FILE_SAVEDIB, 0, lcFile,1)
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGIMAGE
+RESERVED3 (ClassInfo): capheight
+capoverlay
+capwidth
+hcapture
+hwindow
+imagem
+parentform
+*buf2dword 
+*createcapturewindow 
+*driverconnect 
+*driverdisconnect 
+*getcapturedimensions 
+*getframe 
+*iscaptureconnected 
+*msg 
+*releasecapturewindow 
+*startpreview 
+*stoppreview 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 19
+================================================================================

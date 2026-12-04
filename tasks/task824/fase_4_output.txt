@@ -1,0 +1,29 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+**Fase 4/8 conclu├¡da** ÔÇö `projeto\app\forms\operacionais\FormSIGIMAGE.prg` (348 ÔåÆ 751 linhas, 35.5 KB). Compila limpo no VFP9 (FXP gerado, sem `.ERR`), CRLF preservado (CR=LF=751), diff s├│ de adi├º├Áes.
+
+## O que foi entregue
+
+`ConfigurarBotoesAcao()` + 4 handlers `Click`, transcritos do dump do SCX:
+
+| objeto (mapeamento.json) | legado | Top/Left | Caption | ├¡cone |
+|---|---|---|---|---|
+| `shp_4c_Shape1` | Shape1 | 9/444 (253x110) | ÔÇö | ÔÇö |
+| `shp_4c_ShpEncerrar` | shpEncerrar | 9/701 (90x110) | ÔÇö | ÔÇö |
+| `cmd_4c_CmdGetFrame` | cmdGetFrame | 3/500 | Capturar | `geral_pasta_60.jpg` |
+| `cmd_4c_CmdPreview` | cmdPreview | 3/575 | Visualizar | `geral_lupa_60.jpg` |
+| `cmd_4c_BtnGravar` | btnGravar | 3/650 | Gravar | `cadastro_salvar_60.jpg` |
+| `cmd_4c_CmdEncerrar` | cmdEncerrar | 3/725 | Encerrar (Cancel=.T.) | `cadastro_sair_60.jpg` |
+
+Cada `Click` vai por `BINDEVENT` para m├®todo **PUBLIC** e delega ao `SIGIMAGEBO` (`CapturarQuadro` / `IniciarPreview` / `GravarImagem` / `DesconectarDriver`) ÔÇö os 5 m├®todos chamados foram conferidos como PUBLIC no BO (regra #51). `Width`/`Height` = 80x100 v├¬m da **classe `fwbtng`** (o SCX n├úo declara), `Themes = .F.` (valor da classe + can├┤nico medido no erro385), chamada injetada **depois** de `ConfigurarCabecalho()` para os bot├Áes n├úo ficarem soterrados pela faixa (regra #11).
+
+## Dois pontos para voc├¬ decidir
+
+**1. Desvio do roteiro da fase, declarado no cabe├ºalho do arquivo.** O roteiro pedia `ConfigurarPaginaLista()` com Grid + 6 bot├Áes CRUD + `AlternarPagina()`. Este legado n├úo tem nenhum dos tr├¬s: o dump tem **zero** `BaseClass: grid`, zero `BaseClass: pageframe`, zero `AddCursor/pColuna/RecordSource/ControlSource` e **zero controle de entrada** ÔÇö a tela inteira s├úo os 4 CommandButton. Entreguei a superf├¡cie de a├º├úo real; ├® exatamente o ramo **"layout despachante"** que o gate da Fase 4 do Orquestrador j├í reconhece (confirmei os predicados: `legadoSemListaNemCampos` = TRUE, 4 bot├Áes no dump, `AddObject("cmd_4c_` Ô£ô, `PROCEDURE (Cmd|Btn)\w*Click` Ô£ô ÔåÆ passa).
+
+**2. Fica pendente o `Activate`** ÔÇö sem ele os 4 bot├Áes existem e respondem, mas a webcam nunca ├® conectada. Os dois m├®todos do BO que isso consome (`IniciarSessaoCaptura()` e `ObterSufixoCaption()`) est├úo prontos desde a Fase 2; falta s├│ o `Activate` do Form cham├í-los. Deixei isso registrado no cabe├ºalho do arquivo como pend├¬ncia expl├¡cita da fase de a├º├úo, em vez de puxar para c├í ÔÇö mas se preferir que eu adiante agora, ├® uma d├║zia de linhas.
+
+Tamb├®m troquei o `IF !EMPTY(loc_cIcones)` que eu havia posto em volta dos `.Picture` por atribui├º├úo direta: guard ali transforma ├¡cone ausente em tela muda, que ├® o defeito da regra #25 (os 4 arquivos foram conferidos em `vbmp\`).

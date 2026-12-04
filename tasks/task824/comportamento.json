@@ -1,0 +1,326 @@
+{
+  "resumo": {
+    "totalMetodos": 19,
+    "metodosComSQL": 0,
+    "metodosComValidacao": 1,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": []
+  },
+  "metodos": [
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 6,
+      "codigoOriginal": "Lparameters lcBuffer\n\nRETURN Asc(SUBSTR(lcBuffer, 1,1)) + ;\n\tBitLShift(Asc(SUBSTR(lcBuffer, 2,1)), 8) +;\n\tBitLShift(Asc(SUBSTR(lcBuffer, 3,1)), 16) +;\n\tBitLShift(Asc(SUBSTR(lcBuffer, 4,1)), 24)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 12,
+      "codigoOriginal": "#DEFINE WS_CHILD 0x40000000\n#DEFINE WS_VISIBLE 0x10000000\n\nDECLARE INTEGER capCreateCaptureWindow IN avicap32;\n\tSTRING lpszWindowName, LONG dwStyle,;\n\tINTEGER x, INTEGER y,;\n\tINTEGER nWidth, INTEGER nHeight,;\n\tINTEGER hParent, INTEGER nID\n\nThisForm.hCapture = capCreateCaptureWindow(\"\",WS_CHILD+WS_VISIBLE,100,130,640,460, ThisForm.hWindow, 1)\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "hCapture = capCreateCaptureWindow",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 16,
+      "codigoOriginal": "#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_DRIVER_CONNECT (WM_CAP_START+10)\n\nThisForm.msg(WM_CAP_DRIVER_CONNECT, 0,0)\nIF ThisForm.IsCaptureConnected()\n\tThisForm.GetCaptureDimensions\n\tSTORE .T. TO ThisForm.cmdGetFrame.Enabled,;\n\t\tThisForm.cmdPreview.Enabled\n\tThisForm.Caption = ThisForm.Caption + \": Conectado, \" +;\n\t\tLTRIM(STR(ThisForm.capWidth)) + \"x\" +;\n\t\tLTRIM(STR(ThisForm.capHeight))\nELSE\n\tThisForm.Caption = ThisForm.Caption + \": Falha na Conexão\"\n\tThisform.Release()\n\t=MessageBox([Falha na Con... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg,IsCaptureConnected,Release",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_DRIVER_DISCONNECT (WM_CAP_START+11)\n\nThisForm.msg(WM_CAP_DRIVER_DISCONNECT, 0,0)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 11,
+      "codigoOriginal": "#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_GET_STATUS (WM_CAP_START+54)\n\n* reading uiImageWidth and uiImageHeight members\n* of the CAPSTATUS structure\n#DEFINE CAPSTATUS_SIZE 76\nLOCAL cBuffer\ncBuffer = Repli(Chr(0), CAPSTATUS_SIZE)\nThisForm.msg(WM_CAP_GET_STATUS, Len(cBuffer), @cBuffer, 1)\nThisForm.capWidth = ThisForm.buf2dword(SUBSTR(cBuffer,1,4))\nThisForm.capHeight = ThisForm.buf2dword(SUBSTR(cBuffer,5,4))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg,buf2dword",
+        "controlesReferenciados": "GET_STATUS",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_GRAB_FRAME (WM_CAP_START+60)\n\nThisForm.Msg(WM_CAP_GRAB_FRAME, 0,0)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Msg",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 11,
+      "codigoOriginal": "#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_DRIVER_GET_CAPS (WM_CAP_START+14)\n\n* analyzing fCaptureInitialized member of the CAPDRIVERCAPS structure\n#DEFINE CAPDRIVERCAPS_SIZE 44\nLOCAL cBuffer, nResult\ncBuffer = Repli(Chr(0),CAPDRIVERCAPS_SIZE)\nThisForm.msg(WM_CAP_DRIVER_GET_CAPS, Len(cBuffer), @cBuffer, 1)\nThisForm.capOverlay = ThisForm.buf2dword(SUBSTR(cBuffer,5,4))\nnResult = Asc(SUBSTR(cBuffer, 21,1))\nRETURN (nResult<>0)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg,buf2dword",
+        "controlesReferenciados": "GET_CAPS",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 16,
+      "codigoOriginal": "Lparameters msg, wParam, lParam, nMode\n \nIF ThisForm.hCapture <> 0\n\tIF VARTYPE(nMode) <> \"N\" Or nMode=0\n\t\tDECLARE INTEGER SendMessage IN user32;\n\t\t\tINTEGER hWnd, INTEGER Msg,;\n\t\t\tINTEGER wParam, INTEGER lParam\n\t\t=SendMessage(ThisForm.hCapture, msg, wParam, lParam)\n\tElse\n\t\tDECLARE INTEGER SendMessage IN user32;\n\t\t\tINTEGER hWnd, INTEGER Msg,;\n\t\t\tINTEGER wParam, STRING @lParam\n\t\t=SendMessage(ThisForm.hCapture, msg, wParam, @lParam)\n\tEndIf\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 6,
+      "codigoOriginal": "IF ThisForm.hCapture <> 0\n\tThisForm.DriverDisconnect\n\tDECLARE INTEGER DestroyWindow IN user32 INTEGER hWnd\n\t=DestroyWindow(ThisForm.hCapture)\n\tThisForm.hCapture = 0\nENDIF",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 10,
+      "codigoOriginal": "#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_SET_PREVIEW (WM_CAP_START+50)\n#DEFINE WM_CAP_SET_OVERLAY (WM_CAP_START+51)\n#DEFINE WM_CAP_SET_PREVIEWRATE (WM_CAP_START+52)\n\nThisForm.msg(WM_CAP_SET_PREVIEWRATE, 30,0)\nThisForm.msg(WM_CAP_SET_PREVIEW, 1,0)\nIF ThisForm.capOverlay <> 0\n\tThisForm.msg(WM_CAP_SET_OVERLAY, 1,0)\nENDIF",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_SET_PREVIEW (WM_CAP_START+50)\n\nThisForm.msg(WM_CAP_SET_PREVIEW, 0,0)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Return(ThisForm.Imagem)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Init",
+      "linhas": 9,
+      "codigoOriginal": "ThisForm.Imagem = []\nThisForm.hWindow=0\nThisForm.hCapture=0\nThisForm.capWidth=0\nThisForm.capHeight=0\nThisForm.capOverlay=0\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Destroy",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.ReleaseCaptureWindow",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE",
+      "evento": "Activate",
+      "linhas": 8,
+      "codigoOriginal": "If (ThisForm.hWindow = 0)\n\tDeclare Integer GetFocus In User32\n\tThisForm.hWindow = GetFocus()\n\tThisForm.CreateCaptureWindow\n\tThisForm.DriverConnect\n\tThisForm.StartPreview()\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "hWindow = GetFocus,StartPreview",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE.cmdEncerrar",
+      "evento": "Click",
+      "linhas": 8,
+      "codigoOriginal": "*!*\tThisForm.ParentForm.Enabled = .t.\n#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_DRIVER_DISCONNECT (WM_CAP_START+11)\n\nThisForm.msg(WM_CAP_DRIVER_DISCONNECT, 0,0)\n\nThisForm.Release\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE.cmdGetFrame",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.GetFrame()\n\n\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "GetFrame",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE.cmdPreview",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.StartPreview()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "StartPreview",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMAGE.btnGravar",
+      "evento": "Click",
+      "linhas": 15,
+      "codigoOriginal": "*!*\tBy implementing the code below into the getframe method\n*!*\tthe captured frame will save to a bmp file when the getframe\n*!*\tbutton is clicked.\n#DEFINE WM_CAP_START 0x0400\n#DEFINE WM_CAP_FILE_SAVEDIB (WM_CAP_START + 25)\n#DEFINE WM_CAP_GRAB_FRAME (WM_CAP_START+60)\n\nLOCAL lcFile\nlcFile = \"\" && File name to create\nlcFile = Addbs(Sys(2023))+Sys(2015)+[.jpg]\n\nThisForm.Imagem = lcFile\n\nThisForm.msg(WM_CAP_GRAB_FRAME, 0,0)\nThisForm.msg(WM_CAP_FILE_SAVEDIB, 0, lcFile,1)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "msg",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

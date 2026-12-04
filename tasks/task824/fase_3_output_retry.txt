@@ -1,0 +1,35 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 3 conclu├¡da: `projeto\app\forms\operacionais\FormSIGIMAGE.prg` criado (16 KB, 348 linhas, ASCII puro + CRLF).
+
+## Por que a tentativa anterior falhou
+
+N├úo era defeito de c├│digo ÔÇö **o prompt nunca chegou ao Claude CLI**. O `fase_3_output.txt` tem 2.202 bytes gastos em avisos de permission-rule, uma linha truncada de erro do `claude.ps1`, e a resposta do modelo: *"there's no specific task or question in your message yet"*. O log registrou `Exit Code: 0` + `SUCESSO`, mascarando isso.
+
+## Estrutura entregue
+
+O legado **n├úo tem PageFrame** (raiz `Class: form` gen├®rico, sem `BaseClass: pageframe`) ÔÇö ├® o ramo **FLAT** do gate. Inventar um PageFrame violaria o PILAR 1, ent├úo a casca entregue ├® a que o legado de fato tem: `cnt_4c_Sombra` + os dois labels da faixa.
+
+| Membro | Conte├║do |
+|---|---|
+| `DEFINE CLASS FormSIGIMAGE AS FormBase` | propriedades **transcritas do dump**: DataSession 2, 800x600, BorderStyle 2, ControlBox `.F.`, TitleBar 0, WindowType 1, ClipControls `.F.` |
+| `Init(par_oFormPai)` | guarda `PCOUNT()`, `RETURN DODEFAULT()` |
+| `InicializarForm()` | instancia `SIGIMAGEBO`, aplica `new_background.jpg` via `gc_4c_CaminhoFramework` (regra #27), cria o cabe├ºalho, torna controles vis├¡veis |
+| `ConfigurarCabecalho()` | faixa como **primeiro AddObject** (regra #11 ÔÇö os bot├Áes do legado ficam em Top 3..9, dentro da ├írea da faixa); labels com `AutoSize = .F.` + Width/Height transcritos (regra #23) |
+| `TornarControlesVisiveis()` | recursivo, guardado por `PEMSTATUS` |
+| `ObterArquivoImagem()` | PUBLIC (chamado de fora ÔÇö regras #3/#51); equivalente ao `Return(ThisForm.Imagem)` para quem abre com `CREATEOBJECT + Show()` |
+| `Unload()` / `Destroy()` | `Unload` devolve o caminho; `Destroy` copia o arquivo do BO, chama `LiberarJanelaCaptura()` (= `ReleaseCaptureWindow` legado) e fecha com `DODEFAULT()` |
+
+Duas decis├Áes que vale registrar: `parentform` do legado virou `this_oFormPai` (PILAR 3 ÔÇö `ParentForm` ├® propriedade **nativa** de Form no VFP9 e seria sombreada); e o `"Cadastro de Testes"` de design-time dos labels n├úo foi transcrito porque o `Init` legado sobrescreve os dois com o Caption do form.
+
+## Verifica├º├úo executada
+
+- **Gate da Fase 3** (l├│gica real extra├¡da do `OrquestradorMigracao.ps1`): `temEstruturaFlat=True` ÔåÆ **passa**
+- **`Test-CompletudeCodigo`** (regex reproduzida): 0 problemas ÔÇö sem TODO, sem procedure vazia, sem indicador de pend├¬ncia
+- **VFP9 real** (smoke test passou primeiro, conforme a regra de n├úo alegar verifica├º├úo n├úo feita): `COMPILE` sem `.err`; `CREATEOBJECT("FormSIGIMAGE")` devolveu **objeto** ÔÇö Caption, 800x600, TitleBar 0, ControlBox `.F.`, WindowType 1, DataSession 2, Picture resolvida, BO criado, `cnt_4c_Sombra` vis├¡vel com BackColor 6579300 = RGB(100,100,100), labels com captions propagados, `Release()` OK, **nenhum di├ílogo suprimido**
+- **Auditorias**: `VerificarPropriedadesInexistentes` OK; `VerificarMetodoProtegidoChamadoDeFora` OK; `VerificarFormatInputMask -Form FormSIGIMAGE` ÔåÆ 0
+
+Os `.FXP` foram apagados; os scripts de prova ficaram em `tasks\task824\probe\`. O `exit 1` da auditoria de Format/InputMask em modo projeto-inteiro ├® backlog pr├®-existente (132 forms) e n├úo toca este arquivo.
