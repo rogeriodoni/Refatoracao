@@ -1,0 +1,21 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+## Conclus├úo: n├úo ├® um defeito de c├│digo ÔÇö ├® o SQL Server inalcan├º├ível desta m├íquina (problema conhecido e j├í documentado)
+
+Revisei `FormSIGCCUSC.prg` e `SIGCCUSCBO.prg` (ambos recebidos **id├¬nticos** ├á Tentativa 1 desta mesma task823, j├í revisada antes) contra o checklist do `CLAUDE.md`:
+
+- `RETURN` sempre fora de `TRY/CATCH` em todos os m├®todos (form e BO)
+- Os 3 handlers `BINDEVENT` (`GradeAfterRowColChange`, `DescGrupoLostFocus`, `BtnEncerrarClick`) s├úo `PUBLIC`
+- O form s├│ chama m├®todos `PUBLIC` do BO; `ObterChavePrimaria`/`ResolverDopcs`/`ResolverTransito`/`EsvaziarGrade`/`InicializarValoresPadrao` ficam `PROTECTED` e s├│ s├úo usados internamente (regra #51)
+- `CATCH` com `MsgErro`/`MostrarErro` na maioria dos blocos; `EscaparSQL`/`FormatarNumeroSQL` sem aspas extras; guard `USED()` antes de `USE IN`; `ControlSource` s├│ depois do cursor existir (regra #41); `Column.Width` depois do `RecordSource`
+
+Nenhum defeito encontrado ÔÇö **n├úo editei os arquivos**.
+
+Confirmei a causa real com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`: `TcpTestSucceeded = False`. Isso bate exatamente com o padr├úo j├í documentado na mem├│ria do projeto (`project_sqlserver_200_10_inalcancavel_maquina_pipeline.md`): o SQL Server `DB_MBAHIA` est├í **intermitentemente/majoritariamente inalcan├º├ível desta m├íquina do pipeline desde 2026-11-05** (mais de um m├¬s), e o erro 1526 do `TestFormWrapper` acontece na pr├®-etapa de conex├úo, **antes** de qualquer `CREATEOBJECT` do form sendo testado ÔÇö ou seja, nenhuma linha do form/BO migrado chega a executar.
+
+Achado colateral, fora do escopo deste erro (n├úo corrigido, s├│ anotado): 4 m├®todos de lookup do BO (`BuscarDescricaoGrupo`, `BuscarDescricaoConta`, `BuscarCodigoGrupoPorDescricao`, `BuscarCodigoContaPorDescricao`) t├¬m `CATCH` silencioso (regra #9 do CLAUDE.md pede `MsgErro` em todo `CATCH`). N├úo toquei nisso porque n├úo ├® a causa do gate e porque adicionar popup num handler de alta frequ├¬ncia (grid/LostFocus) merece decis├úo deliberada, n├úo um fix autom├ítico.
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade nesta task, em vez de consumir as 8 tentativas autom├íticas restantes contra uma falha de rede que n├úo vai se resolver por retry.

@@ -1,0 +1,20 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+This ├® a mesma falha de infraestrutura j├í documentada em mem├│ria (task823, agora na **6┬¬ tentativa consecutiva** com o mesmo resultado), e n├úo um bug nos `.prg`.
+
+**Diagn├│stico**: o erro 1526 (`DBNETLIB - SQL Server inexistente ou acesso negado`) ocorre na **ETAPA 1B** do `TestFormWrapper.prg`, que ├® um pr├®-flight gen├®rico do harness (`SQLSTRINGCONNECT` incondicional) ÔÇö acontece **antes** de qualquer `CREATEOBJECT` de `FormSIGCCUSC`/`SIGCCUSCBO`. Confirmei agora com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` ÔåÆ `TcpTestSucceeded = False`, igual ├ás 5 confirma├º├Áes anteriores desta mesma task desde 2026-11-05 (~1 m├¬s de indisponibilidade quase cont├¡nua da porta 1433 nesta m├íquina do pipeline).
+
+**Revis├úo independente do c├│digo** (checklist completo do CLAUDE.md) n├úo achou defeito novo:
+- RETURN sempre fora de TRY/CATCH em todos os m├®todos (`InicializarForm`, `CarregarDados`, `CarregarOperacao`, `ResolverTransito`, `CarregarRateio`, lookups)
+- Os 3 handlers `BINDEVENT` (`GradeAfterRowColChange`, `DescGrupoLostFocus`, `BtnEncerrarClick`) s├úo PUBLIC
+- Form nunca chama m├®todo PROTECTED do BO (regra #51) ÔÇö s├│ os PUBLIC (`CarregarOperacao`, `BuscarDescricaoGrupo`, `CalcularTotais`, `CarregarRateio`, etc.)
+- Os 4 CATCH silenciosos em `BuscarDescricaoGrupo`/`BuscarDescricaoConta`/`BuscarCodigoGrupoPorDescricao`/`BuscarCodigoContaPorDescricao` j├í estavam documentados como deliberados (lookups de alta frequ├¬ncia, `MsgErro` modal empilharia di├ílogos) ÔÇö n├úo ├® defeito novo
+- Ordem `CREATE CURSOR` ÔåÆ `ColumnCount`/`RecordSource` ÔåÆ `Column.Width` ÔåÆ `ControlSource` (regra #41) correta
+- `EscaparSQL`/`FormatarNumeroSQL` sem aspas extras
+
+**N├úo editei os arquivos** ÔÇö a mem├│ria do projeto registra explicitamente: "NAO editar .prg correto so para 'satisfazer' o gate 06_testForm - isso e dano, nao correcao." Restam 4 das 10 tentativas autom├íticas, mas elas n├úo v├úo convergir contra uma falha de rede.
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para o erro 1526/conectividade nesta task, ou pausar o retry at├® a conectividade com 192.168.200.10:1433 ser restabelecida.

@@ -1,0 +1,390 @@
+{
+  "resumo": {
+    "totalMetodos": 23,
+    "metodosComSQL": 4,
+    "metodosComValidacao": 13,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fAcessoContab", "For", "fAcessoContas"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGCCUSC",
+      "evento": "Init",
+      "linhas": 85,
+      "codigoOriginal": "Lparameters Arquivos, ParentForm, pObjPodata\n\nSet datasession to Arquivos\n\nThisForm.AntForm = ParentForm\n\nThisForm.pcEscolha = 'CONSULTAR'\nThisForm.OK.Visible = .T.\n\nThisForm.Podatamgr = pObjPodata\n\nlcEdnC  = CsTitulos.EmpDopNcs\nNume    = Cstitulos.numcs\nOper    = Cstitulos.opers\nLcEmp   = Cstitulos.Emps\nLcGrupo = Cstitulos.Sgrupos\nLcConta = Cstitulos.Scontas\n\nIf crSIGOPOPE.Opers = [CR]\n\tGrupoTran = crSigCdPam.GrupoPags\n\tContaTran = crSigCdPam.ContaPags\nElse\n\tGrupoTran = crSigCdPam.GrupoRecs\n\tCo... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery,Requery,deletecolumn",
+        "controlesReferenciados": "Get_Obs,Get_TotPrev",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=fConfigGeral()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Get_Desc",
+      "evento": "LostFocus",
+      "linhas": 5,
+      "codigoOriginal": "If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'\n\tIf !IsEmpty(This.Value)\n\t\tThisForm.Gradcusto.Column2.Text1.SetFocus\n\tEndif\nEndif\t",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Get_Desc",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'\n\tGrupo = ThisForm.Gradcusto.Column1.Text1.Value\n\tIf !IsEmpty(This.Value)\n\t\tIf !fAcessoContab(Usuar,'D',This.Value,ThisForm.Gradcusto.Column1.Text1,ThisForm.Get_Desc)\n\t\t\tMessagebox('Acesso Negado !!',0+48,'')\n\t\t\tThis.Value = ''\n\t\t\tThis.Refresh\n\t\t\tThisForm.Gradcusto.Column1.Text1.Value = ''\n\t\t\tThis.Value = ''\n\t\t\tSelect crSigMvCcr\n\t\t\tReturn 0 \n\t\tEndIf\n\tElse\n\t\tThisForm.Gradcusto.Column1.Text1.Value = ''\n\t\tThis.Value = ''\n\t\tSelect crSigMvCcr\n\t\tReturn(.t.)\n\tEn... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Get_Desc",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return ( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') And Empty(ThisForm.Gradcusto.Column1.Text1.Value))\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Get_Total",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .F.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto",
+      "evento": "Procedure",
+      "linhas": 20,
+      "codigoOriginal": "Lparameters nColIndex\nLocal Posic\nIf Seek(TmpcCust.Grupos,'crSigCdGcr','Codigos')\n\tThisForm.Get_Desc.Value = Evaluate('crSigCdGcr.Descrs')\n\tThisForm.Get_Desc.Refresh\nElse\n\tThisForm.Get_Desc.Value = ''\n\tThisForm.Get_Desc.Refresh\nEndif\nSelect TmpcCust\nPosic = Recno('TmpcCust')\nSum Valors  to Totals  For ( !IsEmpty(Grupos) and !IsEmpty(Contas) )\nSum Valprev to Totprev For ( !IsEmpty(Grupos) and !IsEmpty(Contas) )\nGo Posic\nThisForm.Get_Obs.Value     = TmpcCust.Obss\nThisForm.Get_Total.Value   = Total... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "For",
+        "metodosFormChamados": "Value = Evaluate",
+        "controlesReferenciados": "Get_Desc,Get_Obs,Get_Total,Get_Totprev",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column1.Text1",
+      "evento": "LostFocus",
+      "linhas": 5,
+      "codigoOriginal": "If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'\n\tIf IsEmpty(This.Value) and !Transform(Lastkey(),'@L 99') $ '04_05_19_24'\n\t\tThisForm.Get_Desc.SetFocus\n\tEndif\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 3,
+      "codigoOriginal": "If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'\n\tfAcessoContab(Usuar,'C',This.Value,This,ThisForm.Get_Desc)\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column1.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column2.Text1",
+      "evento": "LostFocus",
+      "linhas": 5,
+      "codigoOriginal": "If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'\n\tIf IsEmpty(This.Value) and !Transform(Lastkey(),'@L 99') $ '04_05_19_24'\n\t\tThis.Parent.Parent.Column3.Text1.SetFocus\n\tEndif\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column2.Text1",
+      "evento": "Valid",
+      "linhas": 25,
+      "codigoOriginal": "Local lcGrupo, lordem\nIf ThisForm.pcEscolha $ 'INSERIR_ALTERAR'\n\n\tIf !Empty(crSIGOPOPE.grpcad3s)\n\t\tlcGrupo = crSIGOPOPE.grpcad3s\n\t    =seek(lcGrupo,\"crSigCdGcr\",\"CODIGOS\")    \n\t\tlordem  = .t.\n\tElse\n\t\tlcGrupo = This.Parent.Parent.Column1.Text1.Value\n\t    lordem  = .f.\n\tEndIf\n\tIf !Empty(This.Value)\n\t\tIf !fAcessoContas(Usuar,lcGrupo,'C',This.Value,This,ThisForm.GradCusto.Column3.Text1,lordem)\n\t\t\tMessagebox('Acesso Negado !!',0+48,'')\n\t\t\tThis.Value = ''\n\t\t\tThis.Refresh\n\t\t\tThisForm.GradCusto.Column3.... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column2.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column3.Text1",
+      "evento": "Valid",
+      "linhas": 27,
+      "codigoOriginal": "Local lcGrupo, lordem\nIf ThisForm.pcEscolha $ 'INSERIR_ALTERAR'\n\n\tIf !Empty(crSIGOPOPE.grpcad3s)\n\t\tlcGrupo = crSIGOPOPE.grpcad3s\n\t\tlordem  = .t.\n\t    =seek(lcGrupo,\"crSigCdGcr\",\"CODIGOS\")   \n\tElse\n\t\tlcGrupo = This.Parent.Parent.Column1.Text1.Value\n\t    lordem  = .f.\n\tEndIf\n\tIf !Empty(This.Value)\n\t\tIf !fAcessoContas(Usuar,lcGrupo,'D',This.Value,ThisForm.GradCusto.Column2.Text1,This)\n\t\t\tMessagebox('Acesso Negado !!',0+48,'')\n\t\t\tThis.Value = ''\n\t\t\tThis.Refresh\n\t\t\tThisForm.GradCusto.Column2.Text1.Va... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column3.Text1",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') And Empty(This.Parent.Parent.Column2.Text1.Value) )\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column4.Text1",
+      "evento": "LostFocus",
+      "linhas": 2,
+      "codigoOriginal": "",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column4.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column5.Text1",
+      "evento": "LostFocus",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Get_Obs.SetFocus",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Obs",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Gradcusto.Column5.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Get_Obs",
+      "evento": "LostFocus",
+      "linhas": 3,
+      "codigoOriginal": "If !IsEmpty(TmpTitcc.Grupos) and !IsEmpty(TmpTitcc.Contas) and !IsEmpty(TmpTitcc.Valors) and !IsEmpty(TmpTitcc.Obss)\n\tThisForm.Gradcusto.Column1.Text1.SetFocus\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Get_Obs",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .f.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.Get_TotPrev",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .F.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCCUSC.OK",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "ParentForm = ThisForm.AntForm\nThisform.Release\nParentForm.Enabled = .t.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

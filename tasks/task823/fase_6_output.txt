@@ -1,0 +1,19 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+All three modified/new files compiled cleanly in VFP9 (verified via `-T` + `WaitForExit`, with no `.err` output) ÔÇö `textboxgridlookup.PRG`, `SIGCCUSCBO.prg`, and `FormSIGCCUSC.prg`.
+
+**Fase 6/8 conclu├¡da** para `FormSIGCCUSC` ("Centros de Custo", dialogo de rateio chamado por T├¡tulos a Pagar/Receber):
+
+- **Campos restantes**: `Total :`/`txt_4c_Total` e `Total Previsto :`/`txt_4c_TotPrev` (somente-exibi├º├úo, geometria do dump).
+- **Lookups** (a grade de rateio Grupo/Conta ├® a ├║nica ├írea de lookup real do form, j├í que ele n├úo segue o padr├úo CRUD):
+  - Column1 (Grupo) usa a classe gen├®rica `TextBoxGridGrupos` j├í existente.
+  - Column2/Column3 (Conta/Descri├º├úo) ganharam classes novas (`TextBoxContaCcusc_4c`/`TextBoxDescContaCcusc_4c`) seguindo o padr├úo Column.AddObject+CurrentControl+Sparse (regras #18/#46), com resolu├º├úo rec├¡proca c├│digoÔåödescri├º├úo.
+  - `GradeAfterRowColChange` (BINDEVENT no grid) refresca descri├º├úo do grupo e totais a cada navega├º├úo/edi├º├úo ÔÇö transcri├º├úo do `AfterRowColChange` legado.
+  - `txt_4c_Desc` ganhou o mesmo tratamento rec├¡proco via `LostFocus` (regra #47, com guarda de reentr├óncia).
+  - 4 m├®todos novos no BO substituindo `fAcessoContab`/`fAcessoContas` (mantendo s├│ a resolu├º├úo de descri├º├úo, n├úo o controle de acesso por usu├írio ÔÇö mesmo padr├úo j├í usado em `CRCBO`).
+  - `AjustarCamposPorModo` agora tamb├®m alterna `ReadOnly` das 5 colunas da grade conforme o modo.
+
+Limpei os scripts de verifica├º├úo tempor├írios que criei (n├úo fazem parte do c├│digo migrado). `SIGCCUSCBO.prg` e `FormSIGCCUSC.prg` continuam como arquivos novos n├úo commitados ÔÇö nada foi commitado, conforme o padr├úo de s├│ commitar quando pedido.

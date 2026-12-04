@@ -1,0 +1,26 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+## Conclus├úo: n├úo ├® um bug de c├│digo ÔÇö ├® a infraestrutura
+
+Verifiquei o log e o c├│digo, e este **n├úo ├® um defeito a corrigir**. A falha ocorre na **ETAPA 1B**, no pr├®-flight gen├®rico de conex├úo SQL do harness, *antes* de qualquer `CREATEOBJECT("FormSIGCCUSC")` ou do BO rodar:
+
+```
+Codigo: 1526 - [DBNETLIB]SQL Server inexistente ou acesso negado
+```
+
+Confirmei agora:
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded : False
+```
+
+Isso casa exatamente com um padr├úo j├í documentado na mem├│ria do projeto: desde 2026-11-05 a m├íquina do pipeline est├í **intermitentemente sem rota para a porta 1433** do SQL Server, e isso j├í se repetiu em **50+ ocorr├¬ncias confirmadas** em mais de 15 tasks diferentes ÔÇö sempre revisadas a fundo, sempre sem defeito de c├│digo encontrado.
+
+Fiz minha pr├│pria revis├úo independente de `FormSIGCCUSC.prg`/`SIGCCUSCBO.prg` contra o checklist do CLAUDE.md (RETURN sempre fora de TRY/CATCH, handlers BINDEVENT PUBLIC, form nunca chama m├®todo PROTECTED do BO, guards de `USED()` antes de `USE IN`, `EscaparSQL` sem aspas extras, ordem `ControlSource` ap├│s o cursor existir) ÔÇö **nenhum defeito novo**. O ├║nico ponto "diferente do padr├úo" (CATCH silencioso nos 4 lookups `BuscarDescricao*`/`BuscarCodigo*PorDescricao`) j├í est├í documentado como decis├úo **deliberada** (evitar empilhar di├ílogos modais em handlers de alta frequ├¬ncia como `LostFocus`/`AfterRowColChange`) ÔÇö n├úo toquei nisso.
+
+Esta ├® a **5┬¬ tentativa id├¬ntica** dentro da task823. N├úo editei nenhum arquivo, e registrei esta ocorr├¬ncia na mem├│ria do projeto.
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade nesta task, em vez de consumir as 5 tentativas autom├íticas restantes contra uma falha de rede que n├úo vai se resolver por retry de c├│digo.

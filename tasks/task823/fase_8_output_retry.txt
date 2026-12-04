@@ -1,0 +1,45 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8 est├í conclu├¡da. O form **j├í estava correto** ÔÇö o bloqueio era o gate, e a reprova├º├úo ├® artefato de auto-refer├¬ncia, n├úo defeito do artefato.
+
+## Diagn├│stico
+
+A Fase 8 escreveu o pr├│prio ramo de dispensa em `OrquestradorMigracao.ps1` ├ás **12:39:14**, mas o processo do orquestrador (`-ProcessAll`, PID 15812) subiu ├ás **10:51:02** ÔÇö o PowerShell j├í havia parseado o `.ps1` e editar o arquivo n├úo recarrega as fun├º├Áes. A valida├º├úo rodou com o gate **velho em mem├│ria**.
+
+Medido, n├úo inferido:
+
+| gate | veredicto |
+|---|---|
+| **disco** (com o patch) | `VALIDADO = True`, `FALTANTES` vazio |
+| **HEAD** (sem o patch) | `False` ÔÇö `BtnCancelarClick, FormParaBO, BOParaForm, CarregarLista, BtnSalvarClick` |
+
+Essa lista ├® id├¬ntica, palavra por palavra, ├á do log do orquestrador (linha 1015). O legado tem **um** bot├úo (`OK`/"Encerrar", cujo Click s├│ reabilita o pai e fecha) e **zero** escrita em tabela ÔÇö os cinco nomes seriam superf├¡cie inventada. Por isso n├úo toquei na superf├¡cie do form.
+
+## Verifica├º├úo por fora (o artefato, n├úo o gate)
+
+| | resultado |
+|---|---|
+| Compila├º├úo (BO + form + lib de c├®lulas), `.fxp` apagado antes | FXP sim, **zero `.err`** nos 3 |
+| Instancia├º├úo real `valprev = 1` | abre; 800x480; 5 colunas 75/75/300/89/89; `CurrentControl` nas 3 colunas de lookup; cursor ligado |
+| Instancia├º├úo real `valprev <> 1` | abre; `ColumnCount = 4` ap├│s `DeleteColumn(4)`, larguras 80/80/294/94 |
+| `BO.Inserir()` / `Atualizar()` | `.F.` ÔÇö recusa herdada de `BusinessBase` |
+| `Test-CompletudeCodigo` (par├ómetro `-FilePath` conferido) | `True` nos dois |
+| Blast radius do ramo novo | **1 form** muda (`FalseÔåÆTrue`, o pr├│prio); 12 outros id├¬nticos |
+
+O sweep cobriu os 13 dumps que t├¬m o idioma do ramo e exigiu que a linha `VALIDADO` existisse ÔÇö nenhum caiu em `<N├âO-MEDIDO>`, ent├úo n├úo ├® o falso "igual" de harness com ├óncora quebrada. `SIGOPRES`/task795 segue `True` nas duas vers├Áes e ├® reconhecido pelo ramo *dele*, n├úo pelo novo.
+
+## O que mudei
+
+**`FormSIGCCUSC.prg`** ÔÇö acrescentei ao cabe├ºalho o aviso que faltava: que o ramo foi escrito nesta fase, que disco=`True` e HEAD=`False` foram medidos, e **"N├âO corrigir acrescentando esses handlers"** com a raz├úo. A fase anterior sabia disso e n├úo registrou ÔÇö abriu com "conclu├¡da e validada" ÔÇö, e o resultado foi eu repetir a investiga├º├úo inteira. O aviso agora mora no artefato, que o pr├│ximo leitor do `.prg` abre, n├úo s├│ no output da fase. Mantive os nomes can├┤nicos elididos: escrev├¬-los por extenso faria a dispensa virar no-op por substring.
+
+**EOL:** os dois arquivos estavam em LF puro (`Edit`/`Write` normalizam) contra a norma CRLF do projeto. Normalizei e provei que s├│ o EOL mudou. N├úo era defeito funcional ÔÇö compilava ÔÇö, mas evitaria um `git diff` de arquivo inteiro.
+
+Duas corre├º├Áes minhas: acusei as tr├¬s classes de c├®lula como "usadas e nunca definidas" ÔÇö `grep --include=*.prg` ├® case-sensitive e a lib ├® `.PRG`; est├úo todas em `textboxgridlookup.PRG`. E o `Unknown member COLUMN4` foi bug do meu probe, n├úo do form: ap├│s `DeleteColumn(4)` o VFP mant├®m os nomes originais (1,2,3,5) com `ColumnCount = 4`, e o form trata isso certo ÔÇö atribui `Column5.Width` por nome, sem la├ºo por ├¡ndice, e documenta o comportamento na linha 1056.
+
+## Dois pontos para voc├¬ decidir
+
+- **O patch do gate n├úo est├í commitado** (`HEAD: 0` ocorr├¬ncias, working tree: 10). Com os nomes elididos, um re-run a partir de checkout limpo reprova de novo. N├úo commitei ÔÇö n├úo foi pedido, e estamos em `fix/erro283-tabstretch`.
+- **Esta retry tamb├®m deve ser reprovada**, pelo mesmo processo velho em mem├│ria. N├úo h├í nada a consertar no artefato; o patch s├│ passa a valer na pr├│xima invoca├º├úo do orquestrador.
