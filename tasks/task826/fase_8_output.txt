@@ -1,0 +1,36 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+FASE 8/8 conclu├¡da. `C:\4c\projeto\app\forms\relatorios\FormSigReLcq.prg` est├í completo (807 ÔåÆ 1053 linhas).
+
+## O que foi acrescentado
+
+Este form ├® **frmrelatorio**, n├úo CRUD ÔÇö n├úo h├í registro persistido, Page2 de Dados nem grade de lista. Os nomes exigidos pela fase s├úo a API gen├®rica do pipeline; cada um foi mapeado para a opera├º├úo **equivalente** do relat├│rio (padr├úo can├┤nico de `FormSigReCtc`/`Formsigrecrf`), em vez de inventar CRUD que o SIGRELCQ n├úo tem:
+
+| M├®todo | Comportamento |
+|---|---|
+| `BtnBuscarClick` | ÔåÆ `BtnVisualizarClick` (preview) |
+| `BtnSalvarClick` | ÔåÆ `BtnImprimirClick` (nome can├┤nico; o legado n├úo tem bot├úo de gravar) |
+| `BtnCancelarClick` | descarta os filtros (`LimparCampos`) + foco em "Ordem"; **n├úo** fecha o form |
+| `BtnEncerrarClick` | ÔåÆ `BtnSairClick` (fonte ├║nica do `Release()`) |
+| `HabilitarCampos(par_l)` | 3 filtros + Buttons(1..3); Buttons(4) nunca desabilita (├║nica sa├¡da) |
+| `CarregarLista()` | repinta a p├ígina de filtros, devolve `.T./.F.` |
+| `AjustarBotoesPorModo()` | Buttons(1..3) conforme o BO existir; Buttons(4) sempre `.T.` |
+| `FormParaBO()` | delega a `FormParaRelatorio()` (fonte ├║nica) |
+| `BOParaForm()` | volta dos filtros: busca o item do combo pelo texto, converte CheckBox 0/1 Ôåö l├│gico |
+
+Tamb├®m declarei `LimparCampos` como `PROTECTED` expl├¡cito ÔÇö ela j├í ├® protegida por heran├ºa do `FormBase` e omitir o modificador escondia isso.
+
+Armadilhas evitadas de prop├│sito: `PCOUNT()` no default l├│gico de `HabilitarCampos` (par├ómetro ausente chega como `.F.`, ent├úo s├│ `VARTYPE` desabilitaria a tela inteira na chamada sem argumento); `PROTECTED` expl├¡cito em `FormParaBO`/`BOParaForm` (VFP9 n├úo alarga escopo herdado); busca pelo item do combo em vez de atribuir `.Value` ├ás cegas.
+
+## Verifica├º├Áes executadas
+
+- **Gate da Fase 8** (standalone, `automation\VerificarGateFase8Task826.ps1`): `VALIDADO = True`, `FALTANTES = (nenhum)`. Antes acusava `BtnCancelarClick | FormParaBO | BOParaForm | CarregarLista | BtnSalvarClick`.
+- **`Test-CompletudeCodigo`**: form e BO sem TODO/stub/procedure vazia.
+- **Compila├º├úo VFP9** (ap├│s smoke test provando que o `vfp9.exe` executa): `FORM_FXP=SIM FORM_ERR=NAO BO_FXP=SIM BO_ERR=NAO`.
+- **Probe de runtime** (`automation\Probe826SigReLcqF8.prg`, TRY/CATCH por chamada, subclasse de probe para os hooks protegidos): instanciou; escopo confere (os 7 p├║blicos com `protected=.F.`, os 3 hooks com `.T.`); `HabilitarCampos()` sem argumento deixa tudo habilitado; `HabilitarCampos(.F.)` desabilita tudo menos Buttons(4); round-trip telaÔåÆBOÔåÆtela fecha (`Empresa/Vencimento`, Cmc7/Emissor, lote 777); ordem inv├ílida no BO cai no item 1 em vez de combo em branco; Buscar/Salvar sem lote s├úo recusados por `ValidarFiltros` sem travar; Cancelar reseta sem fechar; Encerrar libera o form.
+- **Auditorias**: `VerificarPropriedadesInexistentes`, `VerificarFuncoesNaoDefinidas` e `VerificarMetodoProtegidoChamadoDeFora` ÔÇö todas OK. (As duas primeiras precisaram de `-Caminho` expl├¡cito: com `-File` o `$PSScriptRoot` vem vazio e elas falham na linha 33 **sem achado nenhum** ÔÇö uma leitura descuidada tomaria isso por "limpo".)
+
+Evid├¬ncia salva em `tasks\task826\_f8_compila.txt` e `_f8_probe.txt`. Integridade CRLF preservada (CR=LF=1053); diff contra o backup: 247 linhas acrescentadas, 1 alterada (o `PROTECTED`), nada mais.

@@ -1,0 +1,43 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+FASE 5 executada em `projeto\app\forms\relatorios\FormSigReLcq.prg` (560 ÔåÆ 680 linhas).
+
+## O que foi feito
+
+`SIGRELCQ` ├® um `frmrelatorio` **FLAT**: o legado tem UM container de filtros (`cntMvt1`, 4 controles) direto no form ÔÇö n├úo existe Page2 de Dados. Seguindo o can├┤nico dos 99 forms REPORT do projeto (`FormSigReCtc`), a Fase 5 aqui ├® o **passe de finaliza├º├úo de propriedades** sobre os mesmos controles da Page1:
+
+**`ConfigurarPaginaDados()`** ÔÇö transcreve do dump o que a Fase 4 n├úo aplicou:
+| controle | propriedades acrescentadas |
+|---|---|
+| `cnt_4c_Mvt1` | `SpecialEffect = 0` |
+| `lbl_4c_Label1` (Say1) | `FontBold = .T.`, `AutoSize = .F.` |
+| `chk_4c_ChkImprimir` | `FontBold = .T.`, `AutoSize = .F.`, `Alignment = 1`, `RightToLeft = .F.` |
+| `chk_4c_ChkEmissor` | idem |
+
+`Alignment = 1` nos checkboxes ├® **declarado** no SCX (caixa ├á direita do texto) ÔÇö transcri├º├úo, n├úo inven├º├úo. No `Say1` fica `Alignment = 0`: o legado n├úo declara e a classe `say` ├® esquerda/AutoSize (regra #23). `AutoSize` vai como `.F.` de prop├│sito (├® no-op em Label/CheckBox de `AddObject`, e Width/Height do SCX j├í s├úo o auto-size do Form Designer). `ZOrderSet = 2` do Say1 **n├úo** foi transcrito (bookkeeping do Form Designer, regra #33).
+
+**`AplicarOrdemTabulacao()`** ÔÇö o `TabIndex` do SCX estava sendo descartado. A ordem-alvo vem da **simula├º├úo do load** (o VFP clampa o literal por container): em `cntMvt1`, `Say1` tem literal 4 que n├úo cabe nos 3 irm├úos existentes e ├® empurrado para 4 pelo `chkEmissor` ÔÇö efetivo `cbo=1, chkImprimir=2, chkEmissor=3, lbl=4`. No n├¡vel do form o legado declara `cntMvt1=1` / `btnReport=2` (filtros **antes** dos bot├Áes); como no migrado os filtros moram dentro do PageFrame, quem recebe o 1 ├® `pgf_4c_Paginas` ÔÇö sem isso o Tab entraria pelos bot├Áes.
+
+Tamb├®m corrigi `.RowSourceType = 0` ÔåÆ `1`, valor declarado no dump (`Style = 2` ficou: o SCX ├® silencioso nessa propriedade e os 10 combos de REPORT do projeto usam 2).
+
+## Verifica├º├úo
+
+- **Compila├º├úo**: `COMPILE` em VFP9 ÔåÆ `FXP=SIM ERR=NAO` (smoke test provou que o script executou de fato).
+- **Instancia├º├úo** (`CREATEOBJECT`, sem `Show()` por ser modal): `VARTYPE=O`, caption correto, nenhum erro gravado em `probe_erros.txt`, e os valores **lidos de volta** confirmam que nada foi descartado:
+  ```
+  FORM  pgf=1 cmg=2 cab=3
+  CNT   SpecialEffect=0
+  CBO   TabIndex=1 ListCount=2 Value=[Vencimento] RowSourceType=1
+  CHK1  TabIndex=2 Align=1 Bold=.T. W=108 H=15
+  CHK2  TabIndex=3 Align=1 Bold=.T. W=173 H=15
+  LBL   TabIndex=4 Align=0 Bold=.T. W=46 H=15
+  ```
+  `ListCount=2` prova que o `AddItem` continua funcionando com `RowSourceType = 1`.
+- `Test-CompletudeCodigo` do orquestrador: **OK** (nenhum TODO/stub/procedure vazia).
+- Gate da Fase 5 (`FormType = REPORT`): exige `ConfigurarPaginaDados` no conte├║do ÔÇö presente.
+- Blocos balanceados (17 WITH/ENDWITH, 17 PROCEDURE/ENDPROC, 7 TRY/ENDTRY), zero bytes n├úo-ASCII, nenhum `RETURN` dentro de TRY, todos os `THIS.<metodo>()` definidos.
+
+Evid├¬ncias em `tasks\task826\_f5\` (`compile.txt`, `probe.txt` + scripts).

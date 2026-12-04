@@ -1,0 +1,14 @@
+﻿{
+    "arquivo":  "C:\\4c\\projeto\\app\\classes\\SigReLcqBO.prg",
+    "timestamp":  "2026-12-04T19:46:48",
+    "correcoes":  [
+                      {
+                          "Tipo":  "WARN-INDEX-ON-COLLATE-GENERAL",
+                          "Linha":  229,
+                          "Original":  "INDEX ON Ps + Emps + DTOS(Vencs) TAG Vencs_Emps",
+                          "Corrigido":  "(REVISAR MANUAL) SELECT-SQL com ORDER BY em vez de INDEX ON",
+                          "Descricao":  "Pattern #143 WARNING: INDEX ON com 3 componentes concatenados (TAG Vencs_Emps). Sob SET COLLATE TO GENERAL (config.prg) limite CDX cai de 240 para ~120 bytes. Se chave \u003e ~60 chars, runtime crash \u0027Invalid key length.\u0027. Fix recomendado: substituir por ORDER BY no SELECT-SQL que criou o cursor. Alternativa: SET COLLATE TO MACHINE antes do INDEX e restaurar depois. Origem: Erro53 (2026-07-21, SIGREAUPBO)."
+                      }
+                  ],
+    "totalCorrecoes":  1
+}
