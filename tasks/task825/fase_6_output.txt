@@ -1,0 +1,18 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+This looks correct and consistent with the file's established patterns. The compile already confirmed no syntax errors (BO FXP=.T. ERR=.F. / FORM FXP=.T. ERR=.F.).
+
+## Summary
+
+FASE 6/8 for `Formsigmefis` (task825) is complete. This form is OPERACIONAL with zero lookups in the legado (confirmed via grep against the source dump ÔÇö no `fwbuscaext`/`fwBuscaSel`/`sigacess`/lookup `CreateObject`), so the "campos restantes e lookups" work was entirely about the three floating panels left pending from Fase 5 (per the file's own header):
+
+- **`cnt_4c_Transa`**: added title label, divider line, two decorative shapes, the `Ok` button (closes panel) and the `Tef` button (opens `SigPrTef`/`SigTef` ÔÇö neither migrated, so it routes through `AbrirFormIndisponivel`, per regra #27), plus the `cnt_4c_Periodo` sub-container (`Dt_inicial`/`Dt_final` + labels) that `CarregarDados` (built in a prior fase) was already defensively checking for via `PEMSTATUS`.
+- **`cnt_4c_Reducao`**: added the confirmation text, `Shape3`, and the `Ok`/`Cancelar` buttons (`Ok` calls the already-referenced hardware `ReducaoZ()`, ausente de prop├│sito; `Cancelar` just closes).
+- **`cnt_4c_Txt`**: added the `lbl_4c_Label1` that `CmdReducaoZClick` already expected (renamed its two `.Label1` references to `.lbl_4c_Label1`).
+- Renamed the pre-existing `Cnt_periodo` references to `cnt_4c_Periodo` (PILAR 3 naming).
+- Documented the fase in the file header, mirroring Fases 3-5's existing documentation style.
+
+Both `sigmefisBO.prg` and `Formsigmefis.prg` compiled clean (`FXP=.T. ERR=.F.`) via VFP9.

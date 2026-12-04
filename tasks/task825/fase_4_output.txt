@@ -1,0 +1,22 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+## Resumo da Fase 4/8
+
+Completei `Formsigmefis.prg` (form) e `sigmefisBO.prg` (BO) com a barra de bot├Áes principais e a grade de transa├º├Áes, adaptando o template gen├®rico de "Grid e bot├Áes CRUD" para a realidade deste form **OPERACIONAL** (painel de administra├º├úo de impressora fiscal/TEF, sem Page1/Lista):
+
+**Form (`Formsigmefis.prg`)**
+- 35 `CommandButton` na barra principal (filhos diretos do form, como no legado), com Top/Left/Width/Height/Caption/Visible **exatos** ao `layout.json`, cada um com `Click` real via `BINDEVENT`.
+- `KeyPress` do form replicando a tabela de atalhos do legado (F2ÔÇôF9 com c├│digos negativos, Ctrl+F2/F3/F5).
+- `AjustarAcessoBotoes()` replicando os `fChecaAcesso(...)` do `Init` legado.
+- Grid `grd_4c_Dados` dentro de `cnt_4c_Transa` com as **12 colunas reais** (Valor/Adquirente/Tipo Trans/NSU/Autoriza├º├úo/Qtde Parcs/Data/Hora/Bandeira/Rede/Cupom/Opera├º├úo) ÔÇö v├¬m do m├®todo `SqlDados()` do legado, n├úo do placeholder de 4 colunas do SCX (regra do CLAUDE.md sobre grade espelhar config em runtime).
+- Handlers de clique com tradu├º├úo fiel da l├│gica legada (confirma├º├Áes, toggles de painel, SQL real onde existe).
+
+**BO (`sigmefisBO.prg`)**
+- Novo m├®todo `BuscarTransacoes()` ÔÇö a ├║nica consulta genuinamente port├ível do painel (SigFiTef por per├¡odo), populando o cursor da grade.
+
+**Decis├úo de escopo documentada no cabe├ºalho do form**: a maior parte deste painel ├® controle de **hardware fiscal** (impressora ECF/SAT via porta serial, protocolo TEF) ÔÇö fun├º├Áes como `RotStatus`, `LeituraFab`, `ReducaoZ`, `SigFiNv`, `VendaCancel`, `AbreGaveta` etc. n├úo existem no acervo portado. Segui a regra #27 do CLAUDE.md: essas chamadas ficam **ausentes de prop├│sito** (erro vis├¡vel ao acionar, nunca dado fabricado). Os 3 bot├Áes que navegam para forms j├í migrados (`Formsigoppop`, `Formsigopvci`, `FormLGR`) abrem de fato; os demais (SigFiOpr, SigFiMfc, SigFiMfd, SigFiTrb, SigFiPgg, SIGFINFI, SigFiGrr, SigFiRfd) mostram aviso honesto de depend├¬ncia n├úo migrada.
+
+Validei balanceamento de `IF/ENDIF`, `WITH/ENDWITH`, `PROCEDURE/ENDPROC`, `TRY/ENDTRY` nos dois arquivos e confirmei aus├¬ncia de caracteres acentuados literais (regra #4).

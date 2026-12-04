@@ -1,0 +1,40 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 7 executada.
+
+## O que a fase entregou
+
+**Os 4 nomes CRUD (`BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick`) N├âO foram criados ÔÇö de prop├│sito.** `SIGMEFIS` ("Administra├º├úo da Impressora Fiscal") ├® um painel OPERACIONAL de 42 bot├Áes de a├º├úo; o dump n├úo tem `frmcadastro`, nem `Grupo_Op`, nem `pcEscolha`, nem nome/`.Click` CRUD. Invent├í-los violaria o PILAR 1, e cri├í-los vazios ├® proibido pela regra de completude. O gate aprova pelo carve-out ÔÇö confirmado pela linha `[i] Fase 7: legado sem botao CRUD algum` **com os quatro tokens `presente=False`**, ou seja passou pela dispensa real e n├úo por substring em coment├írio.
+
+Medido antes de mexer: `nBotoesLegado = 42`, `nHandlers = 42`. Todos os 42 `Click` do legado j├í estavam portados com l├│gica real e ligados por `BINDEVENT`.
+
+## A corre├º├úo que a fase fez
+
+Aplicando a regra de nomear pela **a├º├úo, n├úo pelo objeto legado** (PILAR 3), 13 handlers herdavam o nome do objeto do SCX:
+
+| de | para | origem do verbo |
+|---|---|---|
+| `CmdCommand1Click` | `CmdVerificarPinPadClick` | Caption "Verifica \<PinPad" |
+| `CmdCommand2Click` | `CmdInicializarMovimentoClick` | "\<Inicializa Movimento" |
+| `CmdCommand3Click` / `CmdCommand4Click` | `CmdRfdClick` / `CmdCadastroRfdClick` | "\<RFD" / "Cadastro de RFD" |
+| `CmdCommand5Click` | `CmdMfdCotepe52Click` | "\<MFD - TDM Cotepe52" |
+| `CmdCommand6..8Click` | `CmdCadastroTributosClick` / `CmdCadastroFormaPagtoClick` / `CmdCadastroNaoFiscalClick` | Captions |
+| `CmdCommand10Click` | `CmdComandosAdmTefClick` | "Comandos ADM TEF" |
+| `CmdCmdExpulsaClick` / `CmdCmdTransClick` / `CmdCmdCupomClick` / `CmdCmdRelGerClick` | `CmdExpulsarChequeClick` / `CmdTransferenciaLocaisClick` / `CmdVisualizarCupomClick` / `CmdCadastroRelGerencialClick` | Captions (eliminam o `Cmd` duplicado) |
+
+Rename self-contained: o `KeyPress` do form despacha por `<objeto>.Click()`, n├úo por nome de handler, e o `mapeamento.json` mapeia OBJETOS (`cmd_4c_Command1` intocado). Diff = 60 linhas, **zero** fora do conjunto de renomes. Nenhum dos nomes novos cont├®m o literal `Btn<Verbo>Click`, ent├úo n├úo interferem no gate da Fase 8 (que ancora em `Btn`).
+
+## Verifica├º├úo
+
+- **Compila limpo** com os `.fxp` apagados: `FORM.FXP=True FORM.ERR=False`, `BO.FXP=True BO.ERR=False` ÔÇö e com **controle negativo** (`IFÔÇªTHEN DO` proposital gerou `.ERR=True`), provando que o `COMPILE` realmente rodou.
+- `Test-CompletudeCodigo`: `True` no Form e no BO (sem TODO/stub/procedure vazia).
+- `VerificarFuncoesNaoDefinidas`, `VerificarPropriedadesInexistentes`, `VerificarMetodoProtegidoChamadoDeFora`, `VerificarLookupEmKeyPress`: zero achado neste form/BO.
+- Todos os 42 alvos de `BINDEVENT` s├úo PUBLIC (regra #3).
+- Gate re-medido p├│s-rename: `VEREDITO=PASSA`, 42/42.
+
+## Pend├¬ncia herdada que eu deliberadamente n├úo "consertei"
+
+17 rotinas de protocolo serial da impressora fiscal (`RelatX`, `ReducaoZ`, `RotStatus`, `LeituraFab`, `AbreGaveta`, `AbrirMov`, `FecharCupom`, ÔÇª) n├úo existem no acervo portado e as fases anteriores as deixaram **ausentes de prop├│sito**, documentado nos cabe├ºalhos. Isso segue a regra #27: stub devolvendo `0`/`.T.` faria o sistema acreditar que uma redu├º├úo Z fiscal ocorreu sem ter ocorrido ÔÇö falsifica├º├úo com consequ├¬ncia fiscal. A aus├¬ncia falha visivelmente em runtime, que ├® o comportamento pretendido. Vale registrar para o planejamento: esses bot├Áes n├úo funcionar├úo at├® as rotinas de hardware serem portadas.

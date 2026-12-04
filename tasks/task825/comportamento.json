@@ -1,0 +1,1430 @@
+{
+  "resumo": {
+    "totalMetodos": 85,
+    "metodosComSQL": 20,
+    "metodosComValidacao": 20,
+    "totalQueries": 7,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["For Empty", "fLerFiscal", "For ! Deleted", "Found", "fChecaAcesso", "FinFimVinc", "fConfigGeral", "fUniqueIds", "fLimpaTexto", "fDecriptografar", "File", "FileToStr", "fLerSettings", "fAtivarSerial", "fBlockInput"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 6,
+      "codigoOriginal": "With Thisform.oModem\n\tIF .portopen\n\t\t.portopen = .F.\n\tendif\nEndWith\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 23,
+      "codigoOriginal": "Lparameters pcIdent,pcDelTp\n\nLocal llchecaSigTef\n\nllchecaSigTef = .f.\nIf !used('SigTef')\n\tUse goSistema.DirTefEcfs + [\\SigTef] in 0\n\tllchecaSigTef = .t.\nEndIf\n=seek('R'+SPACE(3)+SPACE(20)+pcIdent,'SigTef','Ident')\nSelect SigTef\nIf !eof('SigTef')\n\tDelete in SigTef\nEndIf\t\t\t\t\nIf llchecaSigTef \n\tUse in SigTef\nEndIf\n\nIf Type('pcDelTp')='C' And pcDelTp = 'NCN' And Used('CrTefImp')\n\tSelect CrTefImp\n\tDELETE all for cnIdents = pcIdent And !IsEmpty(pcIdent)\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 18,
+      "codigoOriginal": "Lparameters pcIdent\n\nllchecaSigTef = .f.\nIf !used('SigTef')\n\tUse goSistema.DirTefEcfs + [\\SigTef] in 0\n\tllchecaSigTef = .t.\nEndif\n=seek('R'+_empr+Thisform.cOperacao+pcIdent,'SigTef','Ident')\nSelect SigTef\nIf !eof('SigTef')\n\tDelete in SigTef\nElse\n\tDelete For Empty(cIdents) In SigTef\nEndif\t\t\t\t\nIf llchecaSigTef \n\tUse in SigTef\nEndif\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "For Empty",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 25,
+      "codigoOriginal": "With Thisform\n\t.RelatX.Enabled=.f.\n\t.ReducaoZ.Enabled=.f.\n\t.RotStatus.Enabled=.f.\n\t.AdiHora.Enabled=.f.\n\t.AtraHora.Enabled=.f.\n\t.VendaCancel.Enabled=.f.\n\t.SigFiNv.Enabled=.f.\n\t.FisLeitura.Enabled=.f.\n\t.FinalCupVinc.Enabled=.f.\n\t.CadFinaliza.Enabled=.f.\n\t.Rodape.Enabled=.f.\n\t.FisOper.Enabled=.f.\n\t.FechaCupom.Enabled = .f.\t\t\n\t.FinBematech.Enabled = .f.\t\t\n\t.AbreGaveta.Enabled=.f.\n\t.ImprChe.Enabled=.f.\n\t.ReCupom.Enabled=.f.\n\t.ReTef.Enabled=.f.\n\t.ExcNFis.Enabled=.f.\n\t.Transacao.Enabled=.f.\n\t.CmdRelGe... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 214,
+      "codigoOriginal": "Local lcRedeTef,SendTef,lcTipo,lnIdent\n\ncreate cursor CrTefImp (cinfos c(100),nordems N(2),cnIdents C(10))\nIndex on cnIdents tag Ident\noFormulario =Thisform.oModem\nokTef = .t.\nlcRedeTef = 'SITEF'\n\nWait Window 'Aguarde Verificando TEF Ativo!!' nowait\n\n=fLerFiscal()\n\nllchecaSigTef = .f.\nIf !used('SigTef')\n\tUse goSistema.DirTefEcfs + [\\SigTef] in 0\n\tllchecaSigTef = .t.\nEndif\ncreate cursor CrTef (cinfos c(100))\nSelect SigTef\ncount For ! Deleted() to lnQtdTef\ngoto top\nIf lnQtdTef > 0\n\tMessageBox('Tra... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fLerFiscal,For ! Deleted,Found",
+        "metodosFormChamados": "SqlExecute,Commit",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 296,
+      "codigoOriginal": "With Thisform\n\t.RelatX.Enabled=fChecaAcesso('RELATX')\n\t.Relatx.Visible=.RelatX.Enabled\n\t.ReducaoZ.Enabled=fChecaAcesso('REDUCAOZ')\n\t.ReducaoZ.Visible=.ReducaoZ.Enabled\n\t.RotStatus.Enabled=fChecaAcesso('ROTSTATUS')\n\t.RotStatus.Visible=.RotStatus.Enabled\n\t.AdiHora.Enabled=fChecaAcesso('ADIHORA') and crSigCdPac.PafEcfs<>1\n\t.AdiHora.Visible=.AdiHora.Enabled\n\t.AtraHora.Enabled=fChecaAcesso('ATRAHORA') and crSigCdPac.PafEcfs<>1\n\t.AtraHora.visible=.AtraHora.Enabled\n\t.VendaCancel.Enabled=fChecaAcesso('V... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 97,
+      "codigoOriginal": "lParameters pIdent\n\nLocal llOk,llVenda,loModem,lnValor,lcpartable,llRelatX\nSelect crSigFiFis\nGoto top\nllRelatX = .t.\nIf !empty(Thisform.cOperacao)\n\tRetCVinc = .f.\n\tLoopCVinc = .t.\n\tRetImpr = .f.\n\tRetNImp = .f.\n\tlPrimeira = .t.\n\tRetFim =.t.\n\tDo While LoopCVinc\n\t\tClear TypeAHead\n\t\tSelect CrTefImp\n\t\tgoto top\n\t\tIf !lPrimeira \n\t\t\tIf InList(crSigFiFis.Imps,'SWEDA','NSWEDA')\n\t\t\t\tRetFim = FinFimVinc(oFormulario)\n\t\t\tElse\n\t\t\t\tRetFim = .f.\n\t\t\t\tVerStatus = RotStatus(1,oFormulario)\n\t\t\t\tIf Substr(VerStatus,1,... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "FinFimVinc",
+        "metodosFormChamados": "CursorQuery,cOperacao,0,lcTipo,val,DeleteTef",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 21,
+      "codigoOriginal": "Select crSigFiFis\nGoto top\nHand=Val(Substr(crSigFiFis.Hands,1,1))\nIF not Thisform.oModem.portopen\n\tWith Thisform.oModem\n\t\t.commport = crSigFiFis.portas\n\t\t.DTREnable= crSigFiFis.DTRs\n\t\t.RTSEnable= crSigFiFis.RTSs\n\t\t.Handshaking= Hand\n\t\t.Settings= Alltrim(crSigFiFis.Settings)\n\t\t.InBufferSize=1024\n\t\t.OutBufferSize=512\n\t\t.inputmode = 0\n\t\t.Inputlen=0\n\tEndWith\nENDIF\noFormModem = Thisform.oModem\nIf VerifPorta(oFormModem)\n\tReturn\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 17,
+      "codigoOriginal": "Lparameters pcIdent\n\nllchecaSigTef = .f.\nIf !used('SigTef')\n\tUse goSistema.DirTefEcfs + [\\SigTef] in 0\n\tllchecaSigTef = .t.\nEndIf\n=seek('R'+SPACE(20)+SPACE(20)+pcIdent,'SigTef','Ident')\nSelect SigTef\nIf !eof('SigTef')\n\tSelect SigTef\n\tReplace cCnfs with 'C'\nEndIf\t\t\t\t\nIf llchecaSigTef \n\tUse in SigTef\nEndIf\n************* fim *************",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 194,
+      "codigoOriginal": "ThisForm.LockScreen = .t.\n\nWait Window 'Aguarde...' Nowait\n\nllDatai = Dtos(ThisForm.CntTransa.Cnt_periodo.Dt_Inicial.Value)\nllDataf = Dtos(ThisForm.CntTransa.Cnt_periodo.Dt_Final.Value)\n\nSet Talk Window\nSet Talk On\n\nWITH ThisForm.poDatamgr\n\tPRIVATE lcIdQuery\n\n\tvSql=[Select Distinct a.Cemps, a.cDopes, a.cncupoms, a.cnIdents, a.cCupomNvs, a.cNnsus, a.cNValors, ]+;\n\t\t [a.cnDtTrans, a.CnHrTrans, a.cStatus, a.FPags, a.cnmredes, a.ctptrans, a.cnautoriza, a.cqtdparcs, a.cnbandeira ]+;\n\t     [From SigFi... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 35,
+      "codigoOriginal": "llRet = .F.\n\nDO Case\n\n\tCase InList(crSigFiFis.Imps,'BEMATECH','BEMA8501')\n\t\tVerStatus = RotStatus(' ',oFormulario)\n\t\tIf Type('VerStatus')<>'L' And Not Empty(VerStatus)\n\t\t\tllRet = .t.\n\t\tEndIf\n\t\n\tCase InList(crSigFiFis.Imps,'DARUMA')\n\t\tVerStatus = RotStatus('NOK',oFormulario)\n\t\tIf Type('VerStatus')<>'L' And Not Empty(VerStatus)\n\t\t\tllRet = .t.\n\t\tEndIf\n\t\tCase InList(crSigFiFis.Imps,'DATAREGIS','NDATAREGIS')\n\t\tVerStatus = RotStatus(3,oFormulario)\n\t\tIf Type('VerStatus')<>'L' And Substr(VerStatus,2,1) ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "=fConfigGeral()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "KeyPress",
+      "linhas": 50,
+      "codigoOriginal": "LPARAMETERS nKeyCode, nShiftAltCtrl\n\nDo Case\n\n\tCase nKeyCode = -1 And ThisForm.Relatx.Visible  && F2 Relatório X\n\t\tNoDefault\n\t\tThisform.RelatX.Click()\n\n\tCase nKeyCode = -2 And ThisForm.ReducaoZ.Visible && F3 Redução Z\n\t\tNoDefault\n\t\tThisform.ReducaoZ.Click()\n\n\tCase nKeyCode = -3 And ThisForm.RotStatus.Visible && F4 Verifica status\n\t\tNoDefault\n\t\tThisform.RotStatus.Click()\n\n\tCase nKeyCode = -4 And ThisForm.AbreGaveta.Visible && F5 Abre Gaveta\n\t\tNoDefault\n\t\tThisform.AbreGaveta.Click()\n\n\tCase nKeyCod... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Click",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG",
+      "evento": "Init",
+      "linhas": 43,
+      "codigoOriginal": "WITH Thisform\n\t.poDatamgr = CreateObject('fSqlConector',ThisForm.Name)\n\n\tIf Not .poDatamgr.pnIdconn>0\n\t\tMessagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')\n\t\tReturn(.f.)\n\tEndif\n\n\tWITH .poDatamgr\n\t\t.AddCursor('SigFiRod','cIdChaves','crSigFiRod','cIdChaves',.f.)\n\t\t.Requery(\"crSigFiRod\")\n\t\t.SqlExecute([Select ncchequeps,Sistef,NumIps From SigCdPam],\"crSigCdPam\")\n\t\t.SqlExecute([Select VerSitefs, PafEcfs From SigCdPac],\"crSigCdPac\")\n\t\t.SqlExecute([Select Count(*) As... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso,fLerFiscal,fUniqueIds",
+        "metodosFormChamados": "\t&&fChecaAcesso",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntImpChe.Ok",
+      "evento": "Click",
+      "linhas": 88,
+      "codigoOriginal": "If empty(Thisform.CntImpChe.get_banco.value) or empty(Thisform.CntImpChe.get_valor.value) or Thisform.CntImpChe.get_valor.value <= 0\n\tMessagebox('Parâmetros Inválidos !!',0+48,'ERRO')\n\treturn\nElse\n\tOkEmCh = .f.\n\tIf crCfComitc.TpLeChqs <> 'K' And crCfComitc.TpLeChqs <> 'H'\n\t\tlnnoFabr = LeituraFab(Thisform.oModem)\n\t\tif Type('lnnoFabr')='C'\n\t\t\tIf \tThisForm.podatamgr.CursorQuery('SigFiMpF','crSigFiMpF', 'cImpFabs', fDecriptografar(alltrim(lnnoFabr)))\n\t\t\t\tIf crSigFiMpf.ImpChes\n\t\t\t\t\tOkEmCh = .t.\n\t\t\t\tE... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fLimpaTexto",
+        "metodosFormChamados": "value) or empty,CursorQuery,Value <> Date,Value,Iif",
+        "controlesReferenciados": "get_banco,get_valor",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntImpChe.CmdSair",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "Thisform.HabilitaBotao\nThisForm.Sair.cancel = .t.\nThisform.CntImpChe.Visible=.f.\nThisForm.ImprChe.ZOrder\nThisform.ImprChe.SetFocus",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntRodape.Ok",
+      "evento": "Click",
+      "linhas": 26,
+      "codigoOriginal": "Local lnErro1\n\nm.lnErro1 = ThisForm.poDatamgr.pnIdConn\n\nWith ThisForm\n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = Iif(.poDataMgr.UpDate('crSigFiRod'),1,-1)\n\tEndIf \n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = .poDataMgr.Commit()\n\tEndIf \n\tIf Not m.lnErro1>0 \n\t\t.poDataMgr.RollBack()\n\tEndIf \nEndWith \n\nDo Rodape with Thisform.oModem\nThisform.HabilitaBotao\nThisform.CntRodape.Visible=.f.\nThisForm.Rodape.ZOrder\nThisform.Rodape.SetFocus\n\nIf Not m.lnErro1>0 \n\t= MessageBox('Erro na Alteração dos Dados do Rodape.',48)\nEndIf \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntTransa.Ok",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Thisform.HabilitaBotao\nThisForm.Sair.cancel = .t.\nThisform.CntTransa.Visible=.f.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntTransa.Cnt_periodo.Dt_inicial",
+      "evento": "Valid",
+      "linhas": 4,
+      "codigoOriginal": "If This.Value > ThisForm.CntTransa.Cnt_periodo.Dt_inicial.Value\n\tThisForm.CntTransa.Cnt_periodo.Dt_inicial.Value = This.Value\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntTransa.Cnt_periodo.Dt_inicial",
+      "evento": "LostFocus",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.CntTransa.Cnt_periodo.Dt_Final.SetFocus",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntTransa.Cnt_periodo.Dt_final",
+      "evento": "Valid",
+      "linhas": 4,
+      "codigoOriginal": "If This.Value < ThisForm.CntTransa.Cnt_periodo.Dt_inicial.Value\n\tThisForm.CntTransa.Cnt_periodo.Dt_inicial.Value = This.Value\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntTransa.Cnt_periodo.Dt_final",
+      "evento": "LostFocus",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.SqlDados",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntTransa.Command1",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "If Alltrim(CrSigCdPac.VerSitefs) = '4.1'\n\tDO Form SigPrTef With .t., Transacao.cIdChaves\nElse\n\tDo Form SigTef With .t., Transacao.cIdChaves\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntReducao.Ok",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "loModem = Thisform.oModem\n\nllReducaoZ = ReducaoZ(loModem)\nThisform.HabilitaBotao\nThisform.CntReducao.Visible=.f.\nThisForm.ReducaoZ.ZOrder\nThisform.ReducaoZ.SetFocus",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CntReducao.Cancela",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Thisform.HabilitaBotao\nThisform.CntReducao.Visible=.f.\nThisForm.ReducaoZ.ZOrder\nThisform.ReducaoZ.SetFocus",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.RelatX",
+      "evento": "Click",
+      "linhas": 53,
+      "codigoOriginal": "Local lcOperacao,llOk,llRelatX,loModem,lnValor,lcpartable\n\nloModem = Thisform.oModem\n\n=fLerFiscal()\n\nlnNoFabr = LeituraFab(loModem)\n\nIf Type('lnNoFabr')='C'\n\tlcSen = fDecriptografar(alltrim(lnNoFabr))\n\tIf Empty(lcSen)\n\t\tMessagebox('Impressora Fiscal Não Retornou o Número de Fabricação!!' + Chr(13) + ;\n\t\t\t\t   'Retorno: ' + lcSen, 0+48, 'ERRO')\n\t\tReturn(.t.)\n\tEndIf\n\t\n\tThisForm.poDatamgr.CursorQuery(\"SigFiMpF\", \"crSigFiMpF\", \"cImpFabs\", lcSen)\n\tSelect crSigFiMpf\n\tIf eof()\n\t\tMessagebox('Impressora F... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fLerFiscal,fDecriptografar",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ReducaoZ",
+      "evento": "Click",
+      "linhas": 165,
+      "codigoOriginal": "Local lcOperacao,llOk,llReducaoZ,loModem,lnValor,lcpartable, llImpMF\n\nloModem = Thisform.oModem\n\nlcQuery = [Select a.Estas, b.nCotepe52s, a.pplinha1s From SigCdEmp a Inner Join SigCdUfs b on a.Estas = b.estados Where cEmps = '] + _empr + [']\nThisForm.podatamgr.SqlExecute(lcQuery, [crTmpEmp])\n\t\t\t\nIf Messagebox('Confirma a REDUÇÃO FISCAL',4+32+256,'')=7\n\tReturn(.t.)\nElse\n\tlnNoFabr = LeituraFab(loModem)\n\tIf Type('lnNoFabr')='C' and !empty(lnNoFabr)\n\n\t\tThisForm.poDatamgr.CursorQuery(\"SigFiMpF\", \"crS... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "File,FileToStr",
+        "metodosFormChamados": "SqlExecute,CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.RotStatus",
+      "evento": "Click",
+      "linhas": 17,
+      "codigoOriginal": "=fLerFiscal()\n\nSelect crSigFiFis\nGoto top\nIf crSigFiFis.imps = 'BEMATECH'\n\tDo RotStatusS with Thisform.oModem\n\nElse\n\tDo RotStatus with Thisform.oModem\n\n\tIf crSigFiFis.imps = 'BEMA8501'\n\t\tDo fChecarTipoRedZ with Thisform.oModem\n\n\tEndIf \n\nEndIf \n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fLerFiscal",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.AdiHora",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.AdiHora",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "Do AdiHora  with Thisform.oModem\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.AtraHora",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.AtraHora",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "Do ATraHora  with Thisform.oModem\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.VendaCancel",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.VendaCancel",
+      "evento": "Click",
+      "linhas": 8,
+      "codigoOriginal": "Local lcOperacao,llOk,llVenda,loModem,lnValor,lcpartable\n\nloModem = Thisform.oModem\nllVenda = VendaCancel(loModem)\nIf !llVenda \n\tMessagebox('Não foi possível Cancelamento Venda !!!',0+48,'ERRO')\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FisOper",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FisOper",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "Do form SigFiOpr with Thisform.oModem \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.SigFiNv",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.SigFiNv",
+      "evento": "Click",
+      "linhas": 24,
+      "codigoOriginal": "If Type('_Dope') = 'U'\n\t_dope = ' '\nEndif\nSelect crSigFiFis\nGoto top\nIf Reccount()=0\n\t=fLerFiscal()\nEndIf\n\nllOk = .f.\nIf InList(crSigFiFis.Imps,'SWEDA','NSWEDA','ELGIN')\n\tllOk = SigFiNv(Thisform.oModem)\n\tIF InList(crSigFiFis.Imps,'SWEDA','NSWEDA')\n\tElse\n\t\tDo FecharCupom with Thisform.oModem,1\n\tEndif\nElse\n\tllOk = SigFiNv(Thisform.oModem)\nEndIf\nIf llOk And ! InList(crSigFiFis.Imps,'NSWEDA')\n\tllVenda = VendaCancel(ThisForm.oModem)\nEndif\n\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fLerFiscal",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Rodape",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Rodape",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "Thisform.DesaBotao\n\nThisform.CntRodape.visible =.t.\nThisform.CntRodape.ZOrder \nThisform.CntRodape.Get1.setfocus",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FisLeitura",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FisLeitura",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "Do form SigFiMfc with Thisform.oModem \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CadFinaliza",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CadFinaliza",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "If Messagebox('Confirma o Cadastro das Finalizadoras ',4+32+256,'')=6\n\tDo CadFinaliza with Thisform.oModem \nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FinalCupVinc",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FinalCupVinc",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Thisform.IniSerial\nDo FinFimVinc with Thisform.oModem\nThisform.CloseSerial\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FechaCupom",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FechaCupom",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "If InList(crSigFiFis.Imps,'SWEDA','NSWEDA') or crSigFiFis.Imps = 'ELGIN'\n\tDo FecharCupom with Thisform.oModem\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.AbreGaveta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.AbreGaveta",
+      "evento": "Click",
+      "linhas": 19,
+      "codigoOriginal": "If Not fLerSettings('CrSigSyCom',ThisForm.Podatamgr)\n\tMessageBox('Erro ao carregar arquivo SigSyCom.ini',0+16,'')\n\tReturn 0\nEndIf\nSelect * From crSigSyCom Where Tipos = 'Gaveta Serial' Into Cursor CfComGVTS\nSelect CfComGVTS\nGoto Top\nIf CfComGVTS.Portas > 0\n\t=fAtivarSerial(CfComGVTS.Portas)\nElse\n\tSelect crSigFiFis\n\tGoto top\n\tIf Reccount()=0\n\t\tMessageBox('Impressora Fiscal não configurada!!!',0+48,'')\n\t\tReturn\n\tEndif\n\tAbreGaveta(Thisform.oModem)\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fLerSettings,fAtivarSerial",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ImprChe",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ImprChe",
+      "evento": "Click",
+      "linhas": 28,
+      "codigoOriginal": "If Not fLerSettings('CrSigSyCom',ThisForm.Podatamgr)\n\tReturn 0\nEndIf\n\nSelect * From crSigSyCom Where Tipos = 'Leitora Cheques' Into Cursor CrCfcomItc\nSelect CrCfComItc\nGo Top\n\nSelect crSigFiFis\nGoto top\nIf Reccount()=0\n\tMessageBox('Impressora Fiscal não configurada!!!',0+48,'')\n\tReturn\nEndIf\n\nIf InList(crSigFiFis.Imps,'DATAREGIS','NDATAREGIS','BEMA8501','DARUMA') or crCfComItc.TpLeChqs = 'K' Or crCfComItc.TpLeChqs = 'H'\n\tThisform.DesaBotao\n\tWith Thisform.CntImpChe\n\t\t.Get_Banco.value= ''\n\t\t.Get_V... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fLerSettings",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Banco,Get_Valor",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FinBematech",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.FinBematech",
+      "evento": "Click",
+      "linhas": 33,
+      "codigoOriginal": "If Messagebox('Confirma o Cadastro das Finalizadoras Bematech',4+32+256,'')=6\n\n\n\tOFormulario = Thisform.oModem \n\n\t=fLerFiscal()\n\tSelect crSigFiFis\n\tGoto top\n\n\tThisForm.poDatamgr.SqlExecute([Select * From SigFiNal Where Imps = ']+CrSigFiFis.Imps+[' order by Ordems],\"crSigFiNal\")\n\n\tSelect crSigFiNal\n\tScan\n\t\tIf crSigFiNal.Ordems > 1\n\t\t\tIf crSigFiFis.Imps = 'BEMA8501'\n\t\t\t\tDados   = Padr(crSigFiNal.Descrs,16)+Iif(crSigFiNal.Vincs='N','0','1')\n\t\t\t\tDados = chr(27)+chr(71)+Dados\n\t\t\t\tChkCH = ChkSum(Dados... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fLerFiscal",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "ChkCH,ChkSum(Dados,ChkCL",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CmdExpulsa",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CmdExpulsa",
+      "evento": "Click",
+      "linhas": 17,
+      "codigoOriginal": "If Not fLerSettings('CrSigSyCom', ThisForm.Podatamgr)\n\tReturn 0\nEndIf\n\nSelect * From crSigSyCom Where Tipos = 'Leitora Cheques' Into Cursor CrCfcomItc\nSelect CrCfComItc\nGo Top\n\nIf crCfComitc.TpLeChqs = 'K'\n\tllRet = PertoHabilita(CrCfComItc.Portas,Iif(crCfComitc.TpBarras=3,.t.,.f.))\n\tPertoExpulsa(Iif(crCfComitc.TpBarras=3,.t.,.f.))\n\tPertoDesabilita(Iif(crCfComitc.TpBarras=3,.t.,.f.))\nElse\n\tllRet = ChronoHabilita(CrCfComItc.Portas)\n\tChronoExpulsa(CrCfComItc.Portas)\n\tChronoDesabilita(CrCfComItc.Por... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fLerSettings",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ReCupom",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ReCupom",
+      "evento": "Click",
+      "linhas": 6,
+      "codigoOriginal": "If Messagebox('Impressão do Cupom Adicional',4+32+256,'')=6\n\tOFormulario = Thisform.oModem \n\tReimpCupom(OFormulario)\n\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ReTEF",
+      "evento": "Click",
+      "linhas": 8,
+      "codigoOriginal": "If Messagebox('Reimpressão do Cupom Não Fiscal',4+32+256,'')=6\n\n\tOFormulario = Thisform.oModem \n\tReimpCupomNF(OFormulario)\n\nEndIf\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ExcNFis",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.ExcNFis",
+      "evento": "Click",
+      "linhas": 8,
+      "codigoOriginal": "If Messagebox('Exclusão de Cupom Não Fiscal',4+32+256,'')=6\n\n\tOFormulario = Thisform.oModem \n\tExcCupomNF(OFormulario)\n\nEndIf\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CmdTrans",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CmdTrans",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "DO Form SIGOPPOP\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command1",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "DO AtivaTef\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CmdCupom",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "DO Form SigOpVci With ThisForm.oModem",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command2",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command2",
+      "evento": "Click",
+      "linhas": 3,
+      "codigoOriginal": "loModem = Thisform.oModem\n\nAbrirMov(loModem)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command3",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command3",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Do Form SigFiRfd",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command4",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command4",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Do Form SigCdLgr",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command5",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Do Form SigFiMfd With ThisForm.Omodem",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Sair",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "Thisform.Release\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command6",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command6",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Do Form SigFiTrb With ThisForm.Omodem",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command7",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command7",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Do Form SigFiPgg With ThisForm.Omodem",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command8",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Command8",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Do Form SIGFINFI With ThisForm.Omodem",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CmdRelGer",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN not crSigCdPac.PafEcfs =1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.CmdRelGer",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Do Form SigFiGrr With ThisForm.Omodem",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIG.Transacao",
+      "evento": "Click",
+      "linhas": 35,
+      "codigoOriginal": "If CrSigCdPam.Sistef = 3 And Not Empty(CrSigCdPam.numIps)\n\n\toFormulario =Thisform.oModem\n\n\tSelect crSigCdPam\n\tgoto top\n\n\tThisform.cOperacao = ''\n\tok = .t.\n\tlnNoFabr = LeituraFab(oFormulario)\n\tIf Type('lnNoFabr')='C'\n\t\tlcNoFabr=fDecriptografar(alltrim(lnNoFabr))\n\t\tThisForm.podatamgr.CursorQuery('SigFiMpF','crSigFiMpF', 'cimpfabs', lcNoFabr)\n\t\tSELECT crSigFiMpF\n\t\tIf eof()\n\t\t\tMessagebox('Impressora Fiscal Inválida para esta Loja !!',0+48,'ERRO')\n\t\t\tReturn .f.\n\t\tEndif\n\t\tThisform.NoCaixa = '001'\n\t\tTh... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDecriptografar",
+        "metodosFormChamados": "CursorQuery,cOperacao = PADR,EfeTransa,SqlDados",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIG.Command10",
+      "evento": "Click",
+      "linhas": 96,
+      "codigoOriginal": "LOCAL SendTef, retGP, retImpr, llPend\n\noFormulario = Thisform\noFormu = Thisform.oModem\n\n*** Verifica se pendencias por queda de energia ***\nIf !used('SigTef')\n\tUse goSistema.DirTefEcfs + [\\SigTef] in 0\nEndif\n\n=verifTef(thisform)\n\nSelect SigTef\ncount For ! Deleted() to lnQtdTef\nIf lnQtdTef > 0\n\tMessageBox('Transação de TEF Pendente. Execute Incluir da Operação do Caixa Antes!!!',0+16,'')\n\tReturn .f.\nEndif\n\n=ApagarIntPos(ThisForm.poDataMgr)\n\n****************************************************\nIF ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "For ! Deleted,FinFimVinc,fBlockInput",
+        "metodosFormChamados": "DeleteSigTef",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIG.EnviaESTOQUE",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "DO FORM sigfipaf WITH .f., .f., 'ESTOQUE'\t&& gera xml de ESTOQUE",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIG.Init",
+      "queryOriginal": "\t\t.SqlExecute([Select ncchequeps,Sistef,NumIps From SigCdPam],\"crSigCdPam\")",
+      "tabelas": "SigCdPam",
+      "colunas": "ncchequeps,Sistef,NumIps",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIG.Init",
+      "queryOriginal": "\t\t.SqlExecute([Select VerSitefs, PafEcfs From SigCdPac],\"crSigCdPac\")",
+      "tabelas": "SigCdPac",
+      "colunas": "VerSitefs,PafEcfs",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIG.ReducaoZ.Click",
+      "queryOriginal": "lcQuery = [Select a.Estas, b.nCotepe52s, a.pplinha1s From SigCdEmp a Inner Join SigCdUfs b on a.Estas = b.estados Where cEmps = '] + _empr + [']",
+      "tabelas": "SigCdEmp,SigCdUfs",
+      "colunas": "Estas,nCotepe52s,pplinha1s,cEmps",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIG.AbreGaveta.Click",
+      "queryOriginal": "Select * From crSigSyCom Where Tipos = 'Gaveta Serial' Into Cursor CfComGVTS",
+      "tabelas": "crSigSyCom",
+      "colunas": "Tipos,Gaveta,Serial,CfComGVTS",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIG.ImprChe.Click",
+      "queryOriginal": "Select * From crSigSyCom Where Tipos = 'Leitora Cheques' Into Cursor CrCfcomItc",
+      "tabelas": "crSigSyCom",
+      "colunas": "Tipos,Leitora,Cheques,CrCfcomItc",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIG.FinBematech.Click",
+      "queryOriginal": "\tThisForm.poDatamgr.SqlExecute([Select * From SigFiNal Where Imps = ']+CrSigFiFis.Imps+[' order by Ordems],\"crSigFiNal\") ",
+      "tabelas": "SigFiNal",
+      "colunas": "Imps,Imps+[,Ordems],\"crSigFiNal\"",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIG.CmdExpulsa.Click",
+      "queryOriginal": "Select * From crSigSyCom Where Tipos = 'Leitora Cheques' Into Cursor CrCfcomItc",
+      "tabelas": "crSigSyCom",
+      "colunas": "Tipos,Leitora,Cheques,CrCfcomItc",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdPam", "SigCdPac", "SigCdEmp", "SigCdUfs", "crSigSyCom", "SigFiNal"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}
