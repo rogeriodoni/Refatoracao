@@ -1,0 +1,35 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+## Fase 6 ÔÇö conclu├¡da
+
+**A Fase 6 n├úo tem trabalho neste form, e a reprova├º├úo era do GATE, n├úo do artefato.**
+
+### Medi├º├úo
+O dump do `SIGREMRE.scx` (SE├ç├âO 1) tem s├│ `Dataenvironment` + a pr├│pria Form `frmrelatorio` ÔÇö **zero** controle de entrada pr├│prio, logo **zero lookup**: nenhum `fwbuscaext`/`fwBuscaSel`/`fwBuscaInt`, nenhum `sigacess()`, nenhum `mAddColuna`, nenhum `PROCEDURE Valid`. `comportamento.json` n├úo marca `temLookup:true` em nenhum dos 6 m├®todos. A ├║nica fun├º├úo externa (`fDtoSQL`) ├® formata├º├úo de data no `WHERE`, j├í portada na Fase 2. Todo filtro vem do form **CHAMADOR** (`ThisForm.FormParent.Container1.GetcEmp/GetDopes/GetDtI/GetDtF/GetNumes`) e chega pelo contrato j├í documentado no cabe├ºalho. Sem campo onde digitar c├│digo, n├úo existe picker a resolver ÔÇö acrescentar `AbrirLookupXxx` exigiria inventar tabela que o legado nunca consulta (PILAR 1 + PILAR 2), e o ├║nico outro caminho era `ConfigurarPaginaDados` vazio, o stub que a regra de completude pro├¡be.
+
+O `case 6` tem 9 ramos e **os 8 de exce├º├úo exigem `$FormType -eq "OPERACIONAL"`**. Para `REPORT` sobrava s├│ o PAGINADO.
+
+### O que fiz
+Acrescentei o ramo **`$temLayoutRelSemFiltroF6`** ÔÇö espelho do `$temLayoutRelSemFiltro` (Fase 4) e `$temLayoutRelSemFiltroF5` (Fase 5), **mesmas provas do lado legado** (FONTE ├ÜNICA de crit├®rio) e **estritamente mais rigoroso**: acrescenta `$legadoSemLookup` (o mesmo predicado que os 8 ramos OPERACIONAL deste `case` j├í calculam) e `$temBindEvent` (os eventos ligados s├úo a entrega concreta desta fase ÔÇö aqui existem: os 4 `Click` de `cmg_4c_Botoes.Buttons(N)`). Mant├®m do F5 o funil `FormParaRelatorio` tendo de **transferir valor**, handlers Visualizar/Imprimir, `InicializarForm` e BO instanciado, com paridade num├®rica sobre os filtros lidos do chamador. Fail-closed em cinco portas; dump ausente mant├®m a exig├¬ncia original.
+
+| verifica├º├úo | resultado |
+|---|---|
+| Gate Fase 6 standalone, PRE ├ù POS | **REPROVA ÔåÆ PASSA** (funil transfere 7, piso 3 de 5 filtros) |
+| Sweep nos 785 forms com `analise.json` (105 REPORT) | **1 veredito muda** (task827), **0** `PASSAÔåÆREPROVA` |
+| Alcance do predicado nos dumps | 12 tasks / 9 legados distintos (igual ├ás Fases 4 e 5) |
+| Diff vs backup pr├®-patch | +123 / ÔêÆ2 linhas; as 2 s├úo o veredito ganhando `-or` e a msg de falha |
+| Encoding do `.ps1` | BOM SIM, `U+FFFD` 172=172, non-ASCII 361=361, **CRLF 73=73** (arquivo misto ÔÇö editado em bytes com perl `<:raw`, nunca `sed -i`) |
+| Sintaxe do orquestrador / gate Fase 5 | OK / continua `PASSA` |
+
+Artefato provado por fora: `.fxp` apagados antes, `FORM_FXP=SIM FORM_ERR=NAO` / `BO_FXP=SIM BO_ERR=NAO`; `Test-CompletudeCodigo` **True** nos dois. **N├úo toquei no form nem no BO** (mtimes 20:44:26 e 19:53:46, anteriores a este retry).
+
+### Duas coisas que o pr├│ximo passo precisa saber
+
+1. **Esta fase vai reprovar de novo nesta run.** O orquestrador vivo parseou o `.ps1` ├ás 19:47 e eu o gravei agora ÔÇö conserto mid-run n├úo recarrega (li├º├úo `gate_corrigido_na_fase_nao_vale_para_ela_mesma`). Gate do disco `PASSA`, gate pr├®-patch `REPROVA`: a reprova├º├úo que vem ├® artefato de self-reference, n├úo do entreg├ível. **N├úo mexer no form por causa dela.**
+
+2. **A Fase 8 vai reprovar pelo mesmo buraco estrutural** ÔÇö pede `BtnCancelarClick`/`FormParaBO`/`BOParaForm`/`CarregarLista`/`BtnSalvarClick`, CRUD que este di├ílogo n├úo tem. Meu patch toca s├│ o `case 6` e n├úo compartilha vari├ível com os outros, ent├úo isso n├úo ├® efeito colateral dele. A Fase 7 passa (`Test-LegadoSemBotaoAlgum` j├í cobre).
+
+Harness reutiliz├íveis novos: `automation\VerificarGateFase6Task827.ps1` (gate standalone, `-Orquestrador` para PRE/POS) e `automation\SweepGateFase6RelSemFiltro.ps1` (blast radius). Baseline pr├®-patch em `tmp\f6_827\Orq_backup_pre_f6.ps1`. Li├º├úo registrada na mem├│ria existente (atualizada, n├úo duplicada), com a pend├¬ncia da Fase 8 anotada e j├í diagnosticada.

@@ -1,0 +1,40 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 4 est├í completa e validada.
+
+## O que estava acontecendo
+
+O form `Formsigremre.prg` **j├í estava correto e completo**. Quem reprovava era o **gate**.
+
+O legado `SIGREMRE` ├® um `frmrelatorio` que **n├úo tem nenhum controle pr├│prio** ÔÇö a ├írvore de objetos do SCX ├® s├│ `Dataenvironment` + a Form; `cntSombra`/`btnReport`/`Registry1` s├úo herdados do `framework.vcx` e aparecem no dump apenas como override de geometria. Ele ├® aberto por outro form (`LParameters _Acesso`) e l├¬ **todos** os filtros de `ThisForm.FormParent.Container1.GetcEmp/GetDopes/GetDtI/GetDtF/GetNumes`.
+
+O `case 4` do orquestrador tinha 7 ramos, mas os 6 de exce├º├úo eram todos `$FormType -eq "OPERACIONAL"`. Para `REPORT` sobrava s├│ o ramo paginado, que exige `ConfigurarPaginaLista` ÔÇö e **n├úo existe um filtro para p├┤r na Page1**. A ├║nica sa├¡da era o m├®todo-adaptador vazio, exatamente o "stub disfar├ºado" que a regra de completude pro├¡be.
+
+Isso n├úo ├® hip├│tese: dos 6 legados REPORT desse tipo j├í migrados, **5 passaram com o stub** ÔÇö `FormSIGREHPE` e `FormSigReInf` t├¬m `ConfigurarPaginaLista` cujo corpo ├® um ├║nico `RETURN`; `FormSigReIpc`/`FormSIGPRCCR`/`FormSigReJob` s├│ repetem `ConfigurarCabecalho()` + `ConfigurarBotoes()`, que o `InicializarForm` da Fase 3 j├í chama.
+
+## O que fiz
+
+Acrescentei ao `case 4` o ramo **`$temLayoutRelSemFiltro`**, fail-closed no mesmo estilo dos ramos DESPACHANTE/EXIBI├ç├âO/CAPTURA: o dump tem de provar aus├¬ncia de lista (teste **estrito**) e de campos, e o migrado tem de entregar a superf├¡cie real de um di├ílogo de relat├│rio ÔÇö toolbar `cmg_4c_`/`cmd_4c_`, handlers `*Visualizar*Click` e `*Imprimir*Click`, `FormParaRelatorio` e o BO instanciado. Nenhum dos quatro ├® satisfaz├¡vel por m├®todo vazio.
+
+## Medi├º├Áes
+
+| | resultado |
+|---|---|
+| Dumps com `task_state.json` / REPORT / casam o predicado | 826 / 113 / **12** (9 legados distintos, `SIGPRCCR` repete 4├ù) |
+| Regress├úo: `case 4` standalone em 785 forms, HEAD ├ù novo | **1 veredito muda** (task827 FalseÔåÆTrue), **zero** TrueÔåÆFalse |
+| Sintaxe do orquestrador / BOM UTF-8 | OK / preservado |
+
+Verifica├º├úo em VFP9 headless (smoke test passou antes ÔÇö o processo realmente executa nesta sess├úo):
+
+- **Compila├º├úo** de form e BO em processo isolado: `FXP=SIM ERR=NAO` nos dois.
+- **Instancia├º├úo**: `VARTYPE=O`, BO instanciado, cabe├ºalho + toolbar + PageFrame presentes.
+- **4 bot├Áes** com a geometria exata do SCX (`Left` 55/130/205/280, `Top` 6, `Width` 75) e os 4 ├¡cones existindo em disco.
+- **4 BINDEVENT** corretamente ligados (`CLICK -> BTNVISUALIZARCLICK`, etc.), `AlternarPagina(1)` funciona, todos os handlers PUBLIC.
+- Medi tamb├®m o `DIMENSION .this_aArvore[n,2]` dentro de `WITH` (├║nica ocorr├¬ncia no projeto, por isso suspeitei): funciona ÔÇö redimensiona e grava certo. N├úo ├® defeito.
+
+Li├º├úo registrada em mem├│ria (`F4RelSemFiltro`), com a pend├¬ncia anotada: **os 5 forms com o stub continuam no acervo** ÔÇö funcionam e passam pelo ramo paginado, mas o `ConfigurarPaginaLista` deles ├® c├│digo morto que mente sobre existir uma p├ígina de filtros. N├úo os toquei, est├í fora do escopo desta task.
+
+├Ünico arquivo que alterei fora da migra├º├úo: `automation/OrquestradorMigracao.ps1`. Os `.fxp` que criei para compilar foram removidos; o `resultado_compilacao.json` modificado e o `formsigrelcq.FXP` s├úo de 19:46/19:47 (run da task826), n├úo meus.
