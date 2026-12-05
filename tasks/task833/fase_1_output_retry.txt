@@ -1,0 +1,29 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 1 conclu├¡da: `C:\4c\projeto\app\classes\SigSubCpBO.prg` criado (1193 linhas, 63 KB, ASCII + CRLF).
+
+**O que foi gerado**
+
+- `DEFINE CLASS SigSubCpBO AS BusinessBase` com **263 propriedades** declaradas, organizadas em 17 grupos documentados contra o dump legado (`SigSubCp_form_codigo_fonte.txt`) e contra `docs/schema.sql` (lido com `Get-Content -Raw` ÔÇö regra #14, UTF-16):
+  - contexto recebido do form pai (`pform/pcpros/pcitem/pnDatSes/pCodTams`), incluindo a distin├º├úo entre `pcitem` (ÔåÆ `cItem2`) e `crTpmMvItn.citens` (filtro real do SELECT da grade), que o legado trata como coisas diferentes;
+  - cabe├ºalho `Container1` (Custo Ant./Novo, Markup, Venda Ant./Nova) + as 3 permiss├Áes (`CUSCOMPO`, `SIGCDPRO/INSERIR`, modo do pai);
+  - as 20 colunas de `LocalPro` (SigCdPro) que alimentam o `CalcPreco`, as de `SigCdGrp`, `SigCdMoe` (moeda equivalente `Moeqs`+`Qtdeqs`), `SigCdUni`, `SigPrFti`/`SigPrFto`, `SigCdPac`;
+  - as 23 colunas da linha da grade ÔÇö **uni├úo dos dois caminhos** que o legado usa para montar `LocalCompo` (o normal e o de `Reccount = 0`, que traz `Etiqs`/`Tipos` a mais), porque o `CREATE CURSOR` precisa nascer com a mesma lista e ordem em todos os pontos;
+  - aliases novos `cursor_4c_*` (PILAR 3) **separados** dos cursores do form pai, cujos nomes Fortyus (`CrSigSubMv`, `crTpmMvItn`, `TprMvCab`, `crSigCdOpe`, `crGrade`) ficam preservados por serem contrato com o pai;
+  - constantes de regra transcritas (TpCalcPs 2/3/4, `AtuComps<>2`, `CalcCusts=2`, `MtPrimas In(1,2)`, `InList(PrecoPs,2,7)`, `Utilizas<10`) e as larguras 3+20+6 de `empdopnums char(29)`, para a chave posicional n├úo ser montada com `ALLTRIM` (regra #42).
+- `Init()` com `DODEFAULT("SigSubCp")`, `this_cTabela = "SigSubCp"`, `this_cCampoChave = "cidchaves"` (PK real `pk_sigsubcp`), mensagens do legado em `CHR()` e `RETURN` **fora** do TRY/CATCH.
+- `ObterChavePrimaria()` PROTECTED com `PADR(...,20)`.
+
+**Verifica├º├Áes executadas**
+
+- compila├º├úo real no VFP9: `.FXP` gerado, **nenhum `.err`** (`.fxp` removido depois);
+- gate de completude (as 4 regras do `Test-CompletudeCodigo`): **OK** ÔÇö tive que reescrever um coment├írio que come├ºava com `* todo destino...`, que o regex de TODO casava como marcador;
+- zero propriedade duplicada e zero `THIS.this_*` usada sem declara├º├úo;
+- ASCII puro (nenhum acento literal), CRLF em todas as 1193 linhas.
+
+**Nota sobre a falha anterior:** o log `05_migracao_fase1.log` mostra que a tentativa 1 n├úo falhou por c├│digo ÔÇö o prompt n├úo chegou ao CLI (a sa├¡da foi *"No request came through in this messageÔÇöjust the project context"*), o mesmo modo de falha j├í registrado como `fase_falha_porque_prompt_nao_chegou_ao_cli`. O arquivo simplesmente nunca foi escrito.
+
+**Para a Fase 2:** conferi que o dump satisfaz a exce├º├úo "BO somente-leitura" do gate (sem `TABLEUPDATE`, sem `.AddCursor(`, e todo alvo de `Insert Into`/`Update`/`Delete From` ├® cursor local) ÔÇö este di├ílogo n├úo grava em tabela, quem persiste ├® o form pai via `calc_valite()`. Portanto `Inserir()`/`Atualizar()`/`ExecutarExclusao()` devem ficar **herdados**, e s├│ `CarregarDoCursor()` ├® obrigat├│rio l├í.

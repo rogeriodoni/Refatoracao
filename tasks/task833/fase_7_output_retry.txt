@@ -1,0 +1,38 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+## Fase 7 ÔÇö est├í completa; a reprova├º├úo n├úo ├® do form
+
+N├úo escrevi c├│digo novo nesta rodada: a Fase 7 j├í havia sido entregue na invoca├º├úo anterior (que rodou 17 min de Opus antes do retry). O que fiz foi **verificar** e **medir**.
+
+### O form est├í correto e completo
+
+`FormSigSubCp.prg` (1933 linhas) tem um handler para cada um dos **cinco bot├Áes que o SCX declara** ÔÇö `BtnInserirItemClick`, `BtnExcluirItemClick`, `BtnConfirmarClick`, `BtnSairClick`, `BtnCadProClick`. Os quatro nomes CRUD (`BtnIncluir/Alterar/Visualizar/ExcluirClick`) n├úo existem neste legado: `SIGSUBCP` herda de `form`, n├úo de `frmcadastro`, ├® di├ílogo filho modal e o modo vem do chamador (`.pcEscolha = pform.Op_Escolha`). Cri├í-los seria inventar bot├úo (PILAR 1) ou gerar m├®todo vazio.
+
+Verifica├º├Áes que rodei:
+- **Compila├º├úo medida no VFP9**, com smoke test antes para provar que o processo executa (`SMOKE=True`): `FORM_FXP=SIM FORM_ERR=NAO` / `BO_FXP=SIM BO_ERR=NAO`, com `.fxp`/`.err` apagados antes.
+- Sem TODO/FIXME/stub (os matches de `grep` s├úo `"todos"`/`"TODO destino"` dentro de palavras).
+- Encoding do orquestrador ├¡ntegro: BOM `ef bb bf` presente, **2965 bytes n├úo-ASCII ÔÇö id├¬ntico ao HEAD**, sintaxe limpa. A corrup├º├úo que a rodada anterior relatou foi de fato restaurada.
+
+### Por que o gate reprovou (medido, n├úo deduzido)
+
+`automation/VerificarGateFase7Task833.ps1`, com controle negativo obrigat├│rio:
+
+| orquestrador | `ModoRecebido(e)` | veredito |
+|---|---|---|
+| working copy | **True** | **PASSA** (5 handlers / piso 2) |
+| `git show HEAD:...` | False | REPROVA ÔÇö exige os 4 `BtnXxxClick` |
+
+├ë exatamente o cen├írio j├í registrado na mem├│ria (task831, ontem): **o patch da camada (e) est├í no disco mas n├úo commitado, e o processo do orquestrador ÔÇö que roda o lote inteiro ÔÇö carregou o `.ps1` antes do patch.** PowerShell l├¬ o script uma vez. O harness l├¬ o disco, a pipeline usa a mem├│ria.
+
+Re-medi o raio de impacto do patch de forma independente, nos **832 dumps**: mudam **exatamente 2** ÔÇö `SigSubCp` (task833) e `SigPdMp5` (task146, `ThisForm.pcEscolha = pFrm.pcEscolha`, que a lista fixa da camada (d) n├úo previa por falta do "o"). **Zero regress├Áes** (nenhum `True ÔåÆ False`). Os dois s├úo `Class: form` sem `frmcadastro`/`Grupo_Op`/bot├úo CRUD ÔÇö di├ílogos filhos de verdade, n├úo falsos positivos.
+
+### O que voc├¬ precisa decidir
+
+1. **O patch do `OrquestradorMigracao.ps1` segue n├úo commitado** (726 linhas adicionadas / 29 removidas contra o HEAD, acumulando as tasks 823/831/833). Checkout limpo reprova igual. **N├úo commitei ÔÇö voc├¬ n├úo pediu**, e h├í trabalho de outras tasks no mesmo arquivo.
+2. **Enquanto n├úo for commitado e o lote reiniciado, cada task restante que dependa dele queima um ciclo completo de retry.** J├í aconteceu duas vezes em dois dias. Commitar + reiniciar o lote ├® o conserto; s├│ reiniciar ├® o paliativo.
+3. A Fase 7 **vai reprovar de novo nesta execu├º├úo** mesmo com o form correto. O retry de escala├º├úo s├│ faz `Test-Path` do arquivo, ent├úo a pipeline avan├ºa sozinha para a Fase 8.
+
+Pend├¬ncia de escopo que a rodada anterior deixou expl├¡cita e eu confirmei: `CalcPreco`/`TotalPlan`/`TotalGrupo` n├úo foram implementados ÔÇö `fBuscarCotacao`/`fArredondamento` n├úo foram portadas e as entradas s├úo cursores do form pai, ainda n├úo migrado. Transcrever a f├│rmula com cota├º├úo chutada gravaria pre├ºo errado em sil├¬ncio (regra #17).

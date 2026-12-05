@@ -1,0 +1,41 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+**Fase 5 conclu├¡da** ÔÇö `C:\4c\projeto\app\forms\operacionais\FormSigSubCp.prg` (950 ÔåÆ 1419 linhas).
+
+## O que foi entregue
+
+**`ConfigurarMoldura()`** ÔÇö `shp_4c_Shape2` (Shape2 do dump: Top=0, Left=768, 85x81, BackStyle=0, BorderStyle=0, BorderColor=36,84,155). Criado **antes** de `cmd_4c_BtnCadPro` porque o bot├úo (Left 774..849) mora dentro da ├írea do Shape: transparente nos dois eixos, criado depois ele bloquearia o clique. `ZOrderSet = 0` do dump n├úo transcrito (regra #33).
+
+**`ConfigurarPainelPreco()`** ÔÇö `cnt_4c_Container1` completo, 10 filhos, geometria exata do dump:
+
+| migrado | legado | Top/Left | ReadOnly |
+|---|---|---|---|
+| `txt_4c_Pcus` | getPcus (Custo Anterior) | 5 / 117 | .T. |
+| `txt_4c_Pcusn` | getpcusn (Custo Novo) | 31 / 117 | .T. |
+| `txt_4c_Pvens` | getpvens (Venda Anterior) | 4 / 567 | .T. |
+| `txt_4c_Pvensn` | getpvensn (Venda Novo) | 31 / 567 | edit├ível |
+| `txt_4c_Mkp` | getmkp (Markup) | 31 / 295 | edit├ível |
+
+Transcritos `Format="K"`, `InputMask="99,999.99999"`, `MaxLength=14`, `SpecialEffect=1`, `DisabledBackColor` (regra #49). As 4 legendas com `ForeColor=RGB(90,90,90)` ÔÇö classe `say` n├úo declara cor e o fundo ├® claro (regra #12) ÔÇö e `AutoSize=.F.` + Width/Height do dump (regra #23).
+
+**Funis e eventos**: `CarregarPainelPreco()` (BO ÔåÆ painel + `Visible` = `this_lPermiteVerCusto`, mesma flag que esconde Column4/Column6 da grade), `AtualizarPainelPrecoNoBO()` (chamado no `BtnConfirmarClick`, onde o legado l├¬ os controles direto), e `MkpGotFocus`/`MkpLostFocus` transcritos do GotFocus/Valid do getmkp (ValidÔåÆLostFocus porque BINDEVENT "Valid" n├úo ├® confi├ível em TextBox).
+
+## Defeito bloqueante encontrado e corrigido
+
+O probe de instancia├º├úo revelou que **o form nunca abria desde a Fase 4**: `.SplitBar = .F.` no grid ├® **read-only em runtime**, estourava dentro do `TRY` do `InicializarForm` e `CREATEOBJECT` devolvia `.F.`. Compilava limpo, `.err` vazio, `Test-CompletudeCodigo` e o gate da fase passavam ÔÇö s├│ instanciar pegou. Removido com coment├írio; e corrigi a justificativa que outros forms do acervo trazem errada: o default ├® `.T.`, n├úo `.F.` ÔÇö aqui a omiss├úo ├® inofensiva por causa de `ScrollBars = 2` (sem barra horizontal, n├úo h├í splitter).
+
+## Verifica├º├úo (medida, n├úo presumida)
+
+Smoke test VFP9 passou primeiro (`STRTOFILE` gravou), ent├úo os resultados abaixo v├¬m de execu├º├úo real:
+
+- `COMPILE` ÔåÆ `FXP=SIM ERR=NAO`
+- `CREATEOBJECT("FormSigSubCp")` ÔåÆ `VARTYPE=O`, sem erro no arquivo de erro
+- Markup 3 ├ù Custo Novo 10 ÔåÆ Venda Novo = **30**; markup inalterado e markup zero **n├úo** sobrescrevem (777 preservado) ÔÇö as duas condi├º├Áes do `IF` legado ativas
+- Round-trip BOÔåöpainel OK; ordem de cria├º├úo `CNT_4C_SOMBRA, SHP_4C_SHAPE2, GRD_4C_DADOS, OBJ_4C_CMDGSUBCP, OBJ_4C_CNTBOTOES, CMD_4C_BTNCADPRO, CNT_4C_CONTAINER1`
+- `Test-CompletudeCodigo` (4 regexes): 0 marcadores, 0 pend├¬ncias, 0 stubs, 0 procedures vazias
+- Gate FLAT da Fase 5: 0 `AddObject("pgf_4c_`, 10 `.ControlSource`
+
+Fica para a Fase 6, como o cabe├ºalho do arquivo registra: `Say15` + EditBox `getDPro3s`, e os lookups das colunas da grade (Material via CrMtPrima/TmpSub, Moeda via SigCdMoe).
