@@ -1,0 +1,16 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+As auditorias em background terminaram. Fechando o balan├ºo delas:
+
+| Auditoria | Resultado para `SIGREPPDBO` |
+|---|---|
+| `VerificarColunaEmpresaSQL` | ERRO=0 em 1320 arquivos (`emps` ├ù `cemps`) |
+| `VerificarFuncoesNaoDefinidas` | nenhuma chamada ├│rf├ú |
+| `VerificarMetodoProtegidoChamadoDeFora` | nenhum form chama m├®todo PROTECTED de BO |
+| `VerificarTabelasInexistentes` | **0 men├º├Áes** ao SIGREPPD (os achados em `UepBO`/`SigoptrpBO` s├úo pr├®-existentes, n├úo v├¬m desta migra├º├úo) |
+| `VerificarCamposCursorBO` | n├úo se aplica ÔÇö BO de RELAT├ôRIO n├úo tem `CarregarDoCursor` (confirmado: 0 ocorr├¬ncias) |
+
+Isso fecha a Fase 2 com as verifica├º├Áes est├íticas e de runtime todas limpas. O resumo e os tr├¬s pontos para sua decis├úo seguem como relatei na mensagem anterior ÔÇö em especial a diverg├¬ncia do Tipo 16 entre Visualizar e Imprimir, que preservei do legado e n├úo unifiquei por conta pr├│pria.

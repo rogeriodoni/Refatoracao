@@ -1,0 +1,2346 @@
+{
+  "resumo": {
+    "totalMetodos": 144,
+    "metodosComSQL": 56,
+    "metodosComValidacao": 106,
+    "totalQueries": 3,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fDtoSQL", "For Not Empty", "Fase + STR", "Fase + cFuncs + Str", "From", "fwBuscaExt", "fwBuscaSel", "fAcessoContas", "fAcessoContab", "fwBuscaInt", "For Cods = Padr", "fAcessoEmpresa"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 150,
+      "codigoOriginal": "LParameters lnTipo, llEnvelope, pdEncerra\n\nLocal lcSeq, lnEnv, lcOp, lcTpGOps\n\nlnTipo  = ThisForm.Get_Tipo.Value\nlnTipo2 = ThisForm.Geral.Opt_Geral.Value\npNop    = CrSigPdMvf.Nops\nlnCodObs = Thisform.Cnt_Observacao.Get_CodObs.Value\nlcPedido = ThisForm.Pedido.Get_Pedido.Value\nlnCodigo = ThisForm.Pedido.Get_Numero.Value\nDo Case\n\tCase (lnTipo = 6)\n\t\tlcTpGOps = ThisForm.Envelope.Get_TgOps.Value\n\tCase (lnTipo = 8)\n\t\tlcTpGOps = ThisForm.Geral.Get_TgOps.Value\n\tCase (lnTipo = 14)\n\t\tlcTpGOps = ThisForm.P... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Get_Tipo,Opt_Geral,Get_CodObs,Get_Pedido,Get_Numero,Get_TgOps",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 170,
+      "codigoOriginal": "LParameters llEnvelope, pdEncerra\n\nPrivate pNop\nLocal lcDopes, lcCliente, lcTpGOps\n\nlcCliente = ThisForm.Conta.Get_Grupo.Value + ThisForm.Conta.Get_Conta.Value\nlcGrupoC  = ThisForm.Conta.Get_Grupo.Value \nlcContaC  = ThisForm.Conta.Get_Conta.Value\nlnCodObs  = ThisForm.cnt_Observacao.Get_CodObs.Value\nlcDoc     = ThisForm.Conta.Get_Documento.Value\nlnfoto    = ThisForm.Conta.Opt_Foto.Value\nldDtIvp   = Thisform.Conta.Get_Datai.Value\nldDtFvp   = Thisform.Conta.Get_Dataf.Value\nldDtIvo   = Thisform.Cont... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "SqlExecute,Value) And",
+        "controlesReferenciados": "Get_Grupo,Get_Conta,Get_CodObs,Get_Documento,Opt_Foto,Get_Datai,Get_Dataf,Get_VOpI,Get_VOpF,Opt_Compo,Get_TgOps,get_produto,get_Envelope",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 89,
+      "codigoOriginal": "LParameters pdEncerra\n\nPrivate pNop\nLocal lcDopes, DtPrev, lnTipo, lnTipo2, lcTpGOps\n\nlnTipo  = ThisForm.Get_Tipo.Value\nlnTipo2 = ThisForm.Geral.Opt_Geral.Value\nlcDesc  = ThisForm.Previsao.Chk_descricao.Value\nlnCodObs= ThisForm.Cnt_Observacao.Get_CodObs.Value\nllDatai = ThisForm.Previsao.Get_dt_inicial.Value\nllDataf = ThisForm.Previsao.get_dt_final.Value\nlcTpGOps= ThisForm.Previsao.get_TgOps.Value \n\npNop = crSigPdMvf.Nops\n\nlcQuery = [Select a.Emps, a.Dopes, a.Numes, a.Qtds, a.DataEs, a.Numps, a.c... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Get_Tipo,Opt_Geral,Chk_descricao,Get_CodObs,Get_dt_inicial,get_dt_final,get_TgOps",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 287,
+      "codigoOriginal": "LParameters pdEncerra\n\nPrivate pNop\nLocal lcChave, ldDatai, ldDataf, lcOp, lnTipo, lcTpGOps\n\nlnTipo  = ThisForm.Get_Tipo.Value\nlnTipo2 = ThisForm.FaseSA.Opt_Ordem.Value\nldDatai = Thisform.faseSA.Get_Datai.Value\nldDataf = Thisform.faseSA.Get_Dataf.Value\nlnOpSA  = ThisForm.FaseSA.Get_Nop.Value\nlcTipMat= ThisForm.FaseSa.Tipo_material.Value\nlcDesc  = ThisForm.FaseSa.Chk_descricao.Value\nlncodObs = ThisForm.Cnt_Observacao.Get_CodObs.value\nlcResumo = ThisForm.FaseSa.Resumo.Value\nlcFaseSA = Thisform.Fas... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "SqlExecute,getDriver",
+        "controlesReferenciados": "Get_Tipo,Opt_Ordem,Get_Datai,Get_Dataf,Get_Nop,Chk_descricao,Get_CodObs,Get_grupo,Opt_Foto,ChkSeq,Chk_Fase,Get_Fase,Get_TgOps,Get_VOpI,Get_VOpF,Chk_VencOp,Get_GrupoP,get_Class",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 156,
+      "codigoOriginal": "LParameters pdEncerra\n\nPrivate pNop, pPed\nLocal lcGru, lcCta, lcPedido, lnNpedido, lntipo, lntipo2, lcTpGOps\n\nlnTipo    = ThisForm.Get_Tipo.Value\nlnTipo2   = 0\nlcGru\t  = ThisForm.FSintetico.Get_grupo.Value\nlcCta\t  = ThisForm.FSintetico.Get_conta.Value\nlcPedido  = ThisForm.FSintetico.Get_Pedido.Value \nlnNPedido = ThisForm.FSintetico.Get_Numero.Value\nlncodObs  = thisform.Cnt_Observacao.Get_CodObs.value\nlcClas    = thisForm.FSintetico.Get_Class.Value\nlcTpGOps  = ThisForm.FSintetico.Get_TgOps.Value ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Get_Tipo,Get_grupo,Get_conta,Get_Pedido,Get_Numero,Get_CodObs,Get_Class,Get_TgOps,Opt_tppro,get_dt_inicial,get_dt_final,opt_ordem",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 96,
+      "codigoOriginal": "Local lcSeq, lnEnv, lcOp, lcTpGOps, lnTipo\n\nlnQuebra  = ThisForm.GrdGrupo.Opt_Quebra.Value\npNop      = CrSigPdMvf.Nops\nlcTpGOps  = ThisForm.GrdGrupo.Get_TgOps.Value \nlnTipo    = ThisForm.Get_Tipo.Value\n\nSelect TmpRelat\nSet Order To GrdGrupo\n\nlcQuery = [Select Dopes, CodTgOps, Sum(Qtds) as Qtds ] + ;\n\t\t    [From SigOpPic ] + ;\n\t\t   [Where Nops = ?pNop Group by Dopes, CodTgOps ]\n\nIf (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crSigOpPic') < 1)\n\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Fa... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Opt_Quebra,Get_TgOps,Get_Tipo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 297,
+      "codigoOriginal": "LParameters pdEncerra\n\nPrivate pNop\nLocal lcChave, lcOp, lnTipo, lcTpGOps\n\nlnTipo   = ThisForm.Get_Tipo.Value\nlnTipo2  = ThisForm.Envelope.TipoOp.Value\nlcGrupo  = ThisForm.FSintetico.Get_grupo.Value\nlcConta  = ThisForm.FSintetico.Get_conta.Value\nlcDope   = ThisForm.FSintetico.Get_Pedido.Value\nlnNume   = ThisForm.FSintetico.Get_Numero.Value\nlnCodObs = ThisForm.Cnt_Observacao.Get_CodObs.Value\nllPReal  = ThisForm.conta.Chk_PesoReal.Value\nlnfoto   = ThisForm.Conta.Opt_Foto.Value\nlcclass  = thisform.... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute,CursorQuery,getDriver",
+        "controlesReferenciados": "Get_Tipo,Get_grupo,Get_conta,Get_Pedido,Get_Numero,Get_CodObs,Chk_PesoReal,Opt_Foto,get_Class,get_Envelope,Get_TgOps,opt_Compo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 191,
+      "codigoOriginal": "LParameters llEnvelope, pdEncerra\n\nPrivate pNop\nLocal lcSeq, lnEnv, lcOp, lnTipo, lcProduto, lcPedido, lcGrupo, lcConta, lcTpGOps\n\nlnTipo \t  = ThisForm.Get_Tipo.Value\nlcProduto = ThisForm.Produto.Get_Produto.Value\nlcPedido  = _Empr + ThisForm.Pedido.Get_Pedido.Value + Str(ThisForm.Pedido.Get_Numero.Value, 6)\nlnNumero  = ThisForm.Pedido.Get_Numero.Value\nlcDope    = ThisForm.Pedido.Get_Pedido.Value\nlcRefF    = ThisForm.Produto.Get_Ref_fornecedor.Value\nlncodObs  = ThisForm.Cnt_Observacao.Get_CodObs... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "For Not Empty",
+        "metodosFormChamados": "Value + Str,SqlExecute",
+        "controlesReferenciados": "Get_Tipo,Get_Produto,Get_Pedido,Get_Numero,Get_Ref_fornecedor,Get_CodObs,Get_Documento,Opt_Foto,Get_Cd_grupo,Get_cd_sgrupo,Get_promo,Get_TgOps",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 120,
+      "codigoOriginal": "Private pNop\n\nLocal lcTpGOps\n\nlcQuebra = ThisForm.Resumo.Chk_QuebraOp.Value\nlcTpGOps = ThisForm.Resumo.Get_TgOps.Value \nlcSetor  = ThisForm.Resumo.Get_grupo.Value\nlcProduto= ThisForm.Resumo.Get_Produto.Value\n\nSelect TmpRelat\nSet Order to Pedra\n\npNop = crSigPdMvf.Nops\n\nlcQuery = [Select a.Cpros, a.Dopes, a.CodTgOps, Sum(a.Qtds) as Qtds From SigOpPic a  ] + ;\n\t\t  [Where a.Nops = ?pNop ] + ;\n\t\t  [Group by a.Cpros,a.Dopes,a.CodTgOps Order By a.Cpros ]\n\t\t   \t\t  \nIf (ThisForm.poDataMgr.SqlExecute(lcQu... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Chk_QuebraOp,Get_TgOps,Get_grupo,Get_Produto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 105,
+      "codigoOriginal": "Lparameters pdEncerra\n\nPrivate pNop, pDtI, pDtF\nLocal lcDopes, DtPrev, lnTipo, lnTipo2, lcTpGOps\n\nlnTipo  = Thisform.Get_Tipo.Value\nlnTipo2 = Thisform.Geral.Opt_Geral.Value\nlcDesc  = Thisform.Previsao.Chk_descricao.Value\nlnCodObs= Thisform.Cnt_Observacao.Get_CodObs.Value\nllDatai = Thisform.Previsao.Get_dt_inicial.Value\nllDataf = Thisform.Previsao.get_dt_final.Value\nlcTpGOps= Thisform.Previsao.get_TgOps.Value\nlcEmps  = ThisForm.Previsao.Get_Empresa.Value \nlcUfs\t= ThisForm.Previsao.GetEstado.Value... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Get_Tipo,Opt_Geral,Chk_descricao,Get_CodObs,Get_dt_inicial,get_dt_final,get_TgOps,Get_Empresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 53,
+      "codigoOriginal": "Do Case \n\tCase ThisForm.Get_Tipo.Value = 1\n\t\tReport Form SigRePP1 To Printer NoConsole\t \n\n\tCase ThisForm.Get_Tipo.Value = 2 And Empty(ThisForm.Pedido.Get_Pedido.Value)\n\t\tReport Form SigRePP2 To Printer NoConsole\t\n\n\tCase ThisForm.Get_Tipo.Value = 3 &&And Empty(ThisForm.Produto.Get_produto.Value)\n\t\tReport Form SigRePP2 To Printer NoConsole\t\n\n\tCase ThisForm.Get_Tipo.Value = 5 And ThisForm.Conta.Opt_Foto.Value = 1 And Not ThisForm.Conta.opt_Compo.Value = 1\n\t\tReport Form SigRePP3 To Printer NoConsole... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value = 2 And Empty,Value = 3 &&And Empty",
+        "controlesReferenciados": "Get_Tipo,Get_Pedido,Get_produto,Opt_Foto,opt_Compo,Chk_Fase,Opt_Ordem,Chk_QuebraOp",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 53,
+      "codigoOriginal": "Do Case \n\tCase ThisForm.Get_Tipo.Value = 1\n\t\tReport Form SigRePP1 to Print Prompt \n\n\tCase ThisForm.Get_Tipo.Value = 2 And Empty(ThisForm.Pedido.Get_Pedido.Value)\n\t\tReport Form SigRePP2 to Print Prompt \n\n\tCase ThisForm.Get_Tipo.Value = 3 &&And Empty(ThisForm.Produto.Get_produto.Value)\n\t\tReport Form SigRePP2 to Print Prompt \n\n\tCase ThisForm.Get_Tipo.Value = 5 And ThisForm.Conta.Opt_Foto.Value = 1 And Not ThisForm.Conta.opt_Compo.Value = 1\n\t\tReport Form SigRePP3 to Print Prompt \n\n\tCase ThisForm.Get... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value = 2 And Empty,Value = 3 &&And Empty",
+        "controlesReferenciados": "Get_Tipo,Get_Pedido,Get_produto,Opt_Foto,opt_Compo,Chk_Fase,Opt_Ordem,Chk_QuebraOp",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Init",
+      "linhas": 252,
+      "codigoOriginal": "LParameters pFlag, lcNomeFrm1, paFiltro\n\nDeclare paFiltro[3]\n\nThisForm.Flag = pFlag\n\nlcNomeFrm1 = Iif(Type('lcNomeFrm1')=='C' And Not Empty(lcNomeFrm1),lcNomeFrm1,ThisForm.Name)\nThisForm.Name = lcNomeFrm1\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tThisForm.Refresh\n\t\tThisForm.Draw\n\t\tThisForm.Show\n\t\tIf ThisForm.Flag\n\t\t\tThisForm.Caption = 'Análise de O.P. Encerrada'\n\t\t\tThisform.Cnt_Periodo.Visible = .t.\n\t\tElse\n\t\t\tThisForm.Caption = 'Aná... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery,SqlExecute",
+        "controlesReferenciados": "ChkDests'",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 7,
+      "codigoOriginal": "dodefault()\nCreate Cursor CsMatPrima (mats c(14),dcompos c(40), Cgrus c(3))\nSelect CsMatPrima\nIndex On Cgrus + mats Tag mats\nAppend Blank\nSet Order To\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 655,
+      "codigoOriginal": "Private pFlg\nLocal lnOp, lnTipo, lnTipo2, lcCab, lcSub, lnEnv, lnOpEnv, lcTitulo, lcOperacao, lcCliente, lcProduto, ;\n\t  lcPedido, ldDatai, ldDataf, ldEncerra, lcGCliente, lcCcliente, ddIni, ddFim\n\nlnTipo \t  = ThisForm.Get_Tipo.Value\nlnTipo2   = 0\nlcCliente  = ThisForm.Conta.Get_Grupo.Value + ThisForm.Conta.Get_Conta.Value\nlcGCliente = ThisForm.Conta.Get_Grupo.Value\nlccCliente = ThisForm.Conta.Get_Conta.Value\nlcProduto = ThisForm.Produto.Get_Produto.Value\nlcPedido  = ThisForm.Pedido.Get_Pedido.V... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL,Fase + STR,Fase + cFuncs + Str,From",
+        "metodosFormChamados": "Value + Str,GetDatabase",
+        "controlesReferenciados": "Get_Tipo,Get_Grupo,Get_Conta,Get_Produto,Get_Pedido,Get_Numero,Get_Envelope,Get_Datai,Get_Dataf,Get_vOpI,Get_vOpF,Get_dtI,Get_dtF",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 16,
+      "codigoOriginal": "If Used('crSigCdCli')\n\tUse In crSigCdCli\nEndIf\nIf Used('LocalCli')\n\tUse In LocalCli\nEndIf\nIf Used('crSigPdMvf')\n\tUse In crSigPdMvf\nEndIf\n\nlcApagar = Sys(2023) + '\\F*.Jpg'\nDelete File &lcApagar.\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD",
+      "evento": "Procedure",
+      "linhas": 56,
+      "codigoOriginal": "Do Case\n\tCase ThisForm.Get_Tipo.Value = 1\n\t\tReport Form SigRePP1 Preview NoConsole  \n\n\tCase ThisForm.Get_Tipo.Value = 2 And Empty(ThisForm.Pedido.Get_Pedido.Value)\n\t\tReport Form SigRePP2 Preview NoConsole  \n\n\tCase ThisForm.Get_Tipo.Value = 3 &&And Empty(ThisForm.Produto.Get_produto.Value)\n\t\tReport Form SigRePP2 Preview NoConsole  \n\n\tCase ThisForm.Get_Tipo.Value = 5 And ThisForm.Conta.Opt_Foto.Value = 1 And Not ThisForm.Conta.opt_Compo.Value = 1\n\t\tReport Form SigRePP3 Preview NoConsole  \n\n\tCase T... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value = 2 And Empty,Value = 3 &&And Empty",
+        "controlesReferenciados": "Get_Tipo,Get_Pedido,Get_produto,Opt_Foto,opt_Compo,Chk_Fase,Opt_Ordem,Chk_QuebraOp",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.Get_produto",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.Get_Produto.Value  = crListaRemota.Cpros\n\tThis.Parent.Get_DProduto.Value = crListaRemota.Dpros\n\tUse In crListaRemota\nElse\n\tThis.Parent.Get_Produto.Value ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto,Get_DProduto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.Get_dproduto",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'DPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.Get_Produto.Value  = crListaRemota.Cpros\n\tThis.Parent.Get_DProduto.Value = crListaRemota.Dpros\n\tUse In crListaRemota\nElse\n\tThis.Parent.Get_Produto.Value ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto,Get_DProduto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.Get_dproduto",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.Get_Produto.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.getEquivalente",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\tThis.Parent.GetEquivalente.Value  = crListaRemota.Cpros\n\tUse In crListaRemota\nElse\n\tThis.Parent.GetEquivalente.Value = ''\nEndIf\nThis.Parent.GetEquivalente.Refresh",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_ds_grupo",
+      "evento": "InteractiveChange",
+      "linhas": 5,
+      "codigoOriginal": "This.Parent.Get_cd_sgrupo.Value = Space(6)\nThis.Parent.Get_ds_sgrupo.Value = Space(20)\nThis.Parent.Get_cd_sgrupo.Refresh\nThis.Parent.Get_ds_sgrupo.Refresh\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_cd_sgrupo,Get_ds_sgrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_ds_grupo",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "With This.parent\n\tIf Empty(This.Value)\n\t\t.Get_Cd_Grupo.Value = ''\n\t\t.Get_Cd_Grupo.Refresh\n\tElse\n\t\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdGrp','CrGrupos','DGrus',This.Value,'Grupos',.T.)\n\t\tIf !(m.loLista.plAchouRegistro)\n\t\t\tm.loLista.mAddColuna('DGrus','','Descrição')\n\t\t\tm.loLista.mAddColuna('CGrus','XXXXXX','Código')\n\t\t\tm.loLista.Show()\n\t\tEndIf\n\t\tIf LastKey() <> 27 And Used('CrGrupos')\n\t\t\t.Get_Cd_Grupo.Value = Evaluate('CrGrupos.cgrus')\n\t\t\t.Get_Ds_Grupo.Value = E... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_Grupo,Get_Ds_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_ds_grupo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Empty(This.Parent.Get_Cd_Grupo.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_cd_grupo",
+      "evento": "InteractiveChange",
+      "linhas": 5,
+      "codigoOriginal": "This.Parent.Get_cd_sgrupo.Value = Space(6)\nThis.Parent.Get_ds_sgrupo.Value = Space(20)\nThis.Parent.Get_cd_sgrupo.Refresh\nThis.Parent.Get_ds_sgrupo.Refresh\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_cd_sgrupo,Get_ds_sgrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_cd_grupo",
+      "evento": "Valid",
+      "linhas": 21,
+      "codigoOriginal": "Local loLista\nIf Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdGrp','CrGrupos','CGrus',This.Value,'Grupos',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('CGrus','XXXXXX','Código')\n\t\tm.loLista.mAddColuna('DGrus','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrGrupos')\n\t\tThis.parent.Get_Cd_Grupo.Value = Evaluate('CrGrupos.cgrus')\n\t\tThis.Parent.Get_Ds_Grupo.Value = Evaluate('CrGrupos.dgrus')\n\tElse\n\t\tThis.Paren... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_Grupo,Get_Ds_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.grd_composicao.col_mats.txt_mats",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not IsEmpty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdPro','CrProds','CPros',This.Value,'Produtos',1000)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('cpros','','Código')\n\t\tm.loLista.mAddColuna('dpros','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tThis.Parent.Parent.Col_mats.Txt_mats.Value       = Evaluate('CrProds.cpros')\n\tThis.parent.parent.Col_dcompos.Txt_dcompos.Value = Evaluate('CrProds.dpros')\nElse\n\tThis.Parent.Parent.Col_mats.Txt_mats.... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Txt_mats,Txt_dcompos",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.grd_composicao.col_mats.txt_mats",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Empty(CsMatPrima.Cgrus))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.grd_composicao.col_dcompos.txt_dcompos",
+      "evento": "LostFocus",
+      "linhas": 9,
+      "codigoOriginal": "Select CsMatPrima\nSet Order To Mats\ncChave = Space(13)\nIf Not Seek(cChave)\n\tAppend Blank\n\tkeyboard \"{DNARROW}\"\nEndIf\nSet Order to\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.grd_composicao.col_dcompos.txt_dcompos",
+      "evento": "Valid",
+      "linhas": 20,
+      "codigoOriginal": "If NOt IsEmpty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdPro','CrProds','dpros',This.Value,'Seleção',1000)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('dpros','','Descrição')\n\t\tm.loLista.mAddColuna('cpros','','Código')\n\t\tm.loLista.Show()\n\tEndIf\n\tThis.Parent.Parent.col_mats.txt_mats.Value       = Evaluate('CrProds.cpros')\n\tThis.Parent.Parent.col_dcompos.txt_dcompos.Value = Evaluate('CrProds.dpros')\n\tSelect CsMatPrima\n\tSet Order To Mats\n\tcChav... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "txt_mats,txt_dcompos",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.grd_composicao.col_dcompos.txt_dcompos",
+      "evento": "When",
+      "linhas": 12,
+      "codigoOriginal": "llRet = (Empty(CsMatPrima.mats) And Empty(CsMatPrima.Cgrus))\nIf Not llRet\n\tSelect CsMatPrima\n\tSet Order To Mats\n\tcChave = Space(13)\n\tIf Not Seek(cChave)\n\t\tAppend Blank\n\t\tkeyboard \"{DNARROW}\"\n\tEndIf\n\tSet Order to\nEndIf\nReturn llRet",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.grd_composicao.Col_Grupo.txt_grupo",
+      "evento": "Valid",
+      "linhas": 12,
+      "codigoOriginal": "Local loLista\nIf Not IsEmpty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdGrp','CrGru','Cgrus',This.Value,'Grupo de Produto')\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Cgrus','','Código')\n\t\tm.loLista.mAddColuna('dgrus','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tThis.Parent.Txt_grupo.Value = Evaluate('CrGru.Cgrus')\nEndIf\nThis.Parent.Txt_grupo.Refresh\nReturn(.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Txt_grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.grd_composicao.Col_Grupo.txt_grupo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Empty(CsMatPrima.mats))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.GetLin",
+      "evento": "Valid",
+      "linhas": 17,
+      "codigoOriginal": "With This.parent\n\tIf !Empty(This.Value)\n\t\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdLin','CrLinhas','Linhas',This.Value,'Linhas',.T.)\n\t\tIf !(m.loLista.plAchouRegistro)\n\t\t\tm.loLista.mAddColuna('Linhas','XXXXXXXXXX','Código')\n\t\t\tm.loLista.mAddColuna('Descs','XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX','Descrição')\n\t\t\tm.loLista.Show()\n\t\tEndIf\n\t\tIf LastKey() <> 27 And Used('CrLinhas')\n\t\t\t.GetLin.Value = Evaluate('CrLinhas.linhas')\n\t\tElse\n\t\t\t.GetLin.Value = ''\n\t\tEndIf\n\tEnd... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.GetCol",
+      "evento": "Valid",
+      "linhas": 17,
+      "codigoOriginal": "With This.Parent\n\tIf !Empty(This.Value)\n\t\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdCol','CrColecoes','Colecoes',This.Value,'Coleções',.T.)\n\t\tIf !(m.loLista.plAchouRegistro)\n\t\t\tm.loLista.mAddColuna('Colecoes','XXXXXXXXXX','Código')\n\t\t\tm.loLista.mAddColuna('Descs','XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX','Descrição')\n\t\t\tm.loLista.Show()\n\t\tEndIf\n\t\tIf LastKey() <> 27 And Used('CrColecoes')\n\t\t\t.GetCol.Value = Evaluate('CrColecoes.colecoes')\n\t\tElse\n\t\t\t.GetCol.Value = '... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_ds_sgrupo",
+      "evento": "Valid",
+      "linhas": 24,
+      "codigoOriginal": "With This.Parent\n\tIf Empty(This.Value)\n\t\t.Get_Cd_SGrupo.Value = ''\n\t\t.Get_Cd_SGrupo.Refresh\n\tElse\n\t\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdPsg','CrSubGrupo','Descricaos',This.Value,'Sub-Grupos',.T.)\n\t\tIf !(m.loLista.plAchouRegistro)\n\t\t\tm.loLista.mAddColuna('Descricaos','XXXXXXXXXXXXXXXXXXXX','Descrição')\n\t\t\tm.loLista.mAddColuna('Codigos','XXXXXXXXXX','Sub-Grupo')\n\t\t\tm.loLista.mAddColuna('CGrus','XXXXXXXXXX','Grupo')\n\t\t\tm.loLista.Show()\n\t\tEndIf\n\t\tIf LastKey() <> 2... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_SGrupo,Get_Ds_SGrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_ds_sgrupo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Empty(This.Parent.Get_cd_sgrupo.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_cd_sgrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_cd_sgrupo",
+      "evento": "Valid",
+      "linhas": 24,
+      "codigoOriginal": "With This.Parent\n\tIf Empty(This.Value)\n\t\t.Get_Ds_SGrupo.Value = ''\n\t\t.Get_Ds_SGrupo.Refresh\n\tElse\n\t\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdPsg','CrSubGrupo','Codigos',This.Value,'Sub-Grupos',.T.)\n\t\tIf !(m.loLista.plAchouRegistro)\n\t\t\tm.loLista.mAddColuna('Codigos','XXXXXXXXXX','Sub-Grupo')\n\t\t\tm.loLista.mAddColuna('Descricaos','XXXXXXXXXXXXXXXXXXXX','Descrição')\n\t\t\tm.loLista.mAddColuna('CGrus','XXXXXXXXXX','Grupo')\n\t\t\tm.loLista.Show()\n\t\tEndIf\n\t\tIf LastKey() <> 27 A... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Ds_SGrupo,Get_Cd_SGrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.get_promo",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "If !Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigPrPmc','CrPromocoes','Promos',This.Value,'Promoções',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Promos','','Promoção')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrPromocoes')\n\t\tThis.Value = Evaluate('CrPromocoes.Promos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\nEndIf\nReturn(.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Produto.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Geral.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Geral.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Geral.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Cnt_Observacao.Get_CodObs",
+      "evento": "Valid",
+      "linhas": 34,
+      "codigoOriginal": "If Not Empty(This.Value)\n\n\tloCnx = ThisForm.poDataMgr\n\n\tlcQuery = [Select Codigos, Descrs From SigCdObs ]\n\n\tIf (loCnx.SqlExecute(lcQuery, 'crLocalObs') < 1)\n\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crLocalObs)')\n\t\tReturn 0\n\tEndIf\n\tSelect crLocalObs\n\tIndex On Codigos Tag Codigos\n\tIndex On Descrs Tag Descrs\n\n\tSet Near On\n\tIf Not Seek(This.Value, 'crLocalObs', 'Codigos')\n\t\tm.loBrowse = CreateObject('fwbuscasel', 'crLocalObs', 'Codigos', This.Value, 'Observações')\n\t\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Dobs",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Cnt_Observacao.Get_Dobs",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .f.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.SelTpGOp.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.Command1",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOpPend\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.Command2",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOpPend\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.Get_Class",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdCls', ;\n\t\t\t\t\t\t   'LocalClas', 'cods', This.Value, 'Classificação', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('cods', '', 'Código')\n\t\tloLista.mAddColuna('descs', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\n\tThis.Value = LocalClas.Cods\n\tUse In LocalClas\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.getDjob",
+      "evento": "Valid",
+      "linhas": 13,
+      "codigoOriginal": "Grupo = ''\nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'D', This.Value, This.Parent.getjob, This.Parent.getdjob, .f., .f. ,.f.,.f.,.f.,.f.,.f.,10)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThis.Parent.getjob.Value = ''\n\t\tReturn .f.\n\tEndIf\nElse\n\tThis.Parent.getjob.Value = ''\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.getDjob",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.getjob.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Envelope.getJob",
+      "evento": "Valid",
+      "linhas": 13,
+      "codigoOriginal": "Grupo = ''\nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'C', This.Value, This.Parent.getjob, This.Parent.getdjob, .f., .f. ,.f.,.f.,.f.,.f.,.f.,10)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThis.Parent.getdjob.Value = ''\n\t\tReturn .f.\n\tEndIf\nElse\n\tThis.Parent.getdjob.Value = ''\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Pedido.Get_Pedido",
+      "evento": "Valid",
+      "linhas": 20,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdOpe', ;\n\t\t\t\t\t\t   'crListaRemota', 'Dopes', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Dopes', '', 'Operação')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = crListaRemota.Dopes\n\tUse In crListaRemota\nElse\n\tThis.Value = ''\n\tThis.Parent.get_Numero.Value = 0\nEndIf\nThis.Refresh\n* Fim **************************************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Numero",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Pedido.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Pedido.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Pedido.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.GrdGrupo.Get_grupo",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tSelect crSigCdGcr\n\tSet Order to Codigos\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdGcr', 'Codigos', This.Value, 'Cadastro de Grupos')\n\t\tloBrowse.AddColuna('Codigos', '', 'Código',    .t., 'Codigos')\n\t\tloBrowse.AddColuna('Descrs',  '', 'Descrição', .t., 'Descrs')\n\t\tloBrowse.Show\n\n\t\tIf (Lastkey() <> 27)\n\t\t\tThis.Value = crSigCdGcr.Codigos \n\t\tEndIf\n\tEndIf\nEndif",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.GrdGrupo.Get_conta",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tSelect crSigCdCli\n\tSet Order to BalCodigo\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdCli', 'BalCodigo', This.Value, 'Cadastro de Contas')\n\t\tloBrowse.AddColuna('IClis', '', 'Código',    .t., 'BalCodigo')\n\t\tloBrowse.AddColuna('RClis', '', 'Descrição', .t., 'BalNome')\n\t\tloBrowse.gridProc.SetAll('DynamicForeColor', [Iif(crSigCdCli.Inativas == 1, Rgb(255, 0, 0), Rgb(0,0,0))], 'Column')\n\t\tloBrowse.Show\n\n\t\tIf (Lastkey() = 27)\n\t\t\tThis.Parent.Get_Co... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.GrdGrupo.Get_dconta",
+      "evento": "Valid",
+      "linhas": 27,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf (Thisform.Get_Tipo.Value = 1)\n\t\tIf Not fAcessoContas(Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_DConta, .f., .f., ThisForm.poDataMgr)\n\t\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\t\tThis.Parent.Get_Conta.Value = ''\n\t\t\tThis.Parent.Get_dConta.Value = ''\n\t\tEndIf\n\tElse\n\t\tSelect crSigCdCli\n\t\tSet Order to BalNome\n\t\tIf Not Seek(This.Value)\n\t\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdCli', 'BalNome', This.Value, 'Cadastro d... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas,fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Tipo,Get_Grupo,Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.GrdGrupo.Get_dconta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.Get_Conta.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.GrdGrupo.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.GrdGrupo.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.GrdGrupo.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Get_conta",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, This.Parent.Get_Grupo.Value, 'C', This.Value, This.Parent.Get_Conta, This.Parent.Get_DConta, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.Get_Conta.Value = ''\n\t\tThis.Parent.Get_dConta.Value = ''\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Get_grupo",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContab(Usuar, 'C', This.Value, This, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.Get_Grupo.Value = ''\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Get_dconta",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_DConta, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.Get_Conta.Value = ''\n\t\tThis.Parent.Get_dConta.Value = ''\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Get_dconta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.Get_Conta.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Get_Pedido",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdOpe', ;\n\t\t\t\t\t\t   'crListaRemota', 'Dopes', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Dopes', '', 'Operação')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = crListaRemota.Dopes\n\tUse In crListaRemota\nElse\n\tThis.Value = ''\nEndIf\nThis.Refresh\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Get_Class",
+      "evento": "Valid",
+      "linhas": 24,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tSelect * ;\n\t  From crSigCdCls ;\n\t Order By Cods ;\n\t  Into Cursor LocalClas ReadWrite\n\tSelect LocalClas\n\tIndex On Cods Tag Cods\t  \n\n\tSelect LocalClas\n\tGo Top In LocalClas\n\tLocate For Cods = Padr(This.Value, 3)\n\tIf Eof([LocalClas])\n\t\tloLista = CreateObject([fwbuscaint], [LocalClas], [Cods], This.Value, [Classificação], .t.)\n\t\tloLista.mAddColuna([Cods],  [], [Cód], \t     .t.)\n\t\tloLista.mAddColuna([Descs], [], [Descrição], .t.)\n\t\tloLista.Show()\n\tEndIf\n\tThis.V... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaInt,For Cods = Padr",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Command1",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOpPend\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.FSintetico.Command2",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOpPend\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Resumo.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Resumo.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Resumo.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Resumo.Get_grupo",
+      "evento": "Valid",
+      "linhas": 18,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tSelect crSigCdGcr\n\tSet Order to Codigos\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdGcr', 'Codigos', This.Value, 'Cadastro de Grupos')\n\t\tloBrowse.AddColuna('Codigos', '', 'Código',    .t., 'Codigos')\n\t\tloBrowse.AddColuna('Descrs',  '', 'Descrição', .t., 'Descrs')\n\t\tloBrowse.Show\n\n\t\tIf (Lastkey() <> 27)\n\t\t\tThis.Value = crSigCdGcr.Codigos\n\t\tElse\n\t\t\tthis.Value = ''\n\t\tEndIf\n\tEndIf\nEndIf\n* Fim *****************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Resumo.Get_produto",
+      "evento": "Valid",
+      "linhas": 28,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tIf Lastkey() <> 27\n\t\tThis.Parent.Get_Produto.Value  = crListaRemota.Cpros\n\t\tThis.Parent.Get_DProduto.Value = crListaRemota.Dpros\n\tElse\n\t\tThis.Parent.Get_Produto.Valu... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto,Get_DProduto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Resumo.Get_dproduto",
+      "evento": "Valid",
+      "linhas": 28,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'DPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tIf Lastkey() <> 27\n\t\tThis.Parent.Get_Produto.Value  = crListaRemota.Cpros\n\t\tThis.Parent.Get_DProduto.Value = crListaRemota.Dpros\n\tElse\n\t\tThis.Parent.Get_Produto.Valu... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto,Get_DProduto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Resumo.Get_dproduto",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.Get_Produto.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_grupo",
+      "evento": "Valid",
+      "linhas": 25,
+      "codigoOriginal": "If (Thisform.Get_Tipo.Value = 1)\n\tIf !Empty(This.Value)\n\t\tIf Not fAcessoContab(Usuar, 'C', This.Value, This, .f., .f., ThisForm.poDataMgr)\n\t\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\t\tThis.Parent.Get_Grupo.Value = ''\n\t\tEndIf\n\tEndIf \nElse\n\tIf !Empty(This.Value)\n\t\tSelect crSigCdGcr\n\t\tSet Order to Codigos\n\t\tIf Not Seek(This.Value)\n\t\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdGcr', 'Codigos', This.Value, 'Cadastro de Grupos')\n\t\t\tloBrowse.AddColuna('Codigos', '', 'Código',    .t., 'Codigos')\n\t\t\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab,fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Tipo,Get_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_conta",
+      "evento": "Valid",
+      "linhas": 28,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf (Thisform.Get_Tipo.Value = 1)\n\t\tIf Not fAcessoContas(Usuar, This.Parent.Get_Grupo.Value, 'C', This.Value, This.Parent.Get_Conta, This.Parent.Get_DConta, .f., .f., ThisForm.poDataMgr)\n\t\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\t\tThis.Parent.Get_Conta.Value  = ''\n\t\t\tThis.Parent.Get_dConta.Value = ''\n\t\tEndIf\n\tElse\n\t\tSelect crSigCdCli\n\t\tSet Order to BalCodigo\n\t\tIf Not Seek(This.Value)\n\t\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdCli', 'BalCodigo', This.Value, 'Cadas... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas,fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Tipo,Get_Grupo,Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_dconta",
+      "evento": "Valid",
+      "linhas": 27,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf (Thisform.Get_Tipo.Value = 1)\n\t\tIf Not fAcessoContas(Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_DConta, .f., .f., ThisForm.poDataMgr)\n\t\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\t\tThis.Parent.Get_Conta.Value = ''\n\t\t\tThis.Parent.Get_dConta.Value = ''\n\t\tEndIf\n\tElse\n\t\tSelect crSigCdCli\n\t\tSet Order to BalNome\n\t\tIf Not Seek(This.Value)\n\t\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdCli', 'BalNome', This.Value, 'Cadastro d... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas,fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Tipo,Get_Grupo,Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_dconta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.Get_Conta.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.opt_Compo",
+      "evento": "InteractiveChange",
+      "linhas": 8,
+      "codigoOriginal": "If (This.Value = 2)\n\tThisForm.Conta.chkPesVars.Value = .f.\n\tThisForm.Conta.get_Cuni.Value = []\n\tThisForm.Conta.get_Duni.Value = []\n\tThisForm.Conta.getIClis.Value = []\n\tThisForm.Conta.getRClis.Value = []\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "chkPesVars,get_Cuni,get_Duni",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Chk_PesoReal",
+      "evento": "Click",
+      "linhas": 6,
+      "codigoOriginal": "If This.Value\n\tThisForm.Conta.SelTudo.Click()\n\tThisForm.Conta.GrdTipo.Enabled = .f.\nElse\n\tThisForm.Conta.GrdTipo.Enabled = .t.\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Click",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_produto",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.Get_Produto.Value  = crListaRemota.Cpros\n\tThis.Parent.Get_DProduto.Value = crListaRemota.Dpros\n\tUse In crListaRemota\nElse\n\tThis.Parent.Get_Produto.Value ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto,Get_DProduto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.chkPesVars",
+      "evento": "When",
+      "linhas": 6,
+      "codigoOriginal": "If (ThisForm.Conta.opt_Compo.Value <> 1)\n\t=MessageBox([Opção Válida Apenas Se Componentes = Sim], 0+48, [Atenção!!!])\n\tReturn .f.\nEndIf\nReturn .t.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "opt_Compo",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_Cuni",
+      "evento": "Valid",
+      "linhas": 29,
+      "codigoOriginal": "Local loLista\n\nloObj = ThisForm.Conta\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdUni', ;\n\t\t\t\t\t\t   'CrListaRemota', 'CUnis', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CUnis', '', 'Código')\n\t\tloLista.mAddColuna('DUnis', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tIf (Lastkey() <> 27)\n\t\tloObj.get_cuni.Value = CrListaRemota.CUnis\n\t\tloObj.get_DUni.Value = CrListaRemota.DUnis\n\tElse\n\t\tloObj.get_CUni.Value =... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cuni,get_DUni",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_Cuni",
+      "evento": "When",
+      "linhas": 5,
+      "codigoOriginal": "If (ThisForm.Conta.opt_Compo.Value <> 1)\n\t=MessageBox([Opção Válida Apenas Se Componentes = Sim], 0+48, [Atenção!!!])\n\tReturn .f.\nEndIf\nReturn .t.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "opt_Compo",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_Duni",
+      "evento": "Valid",
+      "linhas": 29,
+      "codigoOriginal": "Local loLista\n\nloObj = ThisForm.Conta\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdUni', ;\n\t\t\t\t\t\t   'CrListaRemota', 'DUnis', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DUnis', '', 'Descrição')\n\t\tloLista.mAddColuna('CUnis', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tIf (Lastkey() <> 27)\n\t\tloObj.get_CUni.Value = CrListaRemota.CUnis\n\t\tloObj.get_DUni.Value = CrListaRemota.DUnis\n\tElse\n\t\tloObj.get_CUni.Value =... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_CUni,get_DUni",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_Duni",
+      "evento": "When",
+      "linhas": 8,
+      "codigoOriginal": "If (ThisForm.Conta.opt_Compo.Value <> 1)\n\t=MessageBox([Opção Válida Apenas Se Componentes = Sim], 0+48, [Atenção!!!])\n\tReturn .f.\nEndIf\nIf Not Empty(This.Parent.Get_Cuni.Value)\n\tReturn .f.\nEndIf\nReturn .t.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "opt_Compo,Get_Cuni",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.GetIClis",
+      "evento": "Valid",
+      "linhas": 13,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, [], 'C', This.Value, This.Parent.getIClis, This.Parent.getRClis, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.getIClis.Value = ''\n\t\tThis.Parent.getRClis.Value = ''\n\tEndIf\nEndIf\n\nIf Empty(This.Parent.getIClis.Value)\n\tThis.Parent.getRClis.Value = ''\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.GetIClis",
+      "evento": "When",
+      "linhas": 5,
+      "codigoOriginal": "If (ThisForm.Conta.opt_Compo.Value <> 1)\n\t=MessageBox([Opção Válida Apenas Se Componentes = Sim], 0+48, [Atenção!!!])\n\tReturn .f.\nEndIf\nReturn .t.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "opt_Compo",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.getRClis",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, [], 'D', This.Value, This.Parent.getIClis, This.Parent.getRClis, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.getIClis.Value = ''\n\t\tThis.Parent.getRClis.Value = ''\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.getRClis",
+      "evento": "When",
+      "linhas": 9,
+      "codigoOriginal": "If (ThisForm.Conta.opt_Compo.Value <> 1)\n\t=MessageBox([Opção Válida Apenas Se Componentes = Sim], 0+48, [Atenção!!!])\n\tReturn .f.\nEndIf\nIf Not Empty(This.Parent.getIClis.Value)\n\tReturn .f.\nEndIf\nReturn .t.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "opt_Compo",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.getVends",
+      "evento": "Valid",
+      "linhas": 13,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, [], 'C', This.Value, This.Parent.getVends, This.Parent.getDVends, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.getVends.Value = ''\n\t\tThis.Parent.getDVends.Value = ''\n\tEndIf\nEndIf\n\nIf Empty(This.Parent.getVends.Value)\n\tThis.Parent.getDVends.Value = ''\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.getVends",
+      "evento": "When",
+      "linhas": 5,
+      "codigoOriginal": "*!*\tIf (ThisForm.Conta.opt_Compo.Value <> 1)\n*!*\t\t=MessageBox([Opção Válida Apenas Se Componentes = Sim], 0+48, [Atenção!!!])\n*!*\t\tReturn .f.\n*!*\tEndIf\n*!*\tReturn .t.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.getDVends",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, [], 'D', This.Value, This.Parent.getVends, This.Parent.getDVends, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.getVends.Value = ''\n\t\tThis.Parent.getDVends.Value = ''\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.getDVends",
+      "evento": "When",
+      "linhas": 9,
+      "codigoOriginal": "*!*\tIf (ThisForm.Conta.opt_Compo.Value <> 1)\n*!*\t\t=MessageBox([Opção Válida Apenas Se Componentes = Sim], 0+48, [Atenção!!!])\n*!*\t\tReturn .f.\n*!*\tEndIf\nIf Not Empty(This.Parent.getVends.Value)\n\tReturn .f.\nEndIf\nReturn .t.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_dproduto",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'DPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.Get_Produto.Value  = crListaRemota.Cpros\n\tThis.Parent.Get_DProduto.Value = crListaRemota.Dpros\n\tUse In crListaRemota\nElse\n\tThis.Parent.Get_Produto.Value ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto,Get_DProduto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Conta.Get_dproduto",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.Get_Produto.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Produto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_dconta",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, [], 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_DConta, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.Get_Conta.Value = ''\n\t\tThis.Parent.Get_dConta.Value = ''\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_dconta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.Get_Conta.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_Datai",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Empty(This.Parent.Get_Nop.Value ) )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Nop",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_Dataf",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Empty(This.Parent.Get_Nop.Value ) )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Nop",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_Nop",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Empty(This.Parent.Get_Datai.Value ) And Empty(This.Parent.Get_Dataf.Value ) )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Datai,Get_Dataf",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Tipo_material",
+      "evento": "Valid",
+      "linhas": 12,
+      "codigoOriginal": "If This.Value\n\tThis.Parent.opt_Foto.Value = 2\n\tThis.Parent.Chk_Fase.Value = .f.\n\tThis.Parent.opt_Foto.enabled = .f.\n\tThis.Parent.Chk_Fase.enabled = .f.\nElse\n\tIf Not This.Parent.Resumo.Value\n\t\tThis.Parent.opt_Foto.enabled = .t.\n\t\tThis.Parent.Chk_Fase.enabled = .t.\n\tEndif\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "opt_Foto,Chk_Fase",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_grupo",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tSelect crSigCdGcr\n\tSet Order to Codigos\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdGcr', 'Codigos', This.Value, 'Cadastro de Grupos')\n\t\tloBrowse.AddColuna('Codigos', '', 'Código',    .t., 'Codigos')\n\t\tloBrowse.AddColuna('Descrs',  '', 'Descrição', .t., 'Descrs')\n\t\tloBrowse.Show\n\n\t\tIf (Lastkey() <> 27)\n\t\t\tThis.Value = crSigCdGcr.Codigos \n\t\tEndIf\n\tEndIf\nEndIf\n* Fim ******************************************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_Fase",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tSelect crSigCdGcr\n\tSet Order to Codigos\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdGcr', 'Codigos', This.Value, 'Cadastro de Grupos')\n\t\tloBrowse.AddColuna('Codigos', '', 'Código',    .t., 'Codigos')\n\t\tloBrowse.AddColuna('Descrs',  '', 'Descrição', .t., 'Descrs')\n\t\tloBrowse.Show\n\n\t\tIf (Lastkey() <> 27)\n\t\t\tThis.Value = crSigCdGcr.Codigos \n\t\tEndIf\n\tEndIf\nEndIf\n* Fim ******************************************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_Fase",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (ThisForm.FaseSA.Chk_fase.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Chk_fase",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.get_grupo_desc",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdGrp', ;\n\t\t\t\t\t\t   'crListaRemota', 'DGrus', This.Value, 'Seleção', .T.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DGrus', '', 'Descrição')\n\t\tloLista.mAddColuna('CGrus', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisForm.faseSA.get_grupoP.Value \t  = crListaRemota.CGrus\n\tThisForm.faseSA.get_grupo_desc.Value = crListaRemota.DGrus\n\tUse In crListaRemota\nElse\n\tThisForm.faseSA.get... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_grupoP,get_grupo_desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.get_grupo_desc",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.faseSA.get_grupop.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_grupop",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_GrupoP",
+      "evento": "Valid",
+      "linhas": 22,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdGrp', ;\n\t\t\t\t\t\t   'crListaRemota', 'CGrus', This.Value, 'Seleção', .T.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CGrus', '', 'Código')\n\t\tloLista.mAddColuna('DGrus', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisForm.faseSA.get_grupop.Value \t  = crListaRemota.CGrus\n\tThisForm.faseSA.get_grupo_desc.Value = crListaRemota.DGrus\n\tUse In crListaRemota\nElse\n\tThisForm.faseSA.get... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_grupop,get_grupo_desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.getDSgrus",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPsg', ;\n\t\t\t\t\t\t   'crListaRemota', 'Descricaos', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Descricaos', '', 'Descrição')\n\t\tloLista.mAddColuna('Codigos',    '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\n\tThisForm.faseSA.getCSgrus.Value = Iif(Lastkey()=27, '', crListaRemota.Codigos)\n\tThisForm.faseSA.getDSgrus.Value = Iif(Lastkey()=27, '', crListaRemota.D... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value = Iif",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.getDSgrus",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.faseSA.getCSgrus.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.getCSgrus",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdPsg', ;\n\t\t\t\t\t\t   'crListaRemota', 'Codigos', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Codigos',    '', 'Código')\n\t\tloLista.mAddColuna('Descricaos', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\n\tThisForm.faseSA.getCSgrus.Value = Iif(Lastkey()=27, '', crListaRemota.Codigos)\n\tThisForm.faseSA.getDSgrus.Value = Iif(Lastkey()=27, '', crListaRemota.Desc... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value = Iif",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Resumo",
+      "evento": "Valid",
+      "linhas": 12,
+      "codigoOriginal": "If This.Value\n*\tThis.Parent.opt_Foto.Value = 2\n\tThis.Parent.Chk_Fase.Value = .F.\n\tThis.Parent.opt_Foto.enabled = .f.\n\tThis.Parent.Chk_Fase.enabled = .f.\nElse\n\tIf Not This.Parent.Tipo_material.Value\n\t\tThis.Parent.opt_Foto.enabled = .t.\n\t\tThis.Parent.Chk_Fase.enabled = .t.\n\tEndif\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Chk_Fase,opt_Foto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.Get_Conta",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, [], 'C', This.Value, This.Parent.Get_Conta, This.Parent.Get_DConta, .f., .f., ThisForm.poDataMgr)\n\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\tThis.Parent.Get_Conta.Value = ''\n\t\tThis.Parent.Get_dConta.Value = ''\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Conta,Get_DConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.getCFuncs",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tSelect crSigCdCli\n\tSet Order to BalCodigo\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdCli', 'BalCodigo', This.Value, 'Cadastro de Contas')\n\t\tloBrowse.AddColuna('IClis', '', 'Código',    .t., 'BalCodigo')\n\t\tloBrowse.AddColuna('RClis', '', 'Descrição', .t., 'BalNome')\n\t\tloBrowse.gridProc.SetAll('DynamicForeColor', [Iif(crSigCdCli.Inativas == 1, Rgb(255, 0, 0), Rgb(0,0,0))], 'Column')\n\t\tloBrowse.Show\n\n\t\tIf (Lastkey() = 27)\n\t\t\tThis.Parent.getCFu... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.getDFuncs",
+      "evento": "Valid",
+      "linhas": 27,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tIf (Thisform.Get_Tipo.Value = 1)\n\t\tIf Not fAcessoContas(Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.getCFuncs, This.Parent.getDFuncs, .f., .f., ThisForm.poDataMgr)\n\t\t\t=Messagebox('Acesso Negado!!!', 32, '')\n\t\t\tThis.Parent.getCFuncs.Value = ''\n\t\t\tThis.Parent.getDFuncs.Value = ''\n\t\tEndIf\n\tElse\n\t\tSelect crSigCdCli\n\t\tSet Order to BalNome\n\t\tIf Not Seek(This.Value)\n\t\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdCli', 'BalNome', This.Value, 'Cadastro de ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas,fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Tipo,Get_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.faseSA.getDFuncs",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(This.Parent.getCFuncs.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Get_Tipo",
+      "evento": "InteractiveChange",
+      "linhas": 255,
+      "codigoOriginal": "=DoDefault()\n\nWith ThisForm\n\t.LockScreen \t\t= .t.\n\t.Conta.Visible \t\t= .f.\n\t.Pedido.Visible \t= .f.\n\t.Produto.Visible \t= .f.\n\t.Envelope.Visible \t= .f.\n\t.Geral.visible \t    = .f.\n\t.FaseSA.Visible \t= .f.\n\t.FSintetico.Visible = .f.\n\t.Previsao.Visible \t= .f.\n\t.Resumo.Visible     = .f.\n\t.GrdGrupo.Visible   = .f.\n\t.SelTpGOp.Visible   = .f.\n\t.Cnt_Observacao.Visible = .t.\n\t.Cnt_Observacao.Top = 92\n\t.Conta.Chk_PesoReal.Visible = .f.\n\t.Conta.GetIclis.Enabled = .f.\n\t.Conta.GetRclis.Enabled = .f.\n\t\n\tUpdate CsO... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Chk_PesoReal,Get_vOpI,get_vOpf,Get_Datai,Get_Dataf,opt_Foto,Get_Grupo,Get_Pedido,Get_Produto,Get_TgOps,Get_Envelope,ChkSubn",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.Get_grupo",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tSelect crSigCdGcr\n\tSet Order to Codigos\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwbuscasel', 'crSigCdGcr', 'Codigos', This.Value, 'Cadastro de Grupos')\n\t\tloBrowse.AddColuna('Codigos', '', 'Código',    .t., 'Codigos')\n\t\tloBrowse.AddColuna('Descrs',  '', 'Descrição', .t., 'Descrs')\n\t\tloBrowse.Show\n\n\t\tIf (Lastkey() <> 27)\n\t\t\tThis.Value = crSigCdGcr.Codigos \n\t\tEndIf\n\tEndIf\nEndIf\n* Fim ******************************************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.apaga",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.SelTudo",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select CsOperacao\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.Get_TgOps",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigInTgo','CrSigInTgo','Codigos',This.Value,'Tipos de Geração de OP',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','','Código')\n\t\tm.loLista.mAddColuna('Descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSigInTgo')\n\t\tThis.Value = Evaluate('CrSigInTgo.Codigos')\n\tElse\n\t\tThis.Value = ''\n\tEndIf\n\tThis.Refresh\t\nEndIf\n* Fim **********************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.Get_Empresa",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, This, This.parent.get_DEmpresa)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_DEmpresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.Get_Dempresa",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return Empty(This.parent.Get_Empresa.Value)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Empresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.Get_Dempresa",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'D', This.Value, This.parent.get_Empresa, This.parent.get_DEmpresa)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Empresa,get_DEmpresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPPD.Previsao.GetEstado",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "Local loLista\n\nIf Not IsEmpty(This.Value)\n\tloLista = CreateObject('fwbuscaext', ThisForm.poDataMgr.pnIdConn, 'SigCdUfs', ;\n\t\t\t\t\t\t   'crListaRemota', 'Estados', This.Value, 'Seleção', .T.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Estados', '', 'UF')\n\t\tloLista.mAddColuna('Descrs',  '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = crListaRemota.Estados\n\tUse In crListaRemota\nElse\n\tThis.Value = ''\nEndIf\n* Fim **********************************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGREPPD.Procedure",
+      "queryOriginal": "lcQuery = [Select a.Cpros, a.Dopes, a.CodTgOps, Sum(a.Qtds) as Qtds From SigOpPic a  ] + ; \t\t  [Where a.Nops = ?pNop ] + ; \t\t  [Group by a.Cpros,a.Dopes,a.CodTgOps Order By a.Cpros ]",
+      "tabelas": "SigOpPic",
+      "colunas": "Cpros,Dopes,CodTgOps,Qtds)",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREPPD.Cnt_Observacao.Get_CodObs.Valid",
+      "queryOriginal": "\tlcQuery = [Select Codigos, Descrs From SigCdObs ]",
+      "tabelas": "SigCdObs",
+      "colunas": "Codigos,Descrs",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREPPD.FSintetico.Get_Class.Valid",
+      "queryOriginal": "\tSelect * ; \t  From crSigCdCls ; \t Order By Cods ; \t  Into Cursor LocalClas ReadWrite",
+      "tabelas": "crSigCdCls",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigOpPic", "SigCdObs", "crSigCdCls"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

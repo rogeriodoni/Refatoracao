@@ -1,0 +1,25 @@
+CK1 pre-config
+CK2 pos-config
+CK3 pos-setprocedure
+1 INSTANCIA OK BaseClass=Form Caption=[Análise de O.P. Pendente]
+2 Movimentacao Cols: Produto=3 Geral=3 Envelope=3 Pedido=3 GrdGrupo=3 FSintetico=3 Resumo=3 Conta=3 FaseSA=3 Previsao=3  (esperado 3 em todas)
+3 OP Cols: Envelope=2 FSintetico=2 | Composicao Cols=3  (esperado 2 / 2 / 3)
+4 Produto grade Top/Left/W/H = 48/374/265/158  (esperado 48/374/265/158)
+5 Produto HeaderHeight=0 RowHeight=18 GridLines=3 RecordMark=.F.  (esperado 0/18/3/.F.)
+6 Column1 CurrentControl=[CHK_4C_MARCA] Sparse=.F. chkExiste=.T.  (esperado chk_4c_Marca / .F. / .T.)
+7 Botoes de marcacao: Movimentacao=20 OP=4  (esperado 20 / 4)
+8 Labels: Produto.Mov=[Movimentação] AutoSize=.F. W/H=108/17 | Envelope.OP=[OP] | Produto.Compo=[Componentes do Produto]
+9 Picture SelTudo=[c:\4c\vbmp\geral_sel_pasta_26.jpg] FILE=.T. | Apaga FILE=.T.  (esperado .T. / .T.)
+10 Mov ligada RecordSource=[cursor_4c_TipoOp] Col1.CS=[cursor_4c_TipoOp.Marca] Col2.CS=[cursor_4c_TipoOp.Dopes] Col3.CS=[cursor_4c_TipoOp.Abrevs]
+11 Mov larguras Col1/2/3 = 15/180/40  (esperado 15/180/40)
+12 Mov pos-bind CurrentControl=[CHK_4C_MARCA] Sparse=.F. Col1.RO=.F. Col2.RO=.T.  (esperado chk_4c_Marca/.F./.F./.T.)
+13 MarcarTudo Marca(1a linha)=1  (esperado 1)
+14 DesmarcarTudo Marca(1a linha)=0  (esperado 0)
+15 OP ligada RecordSource=[cursor_4c_OpPendente] Col1.CS=[cursor_4c_OpPendente.Marca] Col2.CS=[cursor_4c_OpPendente.Nops] W=15/72  (esperado 15/72)
+16 MarcarTudoOp Marca=1  (esperado 1)
+17 DesmarcarTudoOp Marca=0  (esperado 0)
+18 Composicao USED=.T. RecCount=1 FCount=3  (esperado .T./1/3)
+19 Compo ligada Col1.CS=[cursor_4c_Composicao.mats] Col2.CS=[cursor_4c_Composicao.dcompos] Col3.CS=[cursor_4c_Composicao.Cgrus] W=80/256/33 Ordem=2/3/1 Hdr1=[Item]  (esperado 80/256/33 e ordem 2/3/1)
+20 AlternarPagina(1)=.T. ActivePage=1 | AlternarPagina(9)=.F. ActivePage=1  (esperado .T./1/.F./1)
+21 LIBERADO
+FIM
