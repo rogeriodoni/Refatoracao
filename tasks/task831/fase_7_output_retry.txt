@@ -1,0 +1,36 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 7 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\FormSigSerPr.prg`.
+
+## A reprova├º├úo anterior n├úo era do artefato ÔÇö era do gate em mem├│ria
+
+Medi, n├úo supus. O log do orquestrador (`automation\logs\migracao_11forms_20261204.log:18449`) mostra a reprova├º├úo exata:
+
+```
+Fase 7 recuperada com retry opus
+?? Form existe mas faltam eventos: BtnIncluirClick, BtnAlterarClick, BtnVisualizarClick, BtnExcluirClick
+```
+
+Rodei o bloco `case 7` **verbatim** (linhas 12340ÔÇô12789, helpers dot-sourced) contra o arquivo que j├í estava no disco: `validado = True`. Os dois gates divergem porque o `Test-ModoDecididoComoSoLeitura` ÔÇö a dispensa que este legado precisa ÔÇö entrou no `.ps1` em **2026-12-04 20:50:51**, durante a **task823** (`SIGCCUSC`, o di├ílogo irm├úo), e esta fila roda em `-ProcessAll`: **um ├║nico processo** (PID 15812, iniciado **2026-12-04 10:51:02**, ainda vivo) parseou o script uma vez, ~10h antes do patch. O gate em mem├│ria tem **dois** `-not` em vez de tr├¬s ÔåÆ `temCrudLegado = .T.`
+
+A assinatura no log ├® a aus├¬ncia das **duas** mensagens (`[i]` e `[!]`): as duas exigem `legadoSemCrud = .T.` Se a `[!]` tivesse sa├¡do, o defeito seria contagem de handler.
+
+Isto corrige o **passo 1** da mem├│ria existente sobre o assunto, que manda comparar o `LastWriteTime` do `.ps1` com o in├¡cio da *task* (20:50 de 04/12 < 03:06 de 05/12 ÔåÆ diria "o gate do disco rodou", **errado**). Essa regra vale para `RunLoop.ps1` com `&` por SCX; em `-ProcessAll` a ├óncora ├® o `CreationDate` do **processo**. Registrado como 11┬¬ confirma├º├úo.
+
+## Por que n├úo criei os quatro handlers
+
+O SCX declara **um** CommandButton: `cmdSair` (`fwbtng`, Click = `ParentForm.Enabled = .T.` + `ThisForm.Release`). Zero `frmcadastro`, zero `Grupo_Op`, e o `Init` grava `.pcEscolha = [CONSULTAR]` literal ÔÇö o `When` das duas c├®lulas devolve sempre `.F.` ├ë um visualizador. Invent├í-los violaria o PILAR 1; escrev├¬-los vazios seria stub. O gate do disco concorda e dispensa pela via leg├¡tima.
+
+## O que entreguei nesta execu├º├úo
+
+O trabalho de eventos j├í estava correto (`BtnSairClick`, mais o funil `RepintarGrade` com `.T.`/`.F.` ÔÇö `GO TOP` s├│ na carga, nunca depois de gravar na linha corrente). Validei por fora e acrescentei o que faltava: **o aviso no cabe├ºalho do artefato**, que ├® justamente onde a mem├│ria manda p├┤-lo e onde ele n├úo estava. Diz que gate-do-disco=True e gate-do-HEAD=False foram medidos, e **"N├âO acrescente os handlers"** ÔÇö isso transforma a pr├│xima reprova├º├úo numa leitura de 30 s em vez de repetir esta investiga├º├úo. A elis├úo dos quatro nomes foi preservada (todos contam **0**), ent├úo o `PASSA` vem do ramo leg├¡timo, n├úo de texto em coment├írio.
+
+Verificado: `FXP=SIM ERR=NAO` (form e BO, com `.fxp` apagado antes); blocos 22/22, 7/7, 4/4; zero acento literal (medido com Perl ÔÇö `grep -P` falha nesta locale sem devolver contagem); zero `RETURN` em `TRY`; handlers de `BINDEVENT` todos PUBLIC; nenhum m├®todo PROTECTED do BO chamado de fora; as 4 auditorias sem achado neste form. CRLF (1467/1467), igual ├á norma. `VEREDITO=PASSA`.
+
+## Duas coisas que voc├¬ precisa decidir
+
+1. **Esta execu├º├úo n├úo perde a task.** O caminho de escala├º├úo n├úo re-roda o gate ÔÇö s├│ faz `Test-Path` do `.prg` e imprime "recuperada com retry OPUS". A pipeline segue para a Fase 8.
+2. **Toda task restante da fila pode reprovar pelo mesmo motivo**, porque o processo continua com o gate de 10:51. S├│ reiniciar rel├¬ o `.ps1`. E o patch est├í **n├úo commitado** ÔÇö um checkout limpo reprova igual. N├úo reiniciei o processo nem commitei: as duas coisas s├úo de fora do que voc├¬ pediu e afetam a fila inteira.

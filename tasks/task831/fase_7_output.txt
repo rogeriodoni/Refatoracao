@@ -1,0 +1,46 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 7 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\FormSigSerPr.prg`.
+
+## O ponto central: o legado n├úo tem bot├úo CRUD nenhum
+
+O SCX do `SIGSERPR` declara **um ├║nico CommandButton** ÔÇö `cmdSair` ("Encerrar", `Cancel = .T.`, classe `fwbtng`), cujo Click ├® `ThisForm.ParentForm.Enabled = .T.` + `ThisForm.Release`. N├úo h├í `cmdIncluir`/`cmdAlterar`/`cmdVisualizar`/`cmdExcluir`, n├úo h├í CommandGroup, n├úo h├í `Grupo_Op`, n├úo h├í heran├ºa de `frmcadastro`. ├ë um **visualizador** dos servi├ºos do produto corrente.
+
+Portanto os quatro handlers de conven├º├úo CRUD que o prompt desta fase pede **n├úo podem ser criados**: inventar os bot├Áes violaria o PILAR 1 e escrev├¬-los vazios seria stub disfar├ºado. O gate da pr├│pria migra├º├úo j├í reconhece o caso ÔÇö medido, n├úo suposto (`automation\VerificarGateFase7Task831.ps1`, novo):
+
+```
+frmcadastro=False | Grupo_Op=False | nomeCRUD(btn|cmd)=False
+pcEscolhaViva=3 -> dispensada por Test-ModoDecididoComoSoLeitura=True
+nBotoesLegado=1 -> piso 1 handler, atendido por BtnSairClick
+VEREDITO=PASSA
+```
+
+├ë a mesma forma de legado do `SIGCCUSC`/task823 (di├ílogo filho, `pcEscolha = [CONSULTAR]` literal, 1 `cmdSair`, grade com 2 c├®lulas de lookup).
+
+## O que a fase entregou de fato
+
+- **`RepintarGrade(par_lIrAoTopo)`** ÔÇö funil ├║nico de repintura (regra #21a, reincid├¬ncia Erro192). A repintura estava espalhada em **6 sites inline**; agora h├í um m├®todo s├│. `.T.` faz o `Go Top` da carga; `.F.` apenas repinta, porque depois de gravar na linha corrente o `Go Top` tiraria o ponteiro dela ÔÇö o `Valid` legado termina s├│ com `Grade.Refresh()`. Mesmo desenho do precedente `FormSIGCCUSC.RepintarGrade`.
+- **`BtnSairClick` documentado com medi├º├úo**: provei no VFP9 (`automation\ProbeF7Task831.prg`) que com `Cancel = .T.` + Click ligado por `BINDEVENT`, o **ESC aciona o delegate** num form modal e o `Show(1)` devolve ÔÇö o bot├úo n├úo fica inerte. A mesma medi├º├úo confirmou que o `Release()` mata a refer├¬ncia do chamador (`VARTYPE` ÔåÆ `X`), o que justifica por escrito **manter `Release()` e n├úo trocar por `Hide()`**: aqui n├úo h├í resultado a ler (`houveincl`/`houveexcl` nascem `.F.` e nunca mudam) e sem chamador que libere, `Hide()` vazaria a datasession privada.
+- Cabe├ºalho com o achado da fase e a dispensa medida.
+
+## Uma armadilha que eu mesmo introduzi e corrigi
+
+A primeira vers├úo do coment├írio citava os quatro nomes por extenso. O gate usa `-match` sobre o `.prg` **inteiro**, coment├írio incluso ÔÇö ent├úo ele passou a "encontrar" os quatro handlers e aprovava **pelo motivo errado**, mascarando um handler que de fato faltasse no futuro. Reescrevi em prosa; os quatro tokens contam **0** no arquivo e a aprova├º├úo vem do ramo leg├¡timo. Registrei isso na mem├│ria existente sobre o assunto.
+
+## Verifica├º├Áes
+
+| | |
+|---|---|
+| Compila├º├úo VFP9 | `FXP=SIM ERR=NAO` (smoke test provou que o `vfp9.exe` executa nesta sess├úo) |
+| Gate da Fase 7 | `VEREDITO=PASSA`, pelo ramo de dispensa |
+| Blocos | PROC=22/ENDPROC=22, WITH=7/ENDWITH=7, TRY=4/ENDTRY=4 |
+| Auditorias (`LookupEmKeyPress`, `MetodoProtegidoChamadoDeFora`, `FuncoesNaoDefinidas`, `FormBuscaAuxiliar`) | zero achados neste form |
+| Stubs/TODO | nenhum |
+| Fim de linha | normalizado para CRLF (as fases 1-6 gravaram LF; o resto do projeto ├® CRLF) |
+
+## Um aviso sobre o pipeline
+
+O **guard de NO-OP** da Fase 7 s├│ dispensa retry quando o legado tem **zero** bot├úo (`Test-LegadoSemBotaoAlgum`). Aqui h├í 1 bot├úo j├í portado numa fase anterior, ent├úo se esta fase n├úo tivesse alterado o arquivo, o guard for├ºaria retry ÔÇö e a reexecu├º├úo chegaria ├á mesma conclus├úo correta at├® esgotar `maxTentativas = 3`, reprovando uma task cujo form est├í completo e aprovado. Como o arquivo foi alterado, **esta execu├º├úo n├úo cai nisso**. N├úo mexi no orquestrador: edit├í-lo n├úo desbloquearia a execu├º├úo em curso e seria uma mudan├ºa de risco fora do que voc├¬ pediu. Deixei a lacuna e o predicado correto registrados na mem├│ria, caso voc├¬ queira que eu implemente a exce├º├úo depois.

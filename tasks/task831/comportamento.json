@@ -1,0 +1,134 @@
+{
+  "resumo": {
+    "totalMetodos": 7,
+    "metodosComSQL": 3,
+    "metodosComValidacao": 3,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fwBuscaExt"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGSERPR",
+      "evento": "Init",
+      "linhas": 27,
+      "codigoOriginal": "LParameters poForm\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\nSet DataSession to poForm.DataSessionId\n\n=DoDefault()\n\nWith ThisForm\n\t.ParentForm = poForm\n\t.pcEscolha = [CONSULTAR]\n\t.HouveIncl = .f.\n\t.HouveExcl = .f.\n\t\nEndWith\n\nSelect crSigSerPr\nGo Top\nWith ThisForm.Grade\n\t.RecordSource = [crSigSerPr]\n\t.Column1.ControlSource = [crSigSerPr.Cods]\n\t.Column2.ControlSource = [crSigSerPr.Descs]\nEndWith\n\nThisForm.Refresh()\n* Fim *****... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSERPR",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=fConfigGeral()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSERPR.Grade.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 48,
+      "codigoOriginal": "Local loLista\nIf (This.Tag <> This.Value)\n\tIf Not Empty(This.Value)\n\t\tloLista = CreateObject('fwBuscaExt', ThisForm.Parentform.poDataMgr.pnIdConn, 'SigCrRap', ;\n\t\t\t\t\t\t\t   'CrListaRemota', 'Codigos', This.Value, 'Seleção', .t., .f., [CGrus In ('] + crSigCdPro.CGrus + [', Space(3))])\n\n\t\tIf Not loLista.plAchouRegistro\n\t\t\tloLista.mAddColuna('Codigos', '', 'Código')\n\t\t\tloLista.mAddColuna('Descrs',  '', 'Descrição')\n\t\t\tloLista.Show()\n\t\tEndIf\n\t\t\n\t\tIf (Lastkey() <> 27)\n\t\t\tlnReg = Recno('crSigPrCar')\n\t\t\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSERPR.Grade.Column1.Text1",
+      "evento": "When",
+      "linhas": 4,
+      "codigoOriginal": "This.Tag = This.Value\n\nReturn InList(ThisForm.pcEscolha,'INSERIR','ALTERAR')\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSERPR.Grade.Column2.Text1",
+      "evento": "Valid",
+      "linhas": 46,
+      "codigoOriginal": "Local lCod,lFan,xObj\n\nLocal loLista\n\nIf (This.Tag <> This.Value)\n\tIf Not Empty(This.Value)\n\t\tloLista = CreateObject('fwBuscaExt', ThisForm.Parentform.poDataMgr.pnIdConn, 'SigCrRap', ;\n\t\t\t\t\t\t\t   'CrListaRemota', 'Descrs', This.Value, 'Seleção', .t., .f., [CGrus In ('] + crSigCdPro.CGrus + [', Space(3))])\n\n\t\tIf Not loLista.plAchouRegistro\n\t\t\tloLista.mAddColuna('Descrs', '', 'Descrição')\n\t\t\tloLista.mAddColuna('Codigos',   '', 'Código')\n\t\t\tloLista.Show()\n\t\tEndIf\n\t\t\n\t\tIf (Lastkey() <> 27)\n\t\t\tSelect a... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSERPR.Grade.Column2.Text1",
+      "evento": "When",
+      "linhas": 4,
+      "codigoOriginal": "This.Tag = This.Value\n\nReturn InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') And Empty(ThisForm.Grade.Column1.text1.Value)\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSERPR.cmdSair",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "ThisForm.ParentForm.Enabled = .T.\n\nThisForm.Release\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

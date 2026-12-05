@@ -1,0 +1,34 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 4/8 entregue.
+
+## O que entrei no `FormSigSerPr.prg`
+
+| M├®todo | Conte├║do |
+|---|---|
+| `ConfigurarGrid()` | `grd_4c_Dados` ÔÇö a `Grade` do legado, com Top/Left/W/H 103/8/463/411, RowHeight 17, ScrollBars 2, GridLineColor 238,238,238, `AllowHeaderSizing`/`AllowRowSizing`/`DeleteMark`/`RecordMark` = .F., `AllowCellSelection` = .T., `Panel` 1, `TabIndex` 4, `ColumnCount` 2 ÔÇö todos literais do dump. `ZOrderSet = 16` **n├úo** veio (regra #33) |
+| `FormatarColunasGrid()` | fonte **├║nica** das props das 2 colunas (Header "C├│digo"/"Descri├º├úo" Alignment 2 ForeColor 90,90,90; Text1 Tahoma 8 Margin 0; Widths 70/330 por ├║ltimo). Existe porque `RecordSource` reseta Width e Header1.Caption e a reaplica├º├úo n├úo pode divergir do bloco inicial |
+| `ConfigurarBotoes()` | `cmd_4c_Sair` ("Encerrar"), o **├║nico** CommandButton do SCX |
+| `HabilitarCampos()` | funil ├║nico; transcreve o `When` das duas c├®lulas (`Column.ReadOnly`, depois do `Grid.ReadOnly` ÔÇö regra #18) |
+| `CarregarLista()` | `BO.Buscar()` + bind + reaplica├º├úo das colunas + `GO TOP` + `Refresh` (regra #21) |
+| `BtnSairClick()` | `THIS.Release()` (o re-enable do pai j├í mora no `Destroy`, para valer tamb├®m no ESC/Alt+F4) |
+
+## Decis├Áes que podem ser contestadas ÔÇö todas medidas
+
+- **Faltava o carregador no BO.** `SigSerPrBO` (Fases 1ÔÇæ2) n├úo tinha `Buscar`, e o gen├®rico do `BusinessBase` n├úo faz o JOIN da descri├º├úo nem usa `cursor_4c_Dados`. Acrescentei `Buscar(par_cCpros)` **ao BO** em vez de p├┤r SQL no form (PILAR 3). Sem isso, `CarregarLista` seria stub.
+- **A descri├º├úo vem de `sigprser`, n├úo de `SigCdSer`.** Fonte: a query do form **pai**, `tasks/task504/sigcdpro_form_codigo_fonte.txt:19456` ÔÇö `select a.*, b.descs from sigserpr a join sigprser b on a.cods = b.cods where a.cpros = ?pPro`. `SigCdSer` tamb├®m tem `cods`+`descs` e ├® o s├│sia tentador; o legado n├úo a usa. `INNER JOIN` e aus├¬ncia de `ORDER BY` transcritos.
+- **Bot├úo 80x100, n├úo 75x75.** O SCX n├úo declara Width/Height ÔåÆ vale a classe `fwbtng`, lida do `framework.vct` (regra #54). A altura confere com a geometria: `3 + 100 = 103` = `Grade.Top`. Consequ├¬ncia herdada: `405 + 80 = 485` contra `Form.Width = 480`, 5 px da face recortados ÔÇö o legado tem o mesmo (regra #28), e o ├¡cone/legenda cabem.
+- **Sem m├®todos de p├ígina e sem os 5 bot├Áes CRUD** ÔÇö o SCX n├úo tem PageFrame nem outro bot├úo; o gate da Fase 4 passa pelo ramo FLAT (grade + bot├úo + carga), medido: `temLayoutFlat = True`, `temLayoutPaginado = False`.
+- **Reescrevi um coment├írio meu:** a primeira vers├úo citava `ConfigurarPaginaLista`/`AlternarPagina` em prosa e isso fazia o gate passar pelo ramo **PAGINADO** por regex ÔÇö coment├írio satisfazendo gate. Tirei os nomes literais.
+
+## Verifica├º├úo
+
+- `COMPILE` no VFP9 real: `.FXP` gerado, **zero `.err`** nos dois arquivos.
+- **Instanciado** headless: `VARTYPE = "O"`, Caption "Servi├ºos do Produto", 480x540; grade 103/8/463/411 com `ColumnCount=2`, colunas `[C├│digo]`/`[Descri├º├úo]` W 70/330, `ReadOnly=.T.` (modo CONSULTAR), `MaxLength` 3/30; bot├úo 3/405/80/100, `Cancel=.T.`, `Picture` existe em disco; `AEVENTS` ÔåÆ `CLICK` ÔåÆ `BTNSAIRCLICK`.
+- `HabilitarCampos(.T./.F.)` alterna `Column1/2.ReadOnly` corretamente; `CarregarLista()` com handle 0 devolve `.F.` sem estourar (├║nico di├ílogo, suprimido para arquivo: "Connection handle is invalid" ÔÇö esperado, o SQL Server 192.168.200.10 ├® inalcan├º├ível nesta m├íquina).
+- Auditorias: `ValidadorSQLSchema` 0 achados ┬À `Test-CompletudeCodigo` OK nos dois ┬À `VerificarPropriedadesInexistentes` OK ┬À `VerificarMetodoProtegidoChamadoDeFora` OK ┬À `VerificarFuncoesNaoDefinidas` 0 ├│rf├ús minhas ┬À `VerificarFormBuscaAuxiliar`/`VerificarLookupEmKeyPress`/`VerificarFormatInputMask` 0.
+
+N├úo toquei em `tasks/task831/mapeamento.json`: a etapa 05b2 do orquestrador regenera e copia para `utils/mapeamentos/` a partir do `.prg`. Artefatos tempor├írios e os `.fxp` foram removidos.

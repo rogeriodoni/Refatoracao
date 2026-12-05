@@ -1,0 +1,43 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 6/8 conclu├¡da. `FormSigSerPr.prg` modificado (784 ÔåÆ 1338 linhas), compila limpo no VFP9.
+
+## O que foi entregue
+
+**Campos restantes: n├úo h├í nenhum a acrescentar.** O SCX n├úo declara um ├║nico TextBox solto ÔÇö a superf├¡cie de entrada desta tela s├úo as **duas c├®lulas da grade** (`Column1.Text1` = C├│digo, `Column2.Text1` = Descri├º├úo), ambas j├í criadas na Fase 4. Inventar uma "ficha" de campos violaria o PILAR 1.
+
+**Lookups (9 m├®todos novos, todos com l├│gica real):**
+
+| M├®todo | Papel |
+|---|---|
+`ConfigurarLookupServico` | BINDEVENT de GotFocus + KeyPress nas duas c├®lulas (chamado no `InicializarForm` ap├│s `ConfigurarGrid`) |
+`GrdColumn1GotFocus` / `GrdColumn2GotFocus` | `This.Tag = This.Value` do `When` legado; o de Column2 aplica a 2┬¬ condi├º├úo (`Empty(Column1.Value)`) devolvendo o foco |
+`GrdColumn1KeyPress` / `GrdColumn2KeyPress` | corpo dos dois `Valid` legado, disparando em ENTER/TAB/F4 |
+`AbrirLookupServico` | picker (`FormBuscaAuxiliar` via `DefinirCursor`/`Mostrar`) ÔÇö transcreve o `fwBuscaExt` + `mAddColuna`├ù2 + `Show()` |
+`ValidarServico` | funil: match exato ÔåÆ picker ÔåÆ recusa duplicidade ÔåÆ grava |
+`GravarServicoNaLinha` / `LimparServicoDaLinha` | o `Replace Codigos WithÔÇª, Descrs WithÔÇª` (e o ramo vazio/ESC) |
+
+Eventos em `KeyPress` com teste expl├¡cito da tecla (regra #47), guarda de reentr├óncia liberada **depois** do `ENDTRY` (regra #47), par selecionado devolvido por property e n├úo relido das c├®lulas (o picker ├® modal e move o ponteiro), `Refresh()` ap├│s mexer no cursor (regra #21).
+
+## Duas decis├Áes que preciso declarar
+
+**1. O cat├ílogo do lookup ├® `SigPrSer`, n├úo `SigCrRap` como o dump diz.** Os dois `Valid` do SCX s├úo c├│pia do SIGPRCAR e ficaram com os nomes de l├í: consultam `SigCrRap`, gravam em `crSigPrCar`, comparam `pkChaves`. Nenhum dos tr├¬s pertence a esta tela ÔÇö medido no schema: `SigSerPr` tem `(cidchaves, cods char(3), cpros)` e **n├úo tem `pkchaves`**; `SigCrRap` tem `(codigos char(20), descrs char(40), cgrus)` e ├® o cat├ílogo da fam├¡lia SigPrCar/SigPrCa2. Transcrever ao p├® da letra gravaria um c├│digo de 20 chars de *caracter├¡stica* no `cods char(3)` de *servi├ºo*, e no cursor errado (PILAR 2). O cat├ílogo correto ├® `SigPrSer`, provado pela pr├│pria query do form pai: `join sigprser b on a.cods = b.cods` (SIGCDPRO, j├í transcrita no BO). O filtro `CGrus In (...)` tamb├®m veio no copia-e-cola e foi **removido**: `cgrus` n├úo existe em `SigPrSer`, e o SIGCDPRO navega esse cat├ílogo sem WHERE nenhum (`Select 0 as Marcas, * from SigPrSer`).
+
+**2. O lookup ├® inalcan├º├ível ÔÇö e isso ├® fiel.** O gate de modo ├® a transcri├º├úo do `When` (`InList(pcEscolha,'INSERIR','ALTERAR')`) e o `Init` legado grava `pcEscolha = [CONSULTAR]` **literal**, sem herdar o modo do pai. Logo o corpo nunca roda, exatamente como no legado, onde a c├®lula nunca recebia foco ÔÇö foi por isso que o copia-e-cola acima nunca apareceu. Deixei o gate expl├¡cito em vez de pr├®-resolvido para que um chamador que passe a abrir o di├ílogo em modo de edi├º├úo receba o comportamento do legado sem reescrever o handler; nesse caso o `cursor_4c_Dados` (somente-leitura do SQLEXEC, correto para um visualizador) precisar├í ser READWRITE ÔÇö o `TRY/CATCH` do `GravarServicoNaLinha` garante mensagem do sistema em vez de *Program Error* cru e retorna `.F.` para o chamador desfazer.
+
+N├úo criei `cnt_4c_BotoesAcao (Salvar/Cancelar)` que o prompt gen├®rico da fase pede: o SCX tem **um ├║nico** CommandButton (`cmdSair`), e o di├ílogo n├úo persiste nada ÔÇö quem grava ├® o form pai.
+
+## Verifica├º├Áes
+
+- VFP9: `COMPILE` do Form e do BO sem erros, `.fxp` gerados (depois removidos).
+- Zero literais acentuados; zero marcadores TODO/FIXME; zero indicadores de pend├¬ncia do regex do `05d_validarCompletude`; zero procedures vazias (21 procedures); zero `RETURN` dentro de `TRY`; zero `CATCH` silencioso.
+- Gate da Fase 6 (ramo FLAT): `semPageFrame`Ô£ô `temBindEvent`Ô£ô `temMetodoLookup`Ô£ô (`AbrirLookupServico`) `Validar*`Ô£ô `ControlSource`Ô£ô.
+- **Medido no VFP9** (n├úo assumido): `SCAN FOR` tem escopo default ALL ÔÇö acha duplicata em linha **anterior** ao ponteiro (o teste confirmou `RECNO=4` antes do SCAN e duplicata em `K1` encontrada), ignora a pr├│pria linha, e `LEFT("",3)` devolve string vazia.
+
+Dois pontos que encontrei e vale registrar:
+
+- **Corrigi um defeito meu antes de fechar**: eu havia escrito `TratarNulo(x, "C")` achando que o 2┬║ argumento era o tipo. Ele ├® o **valor padr├úo** (`functions.prg:449`) ÔÇö devolveria a letra `"C"` como c├│digo de servi├ºo num NULL. Trocado por `""`.
+- **N├úo toquei no BO (fora do escopo desta fase)**: `SigSerPrBO.CarregarDoCursor` (linhas 60-65) tem o mesmo `TratarNulo(cods, "C")` em quatro chamadas. Como `cods`/`cpros`/`cidchaves` s├úo `NOT NULL` no schema, nunca dispara ÔÇö mas ├® um defeito latente que conv├®m corrigir junto com a pr├│xima altera├º├úo do BO.
