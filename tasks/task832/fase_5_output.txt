@@ -1,0 +1,29 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+FASE 5 executada: `C:\4c\projeto\app\forms\operacionais\FormSigSnSen.prg` atualizado (406 ÔåÆ 572 linhas), compila limpo no VFP9 (`.fxp` gerado, sem `.err`), CRLF preservado (LF=CR=572) e zero bytes acentuados.
+
+## O que foi acrescentado
+
+**`ConfigurarCamposUsuario()`** ÔÇö primeira metade dos 5 controles de dados do dump, chamada em `InicializarForm()` **antes** da cria├º├úo do BO (a visual tem de existir mesmo sob `gb_4c_ValidandoUI`):
+
+| Controle | Legado | Transcri├º├úo |
+|---|---|---|
+| `img_4c_Image1` | `Image1` | `geral_login_60.jpg`, 87/117, 60x48 |
+| `lbl_4c_LblNome` | `lblNome` | "Usu├írio :", 141/113, 51x15, ForeColor 90,90,90 |
+| `txt_4c_Usuario` | `getUsuario` | 194/106, 119x30, `Format="K!"`, `MaxLength=10`, Tahoma 12 bold, `BackStyle=0`, `TabIndex=1` |
+
+Parte 2 (pr├│xima fase): `lbl_4c_LblSenha` + `txt_4c_Senha`.
+
+## Decis├Áes medidas, n├úo chutadas
+
+- **├ìcone vem nesta metade por z-order, n├úo por afinidade**: a caixa do `Image` (87..147) encosta no `Left=141` do r├│tulo. Como o ├║ltimo `AddObject` fica no topo, o ├¡cone criado depois comeria os 6px iniciais do "U". Criado primeiro ÔÇö e isso coincide com o `ZOrderSet` do legado (Image=7 < lblNome=13 < lblSenha=15). As linhas `ZOrderSet` em si **n├úo** foram transcritas (regra #33).
+- **`.Picture` antes de `.Width`/`.Height`**: `geral_login_60.jpg` ├® na verdade um **PNG de 32x32** (medido no header do arquivo) contra os 60x48 do SCX. Com `Stretch=0` (default, e o dump n├úo declara) a ordem inversa descartaria a geometria em sil├¬ncio.
+- **`MaxLength=10` veio do schema, n├úo do `Width`**: `SigCdUsu.Usuarios` e `SigCdCli.IClis` s├úo ambas `char(10)` (lido de `docs/schema.sql` com `Get-Content -Raw`, regra #14).
+- **`TabIndex=1` no campo, nenhum no r├│tulo**: o literal 1 cabe na faixa e ├® aplicado, o que p├Áe o campo em primeiro no ciclo ÔÇö reproduzindo o `ThisForm.getUsuario.SetFocus` do `Init` legado sem inventar um `Activate` (e `SetFocus()` no `Init` estouraria, janela ainda invis├¡vel). O `TabIndex=9` do `lblNome` est├í fora da faixa e seria **descartado em sil├¬ncio**; `Label` n├úo tem `TabStop`, logo ├® inerte.
+- **`AutoSize=.F.` com `Width`/`Height` expl├¡citos** (regra #23) e **`Alignment=0`** ÔÇö 141+51=192 contra o campo em 194 ├® o escalonamento que o legado calculou; `Alignment=1` jogaria o texto dentro do TextBox.
+- **Nenhum `ControlSource`**: o legado tamb├®m n├úo vincula ÔÇö a tela confere senha e devolve `.Acesso`/`.Usuario`, n├úo edita registro. Apontar para cursor inexistente seria defeito.
+
+**Gate da Fase 5** (ramo CAPTURA, o aplic├ível aqui): `FormType=OPERACIONAL` Ô£ô, legado sem lista estrita Ô£ô, `InicializarForm` presente Ô£ô, piso de campos = `ceiling(2/2) = 1` e o migrado tem 1 `AddObject(..., "TextBox")` Ô£ô.

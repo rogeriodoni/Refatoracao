@@ -1,0 +1,33 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Phase 3 complete and verified in real VFP9.
+
+## Entregue
+
+`projeto/app/forms/operacionais/FormSigSnSen.prg` (17.787 bytes, CRLF ├¡ntegro ÔÇö CR=LF=379)
+
+**Decis├úo estrutural:** `SIGSNSEN.SCX` ├® um `form` gen├®rico cuja ├írvore de 8 objetos **n├úo tem nenhum `BaseClass: pageframe`** ÔÇö n├úo h├í Page Lista/Dados, grade nem bot├Áes CRUD. Criar `ConfigurarPageFrame`/Page1/Page2 seria inventar superf├¡cie que o legado n├úo tem (PILAR 1). A estrutura base entregue ├® a que ele de fato possui:
+
+| Membro | Conte├║do |
+|---|---|
+| Propriedades visuais | 400x220, `DataSession=2`, `TitleBar=0`, `WindowType=1`, `AlwaysOnTop`, `Closable=.F.`, Caption via `CHR()` ÔÇö transcritas do dump (`ShowWindow` omitida: o SCX n├úo a declara) |
+| Estado | `this_cFormChamar/cPrograma/cAcesso/cTipo` (os 4 `Lparameters` do legado), `this_lAcessoOk`, `this_cUsuario`, `this_lEmLookup` |
+| `Init(4 params opcionais)` | guarda os par├ómetros **antes** do `DODEFAULT()`, com `VARTYPE` em cada um; sem valida├º├úo de obrigatoriedade (o harness chama `CREATEOBJECT` sem argumento) |
+| `ValidarParametros()` | PUBLIC, substitui o gate `poDataMgr.pnIdconn > 0` do legado, com bypass `gb_4c_ModoTeste`/`gb_4c_ValidandoUI` e `RETURN` fora do TRY |
+| `InicializarForm()` | visual antes do BO (para `gb_4c_ValidandoUI` n├úo pular `.Picture`), `DefinirTipo` + repasse dos par├ómetros ao BO, `LimparDados()` |
+| `ConfigurarAparencia()` / `ConfigurarCabecalho()` / `TornarControlesVisiveis()` / `Destroy()` | faixa `cnt_4c_Sombra` como **primeiro** `AddObject`; `DODEFAULT()` como ├║ltima linha do Destroy |
+
+**Dois literais do dump deliberadamente n├úo transcritos** (documentados no arquivo): `cntSombra.Width=800` e labels `Width=769` contra um form de 400 ÔÇö artefato do Form Designer; viraram `THIS.Width` e `THIS.Width - 20`, sen├úo o t├¡tulo seria recortado. Labels levam `AutoSize = .F.` com Width *e* Height expl├¡citos (com `WordWrap=.T.`, AutoSize descartaria a Height de 46 e cortaria a linha).
+
+## Verifica├º├úo
+
+- **Gate Fase 3** (ramo flat do orquestrador): `legadoSemPageFrame=True`, n├úo inventou `pgf_4c_`, tem `InicializarForm`, tem `AddObject("cnt_4c_` ÔåÆ **`temEstruturaFlat=True`**
+- **`Test-CompletudeCodigo`**: 0 problemas. Havia um falso positivo real ÔÇö a linha de coment├írio `* todo teste automatizado` casava o marcador `TODO`; reescrita para `* qualquer teste automatizado`.
+- **`COMPILE` em VFP9**: `FORM_FXP=SIM FORM_ERR=NAO` / `BO_FXP=SIM BO_ERR=NAO`
+- **Instancia├º├úo real** (`gb_4c_ModoTeste`, `gnConnHandle=0`, sem `Show()` ÔÇö ├® modal): `VARTYPE=O` nas duas formas (sem e com os 4 par├ómetros). `Picture` resolveu para `c:\4c\vbmp\new_background.jpg` com `FILE()=SIM`; `cnt_4c_Sombra` 400x80 `BackColor=6579300` (=RGB 100,100,100) vis├¡vel; labels com Caption propagado e `H=40/46` preservadas; BO com `SigCdCli/IClis` no default e `SigCdUsu/Usuarios` com `Tipo="USUARIO"`. Nenhum arquivo de erro de modo teste gerado.
+- Blocos balanceados (PROC/WITH/TRY/IF/FOR/DO CASE/DEFINE) e nenhum `RETURN` dentro de TRY.
+
+Tempor├írios removidos; os `.fxp` do form e do BO foram apagados para as fases seguintes n├úo rodarem p-code velho. Ficam para as pr├│ximas fases os controles de entrada (`img_4c_Image1`, `lbl_4c_LblNome`, `txt_4c_Usuario`, `lbl_4c_LblSenha`, `txt_4c_Senha`) e os eventos de lookup/valida├º├úo de senha.

@@ -1,0 +1,150 @@
+{
+  "resumo": {
+    "totalMetodos": 8,
+    "metodosComSQL": 1,
+    "metodosComValidacao": 5,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fChecaAcesso", "fConfigGeral", "fAcessoContas", "fwBuscaExt", "fCriptografar"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGSNSEN",
+      "evento": "Init",
+      "linhas": 30,
+      "codigoOriginal": "Lparameters pForm as Character, pProg as Character, pAces as Character, pTipo as Character\n* pForm = Formulário a Ser Chamado Caso o Usuário Tenha Acesso\n* pProg = Programa Passado Para a Função fChecaAcesso()\n* pAces = Parâmetro Passado Para a Função fChecaAcesso() \n* pTipo = Indica a Tabela de Checagem do Usuário (Recebe 'SigCdCli' - Default ou 'USUARIO')\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\nWith ThisForm\n\t.poDataMgr ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSNSEN",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "=fConfigGeral()\n\n=DoDefault()\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSNSEN",
+      "evento": "Procedure",
+      "linhas": 14,
+      "codigoOriginal": "Local lcFrm\n\nIf (Type('This.poDataMgr')=='O')\n\tThis.poDataMgr.Release\nEndIf\n\nIf Not Empty(ThisForm.ChamarForm) And ThisForm.AcessoOk\n\tlcFrm = Alltrim(ThisForm.ChamarForm)\n\t\n\tDo Form &lcFrm. With ThisForm.getUsuario.Value\nEndIf\n\n=DoDefault()\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSNSEN",
+      "evento": "Procedure",
+      "linhas": 11,
+      "codigoOriginal": "Local loObj\n\nloObj = CreateObject('Relation')\nloObj.AddProperty('Usuario')\nloObj.AddProperty('Acesso')\n\nloObj.Acesso = ThisForm.AcessoOk\nloObj.Usuario= ThisForm.Usuario\n\nReturn loObj\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSNSEN.getUsuario",
+      "evento": "GotFocus",
+      "linhas": 1,
+      "codigoOriginal": "This.Tag = This.Value",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSNSEN.getUsuario",
+      "evento": "Valid",
+      "linhas": 43,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tIf (ThisForm.Tipo = 'USUARIO')\n\t\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdUsu', ;\n\t\t\t\t\t\t\t   'crListaRemota', 'Usuarios', This.Value, 'Seleção', 500,.f.,[Not cAtivos='N'])\n\n\t\tIf Not loLista.plAchouRegistro\n\t\t\tloLista.mAddColuna('Usuarios', '', 'Código')\n\t\t\tloLista.mAddColuna('NComps',   '', 'Nome')\n\t\t\tloLista.Show()\n\t\tEndIf\n\t\tThis.Value = Iif(Lastkey()=27, '', crListaRemota.Usuarios)\n\t\tUse In crListaRemota\n\tElse\n\t\tIf !fAcesso... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas,fChecaAcesso,fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSNSEN.getSenha",
+      "evento": "Valid",
+      "linhas": 43,
+      "codigoOriginal": "Local lcCli, lcSen\n\nlcCli = Padr(ThisForm.getUsuario.Value, 10)\n\nIf (ThisForm.Tipo = 'USUARIO')\n\tlcQuery = [Select Senhas ] + ;\n\t\t\t    [From SigCdUsu ] + ;\n\t\t\t   [Where Usuarios = '] + lcCli + [']\nElse\n\tlcQuery = [Select Senhas ] + ;\n\t\t\t    [From SigCdCli ] + ;\n\t\t\t   [Where IClis = '] + lcCli + [']\nEndIf\n\nIf (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalCli') < 1)\n\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (SigSnSen - LocalCli)')\n\tReturn 0\nEndIf\nGo Top In LocalCli\n\nl... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fCriptografar",
+        "metodosFormChamados": "SqlExecute,Release",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSNSEN.getSenha",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Not Empty(ThisForm.getUsuario.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}
