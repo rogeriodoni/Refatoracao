@@ -1,0 +1,163 @@
+{
+  "resumo": {
+    "totalMetodos": 8,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 3,
+    "totalQueries": 2,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fChecaAcesso", "fwBuscaSel"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGREPHI",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Report Form SigRePhi Preview NoConsole\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPHI",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPHI",
+      "evento": "Procedure",
+      "linhas": 288,
+      "codigoOriginal": "Private pNop\nLocal lcCbEmpresa, lcCbTitulo\n\nlcCbEmpresa = _SCreen.Caption\nlcCbTitulo  = 'Histórico da O.P. nº ' + Alltrim(Str(ThisForm.Get_Op.Value))\nlcTpGOp = thisform.get_TpGOp.Value\n\nCreate Cursor csCabecalho (cb_empresa c(80), cb_titulo c(80))\nInsert Into csCabecalho (cb_empresa, cb_titulo) Values (lcCbEmpresa, lcCbTitulo)\n\npNop = ThisForm.Get_Op.Value\n\nlcQuery = [Select a.Datas, a.Nops, a.Dopps, a.Numps, a.Grupods, a.Contads, a.CodPds, ] + ;\n\t\t\t\t [a.Pesos, a.Qtds, b.DPros as DesPds, c.Rclis... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Get_Op,get_TpGOp",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPHI",
+      "evento": "Init",
+      "linhas": 47,
+      "codigoOriginal": "Lparameters pEnvelope\n\nThisForm.Envelope = 0\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\n\t\t*** Tiago - 17/04/2012 - Vianna - Checa os acessos que o usuário possui de tipo de produção\n\t\tlcSql = [Select 0 as Acesso, * From SigInTgo ]\n\t\tIf (ThisForm.poDataMgr.SqlExecute(lcSql, 'TmpTpGop') < 1)\n\t\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpTpGop)')\n\t\t\tReturn 0\n\t\tEndIf\n\t\tSelect TmpTpGop\n\t\tScan\n\t\t\tIf fChecaAces... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "SqlExecute,Processamento",
+        "controlesReferenciados": "Get_TpGOp,Get_Op",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREPHI",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Report Form SigRePhi To Printer Prompt NoConsole\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPHI",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Report Form SigRePhi To Printer NoConsole",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPHI.Get_TpGOp",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Reccount('CrTmpTpGop') > 1)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPHI.Get_TpGOp",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If Not Empty(This.Value) And Not Seek(This.Value, 'crTmpTpGop', 'Codigos')\n\tloBrowse = CreateObject('fwbuscasel', 'CrTmpTpGop', 'Codigos', This.Value, 'Tipos de geração de O.P.')\n\tloBrowse.AddColuna('Codigos', 'XXXXXXXXXX', 'Codigo', .t., 'Codigos')\n\tloBrowse.AddColuna('Descs', ' ', 'Descricao')\n\tloBrowse.Show\n\tThis.Value = CrTmpTpGop.Codigos\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGREPHI.Procedure",
+      "queryOriginal": "Insert Into csCabecalho (cb_empresa, cb_titulo) Values (lcCbEmpresa, lcCbTitulo)",
+      "tabelas": "csCabecalho",
+      "colunas": "cb_empresa,cb_titulo",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREPHI.Init",
+      "queryOriginal": "\t\tlcSql = [Select 0 as Acesso, * From SigInTgo ]",
+      "tabelas": "SigInTgo",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["csCabecalho", "SigInTgo"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

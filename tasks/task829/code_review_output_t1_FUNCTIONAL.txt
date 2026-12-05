@@ -1,0 +1,16 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+The property is correctly declared and the handler now has the guard. Fix is complete.
+
+## Summary
+
+Fixed `C:\4c\projeto\app\forms\relatorios\FormSigRePhi.prg`:
+
+- **[LOSTFOCUS-SEM-GUARDIA]** (real bug): Added `this_cUltimoValidarTpGOpValidado` property and a value-changed guard at the top of `ValidarTpGOp()`, updated after each pass ÔÇö prevents the picker from reopening every time the field loses focus without the value actually changing (LostFocus fires always; the legacy `Valid` only fired on change).
+
+The other 3 reported items were verified as false positives and left untouched, per the "don't alter visual properties unless it's alignment" rule and existing project memory confirming these exact patterns:
+- **[BUSCA-CURSOR]**: `AbrirBuscaTpGOp` already uses the canonical Pattern A (`CREATEOBJECT` without params ÔåÆ `DefinirCursor()` ÔåÆ `Mostrar()`), which sets `this_cCursorDestino` inside `DefinirCursor()` before `Show()` runs. No direct-assignment to catch, just a detector blind spot.
+- **[LAYOUT-POSITION] ├ù 2** (`lbl_operacao`/`Label5`, diff=85px): matches the documented `PageFrame.Top` offset false-positive (this form's `pgf_4c_Paginas.Top = 85`, and the code comments already show the exact math: 94-85=9, 120-85=35) ÔÇö same pattern as a known memory entry for this exact comparator bug.

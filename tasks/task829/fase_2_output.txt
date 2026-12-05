@@ -1,0 +1,17 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+No stray `RETURN` inside any TRY block, and all control-flow keywords balance. 
+
+**Summary of Fase 2/8 work on `C:\4c\projeto\app\classes\SigRePhiBO.prg`:**
+
+- Added `PrepararDados()` ÔÇö a literal transcription of the legacy `processamento` method (jornada/feriado duration calculation for each O.P. apontamento), restructured with a `loc_lErro` flag instead of `RETURN` inside `TRY` (CLAUDE.md rule #1).
+- Added `ConverterSegundosEmHoras()` ÔÇö reimplementation of the missing legacy helper `fStoH()` (pure secondsÔåÆ"HH:MM" formatting, no business ambiguity).
+- Added `ExecutarSaida()`, `Visualizar()`, `Imprimir()`, `ImprimirSemDialogo()`, `GerarExcel()` ÔÇö the REPORT-BO trio (+Excel) required because `RelatorioBase` doesn't provide them, following the canonical pattern from `sigrepcaBO.prg` (FILE()/cursor-empty guards, `ReportFormIsolado`).
+- Added `Destroy()` to release the intermediate cursors (`Temp_Opi`, `tmpJrn`, `tmpFer`, plus the two `this_cCursor*`).
+- Did **not** add `Inserir()`/`Atualizar()`/`ExecutarExclusao()`/`Buscar()`/`CarregarPorCodigo()`, per the task's explicit REPORT-type instructions (the generic "Fase 2: CRUD" header doesn't apply here).
+- Verified all referenced tables/columns (`SigPdMvf`, `SigCdPro`, `SigCdCli`, `SigCdNec`, `SigOpPic`, `SigCdJrn`, `SigCdFer`) exist with the exact legacy names/case in `docs/schema.sql`, and that the cursor aliases (`Temp_HisOp`, `csCabecalho`) match what `SigRePhi.frx`/`.frt` actually references.
+
+Next phase (3/8) will create `FormSigRePhi.prg`.
