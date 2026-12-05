@@ -1,0 +1,16 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Good, this syntax `PROCEDURE Init(par_...)` is an established pattern in the codebase. Phase 1 complete.
+
+Created `C:\4c\projeto\app\classes\sigrepcaBO.prg` with:
+- `sigrepcaBO AS RelatorioBase` declaration
+- Filter params from the legacy `Init(pOpe, pNum, pEmp)` ÔåÆ `this_cOperacao`/`this_nNumero`/`this_cEmpresa`
+- `this_cCursorFiltro = "crCab5"` preserving the legacy cursor name/columns used later by SigMvCab/SigMvItn queries
+- `this_nTipoRelatorio` (OpcRel.Value, default 9 per the SCX dump) and the 9 checkbox mirror properties (`this_lImpVenda`, `this_lImpCusto`, `this_lImpCompo`, `this_lImpRef`, `this_lDesc`, `this_lPeso`, `this_lImpFor`, `this_lImpObs`, `this_lCompo`)
+- `this_cCursorDados` placeholder (will hold the specific cursor per report variant ÔÇö `Tmp_Imgs`/`crImpressao`/etc. ÔÇö once `PrepararDados` is built in later phases)
+- `Init()` that builds `crCab5` with TRY/CATCH (RETURN only outside TRY, per project rule), and `Destroy()` releasing both cursors
+
+Next phase (2/8) will flesh out `CarregarDoCursor`/`PrepararDados`/the report-switching logic (`Visualizar`/`Imprimir`/`GerarExcel`) ÔÇö this is a notably complex report (10 report variants, image/composition cursors) so that phase will need the full legacy `processamento` logic transcribed rather than reinvented.

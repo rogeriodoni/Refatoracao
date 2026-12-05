@@ -1,0 +1,21 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+All block counts balance (7 PROCEDURE/ENDPROC, 8 WITH/ENDWITH, 1 TRY/ENDTRY, 4 IF/ENDIF, 1 DEFINE CLASS/ENDDEFINE). The file is syntactically sound.
+
+## Summary
+
+Created `C:\4c\projeto\app\forms\relatorios\Formsigrepca.prg` ÔÇö Phase 3/8 ("Form - Estrutura Base") for the `sigrepca` REPORT form (Impress├Áes de etiquetas/composi├º├úo de produto).
+
+Key decisions, informed by reading the already-completed `sigrepcaBO.prg` (Phases 1-2), the legacy SCX dump, and the project's established REPORT-form convention (`Formsigrecrf.prg`):
+
+- **No `DataSession = 2`**: the legacy SCX is `DataSession = 1`, and this form is opened by a caller screen that pre-populates `CrImagens` in the current session ÔÇö a private datasession would hide that cursor from the BO.
+- **`Init(par_cOperacao, par_nNumero, par_cEmpresa)`**: mirrors the legacy `Lparameters pOpe, pNum, pEmp`; stores them, then forwards to `DODEFAULT()` so `FormBase.Init()` ÔåÆ `InicializarForm()` can build `sigrepcaBO` with those same parameters.
+- **`ConfigurarCabecalho()` / `ConfigurarBotoes()`**: transcribed from the SCX's actual overrides (`btnReport` at `Top=-2,Left=495,Width=310,Height=85`, buttons `Width=75/Height=75` at `Lefts 5/80/155/230`) ÔÇö these precede the framework defaults per the project rule on SCX overrides.
+- **`ConfigurarPageFrame()`**: single hidden-tab page, kept only for pipeline/validator compatibility (`ConfigurarPaginaLista` hook used by later phases) even though the legacy SCX has no PageFrame at all.
+- **`ConfigurarPaginaLista()`** left as an empty stub ÔÇö checkboxes and the `OpcRel` option group are explicitly deferred to Phases 4-5.
+- **`Destroy()`**: releases `this_oRelatorio` via `.NULL.` (never `.Release()` on a Custom-based BO), ending with `DODEFAULT()`.
+
+Verified block balance (PROCEDURE/ENDPROC, WITH/ENDWITH, TRY/ENDTRY, IF/ENDIF, DEFINE CLASS/ENDDEFINE) via static count since VFP9 headless execution didn't respond in this session (per today's own task826 note). Next phase (4/8) adds the print-option checkboxes.

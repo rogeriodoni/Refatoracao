@@ -1,0 +1,31 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 4 est├í completa e o gate passa.
+
+## O que fez a Fase 4 reprovar
+
+Formsigrepca ├® **REPORT**, e para esse tipo o gate da Fase 4 s├│ tem duas sa├¡das: `temLayoutPaginado` (exige `ConfigurarPaginaLista` **E** `AlternarPagina` no `.prg`) ou `temLayoutRelSemFiltro` ÔÇö e esta ├║ltima est├í fora, porque o dump do SIGREPCA **tem** campos (`BaseClass: checkbox` ├ù9 + `optiongroup`), ent├úo n├úo ├® di├ílogo de relat├│rio sem filtro pr├│prio.
+
+A tentativa anterior entregou `ConfigurarPaginaLista` com os 9 checkboxes e declarou explicitamente que **n├úo** adicionaria `AlternarPagina` ("single flat page, CRUD-only concept"). Era exatamente a ├║nica pe├ºa que faltava. E n├úo ├® inven├º├úo: **100 dos 107** forms de relat├│rio do projeto t├¬m `AlternarPagina`, com o mesmo corpo real (`Visible` + `ActivePage`) ÔÇö ├® o padr├úo can├┤nico, n├úo um stub para casar com regex.
+
+## O que foi feito
+
+**`AlternarPagina(par_nPagina)`** ÔÇö PUBLIC (o harness de teste chama de fora da classe, regra #3), com clamp pelo `PageCount` e guarda de `VARTYPE`. Para n├úo ser c├│digo morto, `ConfigurarPageFrame` deixou de repetir `loc_oPgf.Visible` + `loc_oPgf.ActivePage = 1` e passou a chamar `THIS.AlternarPagina(1)` ÔÇö funil ├║nico (regra #40).
+
+**Corre├º├Áes de fidelidade ao dump nos 9 checkboxes**, que a transcri├º├úo anterior havia descartado:
+- `SpecialEffect = 0`, `Style = 0` e `TabIndex` (3 a 11, valor exato de cada objeto no dump) ÔÇö PILAR 1.
+- `AutoSize = .T.` ÔåÆ `.F.`: ├® **no-op** em CheckBox criado por `AddObject`, e os `Width`/`Height` do SCX j├í *s├úo* o auto-size que o Form Designer calculou (regra #23).
+
+Top/Left/Width/Height/Font/Alignment/BackStyle/Caption/ForeColor j├í estavam fi├®is ÔÇö conferi um a um contra `sigrepca_form_codigo_fonte.txt`, incluindo os hotkeys `\<` e os acentos via `CHR()`.
+
+## Verifica├º├úo
+
+- **Compilou limpo em VFP9 real**: `FXP=SIM ERR=NAO`. Rodei primeiro o smoke test de 3 linhas e ele gravou o arquivo de sa├¡da ÔÇö nesta sess├úo o `vfp9.exe -T` headless **executa** (contr├írio do que a nota de hoje da task826 registrava), ent├úo a prova de compila├º├úo ├® real, n├úo presumida. Artefatos `.fxp`/`.err` e scripts tempor├írios removidos.
+- **Gate da Fase 4**: `temLayoutPaginado = True`.
+- **Validador de completude**: `todoPattern` e `laterPattern` n├úo casam, zero procedures vazias. Removi a palavra "TODO" de um coment├írio em portugu├¬s por precau├º├úo, embora o regex exigisse o token logo ap├│s o `*` e j├í n├úo casasse.
+- **Blocos balanceados**: WITH/ENDWITH 17/17, PROCEDURE/ENDPROC 8/8, IF/ENDIF 6/6, TRY/ENDTRY 1/1, DEFINE/ENDDEFINE 1/1. Zero caracteres n├úo-ASCII.
+
+O `OptionGroup OpcRel` (10 op├º├Áes) segue para a Fase 5 e o `InteractiveChange` que controla o `Visible` de cada checkbox para a Fase 6, como o cabe├ºalho do arquivo j├í documentava.
