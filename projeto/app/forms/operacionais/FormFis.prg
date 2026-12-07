@@ -127,7 +127,7 @@ DEFINE CLASS FormFis AS FormBase
             .Top           = 18
             .Width         = 769
             .ForeColor     = RGB(0,0,0)
-            .Caption       = "Cadastro de Testes"
+            .Caption       = THIS.Caption   && legado Init: lblSombra.Caption = ThisForm.Caption
         ENDWITH
 
         THIS.cnt_4c_Sombra.AddObject("lbl_4c_LblTitulo", "Label")
@@ -144,14 +144,16 @@ DEFINE CLASS FormFis AS FormBase
             .Top           = 17
             .Width         = 769
             .ForeColor     = RGB(255,255,255)
-            .Caption       = "Cadastro de Testes"
+            .Caption       = THIS.Caption   && legado Init: lblTitulo.Caption = ThisForm.Caption
         ENDWITH
     ENDPROC
 
     *==========================================================================
     * ConfigurarBotoes
     * Botoes Confirmar e Encerrar standalone (Ok e cancela do legado)
-    * Standalone com Picture requer Themes=.T. + DisabledPicture
+    * Themes = .F. (classe legado fwbtng) - medido no VFP9 2026-11-25: com Themes = .T.
+    * o VFP IGNORA o BackColor e pinta o gradiente cinza do tema do Windows; o icone
+    * renderiza igual nas duas formas enquanto Enabled = .T.
     *==========================================================================
     PROTECTED PROCEDURE ConfigurarBotoes()
         THIS.AddObject("cmd_4c_Confirmar", "CommandButton")
@@ -163,7 +165,7 @@ DEFINE CLASS FormFis AS FormBase
             .Caption         = "Confirmar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
             .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
-            .Themes          = .T.
+            .Themes          = .F.   && legado fwbtng: Themes = .F. (com .T. o VFP ignora BackColor e pinta o gradiente do tema)
             .FontName        = "Tahoma"
             .FontBold        = .T.
             .FontItalic      = .T.
@@ -181,13 +183,13 @@ DEFINE CLASS FormFis AS FormBase
         THIS.AddObject("cmd_4c_Encerrar", "CommandButton")
         WITH THIS.cmd_4c_Encerrar
             .Top             = 3
-            .Left = 5
+            .Left            = 724   && legado SIGCDFIS.cancela (botao direto no form, nao em cnt_4c_Saida)
             .Width           = 75
             .Height          = 75
             .Caption         = "Encerrar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_sair_60.jpg"
             .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_sair_60.jpg"
-            .Themes          = .T.
+            .Themes          = .F.   && legado fwbtng: Themes = .F. (com .T. o VFP ignora BackColor e pinta o gradiente do tema)
             .FontName        = "Tahoma"
             .FontBold        = .T.
             .FontItalic      = .T.

@@ -34,7 +34,6 @@ DEFINE CLASS FormICD AS FormBase
         IF !((TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI) OR ;
              (TYPE("gb_4c_ModoTeste") = "L" AND gb_4c_ModoTeste))
             THIS.WindowType = 1
-            THIS.ShowWindow = 1
         ENDIF
         RETURN DODEFAULT()
     ENDPROC
@@ -268,7 +267,7 @@ DEFINE CLASS FormICD AS FormBase
         THIS.AddObject("cmd_4c_Encerrar", "CommandButton")
         WITH THIS.cmd_4c_Encerrar
             .Top             = 2
-            .Left = 5
+            .Left            = 367   && legado: Encerrar solto no form (nao em cnt_4c_Saida); Left=5 era residuo do Pattern #182 pre-Erro501
             .Height          = 75
             .Width           = 75
             .FontBold        = .T.

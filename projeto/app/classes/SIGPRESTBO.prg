@@ -120,6 +120,35 @@ DEFINE CLASS SIGPRESTBO AS BusinessBase
 
         SET SAFETY OFF
 
+        *-- Pasta de base de dados AUSENTE: sem este guard o SET DEFAULT logo
+        *-- abaixo dispara o erro 202 "Invalid path or file name." (medido no
+        *-- VFP9 em 2026-12-02 contra
+        *-- projeto\app\start\basededados\, que nao existe no acervo), o CATCH
+        *-- do fim deste metodo o repassa cru ao MsgErro e o usuario ve uma
+        *-- frase em ingles que nao diz QUAL caminho faltou. O legado nunca
+        *-- precisou do teste porque rodava sobre a propria base .DBF da
+        *-- aplicacao Fortyus, que sempre existia ao lado do executavel; no
+        *-- sistema novo os dados estao em SQL Server e esta pasta so existe se
+        *-- alguem a provisionar. Mesma forma dos outros guards daqui (mensagem
+        *-- em this_cMensagemErro + this_lErroExibido = .F.): quem exibe, uma
+        *-- unica vez, eh o BtnOKClick do Form (regra #20).
+        IF !DIRECTORY(THIS.this_cCaminhoBaseDados)
+            THIS.this_cMensagem     = "Processamento Interrompido."
+            THIS.this_cMensagemErro = "A pasta de base de dados n" + CHR(227) + ;
+                "o foi encontrada:" + CHR(13) + ;
+                THIS.this_cCaminhoBaseDados + CHR(13) + CHR(13) + ;
+                "Este utilit" + CHR(225) + "rio varre os arquivos .DBF dessa pasta - " + ;
+                "sem ela n" + CHR(227) + "o h" + CHR(225) + " estrutura nem " + ;
+                CHR(237) + "ndice a gerar."
+            THIS.this_lErroExibido  = .F.
+
+            IF UPPER(loc_cSafetyAntes) = "ON"
+                SET SAFETY ON
+            ENDIF
+
+            RETURN .F.
+        ENDIF
+
         TRY
             CLOSE TABLES ALL
             SET DEFAULT TO (THIS.this_cCaminhoBaseDados)

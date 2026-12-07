@@ -116,7 +116,6 @@ DEFINE CLASS FormHOR AS FormBase
         *-- THIS.Visible=.F. ANTES de DODEFAULT(): com ShowWindow=0, VFP9 -T (headless)
         *-- tenta encaixar o form no MDI principal (inexistente) e trava indefinidamente.
         IF TYPE("gb_4c_ModoTeste") = "L" AND gb_4c_ModoTeste
-            THIS.ShowWindow = 2  && ShowWindow=0 (MDI child) tenta registrar no MDI pai mesmo com Visible=.F. em VFP9 -T
             THIS.Visible = .F.
             THIS.this_cParCod = IIF(VARTYPE(par_pCod) = "C" AND !EMPTY(par_pCod), par_pCod, "TESTE")
             THIS.this_cParUni = IIF(VARTYPE(par_pUni) = "C" AND !EMPTY(par_pUni), par_pUni, "TESTE")

@@ -194,7 +194,6 @@ DEFINE CLASS FormSIGPREST AS FormBase
         IF !((TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI) OR ;
              (TYPE("gb_4c_ModoTeste") = "L" AND gb_4c_ModoTeste))
             THIS.WindowType = 1
-            THIS.ShowWindow = 1
         ENDIF
 
         RETURN DODEFAULT()
@@ -327,6 +326,20 @@ DEFINE CLASS FormSIGPREST AS FormBase
         TRY
             THIS.AddObject("cmd_4c_OK", "CommandButton")
             WITH THIS.cmd_4c_OK
+                *-- Width/Height NAO sao declarados no SCX para OK/Cancela: os dois
+                *-- herdam da classe fwbtng (framework.vcx) - e o valor efetivo eh
+                *-- 75 x 75, NAO o 80 x 100 que o registro da classe no acervo traz.
+                *-- Essa copia do .vcx eh POSTERIOR aos SCX; a geometria dos proprios
+                *-- SCX prova 75. Medido sobre TODOS os dumps de tasks\ (2026-12-02):
+                *-- 167 pares de fwbtng vizinhos distam exatamente 75 sem Width
+                *-- declarada, e quando a instancia declara tamanho eh 75 x 75 em 64
+                *-- de 74 casos - Height = 100 nao aparece NENHUMA vez.
+                *-- Aqui fecha exato: 450 + 75 = 525 (o Left do Cancela, botoes
+                *-- encostados sem sobrepor), 525 + 75 = 600 (a largura do form) e
+                *-- 3 + 75 = 78 <= 80 (a altura da faixa). Com 80 x 100 os dois se
+                *-- SOBREPOEM 5px e o Cancela estoura 5px fora do form (erro405, no
+                *-- form irmao Formsigprsen). O comentario anterior aqui afirmava o
+                *-- contrario ("75 x 75 era invencao do migrador") - estava errado.
                 .Top             = 3
                 .Left            = 450
                 .Width           = 75
@@ -334,7 +347,10 @@ DEFINE CLASS FormSIGPREST AS FormBase
                 .Caption         = "\<Gerar"
                 .Picture         = loc_cIcones + "geral_processar_60.jpg"
                 .DisabledPicture = loc_cIcones + "geral_processar_60.jpg"
-                .Themes          = .T.
+                .Themes          = .F.   && fwbtng declara Themes = .F.; com .T. o tema do
+                                         && Windows desenha o botao e IGNORA o BackColor
+                                         && branco da classe, deixando Gerar/Encerrar com
+                                         && aparencia diferente dos CheckBox irmaos (erro403)
                 .FontName        = "Comic Sans MS"
                 .FontBold        = .T.
                 .FontItalic      = .T.
@@ -355,14 +371,23 @@ DEFINE CLASS FormSIGPREST AS FormBase
                 *-- NAO eh o cmd_4c_Encerrar do bloco canonico de saida CRUD
                 *-- (regra #10, Left = 5): este form nao tem cnt_4c_Saida, os
                 *-- dois botoes sao standalone lado a lado como no legado.
+                *-- Left = 525 e Width/Height 75 x 75 - ver o comentario do
+                *-- cmd_4c_OK acima. O ".Left = 5" que estava aqui foi
+                *-- injetado pelo CorretorAutomatico (Pattern #182/#223) CONTRA o
+                *-- comentario logo acima: 5 eh relativo a cnt_4c_Saida (regra #10) e
+                *-- este form nao tem esse container - o botao ficava sobre a faixa,
+                *-- cobrindo a palavra "Gerar" do titulo (erro403).
                 .Top             = 3
-                .Left = 5
+                .Left            = 525
                 .Width           = 75
                 .Height          = 75
                 .Caption         = "Encerrar"
                 .Picture         = loc_cIcones + "cadastro_sair_60.jpg"
                 .DisabledPicture = loc_cIcones + "cadastro_sair_60.jpg"
-                .Themes          = .T.
+                .Themes          = .F.   && fwbtng declara Themes = .F.; com .T. o tema do
+                                         && Windows desenha o botao e IGNORA o BackColor
+                                         && branco da classe, deixando Gerar/Encerrar com
+                                         && aparencia diferente dos CheckBox irmaos (erro403)
                 .Cancel          = .T.
                 .FontName        = "Comic Sans MS"
                 .FontBold        = .T.
@@ -509,9 +534,20 @@ DEFINE CLASS FormSIGPREST AS FormBase
             THIS.AddObject("cnt_4c_Sombra", "Container")
             loc_oCab = THIS.cnt_4c_Sombra
             WITH loc_oCab
-                .Top         = 0
-                .Left        = 0
-                .Width       = THIS.Width
+                *-- Top/Left = -1 transcritos do SCX (cntSombra): o Container
+                *-- nasce com SpecialEffect 3D e, ancorado em 0,0, desenha a
+                *-- propria aresta como um filete claro na borda superior e
+                *-- esquerda da faixa cinza (visivel na screenshot do erro403).
+                *-- Com -1 essa aresta cai FORA da area do form e eh recortada,
+                *-- que eh justamente o efeito pretendido pelo legado.
+                *-- Width = THIS.Width + 2 cobre os 2px que o deslocamento
+                *-- abriria a direita; o SCX usa 800 (sobra proposital sobre um
+                *-- form de 600, recortada do mesmo jeito), mas amarrar a faixa
+                *-- a THIS.Width eh a forma canonica do projeto (regra #11) e
+                *-- sobrevive a qualquer mudanca de largura do dialogo.
+                .Top         = -1
+                .Left        = -1
+                .Width       = THIS.Width + 2
                 .Height      = 80
                 .BackStyle   = 1
                 .BackColor   = RGB(100, 100, 100)
