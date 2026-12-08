@@ -237,3 +237,48 @@ Os 8 que já tinham fonte (também estão na Fortyus)
 - SIGRECCA
 - SIGRECCH
 - SIGREGLR (só FRX)
+
+
+
+  Não encontrados nem na Fortyus (86)
+
+  Estão no CSV com Encontrado = NÃO. Os principais grupos:
+  - Financeiro: Cobrança Bancária inteira (Borderô, CNAB 400, Remessa etc.), Pagamentos e Recebimentos, Lotes de
+    Instruções, Baixa de Cartão.
+  - Cadastros: Perfil de Contas, CashBack, Taxas de Cartão, Tanques, Tipos de Retorno.
+  - Integrações de e-commerce: Tray, WooCommerce, OmniChat.
+  - Relatórios: cerca de 30, como Fluxo de Caixa, Giro de Estoque, Parcelas à Pagar e Mapa Geral de Vendas.
+
+  Esses 86 provavelmente estão em outra versão ou pasta do Fortyus, ou são telas descontinuadas que continuam
+  cadastradas na SIGCDPRG.
+
+  Se quiser, posso copiar os 118 SCX/FRX encontrados para o Forms_origem para entrarem na fila de migração.
+
+✻ Cooked for 1m 21s · done 12:46
+
+❯ pode copiar os 118 arquivos
+  ⎿  1 skill available
+
+  Ran 2 shell commands
+
+● Pronto: copiei os 118 programas para C:\4c\refatoracao\Forms_origem, num total de 347 arquivos.
+
+  ┌────────────────────────────────────┬──────────────────────────────────┐
+  │                Tipo                │            Quantidade            │
+  ├────────────────────────────────────┼──────────────────────────────────┤
+  │ .scx + .sct (forms)                │ 117 pares                        │
+  ├────────────────────────────────────┼──────────────────────────────────┤
+  │ .frx + .frt (layouts de relatório) │ 55 pares                         │
+  ├────────────────────────────────────┼──────────────────────────────────┤
+  │ .prg                               │ 3 (sigrepmv, sigreppo, sigremcd) │
+  └────────────────────────────────────┴──────────────────────────────────┘
+
+  - Nada foi sobrescrito: nenhum desses arquivos já existia em Forms_origem.
+  - Todo .scx veio com o .sct correspondente e todo .frx com o .frt.
+  - O SIGREPCX (Conserto X Caixa) tem só o relatório (.frx/.frt). Na Fortyus não existe tela .scx para ele, então vai
+    precisar de tratamento à parte na migração.
+  - Os 8 que já tinham fonte nas tasks não foram copiados de novo.
+
+  Forms_origem agora tem 141 forms. Os arquivos novos estão no git como não rastreados; não fiz commit.
+
+✻ Brewed for 36s · done 22:07
