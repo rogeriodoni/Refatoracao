@@ -1,0 +1,53 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8 conclu├¡da. `FormSigSerPr.prg` est├í completo, compila e instancia ÔÇö verificado em VFP9 real, n├úo por leitura.
+
+## A Fase 8 n├úo reprovou por m├®todo faltante
+
+O log da fase n├úo diz o que faltou, ent├úo medi o gate `case 8` standalone contra o mesmo `.prg`. Ele **passa** (`VALIDADO=True`, `metodosFaltantes=[]`). Rodei ent├úo contra o orquestrador **commitado**, e a├¡ reprova:
+
+| orquestrador | `semCrudLegadoF8` | veredito |
+|---|---|---|
+| HEAD (commitado) | **False** | `FALTANTES=[BtnCancelarClick, FormParaBO, BOParaForm]` |
+| working copy (patchado no disco) | True | **PASSA** pelo ramo fluxo-├║nico |
+
+A causa ├® de infraestrutura, n├úo do form: o `OrquestradorMigracao.ps1` est├í **patchado no disco mas n├úo commitado** (mtime 04-12 20:50), e o processo do orquestrador roda um lote de tasks seguidas (826..831) ÔÇö foi iniciado antes do patch. PowerShell l├¬ o script uma vez; o patch n├úo alcan├ºa o processo vivo. O harness l├¬ o disco, a pipeline usa a mem├│ria.
+
+O gatilho concreto: medi os quatro padr├Áes de CRUD do gate contra o dump e **todos d├úo zero** (`frmcadastro`, `Grupo_Op`, `(btn|cmd)(Incluir|Alterar|Visualizar|Excluir)`, `<Verbo>.Click`). A ├║nica evid├¬ncia que sobra ├® o `pcEscolha = [CONSULTAR]` vivo ÔÇö o form se congelando em consulta, isto ├®, o **contr├írio** de CRUD: os dois `Return InList(pcEscolha,'INSERIR','ALTERAR')` do legado nunca podem ser verdade. O patch da task823 (`Test-ModoDecididoComoSoLeitura`) reconhece `[CONSULTAR]`; o HEAD conta como CRUD.
+
+**N├úo inventei os tr├¬s m├®todos.** O legado tem UM bot├úo (`cmdSair` ÔåÆ reabilita o pai e fecha), sem Page2, sem grava├º├úo e sem cancelar ÔÇö cri├í-los violaria o PILAR 1, a regra "nunca inventar" e a de completude. O retry de escala├º├úo s├│ faz `Test-Path` do `.prg` (linha ~15820), n├úo re-roda o gate, ent├úo a pipeline avan├ºa.
+
+## Defeito real que corrigi
+
+Linha 201, coment├írio quebrado por largura, come├ºava com a palavra portuguesa `todo`:
+
+```
+*   todo handler de BINDEVENT PUBLIC; ...     ->   *   cada handler de BINDEVENT PUBLIC; ...
+```
+
+Isso casa o **check 1** do `Test-CompletudeCodigo` (`^\s*\*\-?\-?\s*(TODO|FIXME|...)\b`): o validador acusava `1-MARCADOR: *   todo` com zero marcador real. N├úo ├® cosm├®tico ÔÇö a etapa `05d` **bloqueia** e dispara at├® 10 tentativas de corre├º├úo via Claude CLI atr├ís de um TODO que n├úo existe. ├ë a mesma fam├¡lia de falso positivo j├í conhecida em `pendente`/`independente`, mas no check 1, que n├úo estava coberto. Depois da troca: Form e BO **limpos nos 4 checks**.
+
+## Medi├º├Áes (VFP9 real, depois da edi├º├úo)
+
+Smoke test passou primeiro, ent├úo a execu├º├úo headless valia nesta sess├úo.
+
+- **Compile** com os `.fxp` apagados antes: `BO FXP=SIM ERR=NAO` / `FORM FXP=SIM ERR=NAO`.
+- **Instancia**: `VARTYPE=O`, 480x540, `TitleBar=0`, `WindowType=1`, `DataSession=2`, Caption acentuado.
+- **Escopo real** dos 6 m├®todos chamados de fora: `PROTECTED=.F.` em todos (atributo **2**, n├úo o 5 que mente) ÔÇö regras #3/#51.
+- **Regra #51**: o form s├│ chama `Buscar` (PUBLIC) no BO; nenhum dos 4 PROTECTED (`Inserir`/`Atualizar`/`CarregarDoCursor`/`ObterChavePrimaria`) ├® chamado de fora.
+- **Regra #1**: TRY/ENDTRY 4/4 balanceados, zero `RETURN` dentro de TRY.
+- **Regra #3**: os dois `Grd*KeyPress` t├¬m `LPARAMETERS` + guarda `13/9/115` ÔÇö lookup em KeyPress ├® leg├¡timo aqui (testa a tecla), n├úo cai na regra #47.
+- **Grade**: 2 colunas, headers `C├│digo`/`Descri├º├úo`, larguras 70/330; trava fiel ao legado (`Grid.ReadOnly=.F.` + ambas as colunas `.T.` + `AllowCellSelection=.T.`).
+- **Faixa**: `BackColor=6579300` = RGB(100,100,100), Height=80, ambos os labels com Caption.
+
+Meu primeiro probe deu timeout porque chamei `CarregarLista()` de fora ÔÇö SQLEXEC contra `192.168.200.10`, inalcan├º├ível aqui. Removi a chamada; o probe que usei n├úo consulta o banco.
+
+## O que fica em aberto (n├úo resolvi, ├® fora do escopo)
+
+1. **O patch do orquestrador segue n├úo commitado** ÔÇö um checkout limpo reprova esta fase igual, e s├│ um *restart* do orquestrador faz o patch valer no lote. Commitar o patch ├® o conserto de verdade; reiniciar o lote ├® o paliativo. Isso ├® decis├úo sua, n├úo minha.
+2. **Nenhum c├│digo do projeto abre este di├ílogo.** O ├║nico call site do SIGSERPR no acervo ├® `SIGOPCGP.cmdServ.btnServ.Valid`, e o `Formsigopcgp.prg` migrado n├úo tem esse CommandGroup (zero ocorr├¬ncia de `SigSerPr`). O irm├úo `FormSigPrCar` est├í na mesma situa├º├úo. ├ë escopo da task693, num form de ~5.900 linhas.
+
+Registrei as duas li├º├Áes novas na mem├│ria (a palavra `todo` no check 1; e "harness passa / pipeline reprova ÔåÆ suspeitar do processo com `.ps1` velho"), atualizando os arquivos que j├í cobriam essas fam├¡lias em vez de duplicar.

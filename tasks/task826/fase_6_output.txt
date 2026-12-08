@@ -1,0 +1,41 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+**FASE 6 executada** em `projeto\app\forms\relatorios\FormSigReLcq.prg` (710 ÔåÆ 758 linhas).
+
+## O que a fase pedia x o que o legado tem
+
+O `SIGRELCQ.SCX` tem **3 controles de filtro** (`cmbOrdem`, `chkImprimir`, `chkEmissor`) + 1 label, e **zero lookup**: nenhum `fwbuscaext`/`fwBuscaSel`/`fwBuscaInt`/`sigacess`/`mAddColuna` no dump. Campos e propriedades de UI j├í estavam completos (Fases 4/5). Em vez de inventar um picker (PILAR 1), apliquei o que de fato estava **ausente do form** e est├í no dump ÔÇö o par de ciclo de vida com o form chamador, que o migrador descartou:
+
+| gap | legado (dump) | estado antes |
+|---|---|---|
+| refer├¬ncia ao form pai | `ThisForm.FormParent` / `.poForm1` no `Init` (`LPARAMETERS loForm1`) | **inexistente** |
+| **reabilitar o pai ao fechar** | `Destroy`: `ThisForm.FormParent.Enabled = .t.` | **inexistente** ÔÇö o form de origem ficaria desabilitado para sempre |
+| desabilitar o pai enquanto aberto | o chamador fazia (di├ílogo era `WindowType = 0`) | inexistente |
+| `LockScreen` na montagem | `Init`: `.LockScreen = .t.` ÔÇª `.f.` | inexistente |
+
+O par desabilita/reabilita ficou **no filho** (can├┤nico do projeto ÔÇö `FormFPP`/`FormJUS`, `this_oFormPai` em 84 forms), para o chamador n├úo poder esquecer metade e travar a tela de origem. `Init(par_oFormPai, par_nNumLote)` com os dois argumentos **opcionais** (`VARTYPE`, nunca `EMPTY` ÔÇö argumento ausente chega como L├│gico): `CREATEOBJECT("FormSigReLcq")` sem argumento segue v├ílido e a atribui├º├úo direta de `this_nNumLote` antes do `Show()` continua suportada. `LockScreen` tem **um ├║nico ponto de destravamento** (depois do `IF` + no `CATCH`), para falha na cria├º├úo do BO n├úo deixar a tela travada.
+
+## Verifica├º├úo (VFP9, medido)
+
+- **Compila├º├úo**: `FXP=SIM ERR=NAO`, `.fxp` apagado antes e timestamp novo depois (c├│digo velho n├úo roda).
+- **Instancia├º├úo em 3 cen├írios** (`tasks\task826\_f6\probe.txt`), sem `probe_erros.txt`:
+  ```
+  C1 (sem argumento)  VARTYPE=O  LockScreen=.F.  NumLote=0  PaiVARTYPE=X  Visible=.T.
+  C2 (pai + lote)     NumLote=1234  PaiVARTYPE=O  PaiEnabled_antes=.T.
+                      PaiEnabled_aberto=.F.   PaiEnabled_fechado=.T.   <- Destroy legado reproduzido
+  C3 (property)       NumLote_prop=777
+  ```
+- Blocos balanceados (17 WITH/ENDWITH, 17 PROCEDURE/ENDPROC, 7 TRY/ENDTRY, 20 IF/ENDIF); nenhum `RETURN` dentro de TRY; todo `THIS.<metodo>()` definido (s├│ sobram `AddObject`/`Release`, nativos); arquivo 100% ASCII com CRLF; zero TODO/stub.
+- Gate da Fase 6 (REPORT) exige `ConfigurarPaginaDados` + `BINDEVENT` ÔÇö ambos presentes.
+
+## Extra que o relat├│rio exigia
+
+`SigMvChq.frx`/`.frt` **n├úo existiam** em `projeto\app\reports\` ÔÇö Visualizar/Imprimir falhariam com *"File does not exist"*. Copiei do legado (`C:\4install\FortyusMC\Fortyus\`) preservando o nome-base do BO. Confirmei no `.frt` que os aliases que o FRX consome batem com os que o BO cria (`TmpRelat`, `crSigChLcq.*`, `crSigCdOpt.Cabs`, `crtmpCli.Razaos/Rclis`, `crSigCdCli.Faxs`, `Imprime`/`Imprime2`).
+
+## Pend├¬ncias que deixei de fora (fora do escopo da fase)
+
+- **Ningu├®m abre este form ainda**: `Formlch` (SigChLcq) n├úo tem a chamada ÔÇö integra├º├úo do chamador ├® passo posterior. O contrato ficou documentado no cabe├ºalho do arquivo.
+- O `frmrelatorio` legado habilita Imprimir/DocExcel por `fChecaAcesso(<form>,'IMPRIMIR'/'EXCEL')` na **classe base** (vale para todos os ~99 forms REPORT, e nenhum migrado faz isso). ├ë decis├úo de arquitetura do projeto, n├úo deste form ÔÇö e acrescentar aqui penduraria probe headless (`fChecaAcesso` de `sigacess.PRG` abre conex├úo SQL).

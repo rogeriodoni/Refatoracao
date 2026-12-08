@@ -41,17 +41,18 @@ DEFINE CLASS sigprsenBO AS BusinessBase
         *-- e esta eh a UNICA tela do acervo que usa a variante "MC" (medido em
         *-- 2026-12-02 sobre os dumps de tasks\: 13 ocorrencias de
         *-- fGerPswDiarioMC, todas em sigprsen; as outras 89 sao fGerPswDiario,
-        *-- em sigopsen/sigopcks/sigprsdd/sigtosen). O migrador trocou pelo nome
-        *-- comum. Hoje as DUAS estao ausentes, entao o sintoma eh o mesmo
-        *-- ("File 'fgerpswdiario.prg' does not exist"); quando forem portadas,
-        *-- porem, o nome errado geraria a senha pelo algoritmo ERRADO, em
-        *-- silencio e sem erro nenhum (regra #17 - formula do legado se
-        *-- transcreve, nao se reescreve).
-        *-- AUSENTE DE PROPOSITO, sem wrapper: fGerPswDiario/fGerPswDiarioMC
-        *-- devolvem VALOR DE CALCULO, e a regra #27 proibe stub nesse caso -
-        *-- um stub retornando "" ou senha fixa faria a tela anunciar e enviar
-        *-- por e-mail uma senha invalida sem nenhum aviso. Ausente, o erro
-        *-- aparece alto. Mesma decisao ja registrada em sigopsenBO.prg.
+        *-- em sigopsen/sigopcks/sigprsdd/sigtosen). As duas NAO sao
+        *-- intercambiaveis: a MC soma Year(pDia), prefixa a inicial do dia da
+        *-- semana + "4C" e nao completa com zeros a esquerda.
+        *--
+        *-- PORTADA em 2026-12-03 (erro406): ate entao a funcao estava ausente
+        *-- DE PROPOSITO - devolve VALOR DE CALCULO, e a regra #27 proibe stub
+        *-- nesse caso (senha fixa seria anunciada e enviada por e-mail sem
+        *-- aviso nenhum). O que mudou nao foi a decisao e sim o acervo: o
+        *-- SIGFUNCS.PRG do legado foi localizado em
+        *-- C:\4install\FortyusMC\Fortyus\, e o algoritmo real esta transcrito
+        *-- LITERALMENTE em utils\fgerpswdiariomc.prg (equivalencia provada
+        *-- contra o original no VFP9, 5 casos, zero divergencia).
         TRY
             THIS.this_cSenha = fGerPswDiarioMC(VAL(SYS(1)), DATE(), 0)
             loc_lSucesso = !EMPTY(THIS.this_cSenha)

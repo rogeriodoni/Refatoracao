@@ -1,0 +1,41 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+**Fase 5/8 conclu├¡da** ÔÇö `projeto\app\forms\operacionais\FormSIGCCUSC.prg` (534 ÔåÆ 731 linhas), compilado no VFP9 sem erros.
+
+## O que entrou
+
+Form ├® **FLAT** (o SCX legado n├úo tem PageFrame ÔÇö n├úo existe Page2 de Dados), ent├úo os campos foram criados direto na Form, em `ConfigurarCamposDados()`, chamado em `InicializarForm()` **depois** de `ConfigurarGrade()`.
+
+Primeira metade dos 8 controles de dados, pela ordem de `TabIndex` do dump (2,3,4,5):
+
+| Legado | Migrado | Geometria transcrita |
+|---|---|---|
+| `Say17` "Observa├º├úo :" | `lbl_4c_Label17` | Left=82 Top=389 TabIndex=2 |
+| `Get_Obs` | `txt_4c_Obs` | Left=151 Top=387 Width=290 TabIndex=3 |
+| `Say2` "Grupo :" | `lbl_4c_Label2` | Left=111 Top=417 TabIndex=4 |
+| `Get_Desc` | `txt_4c_Desc` | Left=151 Top=414 Width=150 TabIndex=5 |
+
+Nomes conforme `mapeamento.json` (o `ValidarUIFidelity` monta o caminho a partir dele). Fase 6 recebe a segunda metade: `Say1`/`Get_Total` e `Say3`/`Get_TotPrev` ÔÇö os guards `PEMSTATUS` de `AjustarColunasPorValPrev` j├í os esperam.
+
+## Decis├Áes que n├úo eram ├│bvias
+
+- **`txt_4c_Obs.ControlSource = "cursor_4c_Dados.Obss"`** ÔÇö ├® o ├║nico campo que o legado vincula ao cursor (`ThisForm.Get_Obs.ControlSource='TmpcCust.Obss'`, ├║ltima linha do Init). Por isso o m├®todo roda **depois** de `ConfigurarGrade`, que cria o cursor: antes dele o `ControlSource` derrubaria o `Init` e a tela n├úo abriria (regra #41). O `.ControlSource` ├® a ├║ltima atribui├º├úo do bloco ÔÇö da├¡ em diante `.Value` escreveria na coluna.
+- **`Get_Desc` sem `ControlSource`** ÔÇö o legado n├úo vincula; o valor vem do `Seek` em `crSigCdGcr` feito pelo `AfterRowColChange` da grade (Fase 7).
+- **`When` ÔåÆ `ReadOnly`**: `Get_Obs.When` ├® `Return .f.` incondicional, e aqui isso tem consequ├¬ncia real, n├úo cosm├®tica ÔÇö com `ControlSource` no cursor, deix├í-lo edit├ível permitiria gravar na coluna `Obss`. `Get_Desc.When` segue o modo; a metade do `When` que depende da linha corrente ficou em `GrupoDaLinhaVazio()`, lendo o **cursor** (fonte ├║nica da coluna 1) e n├úo `Column1.Text1.Value`. As duas moram em `AjustarCamposPorModo()`, PUBLIC, para o handler de troca de linha reaplicar na Fase 7.
+- **Labels**: `AutoSize = .F.` com Width/Height expl├¡citos (AutoSize ├® no-op em Label de `AddObject`), `Alignment = 0` e `ForeColor = RGB(90,90,90)` ÔÇö a Form tem `Picture=new_background.jpg` (textura clara), onde branco fica invis├¡vel.
+- **`MaxLength = 40`** nos dois, da largura da coluna (`Obss C(40)`; `SigCdGcr.descrs char(40)` no schema), n├úo do Width em pixels. `Height = 23` vem da classe `fwget`, n├úo inventado.
+
+## Pend├¬ncia que encontrei fora do escopo desta fase
+
+As propriedades de Form abaixo est├úo no dump e **n├úo** foram transcritas nas Fases 3/4 ÔÇö s├úo PILAR 1 e n├úo as toquei para n├úo sair do escopo da Fase 5:
+
+```
+Picture = ..\framework\imagens\new_background.jpg   (fundo da tela)
+MaxButton = .F.   MinButton = .F.   Movable = .F.
+AlwaysOnTop = .T.   FontSize = 9
+```
+
+Sem o `Picture`, o fundo sai no cinza nativo em vez da textura do legado. Diga se quer que eu complete isso agora ou na pr├│xima fase.

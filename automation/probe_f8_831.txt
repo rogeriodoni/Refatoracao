@@ -1,0 +1,20 @@
+INICIO 05/12/2026 05:13:43
+0 AMBIENTE OK (gnConnHandle=<nao declarada>)
+1 INSTANCIA VARTYPE=O
+1b W=480 H=540 TitleBar=0 WindowType=1 DataSession=2 Caption=[Serviços do Produto]
+2 ESCOPO CarregarLista          existe=.T. PROTECTED=.F.
+2 ESCOPO RepintarGrade          existe=.T. PROTECTED=.F.
+2 ESCOPO HabilitarCampos        existe=.T. PROTECTED=.F.
+2 ESCOPO BtnSairClick           existe=.T. PROTECTED=.F.
+2 ESCOPO FormatarColunasGrid    existe=.T. PROTECTED=.F.
+2 ESCOPO GrdColumn1KeyPress     existe=.T. PROTECTED=.F.
+3a cmd_4c_Sair        n=1 [CLICK->BTNSAIRCLICK ]
+3b Col1.Text1         n=2 [GOTFOCUS->GRDCOLUMN1GOTFOCUS KEYPRESS->GRDCOLUMN1KEYPRESS ]
+3c Col2.Text1         n=2 [GOTFOCUS->GRDCOLUMN2GOTFOCUS KEYPRESS->GRDCOLUMN2KEYPRESS ]
+4 GRID ColumnCount=2 H1=[Código] H2=[Descrição] W1=70 W2=330
+5 TRANCA pcEscolha=[CONSULTAR] Grid.ReadOnly=.F. Col1.ReadOnly=.T. Col2.ReadOnly=.T. AllowCellSel=.T.
+6 FAIXA BackColor=6579300 H=80 Titulo=[Serviços do Produto] FS=18 Sombra=[Serviços do Produto]
+7 CHAMADA EXTERNA RepintarGrade = .F. (.F. esperado: sem conexao o cursor nao existe)
+7b CHAMADA EXTERNA HabilitarCampos OK
+8 RELEASE OK vartype_pos=X
+FIM

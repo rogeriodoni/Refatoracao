@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Good, the method is correctly in place. Everything checks out structurally ÔÇö balanced PROCEDURE/ENDPROC counts, correct call order in `InicializarForm`, and the new BO method confirmed in the diff.
+
+## Summary
+
+Fase 7 implemented for `FormSigOpSit` ÔÇö but adapted to what this form actually is (a modal item-detail grid dialog, not a CRUD form), rather than the generic "BtnIncluirClick/BtnAlterarClick/BtnVisualizarClick/BtnExcluirClick" template, which doesn't apply here (no such buttons exist in the legacy `SIGOPSIT`).
+
+Delivered, continuing the exact deferral trail left by Fases 4-6:
+- **`this_cModoAtual`** (Op_Escolha equivalent), computed in `Init` from new optional params, forcing `"CONSULTAR"` when the item already has a barcode.
+- **`AjustarColunasPorGrupo()`** ÔÇö shows/hides and locks the 10 static grid columns per the parent item's group flags (Tams/Cores/Embs/Entregas/Pesos), without touching `ColumnCount` (preserves the Fase 6 lookup `AddObject` controls).
+- **`AjustarBotaoApaga()`** ÔÇö real Visible/Enabled for `cmd_4c_Apaga` (Confes + mode + `fChecaAcesso`).
+- **`CarregarItensMovimento()`** + new BO method **`SigOpSitBO.BuscarItensMovimento()`** ÔÇö real load of `SigMvIts` rows (replacing the Fase 4 placeholder), via temp-cursor SQLEXEC + ZAP/APPEND (never touching the grid-bound alias directly), plus the legacy blank-row reinsertion when the grid is empty.
+- **`EhLinhaIncompleta()`** ÔÇö the `cWhere` equivalent, now enforced in `BtnApagaClick`.
+- **`BtnOkClick`** ÔÇö now gated to INSERIR/ALTERAR only, plus the "Peso obrigat├│rio" validation.
+
+Explicitly deferred to Fase 8 (documented in the file, not silently dropped): the `SigCdRpo` color-exclusivity restriction and the sub-level/parent-grid write-back ÔÇö both require cursors from the parent movement-grid form, which hasn't been migrated in this repo yet.

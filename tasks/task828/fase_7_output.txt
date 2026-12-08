@@ -1,0 +1,39 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+FASE 7/8 conclu├¡da e validada.
+
+## Entregue ÔÇö `projeto\app\forms\relatorios\Formsigrepca.prg`
+
+O legado tem **um** `Click` (CommandGroup `btnReport` do `frmrelatorio`) que despacha por `This.Value`. Cada ramo virou um handler pr├│prio:
+
+| Bot├úo | Handler | Legado |
+|---|---|---|
+| 1 Visualizar | `BtnVisualizarClick` | `fInibirBtn` + `Processamento()` + `Visualizacao()` |
+| 2 Imprimir | `BtnImprimirClick` | `Processamento()` + `Impressao()`, gated por `lAcImprimir` |
+| 3 Arquivos Email | `BtnDocumentoClick` + `DocumentoExcel()` | `SigPrPdf` + `DocumentoExcel()`, gated por `lAcExcel` |
+| 4 Encerrar | `BtnEncerrarClick` | `ThisForm.Release` |
+
+Tamb├®m entraram: `ConfigurarEventosBotoes()` (BINDEVENT dos 4 + `.Enabled` dos bot├Áes 2/3 via `fChecaAcesso`, como o `btnReport.Init`) e `FormParaRelatorio()` ÔÇö fonte ├║nica que copia `OpcRel.Value` ÔåÆ `this_nTipoRelatorio` e os 9 checkboxes ÔåÆ as 9 properties l├│gicas, com `= 1` expl├¡cito (CheckBox.Value ├® num├®rico, as properties do BO s├úo l├│gicas).
+
+**O bot├úo 3 N├âO foi ligado ao `PROCEDURE documento` do SCX.** Medido no framework: as duas ├║nicas ocorr├¬ncias de `ThisForm.Documento()` est├úo comentadas (`*!*`, bloco morto do PDFCreator) ÔÇö aquele procedure ├® c├│digo ├│rf├úo. O ramo 3 real ├® `DocumentoExcel` (`COPY TO ... Type Xl5` / delimitado por `;`), portado para o form porque no legado ele ├® m├®todo do `frmrelatorio`, n├úo do relat├│rio. Mapear no `documento` faria o ├¡cone de envelope imprimir em sil├¬ncio.
+
+Tr├¬s diverg├¬ncias deliberadas, registradas em coment├írio no pr├│prio bloco: `SigPrPdf` ÔåÆ `PUTFILE()`; ramo PDF (`fGerPDFCreator`) fica ausente e **avisa** em vez de gravar arquivo errado; `Set Sysmenu Off/Define Window Visualizar` n├úo portado porque `ReportFormIsolado` j├í refaz o `_MSYSMENU` ap├│s o PREVIEW.
+
+## Fora do escopo da Fase 7, mas corrigi ÔÇö `sigrepcaBO.prg`
+
+Os bot├Áes que acabei de ligar n├úo funcionariam como estavam. Dois defeitos da Fase 2, consolidados num funil `ExecutarSaida(par_cModo)` usado por `Visualizar`/`Imprimir`/`ImprimirSemDialogo`:
+
+1. **FRX sem caminho** ÔÇö `ReportFormIsolado(THIS.ObterNomeFRX(), ...)` passava `"SigRePcy"` nu; os `.frx` vivem em `projeto\app\reports` e `REPORT FORM` nu procura no diret├│rio corrente (`start`). Agora vai `FULLPATH(gc_4c_CaminhoReports + ... + ".frx")` com guarda `FILE()`.
+2. **Faltava a guarda `Used() And Not Eof()`** do `btnReport.Click` ÔÇö sem ela o preview abria em branco e a impressora cuspia p├ígina vazia, sem aviso.
+
+## Verifica├º├úo
+
+- VFP9 `COMPILE` dos dois arquivos: `.fxp` gerado, **zero `.ERR`**
+- Gate da Fase 7 standalone: `VALIDADO = True`, `FALTANTES = (nenhum)` ÔÇö reconhecido como *"legado sem botao CRUD algum - validado pelos 4 handler(s) de botao que o legado realmente tem"* (o dump n├úo tem `frmcadastro`, `Grupo_Op` nem `pcEscolha`, ent├úo os 4 nomes CRUD s├úo legitimamente dispensados)
+- `Test-CompletudeCodigo` (05d): OK no Form e no BO
+- Auditorias: m├®todo PROTECTED chamado de fora **0**, fun├º├úo n├úo definida **0**, propriedade inexistente **0**
+
+N├úo executei o form (SQL Server `192.168.200.10` ├® inalcan├º├ível nesta m├íquina, e o form depende do cursor `CrImagens` populado pela tela chamadora) ÔÇö a valida├º├úo ├® compila├º├úo + gates + auditorias est├íticas.

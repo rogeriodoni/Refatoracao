@@ -1,0 +1,44 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 3 conclu├¡da e **verificada**.
+
+## O que estava errado
+
+N├úo era o `.prg` estar incompleto ÔÇö era estar **fora do can├┤nico REPORT**. A tentativa anterior leu a instru├º├úo "Layout FLAT: SEM PageFrame de duas paginas" literalmente e n├úo criou PageFrame nenhum. Mas o gate da Fase 3 (`OrquestradorMigracao.ps1:10558-10682`) s├│ tem **um** caminho de aprova├º├úo para `FormType = REPORT`:
+
+```
+temEstruturaPaginada = ConfigurarPageFrame AND InicializarForm
+```
+
+Os ramos de exce├º├úo FLAT e FLAT-SEM-CONTAINER s├úo `fail-closed` e exigem `$FormType -eq "OPERACIONAL"` ÔÇö inalcan├º├íveis aqui.
+
+**E o gate est├í certo**: medi 98 de 105 forms em `forms/relatorios/` usando `ConfigurarPageFrame`. O can├┤nico REPORT do projeto embrulha os filtros em `pgf_4c_Paginas.Page1` com `Top = 85` (abaixo da faixa do cabe├ºalho) ÔÇö a instru├º├úo "sem PageFrame" do prompt quer dizer *sem as Pages de Lista/Dados do `frmcadastro`*, n├úo *sem PageFrame*. ├ë o mesmo pressuposto da regra do CLAUDE.md sobre subtrair `PageFrame.Top` dos Tops absolutos em REPORT. O conserto ├® no `.prg`, n├úo no gate.
+
+## O que fiz
+
+Em `projeto/app/forms/relatorios/FormSigReLcq.prg`:
+- **`ConfigurarPageFrame()`** seguindo o can├┤nico `Formsigrecrf.prg`: `PageCount = 1` antes de tocar `Page1`, `Top = 85`, `Left = -1`, `Width = THIS.Width + 2`, `Height = THIS.Height - 85`, `Tabs = .F.`, Page1 "Filtros" com `fundo_cad_1003.jpg` e `ForeColor = RGB(90,90,90)`.
+- A chamada em `InicializarForm()`, depois de `ConfigurarCabecalho()` (cabe├ºalho 0..80, PageFrame em 85 ÔÇö sem sobreposi├º├úo).
+- **N├úo** chamei `ConfigurarPaginaLista()`: ela s├│ existe na Fase 4, e chamar m├®todo inexistente compila limpo e estoura em runtime (regra #13).
+- Corrigi o coment├írio de cabe├ºalho que afirmava "Layout FLAT, sem PageFrame".
+- Normalizei para **CRLF**, conven├º├úo do projeto (o `SigReLcqBO.prg` das Fases 1-2 j├í era CRLF; o form tinha sa├¡do LF-only).
+
+Geometria vinda do dump, n├úo inventada: `cntMvt1.Top = 87` ÔåÆ `87 - 85 = 2` dentro da Page1, com `Height = 85` terminando em 87 Ôëñ 115. Registrei essa subtra├º├úo em coment├írio para as fases seguintes. Mantive `WindowType = 1` (can├┤nico) e **n├úo** transcrevi o `WindowType = 0` do SCX, que derruba a tela aberta pelo `menu.prg`.
+
+## Verifica├º├úo
+
+| Prova | Resultado |
+|---|---|
+| Gate Fase 3 standalone (corpo real do `case 3`, recortado por ├óncora + dot-source do scriptblock) | `VALIDADO=True` |
+| Mesmo gate contra o estado pr├®-fix (ConfigurarPageFrame removido) | `VALIDADO=False` + a mensagem exata de reprova├º├úo |
+| VFP9 smoke test (`Start-Process -T` + `WaitForExit`) | `SMOKE_RODOU` ÔÇö a execu├º├úo de fato aconteceu nesta sess├úo |
+| `COMPILE` do form | `FXP=SIM`, `ERR=NAO` |
+| Controle negativo (`PUBLIC PROCEDURE` em `DEFINE CLASS`) | `ERR=SIM` ÔÇö logo o "sem `.err`" do alvo ├® prova real, n├úo falha silenciosa |
+| Bytes n├úo-ASCII / `RETURN` dentro de `TRY` / `THIS.X()` indefinido | nenhum |
+
+O `.fxp` e todos os tempor├írios foram apagados; nada de `_tmp_*.ps1` em `automation/`.
+
+**Ressalva de escopo:** provei que compila e que o gate aprova, n├úo que a tela abre ÔÇö instanciar exige `config.prg` + `GarantirClasse` + conex├úo, e os controles de filtro (`cmbOrdem`, `chkImprimir`, `chkEmissor`, `lbl_4c_Label1`) e os 4 bot├Áes do `cmg_4c_Botoes` ainda n├úo existem: s├úo das Fases 4-6. Para elas fica anotado no arquivo o offset `-85` e, do dump, os overrides do `btnReport` (`Width=310, Left=494, Top=-2, Height=85`, bot├Áes 75x75 em Lefts 5/80/155/230) ÔÇö que prevalecem sobre os defaults do framework.

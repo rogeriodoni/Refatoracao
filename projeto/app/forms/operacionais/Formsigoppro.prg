@@ -29,6 +29,16 @@ DEFINE CLASS Formsigoppro AS FormBase
     *-- Guarda de reentrancia dos lookups abertos de LostFocus (regra #37)
     this_lEmLookup = .F.
 
+    *-- Guarda de reentrancia do dialogo de sub-itens (SigOpSit). Substitui o
+    *-- "Not WExist('SigOpSit')" do legado, que testava se a JANELA ja estava
+    *-- aberta - sem equivalente na arquitetura nova (ver
+    *-- AbrirSubItensDaLinha).
+    this_lEmSubItem = .F.
+
+    *-- Espelha ThisForm.Abriuitem2 do legado: marca que o dialogo de
+    *-- sub-itens foi aberto para a linha corrente.
+    this_lAbriuItem2 = .F.
+
     *-- Espelha ThisForm.Op_Escolha do legado (Init recebe de poForm.pcEscolha
     *-- do form pai de Movimentacao; aqui comeca em modo seguro ate a
     *-- integracao com o pai ser conectada numa fase posterior)
@@ -1130,6 +1140,36 @@ DEFINE CLASS Formsigoppro AS FormBase
 
         THIS.InstalarCheckBoxColuna(THIS.grd_4c_Dados.Column21, "chk_4c_Presente")
         THIS.InstalarCheckBoxColuna(THIS.grd_4c_Dados.Column22, "chk_4c_Servico")
+
+        *-- Celula "Produto": da o LostFocus onde o legado decide abrir o
+        *-- dialogo de sub-itens (ver AbrirSubItensDaLinha).
+        THIS.InstalarCelulaProduto(THIS.grd_4c_Dados.Column1, "txt_4c_CelProduto")
+    ENDPROC
+
+    *==========================================================================
+    * InstalarCelulaProduto - Poe a TextBox da coluna Produto (Column1), que
+    * existe para expor o LostFocus da celula - o evento onde o legado avalia
+    * llSubItem e abre SigOpSit (ver AbrirSubItensDaLinha).
+    *
+    * Mesmas regras do InstalarCheckBoxColuna: idempotente (reatribuir
+    * RecordSource/ColumnCount destroi o objeto posto na Column), membro
+    * alcancado por NOME com STORE (regra #34) e, no fim, Sparse = .F. +
+    * CurrentControl - sem os dois a coluna segue desenhando o Text1 dela e o
+    * LostFocus nunca dispara (regra #18).
+    *==========================================================================
+    PROTECTED PROCEDURE InstalarCelulaProduto(par_oColuna, par_cNomeTxt)
+        IF VARTYPE(par_oColuna) <> "O" OR VARTYPE(par_cNomeTxt) <> "C"
+            RETURN
+        ENDIF
+
+        IF !PEMSTATUS(par_oColuna, par_cNomeTxt, 5)
+            par_oColuna.AddObject(par_cNomeTxt, "TextBoxProdutoSubItemPro_4c")
+        ENDIF
+
+        STORE .T. TO ("par_oColuna." + par_cNomeTxt + ".Visible")
+
+        par_oColuna.Sparse         = .F.
+        par_oColuna.CurrentControl = par_cNomeTxt
     ENDPROC
 
     *==========================================================================
@@ -2318,6 +2358,274 @@ DEFINE CLASS Formsigoppro AS FormBase
 
         RETURN loc_lOk
     ENDPROC
+
+    *==========================================================================
+    * AbrirSubItensDaLinha - Gate de SUB-ITENS do legado: a decisao llSubItem
+    * e a abertura do dialogo "Descricao do Item" (SigOpSit -> FormSigOpSit,
+    * task802).
+    *
+    * O legado tem o MESMO bloco em tres eventos de celula de grade
+    * (tasks\task790\sigoppro_form_codigo_fonte.txt):
+    *
+    *   13449/13457  fwGrade.PRODUTO.Text1.LostFocus
+    *   16165/16173  fwGrade.OPERACAO.Text1.LostFocus
+    *   18955/18963  fwGradeR.PRODUTO.Text1.GotFocus
+    *
+    * e nos tres a condicao eh a mesma, transcrita LITERALMENTE:
+    *
+    *   llSubItem = ( crSigCdOpe.HabSubIts = 1 ) And Not WExist( 'SigOpSit' ) And ;
+    *               ( InList( CrTmpGru.TipoEstos, 2, 3, 4 ) Or ( CrTmpGru.Tams = 1) Or ;
+    *                 ( CrtmpGru.Cores = 1 ) Or ( CrTmpGru.Embs = 1 ) )
+    *   If !Inlist( LastKey(), 3, 5, 9, 15, 18, 24, 148, 27, 4 )
+    *       If llSubItem
+    *           Do Form SigOpSit With thisform, Thisform.datasessionid
+    *           If Inlist( Thisform.op_escolha, 'INSERIR', 'ALTERAR' )
+    *               Thisform.Calc_ValIte
+    *           EndIf
+    *           ThisForm.Abriuitem2 = .t.
+    *
+    * O "Not WExist('SigOpSit')" eh o teste de JANELA JA ABERTA do Fortyus, que
+    * nao tem equivalente aqui - vira a guarda de reentrancia this_lEmSubItem
+    * (mesma funcao: nao empilhar um segundo dialogo), liberada depois do
+    * ENDTRY para valer tambem quando o CATCH dispara (regra #37/#47).
+    *
+    * O InList(LastKey(), ...) tambem eh transcrito: as teclas de navegacao/
+    * cancelamento (ESC = 27, setas, Tab) NAO disparam o dialogo.
+    *
+    * Os 25 parametros do FormSigOpSit.Init substituem o acesso direto aos
+    * cursores do pai que o legado fazia por DataSession (o dialogo migrado le
+    * crTpmMvItn/CrTmpGru/CrSigCdOpe/CrSigOpCdc por parametro). A origem de
+    * cada um:
+    *   linha da grade (cursor_4c_Itens = crTpmMvItn): cpros, dpros, citens,
+    *       codbarras, pesos
+    *   chave da movimentacao (TprMvCab no legado): this_cEmps/this_cDopes/
+    *       this_nNumes
+    *   SigCdPro + SigCdGrp (crTmpPro/crTmpGru): cgrus, dgrus, tipoestos,
+    *       tams, cores, embs, entregas, pesos
+    *   SigCdOpe + SigOpCdc (crSigCdOpe/CrSigOpCdc): dopes, confes, ndopes,
+    *       subnobrigs, epesos, altetiqs
+    * As duas consultas estao em sigopproBO.CarregarContextoSubItem, com as
+    * linhas do dump de onde foram transcritas.
+    *
+    * NAO esta aqui (e segue pendente), do MESMO evento do legado: a resolucao
+    * do produto digitado na celula com crTmpUni/SigCdUni, o
+    * PermiteAlterarPreco, o remonte da composicao quando
+    * InList(crSigOpCdc.CarCompos,1,5,7,8) (dump 13463-13520) e o ramo
+    * llSubServ de SigOpSer. Nenhum deles eh pre-requisito do gate de
+    * sub-item, e inventa-los seria pior do que deixa-los visiveis aqui.
+    *
+    * PUBLIC: chamado pela celula da grade (TextBoxProdutoSubItemPro_4c) e
+    * pelo harness de teste.
+    *==========================================================================
+    PROCEDURE AbrirSubItensDaLinha()
+        LOCAL loc_lSubItem, loc_cCPros, loc_lAbriu, loc_oDlg, loc_oErro
+        LOCAL loc_nTipoEstos, loc_lTams, loc_lCores, loc_lEmbs
+        LOCAL loc_nHabSubIts, loc_nRecnoItens
+
+        loc_lAbriu = .F.
+
+        *-- Guarda de reentrancia (o "Not WExist('SigOpSit')" do legado)
+        IF THIS.this_lEmSubItem
+            RETURN .F.
+        ENDIF
+
+        *-- Teclas de navegacao/cancelamento nao disparam o dialogo (legado)
+        IF INLIST(LASTKEY(), 3, 5, 9, 15, 18, 24, 148, 27, 4)
+            RETURN .F.
+        ENDIF
+
+        IF !USED("cursor_4c_Itens")
+            RETURN .F.
+        ENDIF
+
+        SELECT cursor_4c_Itens
+        IF EOF("cursor_4c_Itens")
+            RETURN .F.
+        ENDIF
+
+        loc_cCPros = ALLTRIM(NVL(cursor_4c_Itens.cpros, ""))
+        IF EMPTY(loc_cCPros)
+            RETURN .F.
+        ENDIF
+
+        THIS.this_lEmSubItem = .T.
+        loc_nRecnoItens      = RECNO("cursor_4c_Itens")
+
+        TRY
+            IF THIS.this_oBusinessObject.CarregarContextoSubItem(loc_cCPros, ;
+                   THIS.this_cDopes, "cursor_4c_SubItemPro", "cursor_4c_SubItemOpe")
+
+                loc_nTipoEstos = 0
+                loc_lTams      = .F.
+                loc_lCores     = .F.
+                loc_lEmbs      = .F.
+                loc_nHabSubIts = 0
+
+                IF USED("cursor_4c_SubItemPro") AND RECCOUNT("cursor_4c_SubItemPro") > 0
+                    SELECT cursor_4c_SubItemPro
+                    GO TOP IN cursor_4c_SubItemPro
+                    loc_nTipoEstos = TratarNulo(cursor_4c_SubItemPro.tipoestos, 0)
+                    loc_lTams      = (TratarNulo(cursor_4c_SubItemPro.tams, 0)  = 1)
+                    loc_lCores     = (TratarNulo(cursor_4c_SubItemPro.cores, 0) = 1)
+                    loc_lEmbs      = (TratarNulo(cursor_4c_SubItemPro.embs, 0)  = 1)
+                ENDIF
+
+                IF USED("cursor_4c_SubItemOpe") AND RECCOUNT("cursor_4c_SubItemOpe") > 0
+                    SELECT cursor_4c_SubItemOpe
+                    GO TOP IN cursor_4c_SubItemOpe
+                    loc_nHabSubIts = TratarNulo(cursor_4c_SubItemOpe.habsubits, 0)
+                ENDIF
+
+                *-- llSubItem do legado, literal
+                loc_lSubItem = (loc_nHabSubIts = 1) AND ;
+                               (INLIST(loc_nTipoEstos, 2, 3, 4) OR loc_lTams OR ;
+                                loc_lCores OR loc_lEmbs)
+
+                IF loc_lSubItem
+                    loc_oDlg = THIS.CriarDialogoSubItem()
+
+                    *-- Show() FORA do TRY de criacao, que vive em
+                    *-- CriarDialogoSubItem (regra #29): o dialogo eh modal e
+                    *-- dentro do bloco todo o uso dele cairia neste CATCH,
+                    *-- matando a referencia LOCAL e fechando a tela filha.
+                    IF VARTYPE(loc_oDlg) = "O"
+                        loc_oDlg.Show()
+                        loc_oDlg.Release()
+                        loc_oDlg   = .NULL.
+                        loc_lAbriu = .T.
+
+                        *-- "If Inlist(Thisform.op_escolha,'INSERIR','ALTERAR') /
+                        *--  Thisform.Calc_ValIte" do legado
+                        IF INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
+                            THIS.TotalizarLinha(.F.)
+                        ENDIF
+
+                        *-- "ThisForm.Abriuitem2 = .t."
+                        THIS.this_lAbriuItem2 = .T.
+                    ENDIF
+                ENDIF
+            ENDIF
+
+        CATCH TO loc_oErro
+            MsgErro("Erro ao abrir a descri" + CHR(231) + CHR(227) + "o do item:" + ;
+                    CHR(13) + loc_oErro.Message + CHR(13) + ;
+                    "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                    "Proc: " + loc_oErro.Procedure, "Sub-itens")
+        ENDTRY
+
+        *-- Libera a guarda DEPOIS do ENDTRY: com o clear dentro do corpo, um
+        *-- RETURN antecipado (ou o CATCH) deixaria a flag ligada e mataria o
+        *-- gate pelo resto da vida do form (regra #47).
+        THIS.this_lEmSubItem = .F.
+
+        *-- Os dois cursores de contexto sao de leitura e nao ficam abertos
+        IF USED("cursor_4c_SubItemPro")
+            USE IN cursor_4c_SubItemPro
+        ENDIF
+        IF USED("cursor_4c_SubItemOpe")
+            USE IN cursor_4c_SubItemOpe
+        ENDIF
+
+        *-- A linha corrente volta por ULTIMO, depois de qualquer repintura: o
+        *-- funil RepintarGradeItens (chamado por TotalizarLinha) faz GO TOP, e
+        *-- restaurar o RECNO antes dele seria desfeito. O legado tambem guarda
+        *-- e repoe o ponteiro em volta deste bloco ("_RecNo = Recno(
+        *-- [crTpmMvItn])", dump 13466).
+        IF USED("cursor_4c_Itens")
+            SELECT cursor_4c_Itens
+            IF loc_nRecnoItens > 0 AND loc_nRecnoItens <= RECCOUNT("cursor_4c_Itens")
+                GO loc_nRecnoItens IN cursor_4c_Itens
+            ENDIF
+            IF PEMSTATUS(THIS, "grd_4c_Dados", 5)
+                THIS.grd_4c_Dados.Refresh()
+            ENDIF
+        ENDIF
+
+        RETURN loc_lAbriu
+    ENDPROC
+
+    *==========================================================================
+    * CriarDialogoSubItem - monta os 25 argumentos de FormSigOpSit.Init a
+    * partir da linha corrente de cursor_4c_Itens e dos dois cursores de
+    * contexto (ver AbrirSubItensDaLinha). Devolve o objeto, ou .NULL. quando a
+    * criacao falha - o Show() eh responsabilidade do chamador (regra #29).
+    *
+    * PROTECTED: so AbrirSubItensDaLinha, desta mesma classe, chama.
+    *==========================================================================
+    PROTECTED FUNCTION CriarDialogoSubItem()
+        LOCAL loc_oDlg, loc_oErro
+        LOCAL loc_cCGrus, loc_cDGrus, loc_cDPros, loc_nTipoEstos
+        LOCAL loc_lTams, loc_lCores, loc_lEmbs, loc_lEntregas, loc_lPesos
+        LOCAL loc_cDescOpe, loc_nConfes, loc_nNDopes, loc_nSubNObrigs
+        LOCAL loc_nEPesos, loc_lAltEtiqs
+
+        loc_oDlg = .NULL.
+
+        loc_cCGrus     = ""
+        loc_cDGrus     = ""
+        loc_cDPros     = ALLTRIM(NVL(cursor_4c_Itens.dpros, ""))
+        loc_nTipoEstos = 0
+        loc_lTams      = .F.
+        loc_lCores     = .F.
+        loc_lEmbs      = .F.
+        loc_lEntregas  = .F.
+        loc_lPesos     = .F.
+
+        IF USED("cursor_4c_SubItemPro") AND RECCOUNT("cursor_4c_SubItemPro") > 0
+            GO TOP IN cursor_4c_SubItemPro
+            loc_cCGrus     = ALLTRIM(NVL(cursor_4c_SubItemPro.cgrus, ""))
+            loc_cDGrus     = ALLTRIM(NVL(cursor_4c_SubItemPro.dgrus, ""))
+            loc_nTipoEstos = TratarNulo(cursor_4c_SubItemPro.tipoestos, 0)
+            loc_lTams      = (TratarNulo(cursor_4c_SubItemPro.tams, 0)     = 1)
+            loc_lCores     = (TratarNulo(cursor_4c_SubItemPro.cores, 0)    = 1)
+            loc_lEmbs      = (TratarNulo(cursor_4c_SubItemPro.embs, 0)     = 1)
+            loc_lEntregas  = (TratarNulo(cursor_4c_SubItemPro.entregas, 0) = 1)
+            loc_lPesos     = (TratarNulo(cursor_4c_SubItemPro.pesos, 0)    = 1)
+            IF EMPTY(loc_cDPros)
+                loc_cDPros = ALLTRIM(NVL(cursor_4c_SubItemPro.dpros, ""))
+            ENDIF
+        ENDIF
+
+        loc_cDescOpe    = ""
+        loc_nConfes     = 0
+        loc_nNDopes     = 0
+        loc_nSubNObrigs = 0
+        loc_nEPesos     = 0
+        loc_lAltEtiqs   = .F.
+
+        IF USED("cursor_4c_SubItemOpe") AND RECCOUNT("cursor_4c_SubItemOpe") > 0
+            GO TOP IN cursor_4c_SubItemOpe
+            loc_cDescOpe    = ALLTRIM(NVL(cursor_4c_SubItemOpe.dopes, ""))
+            loc_nConfes     = TratarNulo(cursor_4c_SubItemOpe.confes, 0)
+            loc_nNDopes     = TratarNulo(cursor_4c_SubItemOpe.ndopes, 0)
+            loc_nSubNObrigs = TratarNulo(cursor_4c_SubItemOpe.subnobrigs, 0)
+            loc_nEPesos     = TratarNulo(cursor_4c_SubItemOpe.epesos, 0)
+            loc_lAltEtiqs   = (TratarNulo(cursor_4c_SubItemOpe.altetiqs, 0) = 1)
+        ENDIF
+
+        SELECT cursor_4c_Itens
+
+        TRY
+            loc_oDlg = CREATEOBJECT("FormSigOpSit", ;
+                THIS, THIS.DataSessionId, ;
+                ALLTRIM(NVL(cursor_4c_Itens.cpros, "")), loc_cDPros, ;
+                loc_cDescOpe, loc_cCGrus, loc_cDGrus, THIS.this_cOpEscolha, ;
+                (TratarNulo(cursor_4c_Itens.codbarras, 0) <> 0), ;
+                loc_lTams, loc_lCores, loc_lEmbs, loc_lEntregas, loc_lPesos, ;
+                loc_nTipoEstos, ;
+                THIS.this_cEmps, THIS.this_cDopes, THIS.this_nNumes, ;
+                TratarNulo(cursor_4c_Itens.citens, 0), ;
+                loc_nConfes, loc_nNDopes, loc_nSubNObrigs, loc_nEPesos, ;
+                TratarNulo(cursor_4c_Itens.pesos, 0), loc_lAltEtiqs)
+        CATCH TO loc_oErro
+            loc_oDlg = .NULL.
+            MsgErro("N" + CHR(227) + "o foi poss" + CHR(237) + "vel abrir a " + ;
+                    "Descri" + CHR(231) + CHR(227) + "o do Item:" + CHR(13) + ;
+                    loc_oErro.Message, "Sub-itens")
+        ENDTRY
+
+        RETURN loc_oDlg
+    ENDFUNC
 
     *==========================================================================
     * ValidarItensAntesDeSair - Gate do btnSair.Click do legado ("Retornar"):

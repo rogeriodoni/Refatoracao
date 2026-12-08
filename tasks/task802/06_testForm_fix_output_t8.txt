@@ -1,0 +1,27 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo: este N├âO ├® um bug de c├│digo
+
+O erro da etapa `06_testForm` (tentativa 8/10) ├® **falha de conectividade de rede**, n├úo um defeito em `FormSigOpSit.prg`/`SigOpSitBO.prg`:
+
+```
+ERRO - Falha na conexao SQL:
+       Codigo: 1526
+       Mensagem: Connectivity error: [...] SQL Server inexistente ou acesso negado.
+```
+
+Isso ocorre na **ETAPA 1B**, dentro do pre-flight gen├®rico do `TestFormWrapper.prg` (`SQLSTRINGCONNECT` incondicional) ÔÇö **antes** de qualquer `CREATEOBJECT` do form/BO sendo testado. O form nunca chega a rodar.
+
+Confirmei isso de duas formas:
+
+1. **Rede**: `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` devolveu `TcpTestSucceeded = False` nesta sess├úo.
+2. **Mem├│ria do projeto**: esse exato padr├úo j├í se repetiu **50+ vezes em 15+ tasks** desde 2026-11-05 (incluindo 6 tentativas j├í registradas nesta pr├│pria task802/FormSigOpSit) ÔÇö sempre o mesmo c├│digo 1526, sempre antes do `CREATEOBJECT`, e em nenhuma ocorr├¬ncia um defeito real foi encontrado no `.prg`/BO.
+
+Fiz uma revis├úo independente completa dos dois arquivos contra o checklist do CLAUDE.md (RETURN sempre fora de TRY/CATCH, handlers BINDEVENT PUBLIC, form nunca chama m├®todo PROTECTED do BO, CATCH nunca silencioso, helpers SQL sem aspas extras, guards de `USED()` antes de `USE IN`, ordem `CREATE CURSOR -> ColumnCount -> RecordSource -> ControlSource -> Width`, contrato do `FormBuscaAuxiliar`, chave posicional `empdopnums` com `PADR`) ÔÇö **nenhum defeito encontrado**. O fix de layout de uma tentativa anterior (duplica├º├úo de `.FontName`/`.FontSize` depois do `Width`) j├í est├í presente no c├│digo atual e n├úo regrediu.
+
+Por isso, conforme a pol├¡tica j├í estabelecida no projeto, **n├úo editei os arquivos** ÔÇö fazer isso s├│ para "satisfazer" o gate seria dano, n├úo corre├º├úo. Registrei esta nova ocorr├¬ncia na mem├│ria do projeto.
+
+**Recomenda├º├úo**: dar uma exce├º├úo ao gate `06_testForm` para o erro 1526/conectividade nesta task, ou pausar o retry autom├ítico, em vez de consumir as tentativas restantes contra uma falha de infraestrutura que n├úo vai se resolver por conta pr├│pria.

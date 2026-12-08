@@ -1,0 +1,40 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8/8 conclu├¡da. `FormSigSerPr.prg` est├í completo e verificado em VFP9 real.
+
+## O que a Fase 8 encontrou
+
+O arquivo j├í vinha com a superf├¡cie toda entregue pelas fases 3-7. A consolida├º├úo achou **dois defeitos de documenta├º├úo reais** no cabe├ºalho ÔÇö n├úo cosm├®ticos, porque os dois levariam quem revisasse a "consertar" c├│digo correto:
+
+**1. Cat├ílogo de servi├ºos nomeado errado.** O cabe├ºalho afirmava que o cat├ílogo real era `SIGCDSER (cods char(3) + descs char(20))`, contradizendo o pr├│prio c├│digo: o BO e o `AbrirLookupServico` consultam `sigprser`. Medido no schema can├┤nico, `SigCdSer` ├® a tabela de **s├®rie de nota fiscal** (PK `empcods`, mais `emps/modelos/impnfs/tiponfs/ctiponfs/selotrans`) ÔÇö o s├│sia a evitar. O cat├ílogo est├í escrito literalmente na query do chamador legado (`join sigprser b on a.cods = b.cods`, `sigopcgp:25708` e `sigcdpro:19456`). Corrigido para SIGPRSER com a evid├¬ncia de schema e nota expl├¡cita de por que `SigCdSer` n├úo serve ÔÇö trocar mudaria a origem do dado exibido (PILAR 2).
+
+**2. Chamador errado, e a tela est├í inalcan├º├ível.** O cabe├ºalho dizia "a partir do Cadastro de Produtos". Varrendo os dumps, existe **um ├║nico** call site do SIGSERPR no acervo e n├úo ├® esse: ├® `SIGOPCGP` ("Consulta Global de Produtos", task693), em `cmdServ.btnServ.Valid`, com `crProdutos.CPros` da grade de resultado. Isso confirma as duas adapta├º├Áes j├í feitas (`par_cCpros` e `par_oFormPai`). Substitu├¡ pelo chamador medido.
+
+## Pend├¬ncia que deixei registrada, n├úo resolvida
+
+O `Formsigopcgp.prg` migrado **n├úo tem** os CommandGroup `cmdServ`/`cmdCaracts` daquela sub-p├ígina ÔÇö zero ocorr├¬ncia de `SigSerPr` nele. Hoje nenhum c├│digo do projeto abre este di├ílogo. N├úo wirei porque isso ├® escopo da task693 (criar bot├Áes ausentes num form de 5.900 linhas), e deixei no cabe├ºalho o `CREATEOBJECT` exato a usar mais o aviso de que transcrever `DO FORM` n├úo funciona (n├úo h├í `.scx` no projeto novo, e o `GerarIndiceClasses.ps1` n├úo enxergaria a classe filha ÔÇö um defeito esconderia o outro). O irm├úo `FormSigPrCar`, aberto pelo `btnCaracts.Valid` do mesmo legado, est├í na mesma situa├º├úo.
+
+## Medi├º├Áes (VFP9 real, n├úo leitura de c├│digo)
+
+Smoke test passou, ent├úo a execu├º├úo headless valia nesta sess├úo.
+
+- **Compile**: `FORM FXP=SIM ERR=NAO` / `BO FXP=SIM ERR=NAO`, com os `.fxp` apagados antes.
+- **Instancia**: `VARTYPE=O`, 480x540, TitleBar=0, WindowType=1, DataSession=2, Caption com acentos.
+- **Escopo real** dos 6 m├®todos chamados de fora: `PROTECTED=.F.` em todos (atributo 2, n├úo o 5 que mente) ÔÇö e duas chamadas externas de verdade, n├úo s├│ `PEMSTATUS`.
+- **BINDEVENT**: os 5 eventos apontam para os handlers certos.
+- **Grade**: 2 colunas, headers `C├│digo`/`Descri├º├úo`, larguras 70/330 ÔÇö iguais ao `pColuna`/dump, com `.Width` aplicada por ├║ltimo.
+- **Trava**: `pcEscolha=CONSULTAR` ÔåÆ `Grid.ReadOnly=.F.` + ambas as colunas `.T.` + `AllowCellSelection=.T.` (visualizador: c├®lula selecion├ível, n├úo edit├ível, na ordem da regra #18).
+- **Faixa**: `BackColor=6579300` = RGB(100,100,100), Height=80, os dois labels com Caption e FontSize 18 ÔÇö que ├® o do SCX, n├úo os 16 do framework.
+
+Auditorias `VerificarFuncoesNaoDefinidas`, `MetodoProtegidoChamadoDeFora`, `LookupEmKeyPress` e `FormBuscaAuxiliar`: zero achado neste form. Blocos balanceados (PROC 22/22, WITH 7/7, TRY 4/4, IF 53/53), nenhum `RETURN` dentro de TRY, nenhum literal acentuado em c├│digo, nenhum TODO/stub.
+
+## Gate da Fase 8
+
+Rodei o `case 8` real extra├¡do por linha (`automation\VerificarGateFase8Task831.ps1`): **VALIDADO = True, metodosFaltantes = []**, pelo ramo `legadoFluxoUnicoF8`. Os nomes `BtnCancelarClick`/`FormParaBO`/`BOParaForm` s├úo dispensados por esse ramo, e o `CarregarLista` exigido est├í entregue. Importante: o modo `-SemCitacao` removeu **0 linhas**, isto ├®, esses nomes aparecem **zero vezes** no arquivo ÔÇö a aprova├º├úo vem do ramo medido, n├úo de coment├írio casando com o `-notmatch` solto do gate.
+
+`LimparCampos`/`AjustarBotoesPorModo`/`BtnSalvarClick` tamb├®m n├úo existem, e corretamente: o SCX tem **um** CommandButton (`cmdSair`), sem Page2, sem modo de edi├º├úo e sem CRUD.
+
+Harnesses deixados reutiliz├íveis: `VerificarGateFase8Task831.ps1`, `ProbeF8Task831.prg`, `CompileCheckSerPrF8.prg`.

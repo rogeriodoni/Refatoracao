@@ -1,0 +1,21 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Phase 6 is implemented. Summary of what was added:
+
+**`projeto/app/classes/SigSubCpBO.prg`**
+- New property `this_cAntDesc` (snapshot for the Descri├º├úo column's "did it change" check, mirroring `This.Tag` from the legacy `Column2.Text1.GotFocus`).
+- Four new methods: `CarregarCatalogoMateriaPrima()` (populates `cursor_4c_MtPrima` from `SigCdPro`+`SigCdGrp`, indexed by `DPros`/`CPros`), `CarregarSubstitutosCadastrados()` (`cursor_4c_SubCompo` from `SigSubCp`), `CarregarComposicaoOriginal()` (`cursor_4c_CompoOrig` from `SigPrCpo`/`SigCdPro`/`SigCdGrp`), and `MontarUniversoSubstitutos()` (the `TmpSub` union, built only when the current row has `matsubs` filled).
+
+**`projeto/app/classes/textboxgridlookup.PRG`**
+- New class `TextBoxMaterialSubCp_4c`, installed via `Column.AddObject` + `CurrentControl` + `Sparse=.F.` (rule #18) on Column1 (Material) and Column2 (Descri├º├úo), delegating `When`/`Valid`/`KeyPress` to the form.
+- Column7 (Moeda) reuses the existing generic `TextBoxGridMoedas` class already in that file.
+
+**`projeto/app/forms/operacionais/FormSigSubCp.prg`**
+- `ConfigurarDescricaoCompleta()` ÔÇö adds `lbl_4c_Label15` + `obj_4c_GetDPro3s` (EditBox), exact dump positions.
+- `CarregarCatalogosLookup()`, `ConfigurarLookupsGrade()`, `GradeAfterRowColChange()` (loads `DPro3s` from `cursor_4c_MtPrima` by `mats` of the current row ÔÇö the legitimate non-filtered use of `AfterRowColChange` per rule #46).
+- `GuardarMaterialAnteriorGrade`, `ValidarMaterialGradeExec`, `AbrirLookupMaterialGrade`, `ResolverMaterialGrade`, `AplicarMaterialResolvido`, `LocalizarOuEscolherSubstituto`, `LocalizarOuEscolherMateriaPrima` ÔÇö transcribe the legacy dual-universe lookup (substitutes-only when `matsubs` is filled, full raw-material catalog otherwise), including the "Composi├º├úo Inv├ílida" guard and the exact per-column field sets (Column1 also writes `CuniPs`/`Pvens`; Column2 doesn't ÔÇö matching the dump's two different `REPLACE` statements).
+
+All new PUBLIC/PROTECTED method counts balance against `ENDPROC`/`ENDDEFINE` in all three files. `CalcCusto`/`CalcPreco`/`TotalPlan` remain correctly deferred to Fase 7-8 as the file's own header documents ÔÇö nothing calls them.

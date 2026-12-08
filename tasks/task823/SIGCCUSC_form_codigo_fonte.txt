@@ -1,0 +1,989 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SIGCCUSC.SCX
+* Data/Hora: 04/12/2026 10:51:04
+* Total de registros: 28
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGCCUSC
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: cntSombra
+  Parent: SIGCCUSC
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGCCUSC.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGCCUSC.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: Get_Desc
+  Parent: SIGCCUSC
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Total
+  Parent: SIGCCUSC
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGCCUSC
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGCCUSC
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Gradcusto
+  Parent: SIGCCUSC
+  Class: fwgrade
+  BaseClass: grid
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Header1
+  Parent: SIGCCUSC.Gradcusto.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCCUSC.Gradcusto.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCCUSC.Gradcusto.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCCUSC.Gradcusto.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCCUSC.Gradcusto.Column3
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCCUSC.Gradcusto.Column3
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCCUSC.Gradcusto.Column4
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCCUSC.Gradcusto.Column4
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCCUSC.Gradcusto.Column5
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCCUSC.Gradcusto.Column5
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_Obs
+  Parent: SIGCCUSC
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say17
+  Parent: SIGCCUSC
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_TotPrev
+  Parent: SIGCCUSC
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say3
+  Parent: SIGCCUSC
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Shape1
+  Parent: SIGCCUSC
+  Class: shape
+  BaseClass: shape
+
+Objeto: OK
+  Parent: SIGCCUSC
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 220
+  Left = 1
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC
+------------------------------------------------------------
+  DataSession = 2
+  Height = 480
+  Width = 800
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  BorderStyle = 2
+  Caption = "Centros de Custo"
+  ControlBox = .F.
+  FontSize = 9
+  MaxButton = .F.
+  MinButton = .F.
+  Movable = .F.
+  TitleBar = 0
+  AlwaysOnTop = .T.
+  Name = "SIGCCUSC"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 18
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 17
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Get_Desc
+------------------------------------------------------------
+  Left = 151
+  TabIndex = 5
+  Top = 414
+  Width = 150
+  Name = "Get_Desc"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Get_Total
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  InputMask = "999,999,999.99"
+  Left = 151
+  TabIndex = 8
+  Top = 441
+  Width = 108
+  Name = "Get_Total"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Say1
+------------------------------------------------------------
+  Caption = "Total :"
+  Left = 116
+  Top = 444
+  TabIndex = 6
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Say2
+------------------------------------------------------------
+  Caption = "Grupo :"
+  Left = 111
+  Top = 417
+  TabIndex = 4
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto
+------------------------------------------------------------
+  ColumnCount = 5
+  Height = 280
+  Left = 64
+  ReadOnly = .F.
+  RecordSource = ""
+  TabIndex = 1
+  Top = 100
+  Width = 671
+  Name = "Gradcusto"
+  Column1.FontName = "Courier New"
+  Column1.ControlSource = ""
+  Column1.Width = 75
+  Column1.Movable = .F.
+  Column1.Resizable = .F.
+  Column1.ReadOnly = .F.
+  Column1.Visible = .T.
+  Column1.Name = "Column1"
+  Column2.FontName = "Courier New"
+  Column2.Width = 75
+  Column2.Movable = .F.
+  Column2.Resizable = .F.
+  Column2.ReadOnly = .F.
+  Column2.Visible = .T.
+  Column2.Name = "Column2"
+  Column3.FontName = "Courier New"
+  Column3.Width = 300
+  Column3.Movable = .F.
+  Column3.Resizable = .F.
+  Column3.ReadOnly = .F.
+  Column3.Visible = .T.
+  Column3.Format = ""
+  Column3.InputMask = ""
+  Column3.Name = "Column3"
+  Column4.Width = 89
+  Column4.Movable = .F.
+  Column4.Resizable = .F.
+  Column4.ReadOnly = .F.
+  Column4.Visible = .T.
+  Column4.Format = "Z"
+  Column4.InputMask = "9,999,999.99"
+  Column4.Name = "Column4"
+  Column5.Width = 89
+  Column5.Movable = .F.
+  Column5.Resizable = .F.
+  Column5.ReadOnly = .F.
+  Column5.Format = "Z"
+  Column5.InputMask = "9,999,999.99"
+  Column5.Name = "Column5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column1.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Grupo"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column1.Text1
+------------------------------------------------------------
+  FontName = "Courier New"
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .F.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column2.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Conta"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column2.Text1
+------------------------------------------------------------
+  FontName = "Courier New"
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .F.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column3.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Descrição da Conta"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column3.Text1
+------------------------------------------------------------
+  FontName = "Courier New"
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .F.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column4.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Valor Previsto"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column4.Text1
+------------------------------------------------------------
+  BorderStyle = 0
+  Margin = 0
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column5.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Valor"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Gradcusto.Column5.Text1
+------------------------------------------------------------
+  FontName = "Arial"
+  FontSize = 9
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Get_Obs
+------------------------------------------------------------
+  Left = 151
+  TabIndex = 3
+  Top = 387
+  Width = 290
+  Name = "Get_Obs"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Say17
+------------------------------------------------------------
+  Caption = "Observação :"
+  Left = 82
+  Top = 389
+  TabIndex = 2
+  ZOrderSet = 44
+  Name = "Say17"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Get_TotPrev
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  InputMask = "999,999,999.99"
+  Left = 370
+  TabIndex = 9
+  Top = 441
+  Width = 108
+  Name = "Get_TotPrev"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Say3
+------------------------------------------------------------
+  Caption = "Total Previsto :"
+  Left = 293
+  Top = 444
+  TabIndex = 7
+  Name = "Say3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.Shape1
+------------------------------------------------------------
+  Top = 7
+  Left = 699
+  Height = 110
+  Width = 90
+  BackStyle = 0
+  BorderStyle = 0
+  BorderColor = 136,189,188
+  Name = "Shape1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCCUSC.OK
+------------------------------------------------------------
+  Top = 3
+  Left = 725
+  Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Caption = "Encerrar"
+  Name = "OK"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Courier New, 0, 9, 7, 15, 12, 9, 3, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGCCUSC
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Lparameters Arquivos, ParentForm, pObjPodata
+
+Set datasession to Arquivos
+
+ThisForm.AntForm = ParentForm
+
+ThisForm.pcEscolha = 'CONSULTAR'
+ThisForm.OK.Visible = .T.
+
+ThisForm.Podatamgr = pObjPodata
+
+lcEdnC  = CsTitulos.EmpDopNcs
+Nume    = Cstitulos.numcs
+Oper    = Cstitulos.opers
+LcEmp   = Cstitulos.Emps
+LcGrupo = Cstitulos.Sgrupos
+LcConta = Cstitulos.Scontas
+
+If crSIGOPOPE.Opers = [CR]
+	GrupoTran = crSigCdPam.GrupoPags
+	ContaTran = crSigCdPam.ContaPags
+Else
+	GrupoTran = crSigCdPam.GrupoRecs
+	ContaTran = crSigCdPam.ContaRecs
+EndIf
+
+Create Cursor TmpcCust ;
+		( Contas    C(10)   ,;
+		  Rclis     C(50)   ,;	
+		  Cotacaos  N(12,2) ,;
+		  Dopcs     C(20)   ,;
+		  Emps      C(03)   ,;
+		  Grupos    C(10)   ,;
+		  Moedas    C(03)   ,;
+		  Notitulos N(06)   ,;
+		  Obss      C(40)   ,;
+          Valprev   N(12,2) ,;
+		  Valors    N(12,2))
+
+If LcGrupo=GrupoTran and LcConta=ContaTran
+	LcOper = Iif(Oper=[C],[D],[C])
+
+	If ThisForm.podatamgr.CursorQuery(Iif(CrSIGOPOPE.RealPrevs=2,'SigMvCpv','SigMvCcr'),'CrMccr','EmpDopNcs',lcEDNc)
+		Select CrMccr
+		Index On Emps + Dopcs + Opers + Tipos + Str(Numcs,6) + Grupos + Contas Tag EmpDopOpc
+		Seek LcEmp+_Dopc+LcOper+[C]+Str(Nume,6)
+		Scan While Emps+Dopcs+Opers+Tipos+Str(Numcs,6)=LcEmp+_Dopc+LcOper+[C]+Str(Nume,6)
+			If Sgrupos=GrupoTran and Scontas=ContaTran
+				Scatter MemVar
+				m.Notitulos = m.Numcs
+				m.Obss      = m.Hist2s
+				lcCliente   = m.Contas
+				=ThisForm.podatamgr.Requery('CrSigCdCli')
+				Select CrSigCdCli
+				Go Top
+				m.Rclis = crSigCdCli.Rclis
+			Endif
+			Insert Into TmpcCust From MemVar
+		EndScan
+	Endif
+EndIf
+
+Select TmpCcust
+Go top
+
+Thisform.GradCusto.RecordSource='TmpcCust'
+Thisform.GradCusto.Column1.ControlSource='TmpcCust.Grupos'
+Thisform.GradCusto.Column2.ControlSource='TmpcCust.Contas'
+Thisform.GradCusto.Column3.ControlSource='TmpcCust.Rclis'
+Thisform.GradCusto.Column4.ControlSource='TmpcCust.ValPrev'
+Thisform.GradCusto.Column5.ControlSource='TmpcCust.Valors'
+ThisForm.Get_Obs.ControlSource='TmpcCust.Obss'
+
+If crSIGOPOPE.valprev <> 1
+	Thisform.GradCusto.Column1.width = 80
+	Thisform.GradCusto.Column2.width = 80
+	Thisform.GradCusto.Column3.width = 294
+	Thisform.GradCusto.Column5.width = 94
+	Thisform.GradCusto.deletecolumn(4)
+	ThisForm.Get_TotPrev.visible = .F.
+	ThisForm.Say3.visible = .F.
+Endif
+
+Thisform.GradCusto.Refresh
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Get_Desc
+* Classe: fwget (Base: textbox)
+* Registro: 7
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'
+	If !IsEmpty(This.Value)
+		ThisForm.Gradcusto.Column2.Text1.SetFocus
+	Endif
+Endif	
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'
+	Grupo = ThisForm.Gradcusto.Column1.Text1.Value
+	If !IsEmpty(This.Value)
+		If !fAcessoContab(Usuar,'D',This.Value,ThisForm.Gradcusto.Column1.Text1,ThisForm.Get_Desc)
+			Messagebox('Acesso Negado !!',0+48,'')
+			This.Value = ''
+			This.Refresh
+			ThisForm.Gradcusto.Column1.Text1.Value = ''
+			This.Value = ''
+			Select crSigMvCcr
+			Return 0 
+		EndIf
+	Else
+		ThisForm.Gradcusto.Column1.Text1.Value = ''
+		This.Value = ''
+		Select crSigMvCcr
+		Return(.t.)
+	EndIf
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return ( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') And Empty(ThisForm.Gradcusto.Column1.Text1.Value))
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Get_Total
+* Classe: fwget (Base: textbox)
+* Registro: 8
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return .F.
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Gradcusto
+* Classe: fwgrade (Base: grid)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE AfterRowColChange
+------------------------------------------------------------
+PROCEDURE AfterRowColChange
+Lparameters nColIndex
+Local Posic
+If Seek(TmpcCust.Grupos,'crSigCdGcr','Codigos')
+	ThisForm.Get_Desc.Value = Evaluate('crSigCdGcr.Descrs')
+	ThisForm.Get_Desc.Refresh
+Else
+	ThisForm.Get_Desc.Value = ''
+	ThisForm.Get_Desc.Refresh
+Endif
+Select TmpcCust
+Posic = Recno('TmpcCust')
+Sum Valors  to Totals  For ( !IsEmpty(Grupos) and !IsEmpty(Contas) )
+Sum Valprev to Totprev For ( !IsEmpty(Grupos) and !IsEmpty(Contas) )
+Go Posic
+ThisForm.Get_Obs.Value     = TmpcCust.Obss
+ThisForm.Get_Total.Value   = Totals
+ThisForm.Get_Totprev.Value = Totprev
+ThisForm.Get_Totprev.Refresh
+ThisForm.Get_Total.Refresh
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Gradcusto.Column1.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'
+	If IsEmpty(This.Value) and !Transform(Lastkey(),'@L 99') $ '04_05_19_24'
+		ThisForm.Get_Desc.SetFocus
+	Endif
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'
+	fAcessoContab(Usuar,'C',This.Value,This,ThisForm.Get_Desc)
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Gradcusto.Column2.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 15
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'
+	If IsEmpty(This.Value) and !Transform(Lastkey(),'@L 99') $ '04_05_19_24'
+		This.Parent.Parent.Column3.Text1.SetFocus
+	Endif
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local lcGrupo, lordem
+If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'
+
+	If !Empty(crSIGOPOPE.grpcad3s)
+		lcGrupo = crSIGOPOPE.grpcad3s
+	    =seek(lcGrupo,"crSigCdGcr","CODIGOS")    
+		lordem  = .t.
+	Else
+		lcGrupo = This.Parent.Parent.Column1.Text1.Value
+	    lordem  = .f.
+	EndIf
+	If !Empty(This.Value)
+		If !fAcessoContas(Usuar,lcGrupo,'C',This.Value,This,ThisForm.GradCusto.Column3.Text1,lordem)
+			Messagebox('Acesso Negado !!',0+48,'')
+			This.Value = ''
+			This.Refresh
+			ThisForm.GradCusto.Column3.Text1.Value = ''
+			Return 0 
+		EndIf
+	Else
+		This.Value = ''
+		ThisForm.GradCusto.Column3.Text1.Value = ''
+		Return(.t.)
+	EndIf
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Gradcusto.Column3.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local lcGrupo, lordem
+If ThisForm.pcEscolha $ 'INSERIR_ALTERAR'
+
+	If !Empty(crSIGOPOPE.grpcad3s)
+		lcGrupo = crSIGOPOPE.grpcad3s
+		lordem  = .t.
+	    =seek(lcGrupo,"crSigCdGcr","CODIGOS")   
+	Else
+		lcGrupo = This.Parent.Parent.Column1.Text1.Value
+	    lordem  = .f.
+	EndIf
+	If !Empty(This.Value)
+		If !fAcessoContas(Usuar,lcGrupo,'D',This.Value,ThisForm.GradCusto.Column2.Text1,This)
+			Messagebox('Acesso Negado !!',0+48,'')
+			This.Value = ''
+			This.Refresh
+			ThisForm.GradCusto.Column2.Text1.Value = ''
+			Select crSigMvCcr
+			Return 0 
+		EndIf
+	Else
+		This.Value = ''
+		ThisForm.GradCusto.Column2.Text1.Value = ''
+		Select crSigMvCcr
+		Return(.t.)
+	EndIf
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') And Empty(This.Parent.Parent.Column2.Text1.Value) )
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Gradcusto.Column4.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 19
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Gradcusto.Column5.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 21
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+ThisForm.Get_Obs.SetFocus
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Get_Obs
+* Classe: fwget (Base: textbox)
+* Registro: 22
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If !IsEmpty(TmpTitcc.Grupos) and !IsEmpty(TmpTitcc.Contas) and !IsEmpty(TmpTitcc.Valors) and !IsEmpty(TmpTitcc.Obss)
+	ThisForm.Gradcusto.Column1.Text1.SetFocus
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return .f.
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.Get_TotPrev
+* Classe: fwget (Base: textbox)
+* Registro: 24
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return .F.
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCCUSC.OK
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 27
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ParentForm = ThisForm.AntForm
+Thisform.Release
+ParentForm.Enabled = .t.
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGCCUSC
+RESERVED3 (ClassInfo): antform
+pcescolha
+podatamgr
+titulo
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 23
+================================================================================

@@ -1,0 +1,30 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 7 executada. Resumo do que encontrei e fiz:
+
+## O form j├í tinha os eventos ÔÇö mas com duas lacunas reais
+
+O `SIGSUBCP` ├® um **di├ílogo filho modal** (herda de `form`, n├úo de `frmcadastro`): n├úo tem barra CRUD, n├úo tem Page de Lista/Dados, e o modo de edi├º├úo ├® **recebido** do chamador (`.pcEscolha = pform.Op_Escolha`). Os bot├Áes reais s├úo cinco ÔÇö `cmdCompoInserir`, `cmdCompoIexcluir`, `btnConfirmar`, `btnSair`, `btnCadPro` ÔÇö e os cinco handlers j├í existiam. Criar `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick` seria inventar bot├úo (PILAR 1) ou gerar m├®todo vazio.
+
+Conferindo handler a handler contra o dump, achei **duas omiss├Áes** e fechei as duas em `FormSigSubCp.prg`:
+
+1. **`RecalcularCustoComposicao()`** ÔÇö o `thisform.calccusto()` que faltava no fim do `cmdCompoIexcluir.Click`, na mesma posi├º├úo do legado (depois do `Goto Bottom`, antes do `Refresh`). Transcreve o reposicionamento + repaint; as duas primeiras linhas do legado (`lnunits`/`lnpcus`) s├úo **vestigiais** ÔÇö atribu├¡das e nunca lidas nas 2.496 linhas do dump, por isso n├úo viraram property.
+2. **cursor `crGrade`** ÔÇö o `Select *, pVens as pcompos from LocalCompo` que o `btnConfirmar.Click` monta para o pai ler em `calc_valite()`. Estava documentado no BO (`this_cCursorGradePai`) e nunca era constru├¡do; sem ele o pai n├úo recebe nada.
+
+**N├úo implementei** `CalcPreco`/`TotalPlan`/`TotalGrupo`: `CalcPreMoe` n├úo consta do dump do SCX, `fBuscarCotacao`/`fArredondamento` n├úo foram portadas e as entradas s├úo cursores do form pai (ainda n├úo migrado). Transcrever a f├│rmula com cota├º├úo chutada gravaria pre├ºo errado em sil├¬ncio ÔÇö fica para a fase final, documentado em um ponto s├│.
+
+Compila├º├úo medida no VFP9 (smoke test antes, para provar que executa): `FXP=SIM ERR=NAO`; `Test-CompletudeCodigo` = OK.
+
+## Gate da Fase 7 reprovava ÔÇö medido, n├úo adivinhado
+
+Rodei o gate standalone: a ├║nica evid├¬ncia de "CRUD" era a contagem viva de `pcEscolha` (2). `Test-ModoRecebidoDoChamador` n├úo reconhecia este transporte ÔÇö a propriedade do pai chama-se `Op_Escolha`, n├úo `pcEscolha`. Adicionei a camada **(e)**, que decide pelo **dono** (`<obj>.<prop>` com `<obj>` sendo par├ómetro formal do dump), fail-closed.
+
+Medido nos **832 dumps**, comparando o `legadoSemCrud` do `case 7` inteiro: mudam **exatamente dois** ÔÇö `SigSubCp` (task833) e `SigPdMp5` (task146, `pFrm.pcEscolha`, que a lista fixa n├úo previa por falta do "o"). Controle negativo: HEAD reprova, working copy passa. Harness em `automation/VerificarGateFase7Task833.ps1`.
+
+## Dois avisos que voc├¬ precisa saber
+
+- **A ferramenta Edit corrompeu a codifica├º├úo do `OrquestradorMigracao.ps1`** (2965 ÔåÆ 96 bytes n├úo-ASCII, BOM perdido, acentos virando `?` em centenas de linhas de prompt). Detectei, restaurei do backup e reapliquei tudo via PowerShell com UTF-8+BOM: hoje o arquivo tem os 2965 bytes de volta, BOM `ef bb bf`, sintaxe limpa e delta de **47 linhas adicionadas / 0 removidas** contra o estado anterior. Vale registrar como li├º├úo: `.ps1` do `automation\` n├úo deve ser editado com Edit/Write.
+- **Esta corre├º├úo de gate n├úo vale para esta pr├│pria task**: o processo do orquestrador leu o `.ps1` ao iniciar o lote, ent├úo a Fase 7 vai reprovar de novo aqui mesmo com o form correto. O conserto passa a valer na pr├│xima task ÔÇö ou num restart. E o orquestrador segue com ~1040 linhas **n├úo commitadas** de patches anteriores no working copy.

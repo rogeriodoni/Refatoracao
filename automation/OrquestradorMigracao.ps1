@@ -5715,6 +5715,31 @@ function Get-NomesBotoesLegado {
     SigMvAte, SigMvChv, SigPrEml e SigMvTta, todos dialogos filhos ('Class:
     form', sem frmcadastro/Grupo_Op/botao CRUD) que recebem o modo por
     parametro. Os outros 25 seguem exigindo os quatro BtnXxxClick.
+
+    RECEBER o modo tem QUATRO transportes, e a camada (e) fechou o quarto
+    (2026-12-05, task833/SIGSUBCP): a propriedade do objeto chamador tem nome
+    DIFERENTE de 'pcEscolha' -
+
+        Lparameters pform, pcpros, pcitem, pnDatSes, pCodTams
+        With ThisForm
+            .pcEscolha = pform.Op_Escolha
+
+    A (c) nao alcanca (o lado direito nao eh o parametro NU, eh uma
+    propriedade dele) e a (d) tambem nao (exige o nome 'pcEscolha' do lado
+    direito). A (e) resolve pelo DONO, nao pelo nome da propriedade: exige a
+    forma exata '<obj>.<prop>' sozinha na linha E que '<obj>' seja PARAMETRO
+    FORMAL declarado no proprio dump - o que prova que o valor vem de FORA.
+    De quebra cobre a grafia de variavel que a lista fixa da (d) nao previa
+    ('pFrm' sem o 'o').
+
+    Medido em 2026-12-05 nos 832 dumps de tasks\, comparando o veredicto
+    'legadoSemCrud' do case 7 inteiro antes e depois: mudam EXATAMENTE DOIS -
+    SigSubCp (task833, 'Substituicao de Composicao', .pcEscolha =
+    pform.Op_Escolha) e SigPdMp5 (task146, ThisForm.pcEscolha =
+    pFrm.pcEscolha), ambos 'Class: form' sem frmcadastro/Grupo_Op/nome de
+    botao CRUD e ambos dialogos filhos. Nenhum ganha passe livre: o piso
+    nHandlers >= minHandlersF7 continua valendo (SigSubCp tem 5 botoes no SCX
+    e 5 handlers). Harness: automation\VerificarGateFase7Task833.ps1.
 #>
 function Test-ModoRecebidoDoChamador {
     param(
@@ -5755,6 +5780,28 @@ function Test-ModoRecebidoDoChamador {
     #     referencia explicita ao pai do lado direito.
     foreach ($m in [regex]::Matches($TextoDump, '(?im)^\s*(?:ThisForm\.|This\.|\.)?pcEscolha\s*=\s*(.+)$')) {
         if ($m.Groups[1].Value -match '(?i)(ParentForm|pForm|poForm|oForm|oFormulario|par_oForm)\s*\.\s*pcEscolha') {
+            return $true
+        }
+    }
+
+    # (e) QUARTA forma de RECEBER, irma de (c) e (d): o modo vem de uma
+    #     PROPRIEDADE do objeto chamador, com nome DIFERENTE de 'pcEscolha' -
+    #       Lparameters pform, pcpros, pcitem, pnDatSes, pCodTams
+    #       With ThisForm
+    #           .pcEscolha = pform.Op_Escolha
+    #     A (c) nao alcanca (o lado direito nao eh o parametro NU, eh uma
+    #     propriedade dele) e a (d) tambem nao (exige o nome 'pcEscolha' do
+    #     lado direito, e aqui a propriedade do pai chama-se 'Op_Escolha').
+    #     Quem decide o valor continua sendo o CHAMADOR.
+    #     Continua FAIL-CLOSED: o guard (a) ja devolveu $false se o form
+    #     atribui LITERAL a pcEscolha em algum ponto; aqui exige-se a forma
+    #     EXATA '<obj>.<prop>' sozinha na linha E que '<obj>' seja um
+    #     PARAMETRO FORMAL declarado no proprio dump (ou o ParentForm), que eh
+    #     a prova de que o valor vem de FORA.
+    foreach ($m in [regex]::Matches($TextoDump, '(?im)^\s*(?:ThisForm\.|This\.|\.)?pcEscolha\s*=\s*([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*[A-Za-z_][A-Za-z0-9_]*\s*$')) {
+        $objChamador = $m.Groups[1].Value
+        if ($parametros.ContainsKey($objChamador.ToUpper()) -or
+            $objChamador -match '(?i)^(ParentForm|pForm|poForm|oForm|oFormulario|par_oForm)$') {
             return $true
         }
     }
@@ -5902,6 +5949,152 @@ function Test-PcEscolhaSoEmTesteDeExistencia {
     if ($temAtribui) { return $false }
 
     return (($nVivas -gt 0) -and ($nGuardadas -eq $nVivas))
+}
+<#
+.SYNOPSIS
+    Diz se o form legado DECIDE o proprio modo e a decisao e' um literal de
+    SO LEITURA - isto e', ele se congela em consulta e nunca tem CRUD.
+
+.DESCRIPTION
+    QUARTA forma de "pcEscolha que NAO prova CRUD", irma de
+    Test-ModoRecebidoDoChamador (modo RECEBIDO do chamador),
+    Test-PcEscolhaSoEmTesteDeExistencia (modo so testado por Type()) e dos
+    descontos de Get-ContagemPcEscolhaViva (ocorrencia INERTE - comentada,
+    declaracao da property na SECAO 2, inventario do ClassInfo na SECAO 4).
+
+    Aqui a ocorrencia e' VIVA, e' do PROPRIO form e ha ATRIBUICAO de verdade -
+    o que cai exatamente na camada (a) de Test-ModoRecebidoDoChamador, que
+    devolve $false ("o form decide o proprio modo, logo NAO e' recebido") e
+    com isso marca o dump como CRUD. O que falta a essa camada e' olhar QUAL
+    valor foi decidido: "decidido" nao e' sinonimo de "CRUD".
+
+        PROCEDURE Init
+        Lparameters Arquivos, ParentForm, pObjPodata
+        ...
+        ThisForm.pcEscolha = 'CONSULTAR'       && unica atribuicao do dump
+        ThisForm.OK.Visible = .T.
+        ...
+        PROCEDURE When                          && celula da grade
+        Return (InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))
+
+    Quando o UNICO literal que o form atribui e' um modo de so leitura, todo
+    `If pcEscolha $ 'INSERIR_ALTERAR'` do dump e' uma guarda que NUNCA pode
+    ser verdadeira: as celulas da grade ficam com When = .F., os campos ficam
+    somente-leitura e o form prova o CONTRARIO de CRUD. As leituras do modo
+    por isso NAO desqualificam a dispensa - sao justamente o codigo que a
+    decisao congelou.
+
+    No SIGCCUSC ("Centros de Custo", task823) o dialogo e' aberto pela tela de
+    titulos sobre o titulo corrente (`Lparameters Arquivos, ParentForm,
+    pObjPodata` + `Set datasession to Arquivos`), monta o cursor local
+    TmpcCust com o rateio e exibe. O dump inteiro tem ZERO SQLEXEC, ZERO
+    TableUpdate, ZERO mGravaDados e UM UNICO `Insert Into`, que e' no cursor
+    LOCAL; Get_Obs/Get_Total/Get_TotPrev tem `When` devolvendo .F.; e o unico
+    botao e' o OK ("Encerrar"), cujo Click e' `Thisform.Release` +
+    `ParentForm.Enabled = .t.`. Sem frmcadastro, sem Grupo_Op e sem nome de
+    botao CRUD, a contagem de pcEscolha era a UNICA evidencia que sobrava, e a
+    Fase 7 exigia os quatro BtnIncluirClick/BtnAlterarClick/
+    BtnVisualizarClick/BtnExcluirClick - insatisfazivel sem INVENTAR botao
+    (viola o PILAR 1) ou criar metodo vazio (proibido pela regra de
+    completude), num legado que tem UM botao so.
+
+    FAIL-CLOSED em seis camadas - qualquer duvida devolve $false e preserva o
+    veredito de hoje:
+      (1) dump vazio;
+      (2) 'frmcadastro' presente (a barra CRUD e' do PROPRIO form);
+      (3) nenhuma atribuicao VIVA de literal a pcEscolha - sem decisao nao ha
+          o que julgar, e o caso pertence aos outros tres helpers da familia;
+      (4) QUALQUER atribuicao cujo valor nao seja literal de so leitura:
+          literal de edicao ('INSERIR'/'ALTERAR'/'EXCLUIR'/'INCLUIR'), ou RHS
+          que nao e' literal nenhum (variavel, parametro, Iif(...)) - ali quem
+          decide o valor nao e' esta linha, e o veredito volta a ser CRUD;
+      (5) pcEscolha como PARAMETRO formal de algum metodo (dominio de
+          Test-ModoRecebidoDoChamador);
+      (6) escrita por via indireta - 'Store <x> To ThisForm.pcEscolha' ou
+          'AddProperty("pcEscolha", <x>)' -, que a camada (4) nao consegue
+          classificar.
+
+    Os descontos de ocorrencia inerte sao os mesmos de
+    Get-ContagemPcEscolhaViva (linha comentada, declaracao na SECAO 2,
+    inventario na SECAO 4): atribuicao COMENTADA e' codigo MORTO e nao conta
+    como decisao - quem cobre esse caso e' a propria Get-ContagemPcEscolhaViva,
+    que zera a contagem viva antes de o call site chegar aqui.
+
+    A lista de modos de so leitura e' a do idioma Fortyus observada nos dumps
+    ('CONSULTAR', 'CONSULTA', 'PROCURAR', 'VISUALIZAR', 'MOSTRAR') - nome fora
+    dela cai na camada (4) e mantem a exigencia, nunca o contrario.
+
+    Medido em 2026-12-04 nos dumps de tasks\: o predicado dispara em 1 form
+    legado DISTINTO (SIGCCUSC) e o temCrudLegado da Fase 7 muda em 1
+    (True -> False). Zero regressao nos dumps CRUD conhecidos (SIGCDCOR,
+    sigcdcli, SigCdPro, SIGCDCAR, SigCdMoe, SIGCDSET, SigCdTam, SigPrCtr,
+    SigCdGrp, sigprtam, SigOpSqn, SigMvTta, SigOpOrc, SigOpSno).
+
+    Harness: automation\VerificarGateFase7Task823.ps1.
+#>
+function Test-ModoDecididoComoSoLeitura {
+    param(
+        [string]$TextoDump
+    )
+
+    # Camada 1: sem dump nao ha prova - mantem a exigencia.
+    if ([string]::IsNullOrWhiteSpace($TextoDump)) { return $false }
+
+    # Camada 2: frmcadastro e' evidencia ESTRUTURAL do PROPRIO form e vale
+    # sempre - mesma camada que os irmaos da familia tem.
+    if ($TextoDump -match 'frmcadastro') { return $false }
+
+    # Modos de SO LEITURA do idioma Fortyus. Nome fora da lista cai na camada
+    # (4) e MANTEM a exigencia - a lista nunca pode crescer por inferencia.
+    $modosSoLeitura = @('CONSULTAR', 'CONSULTA', 'PROCURAR', 'VISUALIZAR', 'MOSTRAR')
+
+    $temAtribuiSoLeitura = $false
+    $secao = ''
+    foreach ($linha in ($TextoDump -split "`r?`n")) {
+        # Cabecalho de secao do extrator. Copiado na hora porque o $matches do
+        # -match seguinte sobrescreve este (CLAUDE.md #43).
+        if ($linha -match '^\*\s*SECAO\s+(\d)') { $secao = $matches[1]; continue }
+
+        if ($linha -notmatch '(?i)pcEscolha') { continue }
+
+        # Ocorrencia INERTE - mesmos descontos de Get-ContagemPcEscolhaViva.
+        if ($linha -match '^\s*(\*|&&)') { continue }
+        if ($secao -eq '2' -and $linha -match '(?i)^\s*pcescolha\s*=') { continue }
+        if ($secao -eq '4' -and $linha -match '(?i)^\s*pcescolha\s*$') { continue }
+
+        # Camada 5: o modo chega como PARAMETRO formal - dominio de
+        # Test-ModoRecebidoDoChamador, nao deste helper.
+        if ($linha -match '(?i)^\s*(?:LParameters|LParameter|Parameters)\s+.*pcEscolha') {
+            return $false
+        }
+
+        # Camada 6: escrita por via indireta, que a camada (4) nao classifica.
+        if ($linha -match '(?i)\bStore\b.+\bTo\b.*pcEscolha') { return $false }
+        if ($linha -match '(?i)AddProperty\s*\(\s*[\[''"]\s*pcEscolha') { return $false }
+
+        # Camada 4: toda ATRIBUICAO tem de ser literal de so leitura. A ancora
+        # em inicio de linha e' o que separa COMANDO de COMPARACAO - o
+        # 'If ThisForm.pcEscolha = [INSERIR]' tem texto antes do nome e nao
+        # casa aqui (e e' LEITURA, que esta dispensa aceita de proposito).
+        $mAtr = [regex]::Match($linha, '(?i)^\s*(?:ThisForm\.|This\.|\.)?pcEscolha\s*=\s*(.+?)\s*$')
+        if ($mAtr.Success) {
+            $rhs = $mAtr.Groups[1].Value.Trim()
+
+            # Comentario no fim da linha ('&&') nao faz parte do valor.
+            $rhs = ([regex]::Split($rhs, '&&'))[0].Trim()
+
+            $mLit = [regex]::Match($rhs, '^(?:\[([^\]]*)\]|''([^'']*)''|"([^"]*)")$')
+            if (-not $mLit.Success) { return $false }
+
+            $valor = ($mLit.Groups[1].Value + $mLit.Groups[2].Value + $mLit.Groups[3].Value).Trim().ToUpper()
+            if ($modosSoLeitura -notcontains $valor) { return $false }
+
+            $temAtribuiSoLeitura = $true
+        }
+    }
+
+    # Camada 3: sem decisao VIVA nao ha o que dispensar.
+    return $temAtribuiSoLeitura
 }
 <#
 .SYNOPSIS
@@ -7423,9 +7616,13 @@ function Test-LegadoCliqueSoFecha {
     if ($blocos.Count -eq 0) { return $null }
 
     foreach ($bloco in $blocos) {
-        $linhas = ($bloco.Groups[1].Value -split "`r?`n") |
+        $linhas = @(($bloco.Groups[1].Value -split "`r?`n") |
                   ForEach-Object { $_.Trim() } |
-                  Where-Object { $_ -ne '' -and $_ -notmatch '^\*' -and $_ -notmatch '^&&' }
+                  Where-Object { $_ -ne '' -and $_ -notmatch '^\*' -and $_ -notmatch '^&&' })
+
+        # Aliases colhidos POR CORPO: um "<var> = ThisForm.<prop>" de outro
+        # Click nao pode liberar "<var>.Enabled = .T." neste.
+        $aliasesForm = Get-AliasesDeFormLegado -Linhas $linhas
 
         foreach ($linha in $linhas) {
             # FONTE UNICA: o teste de "esta linha so fecha a tela?" - com
@@ -7434,7 +7631,7 @@ function Test-LegadoCliqueSoFecha {
             # tambem por Test-LegadoBotaoUnicoSoFecha. Duas copias da lista
             # divergiriam em silencio no primeiro idioma novo (CLAUDE.md #44,
             # item 6).
-            if (-not (Test-LinhaDeFechamentoLegado -Linha $linha)) {
+            if (-not (Test-LinhaDeFechamentoLegado -Linha $linha -AliasesDeForm $aliasesForm)) {
                 return $false
             }
         }
@@ -7503,7 +7700,8 @@ function Test-LegadoCliqueSoFecha {
 #>
 function Test-LinhaDeFechamentoLegado {
     param(
-        [string]$Linha
+        [string]$Linha,
+        [string[]]$AliasesDeForm = @()
     )
 
     if ($Linha -match '(?i)^(=\s*)?(This)?Form\.Release(\s*\(\s*\))?$')  { return $true }
@@ -7514,8 +7712,90 @@ function Test-LinhaDeFechamentoLegado {
     if ($Linha -match '(?i)^(This)?Form(\.\w+)+\.Enabled[^\S\r\n]*=[^\S\r\n]*\.T\.[^\S\r\n]*(&&.*)?$') { return $true }
     if ($Linha -match '(?i)^If[^\S\r\n]+(Type|VarType)[^\S\r\n]*\([^()]*\)[^\S\r\n]*={1,2}[^\S\r\n]*("[^"]*"|''[^'']*'')[^\S\r\n]*(&&.*)?$') { return $true }
     if ($Linha -match '(?i)^End[^\S\r\n]*If[^\S\r\n]*(&&.*)?$')          { return $true }
+    # As duas linhas do idioma "reabilitar o pai POR ALIAS": a CAPTURA da
+    # referencia ("ParentForm = ThisForm.AntForm") e o uso dela
+    # ("ParentForm.Enabled = .t."). Valem SO para os nomes de $AliasesDeForm,
+    # que Get-AliasesDeFormLegado so inclui quando as DUAS linhas existem no
+    # MESMO corpo de Click. Sem esse acoplamento a primeira regex sozinha
+    # seria larga demais e engoliria "__saldo = thisform.nsaldo" - a ENTREGA
+    # do resultado ao chamador do SIGOPRES (task795), que eh trabalho de
+    # verdade e tem ramo proprio ($legadoEntregaValorPaiF8).
+    if ($Linha -match '(?i)^([A-Za-z_]\w*)[^\S\r\n]*=[^\S\r\n]*(This)?Form(\.\w+)+[^\S\r\n]*(&&.*)?$') {
+        if ($AliasesDeForm -contains $Matches[1].ToLower()) { return $true }
+    }
+    # Mesmas duas restricoes da forma direta acima (so ".Enabled", so "= .T.").
+    if ($Linha -match '(?i)^([A-Za-z_]\w*)\.Enabled[^\S\r\n]*=[^\S\r\n]*\.T\.[^\S\r\n]*(&&.*)?$') {
+        if ($AliasesDeForm -contains $Matches[1].ToLower()) { return $true }
+    }
 
     return $false
+}
+
+<#
+.SYNOPSIS
+    Variaveis locais de um corpo de Click que recebem a referencia de um FORM.
+.DESCRIPTION
+    Companheira de Test-LinhaDeFechamentoLegado: coleta os nomes que o corpo do
+    Click liga a um path PURO de form ("<var> = ThisForm.AntForm"), para que a
+    tolerancia de "<var>.Enabled = .T." valha SO para esses nomes.
+
+    Existe porque o idioma de reabilitar o pai aparece nas DUAS formas no
+    acervo, e Test-LinhaDeFechamentoLegado so conhecia a direta:
+
+      ThisForm.PoFormCaixa.Enabled = .t.      <- SIGOPLRC (task765), direta
+      ParentForm = ThisForm.AntForm           <- SIGCCUSC (task823), por alias
+      ParentForm.Enabled = .t.
+
+    Semantica identica (o dialogo filho modal desabilita o chamador ao abrir e
+    o devolve habilitado ao fechar); muda so onde o nome do pai esta escrito.
+    Sem isto, "o unico botao do SCX so fecha" responde $false para a segunda
+    forma e a Fase 8 passa a exigir botao de gravar de um dialogo que nao grava
+    - insatisfazivel sem INVENTAR o botao ou criar handler vazio.
+
+    FAIL-CLOSED em tres provas somadas, e a terceira eh a que mantem isto
+    ESTREITO:
+      1. o RHS eh path de form PURO - com "(" (chamada), com concatenacao ou
+         com qualquer outro operador, nao vira alias;
+      2. o nome aparece do lado ESQUERDO de uma atribuicao, nao de uma leitura;
+      3. esse MESMO nome eh usado depois como "<nome>.Enabled = .T." no MESMO
+         corpo de Click.
+
+    A prova 3 nao eh zelo: sem ela a regex de captura engole
+    "__saldo = thisform.nsaldo" - a linha que ENTREGA o resultado ao chamador
+    no SIGOPRES (task795), que eh trabalho de verdade e tem ramo proprio
+    ($legadoEntregaValorPaiF8). Com ela, "lido de um form" e "usado como form"
+    deixam de ser confundidos: so o nome que serve de ALIAS entra.
+
+    Medido em 2026-12-04 nos 822 dumps de tasks\: o veredicto de
+    Test-LegadoCliqueSoFecha e Test-LegadoBotaoUnicoSoFecha muda em
+    EXATAMENTE 1 (SIGCCUSC/task823). Sem a prova 3 mudava em 2, e o extra era
+    justamente o SIGOPRES.
+.OUTPUTS
+    [string[]] nomes em minusculas, ou array vazio.
+#>
+function Get-AliasesDeFormLegado {
+    param(
+        [string[]]$Linhas
+    )
+
+    $candidatos = New-Object System.Collections.Generic.List[string]
+    $usados     = New-Object System.Collections.Generic.List[string]
+
+    foreach ($linha in $Linhas) {
+        if ($linha -match '(?i)^([A-Za-z_]\w*)[^\S\r\n]*=[^\S\r\n]*(This)?Form(\.\w+)+[^\S\r\n]*(&&.*)?$') {
+            $candidatos.Add($Matches[1].ToLower())
+        }
+        if ($linha -match '(?i)^([A-Za-z_]\w*)\.Enabled[^\S\r\n]*=[^\S\r\n]*\.T\.[^\S\r\n]*(&&.*)?$') {
+            $usados.Add($Matches[1].ToLower())
+        }
+    }
+
+    $aliases = New-Object System.Collections.Generic.List[string]
+    foreach ($nome in $candidatos) {
+        if (($usados -contains $nome) -and (-not ($aliases -contains $nome))) { $aliases.Add($nome) }
+    }
+
+    return @($aliases)
 }
 
 <#
@@ -7665,6 +7945,120 @@ function Get-NomeBotaoUnicoDeGrupoLegado {
 .OUTPUTS
     [bool] $true quando o UNICO botao do legado apenas fecha a tela.
 #>
+<#
+.SYNOPSIS
+    Nome do UNICO botao do legado, venha ele da arvore de objetos ou de um
+    CommandGroup de um botao so.
+.DESCRIPTION
+    Extraido de Test-LegadoBotaoUnicoSoFecha para virar FONTE UNICA da mesma
+    resolucao, agora consultada tambem por Test-LegadoSaidaReabilitaPai. Duas
+    copias divergiriam em silencio na proxima forma de declaracao
+    (CLAUDE.md #44, item 6).
+
+    O nome chega por DUAS formas. A primeira eh o objeto CommandButton da
+    arvore (Get-NomesBotoesLegado). A segunda, usada pela barra de saida dos
+    dialogos Fortyus, eh o membro com nome PROPRIO de um CommandGroup de um
+    botao so ("ButtonCount = 1" + "Command1.Name = <x>" nas propriedades do
+    grupo, com "PROCEDURE <x>.Click" na SECAO 3) - ver
+    Get-NomeBotaoUnicoDeGrupoLegado, que fecha a ambiguidade (um unico grupo,
+    um unico membro renomeado, nome nao generico).
+
+    FAIL-CLOSED: devolve "" quando o dump nao declara EXATAMENTE um botao, ou
+    quando a arvore declara mais de um nome - quem consome trata vazio como
+    "nao sei", nunca como "nao tem".
+.OUTPUTS
+    [string] nome do botao, ou "" quando nao ha prova.
+#>
+function Get-NomeBotaoUnicoLegado {
+    param(
+        [string]$TextoDump
+    )
+
+    if ([string]::IsNullOrWhiteSpace($TextoDump)) { return "" }
+    if ((Get-ContagemBotoesLegado -TextoDump $TextoDump) -ne 1) { return "" }
+
+    $nomesBotao = @(Get-NomesBotoesLegado -TextoDump $TextoDump)
+    if ($nomesBotao.Count -gt 1) { return "" }
+    if ($nomesBotao.Count -eq 1) { return $nomesBotao[0] }
+
+    return (Get-NomeBotaoUnicoDeGrupoLegado -TextoDump $TextoDump)
+}
+
+<#
+.SYNOPSIS
+    O UNICO botao do legado apenas REABILITA O FORM PAI e fecha?
+.DESCRIPTION
+    Nao eh um ramo de dispensa - eh o que torna a MENSAGEM do gate verdadeira.
+
+    Quando "o unico botao so fecha" vale, o case 8 escolhe entre varias frases,
+    e as duas candidatas para um dialogo com campo editavel afirmariam coisas
+    factualmente erradas sobre este legado: "so limpa o campo e fecha (a
+    confirmacao eh por tecla no proprio campo digitavel)" - nao limpa campo
+    nenhum nem confirma por tecla - e "legado somente-leitura" - as celulas da
+    grade sao editaveis nos modos do pcEscolha. Afirmar o que nao se mediu eh o
+    defeito que o gate ja corrigiu ao desdobrar a mensagem de $legadoSemAcao
+    para os ramos visualizador/calculadora/protocolo.
+
+    Caso de origem: SIGCCUSC -> FormSIGCCUSC (task823, "Centros de Custo"),
+    dialogo FILHO da tela de titulos que exibe o rateio do titulo corrente. O
+    UNICO botao (OK, Caption "Encerrar") faz exatamente tres linhas:
+
+        ParentForm = ThisForm.AntForm
+        Thisform.Release
+        ParentForm.Enabled = .t.
+
+    FAIL-CLOSED em tres provas somadas:
+      1. o dump declara EXATAMENTE 1 botao, com nome e corpo de Click legiveis
+         (Get-NomeBotaoUnicoLegado + Get-CorpoClickDoObjetoLegado);
+      2. esse corpo reabilita um form - pela forma direta
+         ("(This)Form.<prop>.Enabled = .T.") ou pelo alias local
+         (Get-AliasesDeFormLegado), as duas ja toleradas por
+         Test-LinhaDeFechamentoLegado;
+      3. esse corpo NAO limpa campo ("<ctrl>.Value = <vazio>") - essa eh a
+         assinatura do ramo ENTRADA (SigTfSup/task679), cuja frase tem de
+         continuar valendo para ele.
+    Nao diz nada sobre o resto do dump: quem precisa de "todo Click so fecha"
+    continua chamando Test-LegadoCliqueSoFecha.
+.OUTPUTS
+    [bool] $true quando o unico botao do legado so devolve o controle ao pai.
+#>
+function Test-LegadoSaidaReabilitaPai {
+    param(
+        [string]$TextoDump
+    )
+
+    if ([string]::IsNullOrWhiteSpace($TextoDump)) { return $false }
+
+    $nomeBotao = Get-NomeBotaoUnicoLegado -TextoDump $TextoDump
+    if ([string]::IsNullOrWhiteSpace($nomeBotao)) { return $false }
+
+    $corpo = Get-CorpoClickDoObjetoLegado -TextoDump $TextoDump -NomeObjeto $nomeBotao
+    if ([string]::IsNullOrWhiteSpace($corpo)) { return $false }
+
+    $linhas = @(($corpo -split "`r?`n") |
+                ForEach-Object { $_.Trim() } |
+                Where-Object { $_ -ne '' -and $_ -notmatch '^\*' -and $_ -notmatch '^&&' })
+    if ($linhas.Count -eq 0) { return $false }
+
+    $aliases    = Get-AliasesDeFormLegado -Linhas $linhas
+    $reabilita  = $false
+    $limpaCampo = $false
+
+    foreach ($linha in $linhas) {
+        if ($linha -match '(?i)^(This)?Form(\.\w+)+\.Enabled[^\S\r\n]*=[^\S\r\n]*\.T\.[^\S\r\n]*(&&.*)?$') {
+            $reabilita = $true
+        }
+        if ($linha -match '(?i)^([A-Za-z_]\w*)\.Enabled[^\S\r\n]*=[^\S\r\n]*\.T\.[^\S\r\n]*(&&.*)?$') {
+            if ($aliases -contains $Matches[1].ToLower()) { $reabilita = $true }
+        }
+        if ($linha -match '(?i)\.Value[^\S\r\n]*=[^\S\r\n]*(""|\[[^\S\r\n]*\]|SPACE[^\S\r\n]*\(|0[^\S\r\n]*$|\{)') {
+            $limpaCampo = $true
+        }
+    }
+
+    return ($reabilita -and (-not $limpaCampo))
+}
+
 function Test-LegadoBotaoUnicoSoFecha {
     param(
         [string]$TextoDump
@@ -7674,22 +8068,10 @@ function Test-LegadoBotaoUnicoSoFecha {
 
     if ((Get-ContagemBotoesLegado -TextoDump $TextoDump) -ne 1) { return $false }
 
-    # O nome do botao pode chegar por DUAS formas de declaracao. A primeira eh
-    # o objeto CommandButton da arvore; a segunda, usada pela barra de saida
-    # dos dialogos Fortyus, eh o membro com nome PROPRIO de um CommandGroup de
-    # um botao so ("ButtonCount = 1" + "Command1.Name = <x>" nas propriedades
-    # do grupo, com "PROCEDURE <x>.Click" na SECAO 3). Nas duas a prova desta
-    # funcao - nome + corpo de Click legivel - esta presente; so o caminho
-    # difere. Ver Get-NomeBotaoUnicoDeGrupoLegado, que fecha a ambiguidade
-    # (um unico grupo, um unico membro renomeado, nome nao generico).
-    $nomesBotao = @(Get-NomesBotoesLegado -TextoDump $TextoDump)
-    if ($nomesBotao.Count -gt 1) { return $false }
-    if ($nomesBotao.Count -eq 1) {
-        $nomeBotaoUnico = $nomesBotao[0]
-    } else {
-        $nomeBotaoUnico = Get-NomeBotaoUnicoDeGrupoLegado -TextoDump $TextoDump
-        if ([string]::IsNullOrWhiteSpace($nomeBotaoUnico)) { return $false }
-    }
+    # FONTE UNICA da resolucao do nome (arvore de objetos OU membro renomeado
+    # de CommandGroup de um botao so): Get-NomeBotaoUnicoLegado.
+    $nomeBotaoUnico = Get-NomeBotaoUnicoLegado -TextoDump $TextoDump
+    if ([string]::IsNullOrWhiteSpace($nomeBotaoUnico)) { return $false }
 
     $corpoClick = Get-CorpoClickDoObjetoLegado -TextoDump $TextoDump -NomeObjeto $nomeBotaoUnico
     if ([string]::IsNullOrWhiteSpace($corpoClick)) { return $false }
@@ -7707,8 +8089,12 @@ function Test-LegadoBotaoUnicoSoFecha {
                                     $_ -notmatch '(?i)^Local\s+(Array\s+)?[A-Za-z_]' })
     if ($linhasClick.Count -eq 0) { return $false }
 
+    # Mesma coleta por CORPO de Test-LegadoCliqueSoFecha - FONTE UNICA no
+    # Get-AliasesDeFormLegado, para as duas nao divergirem no proximo idioma.
+    $aliasesFormClick = Get-AliasesDeFormLegado -Linhas $linhasClick
+
     foreach ($linhaClick in $linhasClick) {
-        if (-not (Test-LinhaDeFechamentoLegado -Linha $linhaClick)) { return $false }
+        if (-not (Test-LinhaDeFechamentoLegado -Linha $linhaClick -AliasesDeForm $aliasesFormClick)) { return $false }
     }
 
     return $true
@@ -10747,6 +11133,76 @@ function Invoke-MigracaoFase {
 
                 $temLayoutPagSemDadosF4 = ($FormType -eq "OPERACIONAL" -and
                                            $legadoPaginadoSemDadosF4 -and $temSuperficiePagSemDadosF4)
+                # Layout DIALOGO DE RELATORIO SEM FILTRO PROPRIO: form REPORT
+                # cujo SCX legado nao tem NEM lista NEM campos - um
+                # frmrelatorio aberto por OUTRO form, que le os filtros do
+                # CHAMADOR e nao de controles proprios (ex.: SIGREMRE ->
+                # Formsigremre, task827: "Memoria de Calculo de Operacoes",
+                # 800x130, DataSession=2, cuja arvore de objetos e' SO
+                # Dataenvironment + a Form frmrelatorio - cntSombra/btnReport/
+                # Registry1 sao HERDADOS do framework.vcx e aparecem no dump
+                # apenas como override de geometria. O Init recebe
+                # "LParameters _Acesso" e o processamento le
+                # ThisForm.FormParent.Container1.GetcEmp/GetDopes/GetDtI/
+                # GetDtF/GetNumes - isto e', TODO filtro vem do form chamador).
+                #
+                # Para esse legado o ramo PAGINADO e' insatisfazivel de forma
+                # honesta: a Fase 4 pede ConfigurarPaginaLista, mas nao existe
+                # UM filtro para por na Page1. O que sobra e' escrever o
+                # metodo-adaptador vazio so para casar com o regex do gate -
+                # exatamente o "stub disfarcado" que a regra de completude
+                # proibe. E foi o que aconteceu nas migracoes anteriores deste
+                # mesmo tipo de legado: medido em 2026-12-04, FormSIGREHPE e
+                # FormSigReInf tem ConfigurarPaginaLista cujo corpo e' um unico
+                # RETURN, e FormSigReIpc/FormSIGPRCCR/FormSigReJob tem apenas
+                # THIS.ConfigurarCabecalho() + THIS.ConfigurarBotoes(), que o
+                # InicializarForm da Fase 3 ja chama. Mesmo raciocinio dos
+                # ramos DESPACHANTE/EXIBICAO/CAPTURA, que tratam o caso gemeo
+                # do lado OPERACIONAL.
+                #
+                # FAIL-CLOSED: so relaxa quando o dump do legado EXISTE e prova
+                # a ausencia das DUAS superficies pelo teste ESTRITO (o mesmo
+                # dos ramos acima). Dump ausente/ilegivel mantem a exigencia
+                # original. Medido em 2026-12-04 nos 826 dumps de tasks\ com
+                # task_state.json: 113 sao REPORT e o predicado vale para 12,
+                # que sao 9 legados distintos (SIGPRCCR repete em 4 tasks),
+                # todos dialogo de relatorio sem filtro proprio. O ramo e'
+                # puramente ADITIVO (entra por -or no veredito), portanto
+                # nenhum form que ja passava pode regredir.
+                #
+                # E a excecao NAO vira atalho para form vazio: exige-se a
+                # superficie que um dialogo de relatorio de fato entrega - a
+                # toolbar do relatorio, os handlers de Visualizar e de Imprimir
+                # (que chamam o BO), o BO das Fases 1-2 instanciado e o funil
+                # FormParaRelatorio, por onde os filtros do chamador passam
+                # para o BO. Nenhum dos quatro e' satisfazivel por metodo
+                # vazio.
+                $legadoRelSemListaNemCampos = $false
+                if ($FormType -eq "REPORT") {
+                    $dumpLegadoF4Rel = Join-Path $TaskPath "$($BaseName)_form_codigo_fonte.txt"
+                    if (Test-Path $dumpLegadoF4Rel) {
+                        $txtLegadoF4Rel = Get-Content $dumpLegadoF4Rel -Raw -ErrorAction SilentlyContinue
+                        if ($txtLegadoF4Rel) {
+                            $temListaEstritaF4Rel = ($txtLegadoF4Rel -match '(?im)^\s*BaseClass:\s*(grid|pageframe)\s*$') -or
+                                                    (Test-LegadoListBoxLigaLista       -TextoDump $txtLegadoF4Rel) -or
+                                                    (Test-LegadoTokenGradeProprioForm  -TextoDump $txtLegadoF4Rel) -or
+                                                    (Test-LegadoAddCursorLigaGrade     -TextoDump $txtLegadoF4Rel) -or
+                                                    (Test-LegadoControlSourceLigaLista -TextoDump $txtLegadoF4Rel)
+                            $temCamposLegadoF4Rel = ($txtLegadoF4Rel -match '(?im)^\s*BaseClass:\s*(textbox|editbox|combobox|listbox|checkbox|optiongroup|optionbutton|spinner)\s*$')
+                            $legadoRelSemListaNemCampos = (-not $temListaEstritaF4Rel) -and (-not $temCamposLegadoF4Rel)
+                        }
+                    }
+                }
+
+                $temSuperficieRelSemFiltro = ($conteudo -match 'AddObject\(\s*"(cmg_4c_|cmd_4c_)') -and
+                                             ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Visualizar\w*Click') -and
+                                             ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Imprimir\w*Click') -and
+                                             ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+FormParaRelatorio') -and
+                                             ($conteudo -match $rxInstanciaBOF4Desp)
+
+                $temLayoutRelSemFiltro = ($FormType -eq "REPORT" -and
+                                          $legadoRelSemListaNemCampos -and $temSuperficieRelSemFiltro)
+
                 if ($temLayoutArvore -and -not ($temLayoutPaginado -or $temLayoutFlat)) {
                     Write-Host "  [i] Fase 4 (layout arvore): lista do legado e' um ActiveX de arvore, nao um Grid - validado por arvore + botoes + metodo de carga" -ForegroundColor Cyan
                 }
@@ -10765,12 +11221,15 @@ function Invoke-MigracaoFase {
                 if ($temLayoutPagSemDadosF4 -and -not ($temLayoutPaginado -or $temLayoutFlat -or $temLayoutDespachante -or $temLayoutExibicao -or $temLayoutArvore -or $temLayoutCaptura)) {
                     Write-Host "  [i] Fase 4 (layout paginado nao-CRUD): o PageFrame do legado tem Pages de DOMINIO, sem Page de Lista nem de Dados, e o pageframe e a unica evidencia de lista - nao ha grade a acrescentar; validado pelo PageFrame + os botoes que o legado de fato tem ($nBotoesLegadoF4 no dump)" -ForegroundColor Cyan
                 }
-                if ($temLayoutPaginado -or $temLayoutFlat -or $temLayoutDespachante -or $temLayoutExibicao -or $temLayoutArvore -or $temLayoutCaptura -or $temLayoutPagSemDadosF4) {
+                if ($temLayoutRelSemFiltro -and -not ($temLayoutPaginado -or $temLayoutFlat -or $temLayoutDespachante -or $temLayoutExibicao -or $temLayoutArvore -or $temLayoutCaptura -or $temLayoutPagSemDadosF4)) {
+                    Write-Host "  [i] Fase 4 (dialogo de relatorio sem filtro proprio): o legado nao tem lista nem campos - os filtros vem do form CHAMADOR, nao ha Page1 de filtros a acrescentar; validado pela toolbar do relatorio + handlers Visualizar/Imprimir + FormParaRelatorio + BO instanciado" -ForegroundColor Cyan
+                }
+                if ($temLayoutPaginado -or $temLayoutFlat -or $temLayoutDespachante -or $temLayoutExibicao -or $temLayoutArvore -or $temLayoutCaptura -or $temLayoutPagSemDadosF4 -or $temLayoutRelSemFiltro) {
                     $tamanho = [math]::Round((Get-Item $formFile).Length / 1KB, 2)
                     Write-Host "  ? Form atualizado com Grid e Bot�es CRUD: $formFile ($tamanho KB)" -ForegroundColor Green
                     $validado = $true
                 } else {
-                    Write-Host "  [!] Form nao passou na Fase 4: layout paginado exige ConfigurarPaginaLista + AlternarPagina; layout flat (OPERACIONAL) exige grd_4c_* + cmg_4c_/cmd_4c_ + CarregarLista; layout arvore (OPERACIONAL) exige dump provando lista ActiveX de arvore + OLEControl + botoes + metodo de carga; layout despachante (OPERACIONAL) exige dump provando legado sem lista e sem campos + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout captura (OPERACIONAL) exige dump provando legado sem lista (teste estrito) e com pelo menos um campo EDITAVEL + o esqueleto da Fase 3 construido; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) e o pageframe como unica evidencia de lista + PageFrame no migrado, esqueleto da Fase 3 e os botoes que o legado tem" -ForegroundColor Yellow
+                    Write-Host "  [!] Form nao passou na Fase 4: layout paginado exige ConfigurarPaginaLista + AlternarPagina; layout flat (OPERACIONAL) exige grd_4c_* + cmg_4c_/cmd_4c_ + CarregarLista; layout arvore (OPERACIONAL) exige dump provando lista ActiveX de arvore + OLEControl + botoes + metodo de carga; layout despachante (OPERACIONAL) exige dump provando legado sem lista e sem campos + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout captura (OPERACIONAL) exige dump provando legado sem lista (teste estrito) e com pelo menos um campo EDITAVEL + o esqueleto da Fase 3 construido; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) e o pageframe como unica evidencia de lista + PageFrame no migrado, esqueleto da Fase 3 e os botoes que o legado tem; dialogo de relatorio sem filtro proprio (REPORT) exige dump provando legado sem lista (teste estrito) e sem campos + toolbar cmg_4c_/cmd_4c_ + handlers Visualizar/Imprimir + FormParaRelatorio + BO instanciado" -ForegroundColor Yellow
                 }
             } else {
                 Write-Host "  ? Form N�O encontrado: $formFile" -ForegroundColor Red
@@ -11116,6 +11575,105 @@ function Invoke-MigracaoFase {
                 $temLayoutPagSemDadosF5 = ($FormType -eq "OPERACIONAL" -and
                                            $legadoPaginadoSemDadosF5 -and $temSuperficiePagSemDadosF5)
 
+                # Layout REPORT SEM FILTRO PROPRIO: dialogo de relatorio
+                # (frmrelatorio) FILHO, aberto por outro form, cujo SCX legado
+                # nao tem NEM lista NEM campos - todo filtro vem do form
+                # CHAMADOR. E' o MESMO legado que a Fase 4 ja dispensa por este
+                # nome desde 2026-12-04 ($temLayoutRelSemFiltro, ver case 4):
+                # em SIGREMRE -> Formsigremre (task827, "Memoria de Calculo de
+                # Operacoes") a arvore de objetos do SCX e' SO Dataenvironment
+                # + a Form frmrelatorio; cntSombra/btnReport/Registry1 sao
+                # HERDADOS do framework.vcx e aparecem no dump apenas como
+                # override de geometria. O Init recebe "LParameters _Acesso" e
+                # o processamento le ThisForm.FormParent.Container1.GetcEmp/
+                # GetDopes/GetDtI/GetDtF/GetNumes.
+                #
+                # Esta fase pede "metade dos campos": com ZERO campo no legado,
+                # metade de zero e' zero. Para REPORT sobra so o ramo PAGINADO,
+                # que exige ConfigurarPaginaDados - uma Page2 de Dados que este
+                # legado nao tem; os seis ramos de excecao do case 5 exigem
+                # $FormType -eq "OPERACIONAL" e nenhum alcanca REPORT. Restaria
+                # inventar campos que o legado nao tem (viola o PILAR 1 e a
+                # regra "NUNCA inventar", e duplicaria o filtro do chamador) ou
+                # escrever um ConfigurarPaginaDados vazio so para casar com o
+                # regex - o "stub disfarcado" que a regra de completude proibe,
+                # e que foi exatamente o que as migracoes anteriores deste
+                # mesmo tipo de legado produziram (medido em 2026-12-04:
+                # FormSIGREHPE e FormSigReInf tem ConfigurarPaginaLista cujo
+                # corpo e' um unico RETURN).
+                #
+                # FAIL-CLOSED em quatro portas: (1) so FormType = REPORT; (2)
+                # so com o dump PRESENTE e parseado, provando ausencia de lista
+                # pelo teste ESTRITO e de campos - exatamente as mesmas provas
+                # do ramo gemeo da Fase 4 (FONTE UNICA de criterio); (3) do
+                # lado migrado, a superficie onde os "campos" deste dialogo de
+                # fato moram: o FUNIL FormParaRelatorio tem de EXISTIR e de
+                # TRANSFERIR valor (atribuir .this_<prop> no corpo), mais os
+                # handlers de Visualizar e de Imprimir, o InicializarForm e o
+                # BO das Fases 1-2 instanciado - nenhum deles satisfazivel por
+                # metodo vazio; (4) PARIDADE NUMERICA, no mesmo criterio dos
+                # ramos ARVORE/CAPTURA/PAGINADO-NAO-CRUD: metade (teto) dos
+                # filtros que o legado le do form chamador. Como este ramo so
+                # dispara quando o legado tem ZERO controle de entrada, todo
+                # ".<nome>.Value" do dump e' leitura de controle do CHAMADOR -
+                # por isso serve de contagem de filtros. Legado sem nenhum
+                # (filtro lido de outra forma) cai no piso de 1 transferencia,
+                # para a excecao nunca liberar funil vazio.
+                #
+                # O ramo e' puramente ADITIVO (entra por -or no veredito),
+                # portanto nenhum form que ja passava pode regredir.
+                $legadoRelSemListaNemCamposF5 = $false
+                $nFiltrosChamadorF5           = 0
+                if ($FormType -eq "REPORT") {
+                    $dumpF5Rel = Join-Path $TaskPath "$($BaseName)_form_codigo_fonte.txt"
+                    if (Test-Path $dumpF5Rel) {
+                        $txtF5Rel = Get-Content $dumpF5Rel -Raw -ErrorAction SilentlyContinue
+                        if ($txtF5Rel) {
+                            $temListaEstritaF5Rel = ($txtF5Rel -match '(?im)^\s*BaseClass:\s*(grid|pageframe)\s*$') -or
+                                                    (Test-LegadoListBoxLigaLista       -TextoDump $txtF5Rel) -or
+                                                    (Test-LegadoTokenGradeProprioForm  -TextoDump $txtF5Rel) -or
+                                                    (Test-LegadoAddCursorLigaGrade     -TextoDump $txtF5Rel) -or
+                                                    (Test-LegadoControlSourceLigaLista -TextoDump $txtF5Rel)
+                            $temCamposF5Rel = ($txtF5Rel -match '(?im)^\s*BaseClass:\s*(textbox|editbox|combobox|listbox|checkbox|optiongroup|optionbutton|spinner)\s*$')
+                            $legadoRelSemListaNemCamposF5 = (-not $temListaEstritaF5Rel) -and (-not $temCamposF5Rel)
+
+                            # Filtros que o legado le do form CHAMADOR. "This"/
+                            # "ThisForm" fora porque "This.Value" e' o proprio
+                            # controle, nao filtro de outra tela.
+                            $nomesFiltroF5 = @{}
+                            foreach ($mF5 in [regex]::Matches($txtF5Rel, '(?i)\.(\w+)\.Value\b')) {
+                                $nomeF5 = $mF5.Groups[1].Value
+                                if ($nomeF5 -notmatch '^(This|ThisForm)$') { $nomesFiltroF5[$nomeF5.ToUpper()] = $true }
+                            }
+                            $nFiltrosChamadorF5 = $nomesFiltroF5.Count
+                        }
+                    }
+                }
+
+                # O funil tem de TRANSFERIR, nao so existir: conta as
+                # properties distintas que o corpo de FormParaRelatorio
+                # atribui no BO.
+                $nTransferenciasF5 = 0
+                $mFunilF5 = [regex]::Match($conteudo, '(?ism)^\s*(PROTECTED\s+)?PROCEDURE\s+FormParaRelatorio\b.*?^\s*ENDPROC')
+                if ($mFunilF5.Success) {
+                    $propsFunilF5 = @{}
+                    foreach ($mPF5 in [regex]::Matches($mFunilF5.Value, '(?i)\.(this_\w+)\s*=[^=]')) {
+                        $propsFunilF5[$mPF5.Groups[1].Value.ToUpper()] = $true
+                    }
+                    $nTransferenciasF5 = $propsFunilF5.Count
+                }
+
+                $pisoFiltrosF5 = [math]::Max([math]::Ceiling($nFiltrosChamadorF5 / 2), 1)
+
+                $temSuperficieRelSemFiltroF5 = ($nTransferenciasF5 -ge $pisoFiltrosF5) -and
+                                               ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Visualizar\w*Click') -and
+                                               ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Imprimir\w*Click') -and
+                                               ($conteudo -match "InicializarForm") -and
+                                               ($conteudo -match $rxInstanciaBOF5Desp)
+
+                $temLayoutRelSemFiltroF5 = ($FormType -eq "REPORT" -and
+                                            $legadoRelSemListaNemCamposF5 -and $temSuperficieRelSemFiltroF5)
+
                 if ($temLayoutArvoreF5 -and -not ($temPaginaDados -or $temLayoutFlat)) {
                     Write-Host "  [i] Fase 5 (layout arvore): filtros do legado nao tem ControlSource (arvore montada por SQL de chave calculada) - validado por arvore + os $nCamposLegadoF5 campos do legado reproduzidos ($nCamposMigradoF5 no migrado)" -ForegroundColor Cyan
                 }
@@ -11136,12 +11694,15 @@ function Invoke-MigracaoFase {
                     Write-Host "  [i] Fase 5 (layout paginado nao-CRUD): o PageFrame do legado tem Pages de DOMINIO, sem Page de Dados - validado por paridade: piso de $pisoCamposPagF5 campos (metade dos $nCamposPagLegadoF5 do legado, fora das colunas de grade), $nCamposMigradoF5 no migrado" -ForegroundColor Cyan
                 }
 
-                if ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF5 -or $temLayoutExibicaoF5 -or $temLayoutArvoreF5 -or $temLayoutCapturaF5 -or $temLayoutPagSemDadosF5) {
+                if ($temLayoutRelSemFiltroF5 -and -not ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF5 -or $temLayoutExibicaoF5 -or $temLayoutArvoreF5 -or $temLayoutCapturaF5 -or $temLayoutPagSemDadosF5)) {
+                    Write-Host "  [i] Fase 5 (dialogo de relatorio sem filtro proprio): o legado nao tem lista nem campos - os filtros vem do form CHAMADOR; validado pelo funil FormParaRelatorio transferindo $nTransferenciasF5 valor(es) ao BO (piso de $pisoFiltrosF5, metade dos $nFiltrosChamadorF5 filtros lidos do chamador) + handlers Visualizar/Imprimir + BO instanciado" -ForegroundColor Cyan
+                }
+                if ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF5 -or $temLayoutExibicaoF5 -or $temLayoutArvoreF5 -or $temLayoutCapturaF5 -or $temLayoutPagSemDadosF5 -or $temLayoutRelSemFiltroF5) {
                     $tamanho = [math]::Round((Get-Item $formFile).Length / 1KB, 2)
                     Write-Host "  ? Form atualizado com campos principais: $formFile ($tamanho KB)" -ForegroundColor Green
                     $validado = $true
                 } else {
-                    Write-Host "  [!] Form nao passou na Fase 5: layout paginado exige ConfigurarPaginaDados; layout flat (OPERACIONAL, sem PageFrame) exige campos com ControlSource vinculado; layout arvore (OPERACIONAL) exige dump provando lista ActiveX de arvore + campo sem ControlSource no legado + OLEControl + paridade numerica de campos; layout despachante (OPERACIONAL) exige dump provando legado sem lista e sem campos + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout captura (OPERACIONAL) exige dump provando legado sem lista (teste estrito) e com campos de ENTRADA + metade dos campos do legado reproduzidos no migrado; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) + PageFrame no migrado + metade dos campos do legado fora das colunas de grade" -ForegroundColor Yellow
+                    Write-Host "  [!] Form nao passou na Fase 5: layout paginado exige ConfigurarPaginaDados; layout flat (OPERACIONAL, sem PageFrame) exige campos com ControlSource vinculado; layout arvore (OPERACIONAL) exige dump provando lista ActiveX de arvore + campo sem ControlSource no legado + OLEControl + paridade numerica de campos; layout despachante (OPERACIONAL) exige dump provando legado sem lista e sem campos + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout captura (OPERACIONAL) exige dump provando legado sem lista (teste estrito) e com campos de ENTRADA + metade dos campos do legado reproduzidos no migrado; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) + PageFrame no migrado + metade dos campos do legado fora das colunas de grade; dialogo de relatorio sem filtro proprio (REPORT) exige dump provando legado sem lista (teste estrito) e sem campos + o funil FormParaRelatorio transferindo metade (teto) dos filtros que o legado le do form chamador + handlers Visualizar/Imprimir + InicializarForm + BO instanciado" -ForegroundColor Yellow
                 }
             } else {
                 Write-Host "  ? Form N�O encontrado: $formFile" -ForegroundColor Red
@@ -11688,14 +12249,135 @@ function Invoke-MigracaoFase {
                           $temLayoutArvoreF6)) {
                     Write-Host "  [i] Fase 6 (layout paginado nao-CRUD): o PageFrame do legado tem Pages de DOMINIO, sem Page de Dados - validado por paridade: piso de $pisoCamposPagF6 campos (metade dos $nCamposPagLegadoF6 do legado, fora das colunas de grade), $nCamposMigradoF6 no migrado + lookup/validacao implementado + eventos ligados" -ForegroundColor Cyan
                 }
+                # Layout REPORT SEM FILTRO PROPRIO: dialogo de relatorio
+                # (frmrelatorio) FILHO, aberto por outro form, cujo SCX legado
+                # nao tem NEM lista NEM campos - e, por consequencia, NENHUM
+                # lookup. E' o MESMO legado que as Fases 4 e 5 ja dispensam por
+                # este nome desde 2026-12-04 ($temLayoutRelSemFiltro na Fase 4,
+                # $temLayoutRelSemFiltroF5 na Fase 5): em SIGREMRE ->
+                # Formsigremre (task827, "Memoria de Calculo de Operacoes") a
+                # arvore de objetos do SCX e' SO Dataenvironment + a Form
+                # frmrelatorio; cntSombra/btnReport/Registry1 sao HERDADOS do
+                # framework.vcx e aparecem no dump apenas como override de
+                # geometria. O Init recebe "LParameters _Acesso" e o
+                # processamento le ThisForm.FormParent.Container1.GetcEmp/
+                # GetDopes/GetDtI/GetDtF/GetNumes - isto e', TODO filtro vem do
+                # form CHAMADOR.
+                #
+                # Esta fase pede "campos restantes + LOOKUPS": sem UM controle
+                # de entrada proprio nao existe campo onde digitar codigo, logo
+                # nao existe lookup a ligar. Para REPORT sobra so o ramo
+                # PAGINADO, que exige ConfigurarPaginaDados - uma Page2 de
+                # Dados que este legado nao tem; os OITO ramos de excecao deste
+                # case exigem $FormType -eq "OPERACIONAL" e nenhum alcanca
+                # REPORT. Restaria INVENTAR um lookup que o legado nunca
+                # consulta (viola o PILAR 1 e a regra explicita "NUNCA inventar
+                # tabelas de lookup que nao existem no original", e o PILAR 2
+                # ao consultar tabela que o legado nao usa) ou escrever um
+                # ConfigurarPaginaDados/AbrirLookupXxx vazio so para casar com
+                # o regex - o "stub disfarcado" que a regra de completude
+                # proibe, e que foi exatamente o que as migracoes anteriores
+                # deste mesmo tipo de legado produziram (medido em 2026-12-04:
+                # FormSIGREHPE e FormSigReInf tem ConfigurarPaginaLista cujo
+                # corpo e' um unico RETURN).
+                #
+                # FAIL-CLOSED em cinco portas: (1) so FormType = REPORT; (2) so
+                # com o dump PRESENTE e parseado, provando ausencia de lista
+                # pelo teste ESTRITO e de campos - exatamente as mesmas provas
+                # dos ramos gemeos das Fases 4 e 5 (FONTE UNICA de criterio);
+                # (3) o dump provando tambem ausencia de LOOKUP, pelo MESMO
+                # $legadoSemLookup que os oito ramos OPERACIONAL deste case ja
+                # usam - dump ausente/ilegivel deixa $legadoSemLookup = $false
+                # e mantem a exigencia original; (4) do lado migrado, os
+                # eventos LIGADOS por BINDEVENT (a entrega concreta desta fase)
+                # mais a superficie onde os "campos" deste dialogo de fato
+                # moram: o FUNIL FormParaRelatorio tendo de EXISTIR e de
+                # TRANSFERIR valor (atribuir .this_<prop> no corpo), os
+                # handlers de Visualizar e de Imprimir, o InicializarForm e o
+                # BO das Fases 1-2 instanciado - nenhum deles satisfazivel por
+                # metodo vazio; (5) PARIDADE NUMERICA, no mesmo criterio dos
+                # ramos ARVORE/CAPTURA/PAGINADO-NAO-CRUD e identica a da Fase
+                # 5: metade (teto) dos filtros que o legado le do form
+                # chamador. Como este ramo so dispara quando o legado tem ZERO
+                # controle de entrada, todo ".<nome>.Value" do dump e' leitura
+                # de controle do CHAMADOR - por isso serve de contagem de
+                # filtros. Legado sem nenhum (filtro lido de outra forma) cai
+                # no piso de 1 transferencia, para a excecao nunca liberar
+                # funil vazio.
+                #
+                # Este ramo e' ESTRITAMENTE MAIS RIGOROSO que o gemeo da Fase
+                # 5: acrescenta $legadoSemLookup e $temBindEvent as mesmas
+                # provas. E e' puramente ADITIVO (entra por -or no veredito),
+                # portanto nenhum form que ja passava pode regredir.
+                $legadoRelSemListaNemCamposF6 = $false
+                $nFiltrosChamadorF6           = 0
+                if ($FormType -eq "REPORT") {
+                    $dumpF6Rel = Join-Path $TaskPath "$($BaseName)_form_codigo_fonte.txt"
+                    if (Test-Path $dumpF6Rel) {
+                        $txtF6Rel = Get-Content $dumpF6Rel -Raw -ErrorAction SilentlyContinue
+                        if ($txtF6Rel) {
+                            $temListaEstritaF6Rel = ($txtF6Rel -match '(?im)^\s*BaseClass:\s*(grid|pageframe)\s*$') -or
+                                                    (Test-LegadoListBoxLigaLista       -TextoDump $txtF6Rel) -or
+                                                    (Test-LegadoTokenGradeProprioForm  -TextoDump $txtF6Rel) -or
+                                                    (Test-LegadoAddCursorLigaGrade     -TextoDump $txtF6Rel) -or
+                                                    (Test-LegadoControlSourceLigaLista -TextoDump $txtF6Rel)
+                            $temCamposF6Rel = ($txtF6Rel -match '(?im)^\s*BaseClass:\s*(textbox|editbox|combobox|listbox|checkbox|optiongroup|optionbutton|spinner)\s*$')
+                            $legadoRelSemListaNemCamposF6 = (-not $temListaEstritaF6Rel) -and (-not $temCamposF6Rel)
+
+                            # Filtros que o legado le do form CHAMADOR. "This"/
+                            # "ThisForm" fora porque "This.Value" e' o proprio
+                            # controle, nao filtro de outra tela. Mesmo criterio
+                            # do ramo gemeo da Fase 5 (FONTE UNICA).
+                            $nomesFiltroF6 = @{}
+                            foreach ($mF6 in [regex]::Matches($txtF6Rel, '(?i)\.(\w+)\.Value\b')) {
+                                $nomeF6 = $mF6.Groups[1].Value
+                                if ($nomeF6 -notmatch '^(This|ThisForm)$') { $nomesFiltroF6[$nomeF6.ToUpper()] = $true }
+                            }
+                            $nFiltrosChamadorF6 = $nomesFiltroF6.Count
+                        }
+                    }
+                }
+
+                # O funil tem de TRANSFERIR, nao so existir: conta as
+                # properties distintas que o corpo de FormParaRelatorio
+                # atribui no BO.
+                $nTransferenciasF6 = 0
+                $mFunilF6 = [regex]::Match($conteudo, '(?ism)^\s*(PROTECTED\s+)?PROCEDURE\s+FormParaRelatorio\b.*?^\s*ENDPROC')
+                if ($mFunilF6.Success) {
+                    $propsFunilF6 = @{}
+                    foreach ($mPF6 in [regex]::Matches($mFunilF6.Value, '(?i)\.(this_\w+)\s*=[^=]')) {
+                        $propsFunilF6[$mPF6.Groups[1].Value.ToUpper()] = $true
+                    }
+                    $nTransferenciasF6 = $propsFunilF6.Count
+                }
+
+                $pisoFiltrosF6 = [math]::Max([math]::Ceiling($nFiltrosChamadorF6 / 2), 1)
+
+                $temSuperficieRelSemFiltroF6 = $temBindEvent -and
+                                               ($nTransferenciasF6 -ge $pisoFiltrosF6) -and
+                                               ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Visualizar\w*Click') -and
+                                               ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Imprimir\w*Click') -and
+                                               ($conteudo -match "InicializarForm") -and
+                                               ($conteudo -match $rxInstanciaBOF6Desp)
+
+                $temLayoutRelSemFiltroF6 = ($FormType -eq "REPORT" -and
+                                            $legadoRelSemListaNemCamposF6 -and $legadoSemLookup -and
+                                            $temSuperficieRelSemFiltroF6)
+
+                if ($temLayoutRelSemFiltroF6 -and
+                    -not ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF6 -or $temLayoutExibicaoF6 -or
+                          $temLayoutVisualizadorF6 -or $temLayoutGradeUnicaF6 -or $temLayoutCapturaF6 -or
+                          $temLayoutArvoreF6 -or $temLayoutPagSemDadosF6)) {
+                    Write-Host "  [i] Fase 6 (dialogo de relatorio sem filtro proprio): o legado nao tem lista, nem campos, nem lookup - sem campo de entrada nao ha lookup a ligar; validado pelos eventos ligados (BINDEVENT) + funil FormParaRelatorio transferindo $nTransferenciasF6 valor(es) ao BO (piso de $pisoFiltrosF6, metade dos $nFiltrosChamadorF6 filtros lidos do chamador) + handlers Visualizar/Imprimir + BO instanciado" -ForegroundColor Cyan
+                }
                 if ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF6 -or $temLayoutExibicaoF6 -or
                     $temLayoutVisualizadorF6 -or $temLayoutGradeUnicaF6 -or $temLayoutCapturaF6 -or $temLayoutPagSemDadosF6 -or
-                    $temLayoutArvoreF6) {
+                    $temLayoutArvoreF6 -or $temLayoutRelSemFiltroF6) {
                     $tamanho = [math]::Round((Get-Item $formFile).Length / 1KB, 2)
                     Write-Host "  ? Form atualizado com campos restantes e lookups: $formFile ($tamanho KB)" -ForegroundColor Green
                     $validado = $true
                 } else {
-                    Write-Host "  [!] Form nao passou na Fase 6: layout paginado exige ConfigurarPaginaDados + BINDEVENT; layout flat (OPERACIONAL, sem PageFrame) exige BINDEVENT + metodo AbrirLookup*/AbrirBusca* implementado; layout despachante (OPERACIONAL) exige dump provando legado sem lista, sem campos e sem lookup + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista, sem lookup e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout visualizador (OPERACIONAL, sem PageFrame) exige dump provando legado sem lookup e com TODO campo nao-digitavel + campos somente-leitura, grade vinculada e BINDEVENT no migrado; layout grade unica (OPERACIONAL, sem PageFrame) exige dump provando legado sem lookup e com TODO campo sendo celula NATIVA de Column de grade + grade vinculada (ColumnCount/ControlSource/ReadOnly) e BINDEVENT no migrado; layout captura (OPERACIONAL, sem PageFrame) exige dump provando legado sem lista, sem lookup e com campos de ENTRADA nao vinculados + os campos, o handler de validacao e os BINDEVENT no migrado; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) + PageFrame no migrado, BINDEVENT, metade dos campos do legado fora das colunas de grade e o metodo de lookup implementado; layout arvore (OPERACIONAL, sem PageFrame) exige dump provando lista ActiveX de arvore (API de nos), campo sem ControlSource e sem lookup no legado + OLEControl, paridade numerica de campos, BINDEVENT e handler de validacao no migrado" -ForegroundColor Yellow
+                    Write-Host "  [!] Form nao passou na Fase 6: layout paginado exige ConfigurarPaginaDados + BINDEVENT; layout flat (OPERACIONAL, sem PageFrame) exige BINDEVENT + metodo AbrirLookup*/AbrirBusca* implementado; layout despachante (OPERACIONAL) exige dump provando legado sem lista, sem campos e sem lookup + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista, sem lookup e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout visualizador (OPERACIONAL, sem PageFrame) exige dump provando legado sem lookup e com TODO campo nao-digitavel + campos somente-leitura, grade vinculada e BINDEVENT no migrado; layout grade unica (OPERACIONAL, sem PageFrame) exige dump provando legado sem lookup e com TODO campo sendo celula NATIVA de Column de grade + grade vinculada (ColumnCount/ControlSource/ReadOnly) e BINDEVENT no migrado; layout captura (OPERACIONAL, sem PageFrame) exige dump provando legado sem lista, sem lookup e com campos de ENTRADA nao vinculados + os campos, o handler de validacao e os BINDEVENT no migrado; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) + PageFrame no migrado, BINDEVENT, metade dos campos do legado fora das colunas de grade e o metodo de lookup implementado; layout arvore (OPERACIONAL, sem PageFrame) exige dump provando lista ActiveX de arvore (API de nos), campo sem ControlSource e sem lookup no legado + OLEControl, paridade numerica de campos, BINDEVENT e handler de validacao no migrado; dialogo de relatorio sem filtro proprio (REPORT) exige dump provando legado sem lista, sem campos e sem lookup + BINDEVENT, funil FormParaRelatorio transferindo metade dos filtros lidos do chamador, handlers Visualizar/Imprimir e BO instanciado" -ForegroundColor Yellow
                 }
             } else {
                 Write-Host "  ? Form N�O encontrado: $formFile" -ForegroundColor Red
@@ -12025,7 +12707,8 @@ function Invoke-MigracaoFase {
                                     # cujos botoes sao cmdInserir/cmdExcluir
                                     # (linha da grade) e cmdSair.
                                     if (-not (Test-ModoRecebidoDoChamador -TextoDump $txtLegadoF7) -and
-                                        -not (Test-PcEscolhaSoEmTesteDeExistencia -TextoDump $txtLegadoF7)) {
+                                        -not (Test-PcEscolhaSoEmTesteDeExistencia -TextoDump $txtLegadoF7) -and
+                                        -not (Test-ModoDecididoComoSoLeitura -TextoDump $txtLegadoF7)) {
                                         $temCrudLegado = $true
                                     }
                                 }
@@ -12492,7 +13175,8 @@ function Invoke-MigracaoFase {
                             # Helper COMPARTILHADO com a Fase 7 (CLAUDE.md #44
                             # item 6): predicado identico nas duas fases.
                             if (-not (Test-ModoRecebidoDoChamador -TextoDump $txtLegadoF8) -and
-                                -not (Test-PcEscolhaSoEmTesteDeExistencia -TextoDump $txtLegadoF8)) {
+                                -not (Test-PcEscolhaSoEmTesteDeExistencia -TextoDump $txtLegadoF8) -and
+                                -not (Test-ModoDecididoComoSoLeitura -TextoDump $txtLegadoF8)) {
                                 $semCrudLegadoF8 = $false
                                 $semCrudRealF8   = $false
                             }
@@ -14801,6 +15485,19 @@ function Invoke-MigracaoFase {
                             # aqui seria factualmente errado, como ja aconteceu
                             # com a mensagem unica antes do ramo visualizador.
                             Write-Host "  [i] Fase 8: legado eh dialogo de calculo em memoria (UM botao no SCX, Click so faz ThisForm.Release, nada a persistir) - exigencia de botao de acao nao se aplica" -ForegroundColor Cyan
+                        } elseif (($cliqueSoFechaF8 -eq $true) -and ($nBotoesLegadoF8 -eq 1) -and
+                                  (Test-LegadoSaidaReabilitaPai -TextoDump $txtLegadoF8)) {
+                            # Mesma prova estrutural dos dois ramos abaixo (UM
+                            # botao, Click so fecha), mas aqui NAO se pode dizer
+                            # "so limpa o campo e fecha" (nao limpa campo
+                            # nenhum, nem confirma por tecla) nem
+                            # "somente-leitura" (as celulas da grade sao
+                            # editaveis nos modos do pcEscolha) - as duas frases
+                            # seriam factualmente erradas, o mesmo erro que a
+                            # mensagem unica cometia antes do ramo visualizador.
+                            # O que o unico botao faz eh devolver o controle ao
+                            # form que abriu o dialogo.
+                            Write-Host "  [i] Fase 8: legado eh dialogo FILHO cujo UNICO botao do SCX so reabilita o form pai (recebido por parametro no Init) e fecha - quem persiste eh o form chamador, esta tela nao escreve em tabela nenhuma - exigencia de botao de acao nao se aplica" -ForegroundColor Cyan
                         } elseif (($cliqueSoFechaF8 -eq $true) -and ($nBotoesLegadoF8 -eq 1) -and
                                   (-not (Test-LegadoSomenteLeitura -TextoDump $txtLegadoF8))) {
                             # Mesma prova estrutural do ramo abaixo (UM botao no

@@ -1,0 +1,363 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigReLcq.SCX
+* Data/Hora: 04/12/2026 17:57:15
+* Total de registros: 9
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGRELCQ
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: cntMvt1
+  Parent: SIGRELCQ
+  Class: container
+  BaseClass: container
+
+Objeto: cmbOrdem
+  Parent: SIGRELCQ.cntMvt1
+  Class: combobox
+  BaseClass: combobox
+
+Objeto: chkImprimir
+  Parent: SIGRELCQ.cntMvt1
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: Say1
+  Parent: SIGRELCQ.cntMvt1
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: chkEmissor
+  Parent: SIGRELCQ.cntMvt1
+  Class: checkbox
+  BaseClass: checkbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 0
+  Height = 0
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELCQ
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 200
+  Width = 800
+  DoCreate = .T.
+  Caption = (prompt())
+  WindowType = 0
+  Name = "SIGRELCQ"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Name = "cntSombra"
+  btnReport.AutoSize = .T.
+  btnReport.Visualiza.Top = 5
+  btnReport.Visualiza.Left = 5
+  btnReport.Visualiza.Height = 75
+  btnReport.Visualiza.Width = 75
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 5
+  btnReport.Imprime.Left = 80
+  btnReport.Imprime.Height = 75
+  btnReport.Imprime.Width = 75
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 5
+  btnReport.DocExcel.Left = 155
+  btnReport.DocExcel.Height = 75
+  btnReport.DocExcel.Width = 75
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.sair.Top = 5
+  btnReport.sair.Left = 230
+  btnReport.sair.Height = 75
+  btnReport.sair.Width = 75
+  btnReport.sair.Name = "sair"
+  btnReport.Height = 85
+  btnReport.Left = 494
+  btnReport.Top = -2
+  btnReport.Width = 310
+  btnReport.TabIndex = 2
+  btnReport.Name = "btnReport"
+  REGISTRY1.Top = 24
+  REGISTRY1.Left = 384
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELCQ.cntMvt1
+------------------------------------------------------------
+  Top = 87
+  Left = 202
+  Width = 395
+  Height = 85
+  BackStyle = 0
+  BorderWidth = 0
+  SpecialEffect = 0
+  TabIndex = 1
+  Name = "cntMvt1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELCQ.cntMvt1.cmbOrdem
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  RowSourceType = 1
+  Height = 24
+  Left = 73
+  TabIndex = 1
+  Top = 19
+  Width = 171
+  Name = "cmbOrdem"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELCQ.cntMvt1.chkImprimir
+------------------------------------------------------------
+  Top = 61
+  Left = 25
+  Height = 15
+  Width = 108
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 1
+  BackStyle = 0
+  Caption = "Imprimir CMC7 :"
+  Value = 0
+  TabIndex = 2
+  ForeColor = 90,90,90
+  RightToLeft = .F.
+  Name = "chkImprimir"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELCQ.cntMvt1.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .T.
+  FontName = "Tahoma"
+  Caption = "Ordem :"
+  Height = 15
+  Left = 25
+  Top = 23
+  Width = 46
+  TabIndex = 4
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELCQ.cntMvt1.chkEmissor
+------------------------------------------------------------
+  Top = 61
+  Left = 159
+  Height = 15
+  Width = 173
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 1
+  BackStyle = 0
+  Caption = "Imprimir Destino/Emissor : "
+  Value = 0
+  TabIndex = 3
+  ForeColor = 90,90,90
+  RightToLeft = .F.
+  Name = "chkEmissor"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Tahoma, 1, 8, 6, 13, 11, 32, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGRELCQ
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Destroy
+------------------------------------------------------------
+PROCEDURE Destroy
+If Type('ThisForm.FormParent') = 'O'
+	ThisForm.FormParent.Enabled = .t.
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE documento
+------------------------------------------------------------
+PROCEDURE documento
+Report Form SigMvChq To Printer NoConsole
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+Report Form SigMvChq To Printer Prompt NoConsole
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LParameters loForm1
+Local lnTopIni1
+
+m.loForm1 = Iif(Type('m.loForm1')=='O',m.loForm1,ThisForm)
+ThisForm.FormParent = Iif(Type('m.loForm1')=='O',m.loForm1,.f.)
+
+With ThisForm
+	.LockScreen = .t.
+	.DataSessionId = m.loForm1.DataSessionId
+	.Caption = 'Parâmetros de Impressão'
+	.lacemail = .f.
+	.poForm1 = m.loForm1
+	.lAcPdf = .t.
+	= DoDefault()
+
+	.cntMvt1.cmbOrdem.Clear
+	.cntMvt1.cmbOrdem.AddItem('Vencimento')
+	.cntMvt1.cmbOrdem.AddItem('Empresa/Vencimento')
+	.cntMvt1.cmbOrdem.ListIndex = 1
+	.LockScreen = .f.
+EndWith
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+&&Ok = Messagebox('Imprimir o codigo CMC7 ',4+48+256 ,'')
+&&Ok2 = Messagebox('Imprimir Descrição do Destino/Emissor',4+48+256 ,'')
+
+Create Cursor TmpRelat (Ps C(1), Bancos C(3), Agencias C(4), NContas C(10), NCheques C(6), ;
+						Grclis C(10), Iclis C(10), Rclis c(40), Valors N(12,2), Protocolos C(8), ;
+						Vencs D(8) null, FPags C(12), Numeros C(6), Emps C(3), Cmc7 c(36), ;
+						Imprime l, Imprime2 l )
+Index On Ps+Dtos(Vencs) Tag Vencs
+Index On Ps+Emps+Dtos(Vencs) Tag Vencs_Emps
+
+If Thisform.cntMvt1.cmbOrdem.Value='Vencimento'
+	Set Order To vencs
+Else
+	Set Order To vencs_emps
+EndIf
+
+=Seek(crSigChLcq.Codigos, 'crSigCdOpt', 'Operacao')
+
+m.Imprime  = Iif(Thisform.cntMvt1.chkImprimir.value = 1,.t.,.f.)
+m.Imprime2 = Iif(Thisform.cntMvt1.chkEmissor.value = 1,.t.,.f.)
+m.Ps = '1'
+Select TempChq
+Scan
+	If !Empty(TempChq.Bancos + TempChq.Agencias + TempChq.Ncontas + TempChq.NCheques)
+		Scatter Memvar
+		m.Rclis = m.Nomes
+		Insert Into TmpRelat From MemVar
+	EndIf
+EndScan
+
+m.Ps = '2'
+If crSigCdOpt.Parcelas = 'S'
+	Select xPar
+	Scan
+		If !Empty(xPar.FPags)
+			Scatter Memvar
+			m.Valors   = m.Valos
+			m.NContas  = m.Contas
+			m.NCheques = m.Numeros
+			lcCliente = m.Iclis
+			lcSql = [Select Iclis,Rclis,Cpfs,grupos From SigCdCli where Iclis = ']+lcCliente+[']
+			=ThisForm.poForm1.Podatamgr.Sqlexecute(lcsql,'CrTmpcli')
+			Select CrTmpCli
+			Go Top
+			m.Rclis = CrtmpCli.Rclis
+			Insert Into TmpRelat From MemVar
+		EndIf
+	EndScan
+EndIf
+
+lcCliente = crSigChLcq.contas
+lcSql = [Select Iclis,Rclis,Cpfs,grupos,RAZAOS From SigCdCli where Iclis = ']+lcCliente+[']
+=ThisForm.poForm1.Podatamgr.Sqlexecute(lcsql,'CrTmpcli')
+Select CrTmpCli
+Go Top
+
+Select TmpRelat
+Go Top
+Cabs = 'Movimentação de Cheques'
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+Report Form SigMvChq Preview
+Select TempChq
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGRELCQ
+RESERVED3 (ClassInfo): formparent
+pctipoimp1
+podatamgr
+poform1
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 6
+================================================================================

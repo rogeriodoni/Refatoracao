@@ -1,0 +1,27 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+FASE 1 conclu├¡da ÔÇö `C:\4c\projeto\app\classes\SIGIMAGEBO.prg` criado (10,6 KB, 197 linhas, CRLF, **compila limpo no VFP9** ÔÇö `fxp=.T.`, sem `.err`; `.fxp` apagado depois do teste).
+
+**O que o form legado ├®**: `SIGIMAGE` (Captura de Imagem) ├® um di├ílogo de webcam ÔÇö 19 m├®todos, 100% Win32 (`capCreateCaptureWindow` em avicap32, `SendMessage`/`GetFocus`/`DestroyWindow` em user32). Sem Dataenvironment com tabela, sem `AddCursor`, sem Select/Insert/Update/Delete, sem `SqlExecute`/`CursorQuery`. O resultado da tela ├® **um valor** (o caminho do `.jpg`), devolvido pelo `Unload` do legado (`Return(ThisForm.Imagem)`).
+
+**Propriedades declaradas (58 refs `this_`)**, todas rastreadas ao dump:
+
+| Grupo | Propriedades |
+|---|---|
+| Estado da sess├úo (de-para legado) | `this_nHandleJanela` (hwindow), `this_nHandleCaptura` (hcapture), `this_nLarguraCaptura` (capwidth), `this_nAlturaCaptura` (capheight), `this_nSobreposicao` (capoverlay), `this_cArquivoImagem` (imagem) |
+| Flags expl├¡citas | `this_lDriverConectado`, `this_lPreviewAtivo`, `this_lImagemCapturada` |
+| Geometria (transcrita literal) | `100,130,640,460`, id `1`, taxa de preview `30` |
+| Constantes `WM_CAP_*` | 10 mensagens resolvidas de `WM_CAP_START 0x0400` = 1024 (`CONNECT` 1034 ÔÇª `GRAB_FRAME` 1084) + `WS_CHILD`/`WS_VISIBLE` |
+| Estruturas | `CAPSTATUS_SIZE 76`, `CAPDRIVERCAPS_SIZE 44` + os 4 offsets lidos por SUBSTR |
+| Mensagens | montadas no `Init` via `CHR(227)` (regra #4 ÔÇö zero literal acentuado, conferido) |
+
+**M├®todos**: `Init()` (zera tabela/campo-chave, `DODEFAULT()` sem par├ómetro para n├úo instanciar `DataAccess` de tabela inexistente, monta mensagens, chama `LimparDados`; `RETURN` s├│ **depois** do `ENDTRY`, `CATCH` com `MsgErro`), `LimparDados()` (replica o bloco de abertura do `Init` legado) e `ObterChavePrimaria()` PROTECTED devolvendo o nome do arquivo.
+
+Duas decis├Áes registradas em coment├írio, n├úo silenciadas:
+- `this_cTabela`/`this_cCampoChave` vazios e **sem** override de `Inserir`/`Atualizar`/`ExecutarExclusao` ÔÇö o herdado de `BusinessBase` j├í ├® o correto; escrever INSERT aqui seria inventar tabela (PILAR 2 / regra #22). Frase "n├úo implementado" evitada de prop├│sito (falso positivo do gate 05d).
+- Os `DECLARE ... IN avicap32/user32` ficam nos m├®todos da Fase 2, **nunca** no `Init` ÔÇö `DECLARE DLL` carrega a biblioteca na hora e mata o form se falhar.
+
+Nada foi adicionado ao `config.prg` (carga sob demanda ÔÇö o ├¡ndice se regenera).

@@ -1,0 +1,99 @@
+                # Layout REPORT SEM FILTRO PROPRIO: dialogo de relatorio
+                # (frmrelatorio) FILHO, aberto por outro form, cujo SCX legado
+                # nao tem NEM lista NEM campos - todo filtro vem do form
+                # CHAMADOR. E' o MESMO legado que a Fase 4 ja dispensa por este
+                # nome desde 2026-12-04 ($temLayoutRelSemFiltro, ver case 4):
+                # em SIGREMRE -> Formsigremre (task827, "Memoria de Calculo de
+                # Operacoes") a arvore de objetos do SCX e' SO Dataenvironment
+                # + a Form frmrelatorio; cntSombra/btnReport/Registry1 sao
+                # HERDADOS do framework.vcx e aparecem no dump apenas como
+                # override de geometria. O Init recebe "LParameters _Acesso" e
+                # o processamento le ThisForm.FormParent.Container1.GetcEmp/
+                # GetDopes/GetDtI/GetDtF/GetNumes.
+                #
+                # Esta fase pede "metade dos campos": com ZERO campo no legado,
+                # metade de zero e' zero. Para REPORT sobra so o ramo PAGINADO,
+                # que exige ConfigurarPaginaDados - uma Page2 de Dados que este
+                # legado nao tem; os seis ramos de excecao do case 5 exigem
+                # $FormType -eq "OPERACIONAL" e nenhum alcanca REPORT. Restaria
+                # inventar campos que o legado nao tem (viola o PILAR 1 e a
+                # regra "NUNCA inventar", e duplicaria o filtro do chamador) ou
+                # escrever um ConfigurarPaginaDados vazio so para casar com o
+                # regex - o "stub disfarcado" que a regra de completude proibe,
+                # e que foi exatamente o que as migracoes anteriores deste
+                # mesmo tipo de legado produziram (medido em 2026-12-04:
+                # FormSIGREHPE e FormSigReInf tem ConfigurarPaginaLista cujo
+                # corpo e' um unico RETURN).
+                #
+                # FAIL-CLOSED em quatro portas: (1) so FormType = REPORT; (2)
+                # so com o dump PRESENTE e parseado, provando ausencia de lista
+                # pelo teste ESTRITO e de campos - exatamente as mesmas provas
+                # do ramo gemeo da Fase 4 (FONTE UNICA de criterio); (3) do
+                # lado migrado, a superficie onde os "campos" deste dialogo de
+                # fato moram: o FUNIL FormParaRelatorio tem de EXISTIR e de
+                # TRANSFERIR valor (atribuir .this_<prop> no corpo), mais os
+                # handlers de Visualizar e de Imprimir, o InicializarForm e o
+                # BO das Fases 1-2 instanciado - nenhum deles satisfazivel por
+                # metodo vazio; (4) PARIDADE NUMERICA, no mesmo criterio dos
+                # ramos ARVORE/CAPTURA/PAGINADO-NAO-CRUD: metade (teto) dos
+                # filtros que o legado le do form chamador. Como este ramo so
+                # dispara quando o legado tem ZERO controle de entrada, todo
+                # ".<nome>.Value" do dump e' leitura de controle do CHAMADOR -
+                # por isso serve de contagem de filtros. Legado sem nenhum
+                # (filtro lido de outra forma) cai no piso de 1 transferencia,
+                # para a excecao nunca liberar funil vazio.
+                #
+                # O ramo e' puramente ADITIVO (entra por -or no veredito),
+                # portanto nenhum form que ja passava pode regredir.
+                $legadoRelSemListaNemCamposF5 = $false
+                $nFiltrosChamadorF5           = 0
+                if ($FormType -eq "REPORT") {
+                    $dumpF5Rel = Join-Path $TaskPath "$($BaseName)_form_codigo_fonte.txt"
+                    if (Test-Path $dumpF5Rel) {
+                        $txtF5Rel = Get-Content $dumpF5Rel -Raw -ErrorAction SilentlyContinue
+                        if ($txtF5Rel) {
+                            $temListaEstritaF5Rel = ($txtF5Rel -match '(?im)^\s*BaseClass:\s*(grid|pageframe)\s*$') -or
+                                                    (Test-LegadoListBoxLigaLista       -TextoDump $txtF5Rel) -or
+                                                    (Test-LegadoTokenGradeProprioForm  -TextoDump $txtF5Rel) -or
+                                                    (Test-LegadoAddCursorLigaGrade     -TextoDump $txtF5Rel) -or
+                                                    (Test-LegadoControlSourceLigaLista -TextoDump $txtF5Rel)
+                            $temCamposF5Rel = ($txtF5Rel -match '(?im)^\s*BaseClass:\s*(textbox|editbox|combobox|listbox|checkbox|optiongroup|optionbutton|spinner)\s*$')
+                            $legadoRelSemListaNemCamposF5 = (-not $temListaEstritaF5Rel) -and (-not $temCamposF5Rel)
+
+                            # Filtros que o legado le do form CHAMADOR. "This"/
+                            # "ThisForm" fora porque "This.Value" e' o proprio
+                            # controle, nao filtro de outra tela.
+                            $nomesFiltroF5 = @{}
+                            foreach ($mF5 in [regex]::Matches($txtF5Rel, '(?i)\.(\w+)\.Value\b')) {
+                                $nomeF5 = $mF5.Groups[1].Value
+                                if ($nomeF5 -notmatch '^(This|ThisForm)$') { $nomesFiltroF5[$nomeF5.ToUpper()] = $true }
+                            }
+                            $nFiltrosChamadorF5 = $nomesFiltroF5.Count
+                        }
+                    }
+                }
+
+                # O funil tem de TRANSFERIR, nao so existir: conta as
+                # properties distintas que o corpo de FormParaRelatorio
+                # atribui no BO.
+                $nTransferenciasF5 = 0
+                $mFunilF5 = [regex]::Match($conteudo, '(?ism)^\s*(PROTECTED\s+)?PROCEDURE\s+FormParaRelatorio\b.*?^\s*ENDPROC')
+                if ($mFunilF5.Success) {
+                    $propsFunilF5 = @{}
+                    foreach ($mPF5 in [regex]::Matches($mFunilF5.Value, '(?i)\.(this_\w+)\s*=[^=]')) {
+                        $propsFunilF5[$mPF5.Groups[1].Value.ToUpper()] = $true
+                    }
+                    $nTransferenciasF5 = $propsFunilF5.Count
+                }
+
+                $pisoFiltrosF5 = [math]::Max([math]::Ceiling($nFiltrosChamadorF5 / 2), 1)
+
+                $temSuperficieRelSemFiltroF5 = ($nTransferenciasF5 -ge $pisoFiltrosF5) -and
+                                               ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Visualizar\w*Click') -and
+                                               ($conteudo -match '(?im)^\s*(PROTECTED\s+)?PROCEDURE\s+\w*Imprimir\w*Click') -and
+                                               ($conteudo -match "InicializarForm") -and
+                                               ($conteudo -match $rxInstanciaBOF5Desp)
+
+                $temLayoutRelSemFiltroF5 = ($FormType -eq "REPORT" -and
+                                            $legadoRelSemListaNemCamposF5 -and $temSuperficieRelSemFiltroF5)
+

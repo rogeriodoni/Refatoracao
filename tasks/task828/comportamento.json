@@ -1,0 +1,140 @@
+{
+  "resumo": {
+    "totalMetodos": 7,
+    "metodosComSQL": 5,
+    "metodosComValidacao": 2,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fBuscarCotacao", "fChecaAcesso"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGREPCA",
+      "evento": "Procedure",
+      "linhas": 18,
+      "codigoOriginal": "Lparameters pven,moev,retorno\nLocal Valor,Cotacao,Cotven,ValVenda,Moeda\n\nIf IsEmpty(crSigCdPam.MoedEtqs)\n\tValor = pven\n\tMoeda = moev\nElse\n\tCotacao = fBuscarCotacao( crSigCdPam.MoedEtqs,Date(),ThisForm.poDataMgr )\n\tCotVen  = fBuscarCotacao( Moev, Date(),ThisForm.poDataMgr )\n\tValor = ROUND(pven*cotven/cotacao,2)\n\tMoeda = crSigCdPam.MoedEtqs\nEndif\nIf Retorno\n\tReturn(Valor)\nElse\n\tReturn(Moeda)\nEndif\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fBuscarCotacao",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPCA",
+      "evento": "Procedure",
+      "linhas": 25,
+      "codigoOriginal": "Do Case\n\tCase ThisForm.OpcRel.Value = 1\n\t\tReport Form SigRePca To Printer NoConsole\n\tCase ThisForm.OpcRel.Value = 2\n\t\tReport Form SigRePcd To Printer NoConsole\n\tCase ThisForm.OpcRel.Value = 3\n\t\tReport Form SigRePcs To Printer NoConsole\n\tCase ThisForm.OpcRel.Value = 4\n\t\tReport Form SigRePcb To Printer NoConsole\n\tCase ThisForm.OpcRel.Value = 5\n\t\tReport Form SigRePcr To Printer NoConsole\n\tCase ThisForm.OpcRel.Value = 6\n\t\tReport Form SigRePcz To Printer NoConsole\n\tCase ThisForm.OpcRel.Value = 7\n\t\tRe... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPCA",
+      "evento": "Procedure",
+      "linhas": 25,
+      "codigoOriginal": "Do Case\n\tCase ThisForm.OpcRel.Value = 1\n\t\tReport Form SigRePca To Print Prompt NoConsole\n\tCase ThisForm.OpcRel.Value = 2\n\t\tReport Form SigRePcd To Print Prompt NoConsole\n\tCase ThisForm.OpcRel.Value = 3\n\t\tReport Form SigRePcs To Print Prompt NoConsole\n\tCase ThisForm.OpcRel.Value = 4\n\t\tReport Form SigRePcb To Print Prompt NoConsole\n\tCase ThisForm.OpcRel.Value = 5\n\t\tReport Form SigRePcr To Print Prompt NoConsole\n\tCase ThisForm.OpcRel.Value = 6\n\t\tReport Form SigRePcz To Print Prompt NoConsole\n\tCase ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPCA",
+      "evento": "Init",
+      "linhas": 15,
+      "codigoOriginal": "Lparameters pOpe, pNum, pEmp\n\nCreate Cursor crCab5 (Emps c(3), Dopes c(20), Numes n(6))\n\nInsert Into crCab5 (Dopes, Numes, Emps) ;\n\t\t\tValues (Iif(Type('pOpe')='C', pOpe, ''), ;\n\t\t\t\t\tIif(Type('pNum')='N', pNum, ''), ;\n\t\t\t\t\tIif(Type('pEmp')='C', pEmp, ''))\n\n=DoDefault()\n\nWith Thisform\n\t.poDataMgr = CreateObject('fSqlConector')\n\t.OpcRel.InteractiveChange()\nEndWith",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPCA",
+      "evento": "Procedure",
+      "linhas": 405,
+      "codigoOriginal": "Wait Window 'Aguarde Processamento !' Nowait\n\nSelect CrSigCdEmp\nGo Top\nlcCbEmpresa = IIf(!IsEmpty(CrSigCdEmp.razas),CrSigCdEmp.razas,'')\nllImpDesc   = (ThisForm.ChkDesc.Value = 1)\nllImpPeso   = (ThisForm.ChkPeso.Value = 1)\nllImpObsComp= (Thisform.ChkImpObs.Value = 1)\nlnTpR       = Thisform.OpcRel.Value\nlcCbTitulo  = Iif(lnTpR = 10, [Descritivo de Composição], [])\nlnOpcPreco  = ThisForm.chkImpVenda.Value\nlnOpcCusto  = ThisForm.chkImpCusto.Value\nlnOpcCompo  = ThisForm.chkImpCompo.Value\nlnOpcReffor... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "ChkDesc,ChkPeso,ChkImpObs,chkImpVenda,chkImpCusto,chkImpCompo,chkImpRef,ChkImpFor",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPCA",
+      "evento": "Procedure",
+      "linhas": 25,
+      "codigoOriginal": "Do Case\n\tCase ThisForm.OpcRel.Value = 1\n\t\tReport Form SigRePca Preview NoConsole\n\tCase ThisForm.OpcRel.Value = 2\n\t\tReport Form SigRePcd Preview NoConsole\n\tCase ThisForm.OpcRel.Value = 3\n\t\tReport Form SigRePcs Preview NoConsole\n\tCase ThisForm.OpcRel.Value = 4\n\t\tReport Form SigRePcb Preview NoConsole\n\tCase ThisForm.OpcRel.Value = 5\n\t\tReport Form SigRePcr Preview NoConsole\n\tCase ThisForm.OpcRel.Value = 6\n\t\tReport Form SigRePcz Preview NoConsole\n\tCase ThisForm.OpcRel.Value = 7\n\t\tReport Form SigRePcg... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREPCA.OpcRel",
+      "evento": "InteractiveChange",
+      "linhas": 17,
+      "codigoOriginal": "Local lnLeft1,lnCnt1,lcObjRef1\n\nThisform.chkImpVenda.Visible =  Inlist(This.Value,2,3,4,6,10) And fChecaAcesso('SigRePca','VVENDA')\nThisForm.chkImpCompo.Visible =  Inlist(This.Value,3,4)\t\t  And fChecaAcesso('SigRePca','VCOMPO')\nThisForm.chkImpCusto.Visible =  Inlist(This.Value,3)\t\t  And fChecaAcesso('SigRePca','VCUSTO')\nThisForm.chkImpRef.Visible   =  Inlist(This.Value,3,5)\t\t  And fChecaAcesso('SigRePca','REFFOR')\nThisForm.ChkDesc.Visible     =  Inlist(This.Value,1,7)\t\t  And fChecaAcesso('SigReP... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "Visible =  Inlist,Visible   =  Inlist,Visible     =  Inlist,Visible \t =  Inlist,Visible\t =  Inlist,SetAll,Value =  Iif,Value     =  Iif",
+        "controlesReferenciados": "chkImpVenda,chkImpCompo,chkImpCusto,chkImpRef,ChkDesc,ChkPeso,chkImpFor,chkImpObs,chk_compo",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGREPCA.Init",
+      "queryOriginal": "Insert Into crCab5 (Dopes, Numes, Emps) ; \t\t\tValues (Iif(Type('pOpe')='C', pOpe, ''), ; \t\t\t\t\tIif(Type('pNum')='N', pNum, ''), ; \t\t\t\t\tIif(Type('pEmp')='C', pEmp, ''))",
+      "tabelas": "crCab5",
+      "colunas": "Dopes,Numes,Emps",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["crCab5"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

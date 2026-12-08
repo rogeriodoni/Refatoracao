@@ -1,0 +1,17 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Tudo balanceado. 
+
+## Resumo
+
+Ao ler o form (2935ÔåÆ3132 linhas) e o BO (3778 linhas), encontrei que as Fases 3-7 j├í tinham implementado toda a estrutura visual e a l├│gica de neg├│cio do `SIGREPPDBO` (`PrepararDados`, `Visualizar()`, `Imprimir()`, `GerarExcel()`, todos lendo exclusivamente das properties `this_*` do pr├│prio BO) ÔÇö mas o m├®todo-chave do Form REPORT, **`FormParaRelatorio()`**, nunca tinha sido implementado, apesar de j├í ser citado nos coment├írios. Sem ele, `BtnVisualizarClick`/`BtnImprimirClick`/`BtnExcelClick` chamavam o BO direto, que rodava s├│ com os defaults declarados nas properties ÔÇö ou seja, **todo filtro que o usu├írio preenchesse na tela era ignorado** ao gerar o relat├│rio.
+
+Implementei:
+1. **`FormParaRelatorio()`** ÔÇö transfere os ~90 campos dos 13 containers de filtro (Produto, Geral, Observa├º├úo, SelTpGOp, Envelope, Pedido, GrdGrupo, FSintetico, Resumo, Conta, FaseSA, Cnt_Periodo, Previsao) + `Get_Tipo` para as properties correspondentes do BO, conferindo campo a campo contra o que as Fases 5/6 realmente criaram (nomes, tipos char/numeric/date, valores de OptionGroup 1-based, CheckBox convertido para l├│gico com `= 1`).
+2. Wiring de `THIS.FormParaRelatorio()` no in├¡cio de `BtnVisualizarClick`, `BtnImprimirClick` e `BtnExcelClick`, antes de chamar o BO.
+3. Atualizei o cabe├ºalho do arquivo para refletir a conclus├úo das 8 fases.
+
+Validado: balanceamento de `PROCEDURE/ENDPROC` (49/49) e `WITH/ENDWITH` (96/96), sem TODOs/stubs, nome do m├®todo conferido como can├┤nico no pipeline (`FormParaRelatorio` aparece no Orquestrador e nos validadores de gate).

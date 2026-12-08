@@ -1,0 +1,35 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8/8 conclu├¡da. `C:\4c\projeto\app\forms\relatorios\Formsigremre.prg` est├í FINAL (42,4 KB, 897 linhas, 22 m├®todos).
+
+## O que foi acrescentado
+
+| M├®todo | Escopo | Implementa├º├úo |
+|---|---|---|
+| `BtnBuscarClick` | PUBLIC | delega a `BtnVisualizarClick` (em REPORT, "buscar" = gerar a consulta na tela) |
+| `BtnSalvarClick` | PUBLIC | delega a `BtnImprimirClick` (n├úo h├í registro a persistir; "materializar" = imprimir) |
+| `BtnCancelarClick` | PUBLIC | abandona a tentativa: zera a mensagem de erro no form **e** no BO, repinta e devolve o foco ao Buttons(1) |
+| `BtnEncerrarClick` | PUBLIC | delega a `BtnSairClick` |
+| `HabilitarCampos(par_lHabilitar)` | PUBLIC | chaveia os 3 bot├Áes de gera├º├úo; `Buttons(4)` sempre habilitado; default `.T.` via `PCOUNT()` |
+| `LimparCampos` | PROTECTED | reset total (filtros + ├írvore + mensagem) no form e no BO, para re├║so da inst├óncia |
+| `CarregarLista` | PUBLIC | repinta a p├ígina (n├úo h├í grade neste di├ílogo); devolve `.T./.F.` |
+| `AjustarBotoesPorModo` | PUBLIC | estado dos 4 bot├Áes conforme exist├¬ncia do BO |
+| `FormParaBO` | PROTECTED | FONTE ├ÜNICA ÔÇö delega a `FormParaRelatorio()` |
+| `BOParaForm` | PROTECTED | volta exata: BO ÔåÆ properties do form, array copiado elemento a elemento com `DIMENSION`/`MAX(...,1)` |
+
+## Decis├úo que vale registrar
+
+`BtnCancelarClick` **n├úo** chama `LimparCampos()`. Os filtros deste di├ílogo chegam do form chamador direto nas properties ÔÇö n├úo existe UI aqui para redigitar empresa/opera├º├úo/datas/n├║mero nem para reconstruir a ├írvore. Apag├í-los deixaria a tela in├║til, sem sa├¡da al├®m de fechar e reabrir pelo chamador (mesmo racioc├¡nio da regra #50). O Cancelar descarta s├│ o res├¡duo da tentativa anterior, e n├úo fecha o form ÔÇö Encerrar/ESC ├® a ├║nica sa├¡da (`TitleBar = 0`, `ControlBox = .F.`).
+
+## Verifica├º├úo (medida, n├úo presumida)
+
+- **Gate da Fase 8 standalone** (`automation\VerificarGateFase8Task827.ps1`, novo, mesmo padr├úo dos 60 existentes): antes `VALIDADO=False / FALTANTES = BtnCancelarClick | FormParaBO | BOParaForm | CarregarLista | BtnSalvarClick`; depois **`VALIDADO=True / FALTANTES=(nenhum)`**.
+- **VFP9 real** (smoke test passou nesta sess├úo, ao contr├írio do registrado ontem para a task826): `COMPILE` ÔåÆ `FXP=SIM ERR=NAO`.
+- **Probe de instancia├º├úo**: `VARTYPE=O`; `CarregarLista=.T.`; `AlternarPagina` OK; `AjustarBotoesPorModo` B1=.T./B4=.T.; `HabilitarCampos()` sem argumento ÔåÆ B1=**.T.** (a armadilha do `PCOUNT()` est├í coberta) e `HabilitarCampos(.F.)` ÔåÆ B1=.F. com B4=.T.; `BtnCancelarClick` preservou `Emp=[001] Ope=[MALOTE] Num=7` e zerou a mensagem. Nenhum di├ílogo gravado.
+- **Escopos**: `FormParaBO`/`BOParaForm`/`LimparCampos` PROTECTED (`PEMSTATUS(...,2)=.T.`); `CarregarLista`/`BtnCancelarClick`/`AjustarBotoesPorModo` PUBLIC ÔÇö exig├¬ncia da regra #3 (o `TesteAutomatico.prg` chama de fora).
+- Balanceamento de blocos OK (PROCEDURE/ENDPROC 22/22, TRY/ENDTRY 11/11, WITH/ENDWITH 10/10, IF/ENDIF 26/26, FOR/ENDFOR 2/2); zero `RETURN` dentro de TRY; zero literal acentuado; `.FXP`/`.ERR` e tempor├írios removidos.
+
+O `sigremreBO.prg` n├úo precisou de altera├º├úo nesta fase ÔÇö `Visualizar`/`Imprimir`/`Documento`/`ObterMensagemErro`/`RegistrarAuditoria` j├í eram p├║blicos e suficientes para os novos delegadores.

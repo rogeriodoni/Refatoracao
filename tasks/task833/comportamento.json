@@ -1,0 +1,607 @@
+{
+  "resumo": {
+    "totalMetodos": 34,
+    "metodosComSQL": 16,
+    "metodosComValidacao": 18,
+    "totalQueries": 6,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fBuscarCotacao", "fChecaAcesso", "fConfigGeral", "fwBuscaSel", "fwBuscaExt", "For Empty", "fUniqueIds"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGSUBCP",
+      "evento": "Procedure",
+      "linhas": 7,
+      "codigoOriginal": "lnunits = 0\nlnpcus = 0\n\nSelect LocalCompo\nGo top\nthisform.calcpreco()\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "calcpreco",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP",
+      "evento": "Procedure",
+      "linhas": 249,
+      "codigoOriginal": "Local Custo, Moec, Venda, Moev, Fator, fPeso, Ideal\n\npGru   = LocalPro.CGrus\nThisForm.poDataMgr.Cursorquery('SigCdGrp','crSigCdGrp','cgrus',pGru)\nGo Top In crSigCdGrp\n\nIf (CrSigCdGrp.TpCalcPs = 3) && Por Moedas\n\tThisForm.CalcPreMoe()\nElse\n\tSelect LocalCompo\n\n\tThisform.TotalPlan()\n\n\tThisForm.poDataMgr.CursorQuery('SigCdMoe', 'crMoe', 'CMoes', LocalPro.Moecs)\n\tGo Top In crMoe\n\tIf Not Empty(crMoe.Moeqs)\n\t\tm.Moedas = crMoe.Moeqs\n\t\t_Qtdeqs = Iif(crMoe.Qtdeqs=0, 1, crMoe.Qtdeqs)\n\tElse\n\t\tm.Moedas = Loc... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fBuscarCotacao",
+        "metodosFormChamados": "Cursorquery,CalcPreMoe,TotalPlan,SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP",
+      "evento": "Procedure",
+      "linhas": 24,
+      "codigoOriginal": "Private pPro, pDat, pHor\n\nZap In TotGrupo\nZap In TotGrupo2\n\nSelect Cgrus, Moeds, Pcuss, Qtds From LocalCompo Into cursor crtmp\n\nSelect crTmp\nScan\n\tIf Not IsEmpty(CrTmp.Cgrus)\n\t\tThisForm.Podatamgr.cursorquery('SigCdGrp','TmpGru','Cgrus',CrTmp.Cgrus,[cvestims])\n\t\tSelect TotGrupo\n\t\tSet Order To GruMoe\n\t\tSeek crTmp.Cgrus + crTmp.Moeds\n\t\tIf Eof()\n\t\t\tValgr = (crTmp.Qtds * crTmp.Pcuss)\n\t\t\tInsert Into TotGrupo (Grupo, ValGrupo, Moeda, Estimado ) Values ;\n\t\t\t\t\t(crTmp.Cgrus, Valgr, crTmp.Moeds, TmpGru.cve... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "cursorquery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP",
+      "evento": "Procedure",
+      "linhas": 260,
+      "codigoOriginal": "Private pPro, pDat, pHor\nLocal MarkCus,MarkVen\n\nthisform.totalgrupo()\n\nMarkCus = LocalPro.Cftiocs\nMarkVen = LocalPro.cftios\n\nZap In CsGrade\n\nSelect Cgrus as Grupo, Mats as CPros, Moeds as Moeda, ;\n\tVal(Str(iif(LocalCompo.chkInstalas=2, LocalCompo.Pesos, LocalCompo.Qtds) * LocalCompo.Pcuss, 12, 4)) as ValGrupo ;\n  From LocalCompo ;\n Order By 1, 2, 3 ; \n  Into Cursor LocalTGrupo\n\n*!*\tcrSigPrCpo , pCompos * Qtds\nIf Not Empty(MarkCus)\n\tlcSql = [Select * From SigPrFti Where Cods = ']+MarkCus+[']\n\tThi... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fBuscarCotacao",
+        "metodosFormChamados": "totalgrupo,Sqlexecute,CursorQuery",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP",
+      "evento": "Init",
+      "linhas": 121,
+      "codigoOriginal": "Lparameters pform, pcpros, pcitem, pnDatSes, pCodTams\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\nWith ThisForm\n\t.ParentForm = pform\n\t.ParentForm.Enabled = .f.\n\t.poDataMgr = .ParentForm.ParentForm.poDataMgr\n\t.pcEscolha = pform.Op_Escolha\n\t.op_Escolha = pform.Op_Escolha\n\tSet DataSession to pnDatSes\n\t\n\tlcpro = Padr(Iif(Type([pcpros])=[C], pcpros, []), 14)\n\tlcitem = crTpmMvItn.citens &&pcitem\n\tthisform.cpros = lcpro\n\tthisform.cit... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "sqlexecute,Visible = fChecaAcesso,Value = Iif",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP",
+      "evento": "Procedure",
+      "linhas": 11,
+      "codigoOriginal": "Create Cursor TotGrupo (Grupo c(3), ValGrupo n(12,3), Moeda c(3), Estimado n(1))\nIndex On Grupo + Moeda Tag GruMoe\n\nCreate Cursor TotGrupo2 (Grupo c(3), ValGrupo n(12,3), Moeda c(3), Estimado n(1))\nIndex On Grupo + Moeda Tag GruMoe\n\nCreate Cursor CsGrade (Tipos c(1),Ordem n(3), Cpros c(14), Dpros c(30), Totas n(12,3), Coefs n(8,4), ;\n\t\t\t\t\t\tValos n(12,3), TotalG n(12,3), Acumulas n(12,3))\nIndex On Tipos + Str(Ordem,3) + Cpros Tag Ordem\n\n=fConfigGeral()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "If Used([LocalCompo])\n\tSelect LocalCompo\n\tUse\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.Container1.getmkp",
+      "evento": "GotFocus",
+      "linhas": 1,
+      "codigoOriginal": "This.Tag = Str(This.Value, 12, 6)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.Container1.getmkp",
+      "evento": "Valid",
+      "linhas": 4,
+      "codigoOriginal": "If this.value > 0 and This.Tag <> Str(This.Value, 12, 6)\n\tthisform.container1.getPVensn.Value = thisform.container1.getpcusn.Value * this.value\n\tthisform.container1.getPVensn.Refresh()\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo",
+      "evento": "Procedure",
+      "linhas": 11,
+      "codigoOriginal": "LPARAMETERS nColIndex\n\nThisForm.AntCPro = This.Value\n\nSelect CrMtPrima\n=Seek(LocalCompo.mats,'CrMtPrima','cpros')\nIf !Eof()\n\tthisform.getDPro3s.Value = crMtPrima.DPro3s\nEndIf\n\nDoDefault()",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 92,
+      "codigoOriginal": "If !Empty(this.Value) and Padr(thisform.antcpro,14) # Padr(this.Value,14)\n\tIf !Empty(LocalCompo.matsubs)\n\t\tSelect mats, dcompos, pcompos, unicompos, moeds, CuniPs from crSigSubCp where matsubs = LocalCompo.matsubs ;\n\t\tunion ;\n\t\tSelect mats, dcompos, pcompos, unicompos, moeds, CuniPs from TmpCompo where mats = LocalCompo.matsubs into cursor TmpSub\n\t\t\n\t\tindex on mats tag mats\n\t\t\n\t\tSelect TmpSub\n\t\tSet Near On\n\t\tIf !Seek(this.Value, 'TmpSub', 'mats')\n\t\t\tm.loBrowse = CreateObject('fwBuscaSel', 'TmpSu... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "antcpro,14) # Padr,Refresh,calccusto",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column1.Text1",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Thisform.antcpro = Padr(this.Value,14)\nDoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "antcpro = Padr",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column2.Text1",
+      "evento": "GotFocus",
+      "linhas": 1,
+      "codigoOriginal": "This.Tag = This.Value",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column2.Text1",
+      "evento": "Valid",
+      "linhas": 116,
+      "codigoOriginal": "*!*\tLocal loLista\n\n*!*\tIf Not Empty(This.Value)\n*!*\t\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n*!*\t\t\t\t\t\t\t   'crListaRemota', 'DPros', This.Value, 'Seleção', 1000)\n\n*!*\t\tIf Not loLista.plAchouRegistro\n*!*\t\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n*!*\t\t\tloLista.mAddColuna('CPros', '', 'Código')\n*!*\t\t\tloLista.Show()\n*!*\t\tEndIf\n\n*!*\t\tlcpro = crListaRemota.CPros\n*!*\t\tthisform.podatamgr.sqlexecute([Select pvens, cunis, moevs, dpros, pcuss from SigCdPro where ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt,fwBuscaSel",
+        "metodosFormChamados": "Refresh,calccusto",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column2.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Empty(LocalCompo.mats))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column3.Text1",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return .f.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column4.Text1",
+      "evento": "GotFocus",
+      "linhas": 1,
+      "codigoOriginal": "This.Tag = Str(This.Value, 12, 2)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column4.Text1",
+      "evento": "Valid",
+      "linhas": 4,
+      "codigoOriginal": "If !Empty(crTpmMvItn.Cpros) And This.Tag <> Str(This.Value, 12, 2)\n\treplace totascus with Val(Str(iif(LocalCompo.chkInstalas=2, LocalCompo.Pesos, LocalCompo.Qtds) * this.Value, 12, 4)) in LocalCompo\n\tthisform.calccusto()\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "calccusto",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column5.Text1",
+      "evento": "GotFocus",
+      "linhas": 1,
+      "codigoOriginal": "This.Tag = Str(This.Value, 20, 6)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column5.Text1",
+      "evento": "Valid",
+      "linhas": 33,
+      "codigoOriginal": "If This.Value < 0\n\tMessageBox('Quantidade da Composição não pode ser negativo!',0+48,'Atenção')\n\tReturn 0\nEndIf\n\nlnQtds=This.Value\n\nIf !Empty(crTpmMvItn.Cpros) And This.Tag <> Str(This.Value, 20, 6)\n\tlcQuery = [Select b.Fators, qtequalps, a.PesoMs, a.cGrus, c.respcads, b.blqqtdfrac, a.CUnis ] + ;\n\t\t\t    [From SigCdPro a, SigCdUni b, SigCdGrp c ] + ;\n\t\t\t   [Where a.CPros = '] + LocalCompo.Mats + [' And ] + ;\n\t\t\t   \t\t [a.CUnis = b.CUnis And a.Cgrus = c.Cgrus]\n\n\tIf (ThisForm.poDataMgr.SqlExecute(lc... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute,Refresh,calccusto",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column6.Text1",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return .F.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column7.Text1",
+      "evento": "GotFocus",
+      "linhas": 1,
+      "codigoOriginal": "THIS.Tag = THIS.Value",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column7.Text1",
+      "evento": "Valid",
+      "linhas": 22,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value) AND This.Tag <> this.Value\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;\n\t\t\t\t\t\t   'CrListaRemota', 'CMoes', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CMoes', '', 'Código')\n\t\tloLista.mAddColuna('DMoes', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = CrListaRemota.CMoes\n\tUse In CrListaRemota\n\tSelect LocalCompo\n\tThisForm.calccusto()\nEndIf\nThis.Refresh\n\n\n* Fim ***************... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "calccusto",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column8.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .f.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column9.Text1",
+      "evento": "GotFocus",
+      "linhas": 1,
+      "codigoOriginal": "This.Tag = Str(This.Value, 20, 6)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column9.Text1",
+      "evento": "Valid",
+      "linhas": 27,
+      "codigoOriginal": "If This.Value < 0\n\tMessageBox('Peso da composição não pode ser negativo!',0+48,'Atenção')\n\tReturn 0\nEndIf\n\nIf !Empty(crTpmMvItn.Cpros) And This.Tag <> Str(This.Value, 20, 6)\n\tlcQuery = [Select b.Fators,qtequalps, a.PesoMs, a.cGrus, c.respcads  ] + ;\n\t\t\t    [From SigCdPro a, SigCdUni b, SigCdGrp c ] + ;\n\t\t\t   [Where a.CPros = '] + LocalCompo.Mats + [' And ] + ;\n\t\t\t   \t\t [a.CUniPs = b.CUnis And a.Cgrus = c.Cgrus]\n\n\tIf (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crTmp') < 1)\n\t\t=MessageBox('Favor Reini... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute,Refresh,calccusto",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.grdCompo.Column10.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .f.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.cmdgSubCp",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha,'INSERIR','ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.cmdgSubCp",
+      "evento": "Click",
+      "linhas": 11,
+      "codigoOriginal": "Select LocalCompo\nGo Top In LocalCompo\nLocate For Empty(Mats)\nIf Eof([LocalCompo])\n\tInsert Into LocalCompo (Cpros, matsubs) Values (thisform.Cpros, '')\n\tthisform.AntCPro = ''\nEndIf\n\nthisform.grdCompo.Refresh()\nthisform.grdCompo.column1.SetFocus()\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "For Empty",
+        "metodosFormChamados": "Refresh,SetFocus",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.cmdgSubCp",
+      "evento": "Click",
+      "linhas": 18,
+      "codigoOriginal": "Select LocalCompo\nIf Not Eof([LocalCompo])\n\tDelete\nEndIf\n\nIf Not Eof()\n\tSkip \n\tSkip - 1\nEndIf \n\nGoto Bottom\n\nthisform.calccusto()\n\nThisForm.grdCompo.Refresh()\nThisForm.grdCompo.SetFocus()\n\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "calccusto,Refresh,SetFocus",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.cntBotoes",
+      "evento": "Click",
+      "linhas": 60,
+      "codigoOriginal": "Delete For cItem2 = thisform.citem and cpros = thisform.cpros in CrSigSubMv\n\nlcOpe = Iif(crSigCdOpe.Opers = 1, [E], Iif(crSigCdOpe.Opers = 2, [S], Iif(crSigCdOpe.Opers = 3, crSigCdOpe.OpePads, crTpmMvItn.Opers)))\nlcepn = TprMvCab.Emps+TprMvCab.Dopes+ Str(TprMvCab.Numes,6)\n\nSelect LocalCompo \nScan\n\tIf Empty(LocalCompo.mats)\n\t\tLoop\n\tEndIf\n\tSelect CrSigSubMv\n\tAppend blank\n\n\tReplace CItens  with 0,;\n\t\t\tCPros   with LocalCompo.cpros,;\n\t\t\tDPros   With LocalCompo.DPros,;\n\t\t\tOpers   With lcOpe,;\n\t\t\tCUni... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fUniqueIds",
+        "metodosFormChamados": "calc_valite,Release",
+        "controlesReferenciados": "chkInstalas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.cntBotoes",
+      "evento": "Click",
+      "linhas": 3,
+      "codigoOriginal": "thisform.ParentForm.Enabled = .t.\n\nthisform.Release()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Release",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.btnCadPro",
+      "evento": "Click",
+      "linhas": 15,
+      "codigoOriginal": "lcCodPro = ''\nDO Form SigOpRef with LocalCompo.mats,crSigCdOpe.ItSituas,.F.,crSigOpCdd.nIdentFixa,crSigCdOpe.CadProds,TprMvCab.Dopes to lcCodPro\nIf !Empty(lcCodPro)\n\tlcCodPro = Left(lcCodPro,14)\n\tlStrQuery = [Select cpros, dpros ] + ;\n\t\t\t\t[From SigCdPro ] + ;\n\t\t\t\t[Where CPros = ']+lcCodPro+[' ]\n\tIf ThisForm.poDataMgr.SqlExecute(lStrQuery,'LocalPro') < 1\n\t\tThisForm.LockScreen = .f.\n\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (LocalPro)')\n\tEndIf\t\n\treplace mats with lcC... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute,Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGSUBCP.btnCadPro",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return !Eof('LocalCompo')\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGSUBCP.Procedure",
+      "queryOriginal": "Select Cgrus, Moeds, Pcuss, Qtds From LocalCompo Into cursor crtmp",
+      "tabelas": "LocalCompo",
+      "colunas": "Cgrus,Moeds,Pcuss,Qtds",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGSUBCP.Procedure",
+      "queryOriginal": "\t\t\tInsert Into TotGrupo (Grupo, ValGrupo, Moeda, Estimado ) Values ; \t\t\t\t\t(crTmp.Cgrus, Valgr, crTmp.Moeds, TmpGru.cve... [TRUNCADO]",
+      "tabelas": "TotGrupo",
+      "colunas": "Grupo,ValGrupo,Moeda,Estimado",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGSUBCP.Procedure",
+      "queryOriginal": "Select Cgrus as Grupo, Mats as CPros, Moeds as Moeda, ; \tVal(Str(iif(LocalCompo.chkInstalas=2, LocalCompo.Pesos, LocalCompo.Qtds) * LocalCompo.Pcuss, 12, 4)) as ValGrupo ; From LocalCompo ; Order By 1, 2, 3 ; Into Cursor LocalTGrupo",
+      "tabelas": "LocalCompo",
+      "colunas": "Cgrus,Mats,Moeds,chkInstalas=2,Pesos,Pcuss,12,4))",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGSUBCP.Procedure",
+      "queryOriginal": "\tlcSql = [Select * From SigPrFti Where Cods = ']+MarkCus+['] \tThi... [TRUNCADO]",
+      "tabelas": "SigPrFti",
+      "colunas": "Cods",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGSUBCP.grdCompo.Column1.Text1.Valid",
+      "queryOriginal": "\t\tSelect mats, dcompos, pcompos, unicompos, moeds, CuniPs from crSigSubCp where matsubs = LocalCompo.matsubs ; \t\tunion ; \t\tSelect mats, dcompos, pcompos, unicompos, moeds, CuniPs from TmpCompo where mats = LocalCompo.matsubs into cursor TmpSub",
+      "tabelas": "crSigSubCp,TmpCompo",
+      "colunas": "mats,dcompos,pcompos,unicompos,moeds,CuniPs,matsubs,from,TmpCompo,where,TmpSub",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGSUBCP.cmdgSubCp.Click",
+      "queryOriginal": "\tInsert Into LocalCompo (Cpros, matsubs) Values (thisform.Cpros, '')",
+      "tabelas": "LocalCompo",
+      "colunas": "Cpros,matsubs",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["LocalCompo", "TotGrupo", "SigPrFti", "crSigSubCp", "TmpCompo"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

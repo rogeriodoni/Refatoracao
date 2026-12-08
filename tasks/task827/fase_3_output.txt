@@ -1,0 +1,17 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+WITH/ENDWITH (8/8) and TRY/ENDTRY (1/1) are balanced. The Phase 3 structure is complete:
+
+- `Formsigremre.prg` created at `projeto\app\forms\relatorios\Formsigremre.prg`, inheriting `FormBase`, matching the SIGREMRE legacy dialog (Height=130, Width=800, no fields of its own).
+- Properties: `this_oRelatorio`, `this_oFormPai`, plus the filter contract (`this_cEmpresa`, `this_cOperacao`, `this_dDataInicial`, `this_dDataFinal`, `this_nNumero`, `this_aArvore[]`, `this_nQtdArvore`) that the calling form must set before `Show()` ÔÇö since SIGREMRE has no filter fields of its own in the legacy SCX (confirmed by `analise.json`: empty `campos`/`lookups`/`labels`/`grid`).
+- `Init(par_oFormPai)` ÔåÆ `DODEFAULT()`, optional parent-form reference for enable/disable (mirrors legacy `ThisForm.FormParent`).
+- `InicializarForm()` instantiates `sigremreBO`, sets Caption/Picture, builds header and PageFrame.
+- `ConfigurarCabecalho()` ÔÇö full header chrome (sombra/titulo labels), using the framework's default `cntSombra` geometry since SIGREMRE doesn't override it.
+- `ConfigurarBotoes()` ÔÇö **stub only**: creates `cmg_4c_Botoes` with the exact geometry transcribed from the SCX override (Top=-2, Left=396, Width=371, Height=80; buttons 75├ù75 at Left=55/130/205/280), deferring Captions/Pictures/BINDEVENT to Phase 4 as instructed.
+- `ConfigurarPageFrame()` ÔÇö single empty Page1 (canonical REPORT pattern), since there's no filter content to add.
+- `Destroy()` ÔÇö releases the BO and re-enables the parent form.
+
+This sets up the base structure; Phase 4 will fill in the toolbar button details (Captions, Pictures, BINDEVENTs).

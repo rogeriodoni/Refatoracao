@@ -1,0 +1,21 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Phase 2 is complete. Summary of what was done for `sigrepcaBO.prg`:
+
+**Context correction**: The phase template was generic CRUD boilerplate (`Inserir`/`Atualizar`/`CarregarDoCursor`), but `SIGREPCA` is a REPORT form (image/composition catalog printer with 10 report variants), not a cadastro ÔÇö so per the project's REPORT-BO conventions, I implemented the data-preparation/print pipeline instead of CRUD methods.
+
+**Added to the BO** (`sigrepcaBO` extends `RelatorioBase`):
+- `PrepararDados()` / `ExecutarProcessamento()` ÔÇö full transcription of the legacy `processamento` method: header cursor (`CsCabecalho`), image cursor from the externally-supplied `CrImagens`, the 4-branch composition builder (`MontarComposicao`, covering tipo 10 / 1-2-3-7-8-9 / 4-5 / 6), temp-image generation with base64 decode (`GerarImagensTemporarias`), the "Rela├º├úo Simplificada" enrichment (`MontarRelacaoSimplificada`, tipo 5), and the Grande-Grupo join (tipo 9) / observa├º├Áes de compra enrichment.
+- `ObterCotacao` / `ConverterValorMoeda` ÔÇö transcription of `Checagemvda`/`fBuscarCotacao` against `SigCdCot`/`SigCdPam.moedetqs`, with divide-by-zero guards.
+- `CursorQueryLocal` ÔÇö replaces `poDataMgr.CursorQuery`.
+- `Visualizar()` / `Imprimir()` / `ImprimirSemDialogo()` ÔÇö map to legacy `visualizacao`/`impressao`/`documento`, selecting the right FRX (`SigRePca`ÔÇª`SigRePc3`) via `ObterNomeFRX()` and using the existing `ReportFormIsolado` helper.
+- `CarregarParametrosEtiqueta`, `LimparArquivosTemporarios`, and cursor cleanup in `Destroy()`.
+
+**Other fixes**: copied the 9 missing `.frx`/`.frt` pairs from the legacy install into `projeto/app/reports/` (only `SigRePca` existed before).
+
+**Verified**: all `IF/ENDIF`, `SCAN/ENDSCAN`, `FOR/ENDFOR`, `TRY/ENDTRY`, `DO CASE/ENDCASE`, and `PROCEDURE|FUNCTION/ENDPROC|ENDFUNC` pairs are balanced, every column referenced against `docs/schema.sql` (UTF-16 read), and the file **compiles cleanly in real VFP9** (`.fxp` generated, no `.err`).
+
+One structural note for later phases: this report depends on an externally-populated cursor `CrImagens` (the screen that selects products flags `Flag=1` before opening this dialog) ÔÇö the BO guards for its absence but can't create it itself.

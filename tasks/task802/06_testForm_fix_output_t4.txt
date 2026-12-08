@@ -1,0 +1,24 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+N├úo ├® um erro de c├│digo ÔÇö ├® o mesmo bloqueio de infraestrutura j├í documentado na mem├│ria do projeto (36+ ocorr├¬ncias desde 2026-11-05, afetando ~17 forms diferentes da fam├¡lia SigOp*).
+
+**Diagn├│stico confirmado nesta sess├úo:**
+- O log mostra a falha na **ETAPA 1B** ("Conectando ao banco de dados"), **antes** de qualquer `CREATEOBJECT` do `FormSigOpSit`/`SigOpSitBO` ÔÇö ├® pr├®-flight gen├®rico do harness (`SQLSTRINGCONNECT` incondicional), sem rela├º├úo com o form testado.
+- `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` devolveu `TcpTestSucceeded = False` ÔÇö o SQL Server est├í inalcan├º├ível desta m├íquina do pipeline agora.
+
+**Revis├úo independente do c├│digo (4┬¬ vez sobre este mesmo conte├║do, nenhuma achou defeito):**
+- `RETURN` sempre fora de `TRY/CATCH` em ambos os arquivos.
+- Handlers `BINDEVENT` (`GradeAfterRowColChange`, `BtnOkClick`, `BtnApagaClick`) e os m├®todos chamados via `THISFORM` pela c├®lula de lookup, todos `PUBLIC`.
+- `ObterChavePrimaria` fica `PROTECTED` no BO e nunca ├® chamado de fora (regra #51).
+- `CATCH` sempre com `MsgErro`; `EscaparSQL`/`FormatarNumeroSQL`/`FormatarDataSQL` sem aspas extras.
+- `FormBuscaAuxiliar` com `gnConnHandle` como 1┬║ argumento e contrato `this_lAchouRegistro`/`this_lSelecionou` completo (regras #36/#37).
+- `CREATE CURSOR` antes de `ColumnCount`/`RecordSource`/`ControlSource`; `Column.AddObject`+`CurrentControl`+`Sparse=.F.` nas 4 colunas de lookup, sem reset de `ColumnCount` depois (regra #18).
+
+Achado colateral j├í registrado (fora de escopo, n├úo ├® a causa): `SigOpSitBO.Inserir`/`Atualizar` est├úo `PROTECTED` enquanto `BusinessBase` os declara `PUBLIC` ÔÇö mas o form nunca chama esses m├®todos nem `Salvar()` diretamente (este di├ílogo nunca grava `SigMvIts`), ent├úo n├úo dispara em runtime neste fluxo.
+
+**N├úo editei os arquivos** ÔÇö seguindo a regra permanente registrada na mem├│ria: n├úo alterar `.prg` correto s├│ para "satisfazer" o gate quando a causa ├® rede. Atualizei a mem├│ria do projeto com esta 4┬¬ tentativa (restam 6/10).
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade nesta task, em vez de consumir as tentativas restantes contra uma falha de rede que retry autom├ítico n├úo resolve.

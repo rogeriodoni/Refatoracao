@@ -1,0 +1,118 @@
+{
+  "resumo": {
+    "totalMetodos": 6,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 1,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": []
+  },
+  "metodos": [
+    {
+      "objeto": "SIGRELCQ",
+      "evento": "Destroy",
+      "linhas": 3,
+      "codigoOriginal": "If Type('ThisForm.FormParent') = 'O'\n\tThisForm.FormParent.Enabled = .t.\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCQ",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Report Form SigMvChq To Printer NoConsole\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCQ",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Report Form SigMvChq To Printer Prompt NoConsole",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCQ",
+      "evento": "Init",
+      "linhas": 22,
+      "codigoOriginal": "LParameters loForm1\nLocal lnTopIni1\n\nm.loForm1 = Iif(Type('m.loForm1')=='O',m.loForm1,ThisForm)\nThisForm.FormParent = Iif(Type('m.loForm1')=='O',m.loForm1,.f.)\n\nWith ThisForm\n\t.LockScreen = .t.\n\t.DataSessionId = m.loForm1.DataSessionId\n\t.Caption = 'Parâmetros de Impressão'\n\t.lacemail = .f.\n\t.poForm1 = m.loForm1\n\t.lAcPdf = .t.\n\t= DoDefault()\n\n\t.cntMvt1.cmbOrdem.Clear\n\t.cntMvt1.cmbOrdem.AddItem('Vencimento')\n\t.cntMvt1.cmbOrdem.AddItem('Empresa/Vencimento')\n\t.cntMvt1.cmbOrdem.ListIndex = 1\n\t.LockSc... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "FormParent = Iif",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCQ",
+      "evento": "Procedure",
+      "linhas": 59,
+      "codigoOriginal": "&&Ok = Messagebox('Imprimir o codigo CMC7 ',4+48+256 ,'')\n&&Ok2 = Messagebox('Imprimir Descrição do Destino/Emissor',4+48+256 ,'')\n\nCreate Cursor TmpRelat (Ps C(1), Bancos C(3), Agencias C(4), NContas C(10), NCheques C(6), ;\n\t\t\t\t\t\tGrclis C(10), Iclis C(10), Rclis c(40), Valors N(12,2), Protocolos C(8), ;\n\t\t\t\t\t\tVencs D(8) null, FPags C(12), Numeros C(6), Emps C(3), Cmc7 c(36), ;\n\t\t\t\t\t\tImprime l, Imprime2 l )\nIndex On Ps+Dtos(Vencs) Tag Vencs\nIndex On Ps+Emps+Dtos(Vencs) Tag Vencs_Emps\n\nIf Thisfor... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Sqlexecute",
+        "controlesReferenciados": "Opt',chkImprimir,chkEmissor",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCQ",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Report Form SigMvChq Preview\nSelect TempChq",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

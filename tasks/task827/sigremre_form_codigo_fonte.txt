@@ -1,0 +1,247 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: sigremre.SCX
+* Data/Hora: 04/12/2026 19:47:18
+* Total de registros: 4
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGREMRE
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 0
+  Height = 0
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMRE
+------------------------------------------------------------
+  DataSession = 2
+  Height = 130
+  DoCreate = .T.
+  Name = "SIGREMRE"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Name = "cntSombra"
+  BTNREPORT.AutoSize = .F.
+  BTNREPORT.VISUALIZA.Top = 6
+  BTNREPORT.VISUALIZA.Left = 55
+  BTNREPORT.VISUALIZA.Height = 75
+  BTNREPORT.VISUALIZA.Width = 75
+  BTNREPORT.VISUALIZA.Name = "VISUALIZA"
+  BTNREPORT.IMPRIME.Top = 6
+  BTNREPORT.IMPRIME.Left = 130
+  BTNREPORT.IMPRIME.Height = 75
+  BTNREPORT.IMPRIME.Width = 75
+  BTNREPORT.IMPRIME.Name = "IMPRIME"
+  BTNREPORT.DOCEXCEL.Top = 6
+  BTNREPORT.DOCEXCEL.Left = 205
+  BTNREPORT.DOCEXCEL.Height = 75
+  BTNREPORT.DOCEXCEL.Width = 75
+  BTNREPORT.DOCEXCEL.Name = "DOCEXCEL"
+  BTNREPORT.SAIR.Top = 6
+  BTNREPORT.SAIR.Left = 280
+  BTNREPORT.SAIR.Height = 75
+  BTNREPORT.SAIR.Width = 75
+  BTNREPORT.SAIR.Name = "SAIR"
+  BTNREPORT.Height = 80
+  BTNREPORT.Left = 396
+  BTNREPORT.Top = -2
+  BTNREPORT.Width = 371
+  BTNREPORT.Name = "BTNREPORT"
+  REGISTRY1.Top = 36
+  REGISTRY1.Left = 288
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGREMRE
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+Report Form SigReMre Preview NoConsole
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Create Cursor crImp (cLinhas c(150),nivel n(10))
+
+With ThisForm.FormParent.Container1
+
+	If .GetNumes.Value = 0
+
+
+		lcEmp   = .GetcEmp.Value
+		lcDopes = .GetDopes.Value
+		lcDtIni = fDtoSQL(.GetDtI.Value)
+		lcDtFim = fDtoSQL(.GetDtF.Value,'23:59:59')
+
+		lcQryEest = [Select a.Emps, a.Dopes, a.Numes, a.Notas, a.Datas, a.ChkPagos, Sum(b.qtds) as qtds From SigMvCab a ] + ;
+				    [Left Join SigMvItn b on a.EmpDopNums = b.EmpDopNums ] + ;
+				    [Where a.Emps = ']+lcEmp+[' And ] + ;
+				    [a.Dopes = ']+lcDopes+[' And ] + ;
+				    [a.Datas Between ?lcDtIni And ?lcDtFim ] + ;
+				    [Group By a.Datas, a.Emps, a.Dopes, a.Numes, a.Notas, a.ChkPagos ] + ; 
+				    [Order By a.Datas, a.Emps, a.Dopes, a.Numes, a.Notas, a.ChkPagos ]  
+				  
+		ThisForm.poDatamgr.SqlExecute(lcQryEest,'crSigMvCab')
+
+		Select crSigMvCab
+
+		If Eof()
+			MessageBox('Não Foi Localizada Nenhuma Operação',16,'')
+			Return .f.
+		Endif
+
+		lnNivel = 0
+
+		Scan
+
+			lnNivel = lnNivel + 1
+
+			lcDados   = Alltrim(Emps)  + ' - ' +Alltrim(Dopes) + ' - ' + Alltrim(Transform(Numes,'999999')) + ' - ' + ;
+		    		    Alltrim(Notas) + ' - ' +Dtoc(Ttod(Datas)) + Iif(! isNull(Qtds),' - Qtde : '+Alltrim(Transform(Qtds,'999,999.99')),[])
+		 	Select crImp 	
+		 	Append Blank
+		 	Replace cLinhas With lcDados
+		 	Replace Nivel   With lnNivel
+			Select crSigMvCab
+			Select crSigMvCab
+			lcEDN = Emps+Dopes+Str(Numes,6)
+		 	ThisForm.poDataMgr.SqlExecute([Select * From SigMvPec Where EmpDopNums = ']+lcEDN+['],'csEstPe')
+		 	ThisForm.poDataMgr.SqlExecute([Select Dopes From SigCdOpe Where nDopes = ]+Alltrim(Str(Int(csEstPe.Codigos/1000000))),'csOpe')
+		 	lcEDN = csEstPe.EmpSubns+csOpe.Dopes+Str(Val(Right(Str(csEstPe.Codigos),6)),6)
+			lcQryEest = [Select a.Emps, a.Dopes, a.Numes, a.Notas, a.Datas, a.ChkPagos, Sum(b.qtds) as qtds From SigMvCab a ] + ;
+					    [Left Join SigMvItn b on a.EmpDopNums = b.EmpDopNums ] + ;
+					    [Where a.EmpdopNums = ']+lcEDN+[' ]+;
+					    [Group By a.Datas, a.Emps, a.Dopes, a.Numes, a.Notas, a.ChkPagos ] + ; 
+					    [Order By a.Datas, a.Emps, a.Dopes, a.Numes, a.Notas, a.ChkPagos ]  
+		 	
+			ThisForm.poDatamgr.SqlExecute(lcQryEest,'crSigMvCab1')
+			
+			Scan
+			 
+				lcDados   = '   -'+Alltrim(Emps)  + ' - ' +Alltrim(Dopes) + ' - ' + Alltrim(Transform(Numes,'999999')) + ' - ' + ;
+			    		    Alltrim(Notas) + ' - ' +Dtoc(Ttod(Datas)) + Iif(! isNull(Qtds),' - Qtde : '+Alltrim(Transform(Qtds,'999,999.99')),[])
+			 	Select crImp 	
+			 	Append Blank
+			 	Replace cLinhas With lcDados
+			 	Replace Nivel   With lnNivel
+			 	
+			 EndScan
+	 
+			Select crSigMvCab
+
+	 	EndScan 
+	 
+	 Else
+	 
+	 	For nPos = 0 to .TreeView.ListCount
+		 	Select crImp 	
+		 	Append Blank
+		 	Replace cLinhas With Space(3*(.TreeView.NodeLevel(nPos)-1))+.TreeView.NodeText(nPos)
+		 	Replace Nivel   With 1
+		EndFor
+	 		
+	 EndIf
+
+EndWith		
+
+Select crImp 
+Go Top			
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LParameters _Acesso
+
+ThisForm.FormParent = _Acesso
+ThisForm.DataSessionId = _Acesso.DataSessionId
+ThisForm.poDataMgr = _Acesso.poDataMgr
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+Report Form SigReMre to PRINTER Prompt noconsole 
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE documento
+------------------------------------------------------------
+PROCEDURE documento
+Report Form SigReMre to PRINTER noconsole 
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.FormParent.Enabled = .t.
+Thisform.Release
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGREMRE
+RESERVED3 (ClassInfo): formparent
+podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 6
+================================================================================

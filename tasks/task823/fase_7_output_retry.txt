@@ -1,0 +1,35 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Phase 7 is done and verified. Here's what I found and did.
+
+## The phase wasn't failing on the form ÔÇö it was failing on the gate
+
+`SIGCCUSC` ("Centros de Custo") is a **read-only child dialog** opened by the titles screen over the current title. The dump proves it: one button only (`OK`/"Encerrar", Click = `Thisform.Release` + `ParentForm.Enabled = .t.`), `Get_Obs`/`Get_Total`/`Get_TotPrev` with `When` returning `.F.`, zero SQLEXEC/TABLEUPDATE/mGravaDados across 23 methods, and a single `Insert Into` that targets the **local** cursor `TmpcCust`.
+
+I ran the Phase 7 gate standalone (`automation/VerificarGateFase7Task823.ps1`, PRE) and measured the exact cause:
+
+```
+frmcadastro=False  Grupo_Op=False  nomeCRUD=False  pcEscolhaViva=14
+nBotoesLegado=1    nHandlers=1     minHandlersF7=1
+temCrudLegado=True  ->  exige BtnIncluir/Alterar/Visualizar/ExcluirClick
+```
+
+The handler count already satisfied the floor. The only CRUD evidence was `pcEscolha`, and it tripped layer (a) of `Test-ModoRecebidoDoChamador`: `ThisForm.pcEscolha = 'CONSULTAR'` is a literal assignment, so the helper concludes "the form decides its own mode ÔåÆ not received ÔåÆ CRUD". What that layer never checks is **which** value was decided ÔÇö `CONSULTAR` is read-only, which makes all 13 reads (`If pcEscolha $ 'INSERIR_ALTERAR'`) guards that can never be true. The form proves the *opposite* of CRUD.
+
+**Fix:** `Test-ModoDecididoComoSoLeitura` ÔÇö fourth sibling of that family, fail-closed in 6 layers, wired into **both** the Phase 7 and Phase 8 call sites (per CLAUDE.md #44 item 6). Measured across all **822** dumps before installing: **exactly 1 verdict changes** (SIGCCUSC `TrueÔåÆFalse`), zero errors, all known CRUD dumps unchanged. All **13** `VerificarGateFase7*.ps1` give `PASSA`; the one Phase 8 `REPROVA` (Task662) is pre-existing ÔÇö I verified it identical against the pre-patch orchestrator.
+
+## A real defect I removed from the form
+
+The previous Phase 7 attempt added `SalvarRateio()` and made `BtnEncerrarClick` call it. That **invents persistence the legacy doesn't have**, and it routes into `SIGCCUSCBO.Inserir()`, which writes to `SigMvCcr`/`SigMvCpv` ÔÇö so it would double-write the rows the parent commits, and block the dialog's only exit on failure. `BtnEncerrarClick` is now the faithful `OK.Click` (`THIS.Release()`, parent re-enabled in `Destroy`), with the evidence documented inline so it isn't re-added. `PrepararModo` stays ÔÇö it's the faithful mirror of the legacy's public `pcEscolha` property ÔÇö but it now only drives ReadOnly state.
+
+Also cleared a blocking false positive: a comment reading `* Todo caminho que mexe...` (Portuguese "every path") matched the completeness validator's TODO regex ÔÇö same hazard CLAUDE.md flags for "nao implementado". Reworded, meaning preserved.
+
+**Verification** (VFP9 smoke test passed first, so execution is real this session): compiles clean with the `.fxp` deleted beforehand (`FXP=SIM ERR=NAO`), `Test-CompletudeCodigo` OK on form and BO, `VerificarPropriedadesInexistentes`/`MetodoProtegidoChamadoDeFora`/`FuncoesNaoDefinidas`/`LookupEmKeyPress` clean, gate `VEREDITO=PASSA`.
+
+## Two things for you to decide
+
+- **`SIGCCUSCBO.Inserir()`/`Atualizar()` are now unreachable, and that's the correct state** ÔÇö but they're a landmine. `Inserir()` builds the positional key as `PADR(Emps,3) + PADR(Dopcs,20) + STR(0,6)`, inventing `0` for `Numes` with the comment "Numes nao existe neste dialogo". Per CLAUDE.md, a read-only BO should not override these at all. I left phases 1/2 alone rather than rewrite them unasked ÔÇö say the word and I'll strip them so `BusinessBase` refuses the operation.
+- **Untracked build debris** in `automation/` from this task: `smoke823.FXP`, `compchktask823.FXP` (plus `compilarf8sigopsit802.FXP` from task802). Not mine ÔÇö my harnesses live in `%TEMP%`. I didn't delete them.

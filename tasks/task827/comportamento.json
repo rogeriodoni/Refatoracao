@@ -1,0 +1,124 @@
+{
+  "resumo": {
+    "totalMetodos": 6,
+    "metodosComSQL": 1,
+    "metodosComValidacao": 1,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fDtoSQL"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGREMRE",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Report Form SigReMre Preview NoConsole",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMRE",
+      "evento": "Procedure",
+      "linhas": 85,
+      "codigoOriginal": "Create Cursor crImp (cLinhas c(150),nivel n(10))\n\nWith ThisForm.FormParent.Container1\n\n\tIf .GetNumes.Value = 0\n\n\n\t\tlcEmp   = .GetcEmp.Value\n\t\tlcDopes = .GetDopes.Value\n\t\tlcDtIni = fDtoSQL(.GetDtI.Value)\n\t\tlcDtFim = fDtoSQL(.GetDtF.Value,'23:59:59')\n\n\t\tlcQryEest = [Select a.Emps, a.Dopes, a.Numes, a.Notas, a.Datas, a.ChkPagos, Sum(b.qtds) as qtds From SigMvCab a ] + ;\n\t\t\t\t    [Left Join SigMvItn b on a.EmpDopNums = b.EmpDopNums ] + ;\n\t\t\t\t    [Where a.Emps = ']+lcEmp+[' And ] + ;\n\t\t\t\t    [a.Dopes ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "ChkPagos",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREMRE",
+      "evento": "Init",
+      "linhas": 5,
+      "codigoOriginal": "LParameters _Acesso\n\nThisForm.FormParent = _Acesso\nThisForm.DataSessionId = _Acesso.DataSessionId\nThisForm.poDataMgr = _Acesso.poDataMgr",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMRE",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Report Form SigReMre to PRINTER Prompt noconsole ",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMRE",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Report Form SigReMre to PRINTER noconsole ",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMRE",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.FormParent.Enabled = .t.\nThisform.Release",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGREMRE.Procedure",
+      "queryOriginal": "\t\tlcQryEest = [Select a.Emps, a.Dopes, a.Numes, a.Notas, a.Datas, a.ChkPagos, Sum(b.qtds) as qtds From SigMvCab a ] + ; \t\t\t\t    [Left Join SigMvItn b on a.EmpDopNums = b.EmpDopNums ] + ; \t\t\t\t    [Where a.Emps = ']+lcEmp+[' And ] + ; \t\t\t\t    [a.Dopes ... [TRUNCADO]",
+      "tabelas": "SigMvCab,SigMvItn",
+      "colunas": "Emps,Dopes,Numes,Notas,Datas,ChkPagos,qtds)",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigMvCab", "SigMvItn"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

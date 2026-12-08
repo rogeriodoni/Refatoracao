@@ -1203,37 +1203,57 @@ DEFINE CLASS FormSIGOPPEN AS FormBase
     * autorizacao, recarrega a grade com o sexto parametro de "Carregar"
     * ligado (LibPend = .T.).
     *
-    * O SigOpSen do legado existe somente em C:\4install\FortyusMC\Fortyus\,
-    * fora do SET PATH montado pelo config.prg - a chamada estoura "File
-    * 'sigopsen.scx' does not exist". Sendo um gate de AUTORIZACAO, a falha eh
-    * tratada FAIL-CLOSED e VISIVEL: ausencia do dialogo = NAO autorizado,
-    * com o mesmo desfecho do "Autorizacao nao Confirmada" do legado. E
-    * PROIBIDO trocar por MsgConfirma ou por um caminho que simplesmente
-    * libere - seria conceder acesso sem senha, em silencio.
+    * O dialogo de senha JA EXISTE no sistema novo: Formsigopsen (task799,
+    * migrado em 2026-11-17). Ate entao nao existia, e este metodo trazia o
+    * "Do Form SigOpSen" do legado, que procura um .scx inexistente aqui e
+    * caia SEMPRE no CATCH - a liberacao era IMPOSSIVEL. Contrato:
+    * CREATEOBJECT + Show() modal, resposta lida da property this_cRetorno
+    * (MontarRetorno monta Iif(ZSen,"*"," ")+UsuLibs, a MESMA expressao do
+    * Unload legado, por isso o teste de LEFT(...,1) = "*" abaixo nao muda);
+    * o dialogo fecha com Hide(), entao quem libera eh o chamador. O TRY
+    * cobre SO a CRIACAO e o Show() fica FORA dele (regra #29).
+    *
+    * Sendo um gate de AUTORIZACAO, a falha segue tratada FAIL-CLOSED e
+    * VISIVEL: ausencia do dialogo = NAO autorizado, com o mesmo desfecho do
+    * "Autorizacao nao Confirmada" do legado. E PROIBIDO trocar por
+    * MsgConfirma ou por um caminho que simplesmente libere - seria conceder
+    * acesso sem senha, em silencio.
     *==========================================================================
     PROCEDURE BtnLiberarClick()
-        LOCAL loc_cRetorno, loc_cUsuLibs, loc_lAutorizado, loc_oErro
+        LOCAL loc_cRetorno, loc_cUsuLibs, loc_lAutorizado, loc_oErro, loc_oDlgSen
 
         loc_cRetorno    = ""
         loc_cUsuLibs    = ""
         loc_lAutorizado = .F.
+        loc_oDlgSen     = .NULL.
 
         MsgAviso("Liberar Consulta de Todos Subn" + CHR(237) + "veis somente com " + ;
                  "Autoriza" + CHR(231) + CHR(227) + "o!!", "ERRO")
 
-        *-- TRY cobre SO a chamada do dialogo (regra #29): a avaliacao do
-        *-- retorno fica fora, para o fluxo nao depender do CATCH.
+        *-- TRY cobre SO a CRIACAO do dialogo (regra #29): o Show() e a
+        *-- avaliacao do retorno ficam fora, para o fluxo nao depender do
+        *-- CATCH nem a tela filha morrer com a referencia LOCAL.
         TRY
-            DO FORM SigOpSen WITH "LIBSUBN", ;
-                 "Libera Consulta de Todos Subn" + CHR(237) + "veis", "" TO loc_cRetorno
+            loc_oDlgSen = CREATEOBJECT("Formsigopsen", "LIBSUBN", ;
+                 "Libera Consulta de Todos Subn" + CHR(237) + "veis", "")
         CATCH TO loc_oErro
             loc_cRetorno = ""
+            loc_oDlgSen  = .NULL.
             MsgErro("O di" + CHR(225) + "logo de autoriza" + CHR(231) + CHR(227) + "o " + ;
                     "(SigOpSen) n" + CHR(227) + "o est" + CHR(225) + " dispon" + CHR(237) + ;
                     "vel neste ambiente, portanto a libera" + CHR(231) + CHR(227) + "o " + ;
                     "foi NEGADA." + CHR(13) + loc_oErro.Message, "Autoriza" + CHR(231) + ;
                     CHR(227) + "o Indispon" + CHR(237) + "vel")
         ENDTRY
+
+        *-- Show() FORA do TRY (regra #29). O dialogo fecha com Hide(), entao
+        *-- o retorno segue legivel e o Release eh nosso.
+        IF VARTYPE(loc_oDlgSen) = "O"
+            loc_oDlgSen.Show()
+            loc_cRetorno = loc_oDlgSen.this_cRetorno
+            loc_oDlgSen.Release()
+            loc_oDlgSen = .NULL.
+        ENDIF
 
         IF VARTYPE(loc_cRetorno) = "C" AND LEFT(loc_cRetorno, 1) = "*"
             loc_lAutorizado = .T.

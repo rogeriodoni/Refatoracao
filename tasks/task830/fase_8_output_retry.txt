@@ -1,0 +1,34 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8 conclu├¡da e validada.
+
+## O que faltava (medido, n├úo adivinhado)
+
+Rodando o gate da Fase 8 standalone (`VerificarGateFase8Task827.ps1` reaproveitado com `-TaskDir task830`), a reprova├º├úo era por **dois nomes**: `BtnCancelarClick` e `BOParaForm`. Os outros dois exigidos passavam ÔÇö mas `FormParaBO` passava por **falso positivo**: o gate usa `-match` solto e o nome s├│ aparecia num *coment├írio* de `FormParaRelatorio` (a armadilha "coment├írio citando o nome satisfaz o gate"). Na pr├ítica faltavam **tr├¬s** m├®todos.
+
+## Implementado em `projeto/app/forms/relatorios/FormSIGREPPD.prg`
+
+| M├®todo | O que faz |
+|---|---|
+| `PROTECTED AplicarValorGrupo(par_oGrupo, par_nValor)` | Rep├Áe `OptionGroup.Value` respeitando a faixa **1..ButtonCount** ÔÇö property do BO em 0 (default) ou fora de faixa n├úo ├® atribu├¡da, preservando o ├¡ndice do SCX. `IF` aninhado porque VFP9 n├úo faz short-circuit em `AND`. |
+| `PROTECTED FormParaBO()` | Hook de `FormBase.Salvar()`. Delega para `FormParaRelatorio()` ÔÇö fonte ├║nica das ~90 atribui├º├Áes. `PROTECTED` expl├¡cito (regra #51: subclasse n├úo alarga escopo herdado). |
+| `PROTECTED BOParaForm()` | Hook de `FormBase.Cancelar()`. Contrapartida **exata** de `FormParaRelatorio`, campo a campo e na mesma ordem, nos 13 containers: l├│gico ÔåÆ `CheckBox.Value` num├®rico com `IIF(x,1,0)`; `chk_4c_Opt_Foto` da faseSA (CheckBox com property **num├®rica**) ÔåÆ `IIF(x=1,1,0)`; OptionGroup ÔåÆ `AplicarValorGrupo`; DATE ÔåÆ `ConverterParaData` (regra #16). Flag `loc_lProsseguir` em vez de `RETURN` dentro do `TRY` (regra #1). |
+| `PUBLIC BtnCancelarClick()` | Limpa o res├¡duo da tentativa anterior (`this_cMensagemErro` do form e do BO + `this_lErroExibido`) e repinta a p├ígina pelo funil do legado (`ObjGetTipoInteractiveChange`). **N├úo apaga os filtros digitados** nem fecha a tela ÔÇö quem fecha ├® o `Buttons(4)` (Encerrar, ├║nica sa├¡da: `TitleBar=0`, `ControlBox=.F.`). PUBLIC porque `TesteAutomatico.prg:1093` chama `THIS.oForm.BtnCancelarClick()` de fora da classe (regra #3). |
+
+Cabe├ºalho do arquivo atualizado com a lista real da Fase 8.
+
+## Verifica├º├Áes executadas
+
+- **Gate Fase 8**: `VALIDADO = True`, `FALTANTES = (nenhum)`.
+- **Compila├º├úo VFP9**: smoke test passou primeiro (`STRTOFILE` gravou), ent├úo `FORM_FXP=SIM / FORM_ERR=NAO` e `BO_FXP=SIM / BO_ERR=NAO` ÔÇö prova vinda do arquivo de sa├¡da, n├úo do exit code.
+- **`Test-CompletudeCodigo`** (a pr├│pria do orquestrador, extra├¡da por AST): form e BO sem TODO/stub/procedure vazia.
+- **`VerificarFuncoesNaoDefinidas.ps1`**: nenhuma chamada ├│rf├ú em 1321 `.prg`.
+- **`VerificarPropriedadesInexistentes.ps1`**: nenhuma atribui├º├úo a propriedade inexistente.
+- **`VerificarMetodoProtegidoChamadoDeFora.ps1`**: OK.
+- Balanceamento: `PROCEDURE/ENDPROC` 53/53, `WITH/ENDWITH` 96/96, `TRY/ENDTRY` 6/6, `IF/ENDIF` 58/58; nenhum `RETURN` dentro de `TRY`; nenhum caractere acentuado literal.
+- Os 83 nomes de controle referenciados em `FormParaRelatorio`/`BOParaForm` foram conferidos um a um contra os `AddObject` do arquivo (todos existem); as 21 properties amostradas e as 14 datas / 12 l├│gicas do BO foram conferidas contra as declara├º├Áes de `SIGREPPDBO.prg`.
+
+O que **n├úo** foi provado: instancia├º├úo real do form (`CREATEOBJECT`) e gera├º├úo de relat├│rio ÔÇö exigem conex├úo com `192.168.200.10`, que n├úo est├í acess├¡vel nesta m├íquina (nota de projeto j├í registrada). A valida├º├úo ficou nas est├íticas acima.

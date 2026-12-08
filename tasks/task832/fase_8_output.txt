@@ -1,0 +1,32 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8 conclu├¡da. `C:\4c\projeto\app\forms\operacionais\FormSigSnSen.prg` ÔÇö 1954 linhas, 29 m├®todos.
+
+## O que entrei nesta fase
+
+| M├®todo | Referente no legado |
+|---|---|
+| `FormParaBO()` *(PROTECTED)* | `lcCli = Padr(ThisForm.getUsuario.Value,10)` / `Alltrim(This.Value)` dos dois `Valid`, mais o repasse de `.ChamarForm/.Programa/.Acesso/.Tipo` do `Init` |
+| `BOParaForm()` *(PROTECTED)* | `ThisForm.Usuario = This.Value`, `ThisForm.getSenha.Value = ''` e a grava├º├úo do c├│digo escolhido no picker |
+| `LimparCampos()` *(PROTECTED)* | `This.Value = ' '` (acesso negado) e `This.Value = []` (sem acesso ao programa) |
+| `HabilitarCampos(par_lHabilitar)` | funil do `PROCEDURE When / Return Not Empty(ThisForm.getUsuario.Value)` + travamento p├│s-resposta |
+| `QueryUnload()` ÔåÆ `FecharDialogo` + `NODEFAULT` | par obrigat├│rio de di├ílogo que fecha por `Hide()` |
+
+Os tr├¬s pontos que liam os campos cada um por sua conta (`UsuarioLostFocusExec`, `AbrirBuscaUsuario`, `SenhaLostFocusExec`) passaram a usar o est├ígio ├║nico de `FormParaBO`. O c├│digo **digitado** fica numa property do form, n├úo em `SigSnSenBO.this_cUsuario`: aquela ├® o c├│digo **resolvido**, e ├® com ela que `ValidarUsuario` compara o digitado (`Padr(This.Tag,10) <> Padr(This.Value,10)`) para zerar o contador de tentativas ÔÇö escrever o digitado ali faria as duas pontas serem o mesmo valor e o contador nunca zeraria ao trocar de usu├írio. `FecharDialogo` ficou idempotente e marca o encerramento antes do `Hide`.
+
+## O que N├âO entrei, e por qu├¬
+
+`CarregarLista` / `AjustarBotoesPorModo` / `BtnSalvarClick` / `BtnCancelarClick` / `BtnBuscarClick` / `BtnEncerrarClick`: nos 9 objetos do dump h├í zero `BaseClass` grid/pageframe/commandbutton/commandgroup e zero `PROCEDURE ...Click` ÔÇö os 8 m├®todos do legado s├úo `Init`, `Load`, `Release`, `Unload`, `getUsuario.GotFocus`, `getUsuario.Valid`, `getSenha.Valid`, `getSenha.When`. A tela ├® um port├úo (`ControlBox = .F.`, `Closable = .F.`, `TitleBar = 0`): confirmar ├® acertar a senha, cancelar ├® responder "N├úo" em *Deseja Digitar Novamente?* ou estourar as 3 tentativas, buscar ├® o `fwBuscaExt` que o `Valid` abre sozinho. N├úo existe sa├¡da por desist├¬ncia imediata ÔÇö inventar um bot├úo mudaria o comportamento, n├úo s├│ o visual. A justificativa est├í escrita no cabe├ºalho do `.prg`.
+
+## Verifica├º├úo
+
+- **Gate da Fase 8** (standalone, working copy **e** `HEAD`): `VALIDADO=True / FALTANTES=(nenhum)`. Antes das minhas edi├º├Áes j├í passava pelo ramo `entrada-sem-botao`, que dispensa `BtnCancelarClick/FormParaBO/BOParaForm`; agora dois dos tr├¬s s├úo reais.
+- **`COMPILE`** no VFP9 (smoke test antes, `.fxp` apagado antes): `FORM FXP=SIM ERR=NAO` / `BO FXP=SIM ERR=NAO`.
+- **Probe de instancia├º├úo** (14 asser├º├Áes, arquivo de sa├¡da presente, zero erros): `CREATEOBJECT` ÔåÆ `O`; `FormParaBO` alinhou `SigCdUsu/Usuarios` e levou `Programa/Acesso` ao BO; `When` reproduzido (senha travada vazia, liberada com usu├írio); `HabilitarCampos` nos dois sentidos; ramo "usu├írio vazio" limpou a senha e os espelhos via `BOParaForm`; `FecharDialogo` publicou e travou; p├│s-encerrado o `InteractiveChange` n├úo reabre; `QueryUnload` **n├úo** destruiu a inst├óncia (`VARTYPE=O`, `Visible=.F.`).
+- `Test-CompletudeCodigo`: OK no form e no BO. Auditorias `VerificarMetodoProtegidoChamadoDeFora`, `VerificarFuncoesNaoDefinidas`, `VerificarPropriedadesInexistentes`, `VerificarLookupEmKeyPress` (`ERRO=0`): nenhum achado nestes dois arquivos.
+- Blocos balanceados, zero `RETURN` dentro de `TRY`, zero literal acentuado, CRLF preservado (CR=LF=1954). `.fxp` de teste removidos.
+
+Uma ressalva expl├¡cita: **n├úo provei o caminho WM_CLOSE** do `QueryUnload` ponta a ponta ÔÇö isso exige o form modal *vis├¡vel*, que trava em headless. O m├®todo compila, roda e vai ao mesmo funil; e o `Closable = .F.` transcrito do dump j├í barra o Alt+F4 por conta pr├│pria. O par foi mantido como segunda linha de defesa sobre o contrato de `Hide()`, igual ao que `classes\formbuscaauxiliar.prg` faz.

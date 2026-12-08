@@ -1,0 +1,32 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+**Fase 2/8 conclu├¡da** ÔÇö `C:\4c\projeto\app\classes\SIGIMAGEBO.prg` (197 ÔåÆ 747 linhas).
+
+## O que a fase entregou
+
+SIGIMAGE n├úo ├® CRUD: provei no dump que n├úo h├í tabela, `AddCursor`, `TABLEUPDATE` nem um ├║nico alvo de escrita (`comportamento.json`: `totalQueries = 0`). Ent├úo os tr├¬s m├®todos de grava├º├úo da `BusinessBase` ficam **herdados** (recusa + `ExibirFalha`) ÔÇö escrev├¬-los seria inventar tabela e colunas (PILAR 2 / regra #22), o defeito que o `SIGCCUSCBO` da task823 teve ontem.
+
+O conte├║do real da fase ├® o **motor de captura** (os 11 m├®todos customizados do form legado, que s├úo a regra de neg├│cio da tela e pelo PILAR 3 pertencem ao BO), transcritos do dump: `ConverterBufferParaDword`, `EnviarMensagem`, `CriarJanelaCaptura`, `ConectarDriver`, `DesconectarDriver`, `DriverInicializado`, `ObterDimensoesCaptura`, `CapturarQuadro`, `IniciarPreview`, `PararPreview`, `LiberarJanelaCaptura`, mais `IniciarSessaoCaptura` (funil do `Activate`, com o guarda `hWindow = 0`), `GravarImagem` (`btnGravar.Click`), `ObterSufixoCaption` e `GarantirApiCaptura`. UI (Enabled/Caption/Release) fica documentada para as fases seguintes.
+
+Decis├Áes que valem registrar:
+- **`DECLARE DLL` isolado + flag** `this_lApiCapturaDisponivel`, nunca no `Init` ÔÇö `DECLARE` carrega a biblioteca na hora e abortar o `Init` faria a tela n├úo abrir.
+- **`PCOUNT()` no lugar do `Or nMode=0`** do legado: sem short-circuit em OR (regra #27), o 4┬║ argumento omitido chega L├│gico e a compara├º├úo com 0 estouraria. Sem├óntica id├¬ntica.
+- **`GravarImagem`**: o caminho vai para `this_cArquivoImagem` incondicionalmente (fiel ÔÇö ├® o que o `SIGCDPRO` recebe no `DO form SigImage TO lcFigura` e confere com `File()`), mas o **retorno** ├® `FILE()` real: n├úo anuncia sucesso sem arquivo gravado.
+- **`CarregarDoCursor`** existe e recusa explicitamente, com a raz├úo em `this_cMensagemErro` ÔÇö ler coluna aqui exigiria inventar tabela.
+- Reescrevi o par├ígrafo do cabe├ºalho da Fase 1 que citava os nomes literais dos m├®todos de grava├º├úo: o gate casa nome em texto livre, coment├írio incluso, e aprovaria pelo ramo errado.
+
+## Verifica├º├Áes (medidas, n├úo presumidas)
+
+| prova | resultado |
+|---|---|
+| smoke test VFP9 (o executor roda nesta sess├úo) | `VIVO` gravado |
+| `COMPILE` do BO | `FXP=SIM ERR=NAO` |
+| probe exercitando os 17 m├®todos novos | 19 passos, todos gravaram; `Dword(640)=640`, `Dword(480)=480`, guardas = 0; `ConectarDriver=.F. msg=[Falha na Conex├úo com a Webcam]`; sufixos `[: Conectado, 640x480]` / `[: Falha na Conex├úo]`; `IniciarSessaoCaptura=.F.` com janela criada (handle 1771160) e sem travar ÔÇö a m├íquina n├úo tem webcam; `LimparDados` zera a sess├úo e **preserva** as flags da m├íquina; nenhum `MsgErro` disparado |
+| gate da Fase 2 (simulado) | `FASE2_VALIDADO = True` por **`BO_SOMENTE_LEITURA = True`**, com os tokens de grava├º├úo em `False` ÔÇö aprovou pelo carve-out real, n├úo por coment├írio |
+| `05d_validarCompletude` (simulado) | 0 problemas; blocos balanceados (TRY/IF/PROC); 0 `RETURN` dentro de TRY/CATCH |
+| `VerificarFuncoesNaoDefinidas.ps1` (projeto inteiro) | nenhuma chamada ├│rf├ú |
+
+CRLF integral preservado (CR=747 LF=747); o `diff` mostra 555 linhas acrescentadas e s├│ as 5 do par├ígrafo reescrito removidas. Artefatos tempor├írios de probe/compile e o `.fxp` gerado foram apagados.

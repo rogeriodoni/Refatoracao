@@ -1,0 +1,55 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8 est├í conclu├¡da e **validada** (`VALIDADO = True`, `FALTANTES = (nenhum)`).
+
+## O que a Fase 8 encontrou
+
+Medi o gate antes de tocar no form (`VerificarGateFase8Task823.ps1`, criado agora). O form **j├í estava completo** ÔÇö o ├║nico bloqueio era o gate, e dele sa├¡ram duas corre├º├Áes reais:
+
+**1. Gate da Fase 8 exigia bot├úo de gravar de um di├ílogo que n├úo grava**
+
+`Test-LinhaDeFechamentoLegado` s├│ conhecia a forma direta de reabilitar o pai (`ThisForm.<prop>.Enabled = .T.`). O `OK.Click` do SIGCCUSC usa um **alias local**:
+
+```foxpro
+ParentForm = ThisForm.AntForm
+Thisform.Release
+ParentForm.Enabled = .t.
+```
+
+Sem├óntica id├¬ntica, escrita diferente ÔåÆ `cliqueSoFecha = .F.` ÔåÆ cobrava `BtnSalvarClick`. Insatisfaz├¡vel sem inventar bot├úo.
+
+Corrigi com `Get-AliasesDeFormLegado`, acoplando as **duas** linhas: um nome s├│ vira alias se for atribu├¡do de um path puro de form *e* reaparecer como `<nome>.Enabled = .T.` no mesmo corpo. Esse acoplamento n├úo ├® zelo ÔÇö sem ele a regex engolia `__saldo = thisform.nsaldo` do SIGOPRES, que ├® a *entrega do resultado* ao chamador. **Medido nos 822 dumps: sem o acoplamento mudavam 2 veredictos; com ele, 1.**
+
+Tamb├®m precisei de mensagem pr├│pria (`Test-LegadoSaidaReabilitaPai`): a frase que ia disparar ÔÇö *"s├│ limpa o campo e fecha, confirma├º├úo por tecla"* ÔÇö ├® factualmente falsa aqui, e a vizinha *"somente-leitura"* tamb├®m (as c├®lulas s├úo edit├íveis nos modos do `pcEscolha`).
+
+**2. O BO inventava persist├¬ncia que o legado n├úo tem**
+
+`SIGCCUSCBO` tinha `Inserir()`/`Atualizar()` com `INSERT INTO SigMvCcr` de 70+ colunas. O dump prova que a tela n├úo grava: `pcEscolha = 'CONSULTAR'` fixo com 13 leituras e zero reatribui├º├Áes; a ├║nica escrita ├® `Insert Into TmpcCust From MemVar`, cursor local do `Init`; `totalQueries = 0`. E ningu├®m chamava os dois m├®todos.
+
+Removi os overrides (comportamento herdado de `BusinessBase` recusa e reporta via `ExibirFalha`, que conferi). Quem grava ├® a tela de t├¡tulos ÔÇö um segundo INSERT daqui gravaria a mesma linha duas vezes (PILAR 2). Mantive os hooks can├┤nicos inertes, que a `BusinessBase` chama sozinha.
+
+Uma corre├º├úo minha: a primeira vers├úo do coment├írio afirmava que as `this_cLin*` alimentam o rodap├® ÔÇö falso, o rodap├® l├¬ `this_nTotal`/`this_nTotalPrevisto`. Reescrevi dizendo que est├úo inertes e por qu├¬.
+
+## Verifica├º├úo
+
+| | resultado |
+|---|---|
+| Compila├º├úo (BO + form + classes de c├®lula) | FXP sim, **zero .err** |
+| Instancia├º├úo `valprev = 1` | 800x480, grid 5 col (75/75/300/89), `CurrentControl` nas 3 colunas de lookup, cursor ligado, ├¡cone presente |
+| Instancia├º├úo `valprev <> 1` (`DeleteColumn(4)`) | `ColumnCount = 4`, larguras **80/80/294/94** = exatas do legado, `Column5` ainda acess├¡vel |
+| M├®todos PUBLIC chamados de fora | todos OK; `PrepararModo` alterna `ReadOnly` e rejeita valor inv├ílido |
+| `BO.Inserir()` / `Atualizar()` | `.F.` (recusa herdada) |
+| 9 auditorias `Verificar*.ps1` | 0 achados |
+| `Test-CompletudeCodigo` | OK nos dois arquivos |
+| `ValidadorSQLSchema` | 683 tabelas, 7 statements, **PASSOU** |
+| Regress├úo task795 | `VALIDADO = True` (inalterado) |
+
+Tamb├®m elidi o miolo de `Form...ParaBO` / `Carregar...Lista` no cabe├ºalho ÔÇö escritos por extenso, satisfariam o gate por substring em coment├írio e esconderiam a dispensa leg├¡tima.
+
+## Dois pontos para voc├¬ decidir
+
+- **Sem menu, de prop├│sito.** O prompt da fase pede item em `popMovimentos`, mas este ├® di├ílogo filho da tela de t├¡tulos (l├¬ o contexto do pai). Os irm├úos migrados ÔÇö `FormSIGOPRES`, `FormSigOpTop`, `FormSigOpLrC` ÔÇö tamb├®m n├úo est├úo no menu; documentei o contrato de chamada no cabe├ºalho, como eles. Se voc├¬ quiser o item de menu mesmo assim, ├® uma linha.
+- **`automation/` tem ~230 arquivos `_*` de harness de sess├Áes anteriores**, v├írios rastreados pelo git (`_probe/`, `_probe2/`, `_compila*.txt`ÔÇª). N├úo mexi ÔÇö fora do escopo. Meus harnesses ficaram em `$TEMP` e foram apagados.

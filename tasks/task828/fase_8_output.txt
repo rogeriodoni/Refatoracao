@@ -1,0 +1,43 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 8/8 conclu├¡da. `Formsigrepca.prg` passou de 1155 para 1524 linhas (+369).
+
+## O que foi entregue
+
+Nove m├®todos no `Formsigrepca.prg`. O SIGREPCA ├® um `frmrelatorio` **FLAT** ÔÇö sem p├ígina de Lista, sem grade, sem registro em edi├º├úo e sem bot├úo de gravar (a SE├ç├âO 1 do dump s├│ declara os 9 CheckBox e o OptionGroup `OpcRel`). Os nomes exigidos pela fase s├úo contrato do pipeline, ent├úo cada um virou o **equivalente funcional** no tipo de tela, sem inventar bot├úo/campo/lista que o legado n├úo tem:
+
+| M├®todo | Implementa├º├úo |
+|---|---|
+| `BtnBuscarClick` | delega a `BtnVisualizarClick` ÔÇö em REPORT, "buscar" ├® gerar na tela |
+| `BtnSalvarClick` | delega a `BtnImprimirClick` ÔÇö nada a persistir |
+| `BtnCancelarClick` | descarta res├¡duo (mensagem de erro no form **e** no BO, arquivo de sa├¡da), repinta, reposiciona foco |
+| `HabilitarCampos` | chaveia os 9 CheckBox + OptionGroup + 3 bot├Áes de gera├º├úo |
+| `LimparCampos` (PROT) | reproduz o fim do `Init` legado: `OpcRel.Value = 9` + `InteractiveChange` |
+| `CarregarLista` | repinta a p├ígina (n├úo h├í grade) |
+| `AjustarBotoesPorModo` | estado dos 4 bot├Áes do `btnReport` |
+| `FormParaBO` (PROT) | delega a `FormParaRelatorio` (fonte ├║nica) |
+| `BOParaForm` (PROT) | volta exata: `OpcRel.Value` ÔåÆ `InteractiveChange` ÔåÆ valores dos CheckBox |
+
+Tr├¬s decis├Áes que evitam defeito silencioso: `HabilitarCampos` usa **`PCOUNT()`** no default (sem isso a chamada sem argumento do harness desabilitaria a tela inteira); `Buttons(2)/(3)` ficam limitados por `lAcImprimir`/`lAcExcel` (religar sem o `AND` burlaria o `fChecaAcesso`) e `Buttons(4)` nunca ├® desabilitado por ser a ├║nica sa├¡da (`TitleBar = 0`); e `BtnCancelarClick` **n├úo** apaga as op├º├Áes escolhidas (regra #50) nem fecha o form.
+
+## Verifica├º├úo
+
+VFP9 **executou** nesta sess├úo (smoke test gravou sa├¡da), ent├úo as provas s├úo reais:
+
+- **COMPILE** do form e do BO: `.FXP` gerado, **sem `.ERR`** ÔÇö com controle negativo (erro de sintaxe proposital gerou `.ERR`), provando que a compila├º├úo de fato rodou
+- **Probe de runtime**: `CREATEOBJECT` OK; `CarregarLista`/`AjustarBotoesPorModo`/`HabilitarCampos`/`BtnCancelarClick` chamados **de fora da classe** com `PEMSTATUS(...,2) = .F.` (regra #3) e `LimparCampos`/`FormParaBO`/`BOParaForm` protegidos (regra #51); ida-e-volta `FormParaBO ÔåÆ BOParaForm` preservou op├º├úo 3 + `chkImpCusto`; `HabilitarCampos()` sem argumento religou a tela; `LimparCampos` voltou a 9 em form **e** BO; `BtnCancelarClick` preservou a op├º├úo e **n├úo** liberou o form. Nenhum `MsgErro` emitido
+- **Gate da Fase 8** standalone: `VALIDADO = True`, `FALTANTES = (nenhum)`
+- **Test-CompletudeCodigo**: OK no form e no BO
+- Blocos balanceados (24/24 `PROCEDURE`, 11/11 `TRY`, 31/31 `WITH`, 49/49 `IF`), zero byte n├úo-ASCII, zero `RETURN` dentro de `TRY`
+- Auditorias limpas: `VerificarFuncoesNaoDefinidas`, `VerificarMetodoProtegidoChamadoDeFora`, `VerificarPropriedadesInexistentes`, `VerificarLookupEmKeyPress`
+
+## Dois pontos fora do escopo que conv├®m saber
+
+**Integra├º├úo n├úo precisa de menu.** O SIGREPCA ├® di├ílogo FILHO do SIGOPPEC (`Init` recebe `pOpe, pNum, pEmp`), n├úo item de menu ÔÇö `grep` no acervo Fortyus confirma que s├│ `SigOpPec.SCT` o referencia. O `FormSigOpPec.prg` j├í migrado tem `CREATEOBJECT("FormSigRePca", loc_cOpe, loc_nNum, loc_cEmp)` com coment├írio dizendo que o form "ainda n├úo foi migrado"; rodei `GerarIndiceClasses.ps1` e o ├¡ndice agora tem `D|forms\operacionais\FormSigOpPec.prg|forms\relatorios\Formsigrepca.prg`, ent├úo o `GarantirClasse` resolve a classe sob demanda (VFP ├® case-insensitive em nome de classe) e **o bot├úo "Imprimir Produtos" passa a abrir esta tela sem mudar nada no chamador**. Vale confirmar isso com a tela aberta de verdade ÔÇö ├® o ├║nico caminho de entrada do form.
+
+**O ├¡ndice regenerado trouxe 62 linhas de outras tasks** (823ÔÇô827, cujo ├¡ndice n├úo havia sido regerado): s├úo s├│ adi├º├Áes, exatamente o que a regenera├º├úo autom├ítica faria. Se preferir o diff restrito a esta task, ├® s├│ reverter o arquivo e deixar a regenera├º├úo autom├ítica da pr├│xima abertura cuidar dele.
+
+O arquivo ficou em LF (as fases anteriores o criaram assim e ele ├® novo/untracked, com `core.autocrlf=true`), n├úo misto.

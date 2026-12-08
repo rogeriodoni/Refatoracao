@@ -1,0 +1,27 @@
+CK1 pre-config
+CK2 pos-config
+CK3 pos-setprocedure
+1 INSTANCIA OK BaseClass=Form Caption=[Análise de O.P. Pendente]
+2 ControlCount: Produto=29 Geral=9 Observacao=3 SelTpGOp=2 Envelope=19 Pedido=13 GrdGrupo=13 FSintetico=28 Resumo=12 Periodo=4
+3 Tipos numericos: CodObs=N Envelope=N PedidoNumero=N FSintNumero=N  (esperado N em todos)
+4 Tipos de data: FSint.dt_inicial=D FSint.dt_final=D Periodo.DtI=D Periodo.DtF=D  (esperado D em todos)
+5 CodObs InputMask=[999] Alignment=3 Margin=0  (esperado 999 / 3 / 0)
+6 Envelope Format=[K] InputMask=[999999] Class MaxLength=3  (esperado K / 999999 / 3)
+7 Produto cd_grupo Format=[K!] MaxLength=3 FontSize=9 | produto MaxLength=14  (esperado K! / 3 / 9 / 14)
+8 SpecialEffect: Produto.produto=1 Periodo.DtI=0  (esperado 1 / 0)
+9 FSint Grupo T/L/W/H=8/95/82/23 | Dconta T/L/W=8/274/309  (esperado 8/95/82/23 e 8/274/309)
+10 Periodo DtI T/L/W/H=19/8/80/23 | DtF Left=99  (esperado 19/8/80/23 e 99)
+11 Separadores: FSint asc=224 Periodo asc=224  (esperado 224 nos dois)
+12 FSint Say1 ForeColor=5921370 AutoSize=.F. Alignment=0 Caption=[Grupo/Conta :]  (esperado 5921370 / .F. / 0 / Grupo/Conta :)
+13 Say_Conta FontSize=14 Caption=[/] | Periodo lbl FontBold=.T. Caption=[Período de Encerramento]  (esperado 14 / barra / .T. / Periodo de Encerramento)
+14 Say5 opaco BackStyle=1 BackColor=16777215  (esperado 1 / 16777215)
+15 opt_tppro Btn=3 Value=3 BorderStyle=1 B1=[C/ Cravação em Cera] B2=[Outros] B3=[Geral]  (esperado 3 / 3 / 1)
+16 Opt_Ordem FSint Btn=2 Value=1 B1=[Fase] B2=[Descição Fase] B1ForeColor=5921370  (esperado 2 / 1 / Fase / 5921370)
+17 Opt_Foto Produto Btn=2 Value=1 SpecialEffect=0 B1=[Sim] B2=[Não] | Pedido Value=1  (esperado 2 / 1 / 0 / Sim / Nao / 1)
+18 Opt_Geral Btn=4 SE=1 | TipoOp Btn=5 | Opt_quebra Btn=4 SE=0  (esperado 4 / 1 / 5 / 4 / 0)
+19 chk Opt_ImpObs Value=N=0 | QuebraOp Value=N=0 AutoSize=.F.  (esperado N=0 / N=0 / .F.)
+20 ReadOnly: Dobs=.T. Prod.Dproduto=.F. Prod.ds_grupo=.F. Env.Djob=.F. Grd.Dconta=.F. FSint.Dconta=.F. Res.Dproduto=.F.  (esperado .T. e .F. nos demais)
+21 FSintetico invisiveis=0 []  (esperado 0)
+22 Containers Visible: Produto=.F. FSintetico=.F. Resumo=.F. Periodo=.F.  (esperado .F. em todos neste modo)
+23 Grades apos Fase 5: FSint.Mov=3 FSint.OP=2 Resumo.Mov=3 Produto.Compo=3  (esperado 3/2/3/3)
+FIM

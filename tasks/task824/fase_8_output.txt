@@ -1,0 +1,42 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+FASE 8/8 conclu├¡da. `C:\4c\projeto\app\forms\operacionais\FormSIGIMAGE.prg` (1440 linhas) est├í completo.
+
+## O que a Fase 8 entregou
+
+O roteiro da fase pede `BtnBuscarClick`/`BtnEncerrarClick`/`BtnSalvarClick`/`BtnCancelarClick`, `FormParaBO`, `HabilitarCampos`, `CarregarLista` e `AjustarBotoesPorModo`. **Nenhum dos oito se aplica** ÔÇö o dump tem ZERO grid, ZERO pageframe, ZERO `frmcadastro` e ZERO controle de entrada (s├│ form + container + 2 labels + 2 shapes + 4 commandbutton). Cri├í-los seria inventar superf├¡cie ou escrever m├®todo vazio. O desvio est├í declarado no cabe├ºalho, nome por nome, com o motivo de cada um.
+
+A consolida├º├úo que a tela **de fato** precisava era o contrato de retorno, que estava quebrado:
+
+| m├®todo | o que resolve |
+|---|---|
+| `FecharDialogo()` | funil ├║nico de sa├¡da, fechando com `Hide()` em vez de `Release()`. Os dois `THIS.Release()` anteriores destru├¡am o objeto e quebravam o pr├│prio contrato documentado no `.prg` (`loForm.ObterArquivoImagem()` ap├│s `Show()`) |
+| `QueryUnload()` | `Closable` continua `.T.` mesmo com `TitleBar = 0`; sem o override, Alt+F4 destru├¡a o form |
+| `Fechar()` | o `Fechar()` herdado de FormBase termina em `Release()` ÔÇö redirecionado ao funil |
+| `ConfigurarTimerFechamento` / `AgendarFechamentoPorFalha` / `TimerFechaPorFalha` | o fechamento por falha de webcam, agendado (ver medi├º├úo abaixo) |
+| `LimparCampos()` / `BOParaForm()` | reset de sess├úo na reabertura; fonte ├║nica do espelho BOÔåÆForm, que estava duplicado e divergente |
+
+## Uma medi├º├úo mudou o desenho
+
+A primeira vers├úo chamava o funil direto no ramo de falha do `Activate`. Medido no VFP9:
+
+```
+Hide() DENTRO do Activate (modal)  -> Show() NAO volta; processo PENDURA (timeout)
+Hide() em Timer armado no Activate -> Show() volta; objeto vivo VARTYPE "O", Visible .F.
+```
+
+O legado escapa disso porque usa `Release()`, que encerra o la├ºo modal ÔÇö justamente o que esta tela n├úo pode fazer. Da├¡ o Timer invis├¡vel (`AddObject` + `BINDEVENT`, padr├úo do `FormSigOpZom`), preservando a ordem do legado: fecha, depois avisa.
+
+## Verifica├º├Áes executadas
+
+- **Compila├º├úo**: `FORM_FXP=SIM FORM_ERR=NAO`, `BO_FXP=SIM BO_ERR=NAO` (smoke test provou que o vfp9 executa nesta sess├úo)
+- **Gate Fase 8** (standalone): `VALIDADO=True FALTANTES=`
+- **Test-CompletudeCodigo**: Form OK, BO OK
+- **Tr├¬s caminhos de sa├¡da com a tela EXIBIDA**: Alt+F4, bot├úo Encerrar e reabertura ÔÇö objeto vivo nos tr├¬s, `ObterArquivoImagem()` leg├¡vel ap├│s o fechamento
+- **Controle negativo**: subclasse com o `QueryUnload` desfeito ÔåÆ Alt+F4 destr├│i o form e leitura e `Release()` falham com `LOF is not an object` ÔÇö o override ├® provadamente o que segura o contrato
+- **Auditorias**: `VerificarPropriedadesInexistentes`, `VerificarFuncoesNaoDefinidas`, `VerificarMetodoProtegidoChamadoDeFora` ÔÇö todas limpas
+
+Probes reexecut├íveis em `automation\ProbeF8Task824*.prg` e `automation\ControleNegativoF8Task824.prg`, citados no cabe├ºalho. Nada foi commitado (os arquivos est├úo como `??` no git). Sem entrada de menu e sem `SET PROCEDURE` em `config.prg`: ├® di├ílogo filho do SIGCDPRO, e o `indice_classes.txt` j├í traz o fecho de depend├¬ncias para o `GarantirClasse`.

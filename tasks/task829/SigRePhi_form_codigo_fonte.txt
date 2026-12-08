@@ -1,0 +1,612 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigRePhi.SCX
+* Data/Hora: 04/12/2026 22:33:53
+* Total de registros: 8
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGREPHI
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: lbl_operacao
+  Parent: SIGREPHI
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Op
+  Parent: SIGREPHI
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label5
+  Parent: SIGREPHI
+  Class: label
+  BaseClass: label
+
+Objeto: Get_TpGOp
+  Parent: SIGREPHI
+  Class: textbox
+  BaseClass: textbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 32
+  Left = 78
+  Width = 255
+  Height = 78
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPHI
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 151
+  Width = 800
+  DoCreate = .T.
+  Caption = "Análise de OP"
+  Name = "SIGREPHI"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.ZOrderSet = 0
+  cntSombra.Name = "cntSombra"
+  btnReport.Visualiza.Top = 5
+  btnReport.Visualiza.Left = 5
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 5
+  btnReport.Imprime.Left = 70
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 5
+  btnReport.DocExcel.Left = 135
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.Sair.Top = 5
+  btnReport.Sair.Left = 200
+  btnReport.Sair.Name = "Sair"
+  btnReport.Left = 531
+  btnReport.Top = 0
+  btnReport.ZOrderSet = 1
+  btnReport.Name = "btnReport"
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPHI.lbl_operacao
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  Caption = "O.P. :"
+  Left = 338
+  Top = 94
+  Width = 31
+  TabIndex = 3
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "lbl_operacao"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPHI.Get_Op
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 3
+  Value = 0
+  Format = "K"
+  InputMask = ""
+  Left = 372
+  SpecialEffect = 1
+  TabIndex = 1
+  Top = 90
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 4
+  Name = "Get_Op"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPHI.Label5
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Tipo de O.P.:"
+  Height = 15
+  Left = 303
+  Top = 120
+  Width = 66
+  TabIndex = 10
+  ForeColor = 90,90,90
+  ZOrderSet = 5
+  Name = "Label5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPHI.Get_TpGOp
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  ControlSource = ""
+  Height = 23
+  Left = 372
+  Margin = 2
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 1
+  Top = 116
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 6
+  Name = "Get_TpGOp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGREPHI
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+Report Form SigRePhi Preview NoConsole
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Private pNop
+Local lcCbEmpresa, lcCbTitulo
+
+lcCbEmpresa = _SCreen.Caption
+lcCbTitulo  = 'Histórico da O.P. nº ' + Alltrim(Str(ThisForm.Get_Op.Value))
+lcTpGOp = thisform.get_TpGOp.Value
+
+Create Cursor csCabecalho (cb_empresa c(80), cb_titulo c(80))
+Insert Into csCabecalho (cb_empresa, cb_titulo) Values (lcCbEmpresa, lcCbTitulo)
+
+pNop = ThisForm.Get_Op.Value
+
+lcQuery = [Select a.Datas, a.Nops, a.Dopps, a.Numps, a.Grupods, a.Contads, a.CodPds, ] + ;
+				 [a.Pesos, a.Qtds, b.DPros as DesPds, c.Rclis, c.cCargs, a.cIdChaves, d.Obss, ]+;
+				 [d.datars, ']+Space(20)+[' as Duracaos ] + ;
+				 [From SigPdMvf a left join SigCdPro b on a.codpds = b.Cpros ]+;
+				 [Left join SigCdCli c on a.ContaDs = c.Iclis ]+;
+				 [Left Join SigCdNec d on a.empDnPs = d.EmpDnPs ]+;
+				 [Where a.Nops = ?pNop ] + ;
+				 [Order By a.cIdChaves ]
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'Temp_HisOp') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Temp_HisOp)')
+	Return 0
+EndIf
+
+lcSql = [Select NopMaes, CodTgOps From SigOpPic Where Nops = ]+Str(pNop)
+If (ThisForm.poDataMgr.SqlExecute(lcSql, 'Temp_Opi') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Temp_Opi)')
+	Return 0
+EndIf
+
+*** Tiago - 17/04/2012 - Vianna - Checa acesso do usuário dos tipos de produção
+If !Empty(lcTpGOp) And Temp_Opi.CodTgOps <> lcTpGOp
+	Select Temp_HisOp
+	Zap
+Endif
+	
+*1.1* Cursor para verificar os horários cadastrados ****************************
+lcQryJrn = [Select *, ] + ; 
+	[case when substring(dias,1,1)='X' then 1 else 0 end as dom, ] + ;
+	[case when substring(dias,2,1)='X' then 1 else 0 end as seg, ] + ;
+	[case when substring(dias,3,1)='X' then 1 else 0 end as ter, ] + ;
+	[case when substring(dias,4,1)='X' then 1 else 0 end as qua, ] + ;
+	[case when substring(dias,5,1)='X' then 1 else 0 end as qui, ] + ;
+	[case when substring(dias,6,1)='X' then 1 else 0 end as sex, ] + ;
+	[case when substring(dias,7,1)='X' then 1 else 0 end as sab, ] + ;
+	[case when cargos='' then '1' else cargos end as cargs ] + ;
+		[from SigCdJrn]
+If (ThisForm.poDataMgr.SqlExecute(lcQryJrn, 'tmpJrn') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Temp_HisOp)')
+	Return 0
+EndIf
+
+Select tmpJrn
+index on iclis+refers+cargos tag iclis
+index on cargs+refers+iclis tag cargos
+*1.1* Fim **
+
+*1.2* Cursor para verificar os feriados cadastrados ****************************
+lcQryFri = [Select * from SigCdFer ]
+If (ThisForm.poDataMgr.SqlExecute(lcQryFri, 'tmpFer') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Temp_HisOp)')
+	Return 0
+EndIf
+
+Select tmpFer
+index on datas tag dtferia
+*1.2* Fim **
+
+Select Temp_HisOp
+Go Top
+Datai = Nvl(datars,Date())
+lnOpMae = Temp_Opi.NopMaes
+Scan
+	dMes = Strtran(Str(Month(datai),2),[ ],[0])
+	dAno = Str(Year(datai),4)	
+	cRefers = dAno+dMes
+
+	totHora = 0
+	
+	difDia = Iif((Ttod(datars) - Ttod(datai))=0,1,Ttod(datars) - Ttod(datai))
+	Hoje = Ttod(datai)
+	
+	*2* Verifica se o funcionário possui Jornada de Trabalho cadastrada *********
+	cCargos = [ ]
+	If Seek(contads+cRefers+ccargos,'tmpJrn','iclis')					
+		For i=1 to difDia
+			dFeriado = Dtot(hoje)	
+			If !Seek(dFeriado,'tmpFer','dtFeria') && Verifica se não é feriado
+				Do Case
+					Case Upper(Cdow(hoje))='SATURDAY'
+						lCalc = Iif(tmpJrn.sab=1,.t.,.f.)
+						
+					Case Upper(Cdow(hoje))='SUNDAY'
+						lCalc = Iif(tmpJrn.dom=1,.t.,.f.)
+					
+					Case Upper(Cdow(hoje))='MONDAY'
+						lCalc = Iif(tmpJrn.seg=1,.t.,.f.)
+					
+					Case Upper(Cdow(hoje))='TUESDAY'
+						lCalc = Iif(tmpJrn.ter=1,.t.,.f.)
+					
+					Case Upper(Cdow(hoje))='WEDNESDAY'
+						lCalc = Iif(tmpJrn.qua=1,.t.,.f.)
+					
+					Case Upper(Cdow(hoje))='THURSDAY'
+						lCalc = Iif(tmpJrn.qui=1,.t.,.f.)
+					
+					Case Upper(Cdow(hoje))='FRIDAY'
+						lCalc = Iif(tmpJrn.sex=1,.t.,.f.)
+				EndCase 
+				If lCalc	
+					*2.1* Transforma os horarios cadastrados para usar nos calculos *********				
+					dHora01 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora01)
+					dHora02 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora02)
+					dHora03 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora03)
+					dHora04 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora04)
+					*2.1* Fim ***
+					
+					*2.2* Verifica se a OP foi iniciada e terminada ou não no mesmo dia *********
+					If difDia=1
+						do case
+							Case (datai > dHora01 and datai <= dHora02) and datars <= dHora02
+								totHora = totHora + (datars - datai)							
+								
+							Case (datai > dHora01 and datai <= dHora02) and datars >= dHora03
+								totHora = totHora + (dHora02 - datai) + (datars - dHora03)
+								
+							Case (datai > dHora01 and datai <= dHora02) and datars >= dHora04
+								totHora = totHora + (dHora02 - dHora01) + (dHora04 - dHora03)
+								
+							Case (datai >= dHora03 and datai <= dHora04) and datars <= dHora04
+								totHora = totHora + (datars - datai)
+								
+							otherwise
+								totHora = 0
+						EndCase 
+					Else 				
+						*2.3* Verifica o horario de inicio da OP *********************************
+						If i=1
+							do case
+								Case datai > dHora01 and datai <= dHora02 
+									totHora = totHora + ((dHora02 - datai)+(dHora04 - dHora03))
+								
+								Case datai >= dHora03 and datai < dHora04
+									totHora = totHora + (dHora04 - datai)
+							EndCase 
+						EndIf 
+						*2.3* Fim ***
+						
+						*2.4* Verifica o horario do fim da OP ************************************
+						If i=difDia
+							do case
+								Case datars <= dHora02 and datars >= dHora01
+									totHora = totHora + (datars - dHora01)
+								
+								Case datars <= dHora04 and datars >= dHora03
+									totHora = totHora + ((dHora02 - dHora01) + (datars - dHora03))
+									
+								Case datars > dHora04
+									totHora = totHora + ((dHora02 - dHora01) + (dHora04 - dHora03))
+							EndCase 
+						Else
+							totHora = totHora + ((dHora02 - dHora01) + (dHora04 - dHora03))
+						EndIf 				
+						*2.4* Fim ***				
+					EndIf 
+					*2.2* Fim ***	
+				EndIf 
+				Hoje = hoje + 1	
+			EndIf && Fim verificação feriado				
+		EndFor
+	Else
+		*3* Caso não tenha cadastro por Funcionário procurar por cargo *********
+		cIclis = [ ]
+		If Seek(ccargs+cRefers+cIclis,'tmpJrn','cargos')	
+			For i=1 to difDia
+				dFeriado = Dtot(hoje)	
+				If !Seek(dFeriado,'tmpFer','dtFeria') && Verifica se não é feriado
+					Do Case
+						Case Upper(Cdow(hoje))='SATURDAY'
+							lCalc = Iif(tmpJrn.sab=1,.t.,.f.)
+							
+						Case Upper(Cdow(hoje))='SUNDAY'
+							lCalc = Iif(tmpJrn.dom=1,.t.,.f.)
+						
+						Case Upper(Cdow(hoje))='MONDAY'
+							lCalc = Iif(tmpJrn.seg=1,.t.,.f.)
+						
+						Case Upper(Cdow(hoje))='TUESDAY'
+							lCalc = Iif(tmpJrn.ter=1,.t.,.f.)
+						
+						Case Upper(Cdow(hoje))='WEDNESDAY'
+							lCalc = Iif(tmpJrn.qua=1,.t.,.f.)
+						
+						Case Upper(Cdow(hoje))='THURSDAY'
+							lCalc = Iif(tmpJrn.qui=1,.t.,.f.)
+						
+						Case Upper(Cdow(hoje))='FRIDAY'
+							lCalc = Iif(tmpJrn.sex=1,.t.,.f.)
+					EndCase 
+					If lCalc
+						*3.1* Transforma os horarios cadastrados para usar nos calculos *********				
+						dHora01 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora01)
+						dHora02 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora02)
+						dHora03 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora03)
+						dHora04 = Ctot(Dtoc(hoje) + [ ] + tmpJrn.Hora04)
+						*3.1* Fim ***	
+						
+						*3.2* Verifica se a OP foi iniciada e terminada ou não no mesmo dia ***********
+						If difDia=1
+							do case
+								Case (datai > dHora01 and datai <= dHora02) and datars <= dHora02
+									totHora = totHora + (datars - datai)
+									
+								Case (datai > dHora01 and datai <= dHora02) and datars >= dHora03
+									totHora = totHora + (dHora02 - datai) + (datars - dHora03)
+									
+								Case (datai > dHora01 and datai <= dHora02) and datars >= dHora04
+									totHora = totHora + (dHora02 - dHora01) + (dHora04 - dHora03)
+									
+								Case (datai >= dHora03 and datai <= dHora04) and datars <= dHora04
+									totHora = totHora + (datars - datai)
+									
+								otherwise
+									totHora = 0
+							EndCase 
+						Else				
+							*3.3* Verifica o horario de inicio da OP **********************************
+							If i=1
+								do case
+									Case datai > dHora01 and datai <= dHora02 
+										totHora = totHora + ((dHora02 - datai)+(dHora04 - dHora03))
+									
+									Case datai >= dHora03 and datai < dHora04
+										totHora = totHora + (dHora04 - datai)
+								EndCase 
+							EndIf 
+							*3.3* Fim ***
+							
+							*3.4* Verifica o horario do fim da OP ************************************
+							If i=difDia
+								do case
+									Case datars <= dHora02 and datars >= dHora01
+										totHora = totHora + (datars - dHora01)
+									
+									Case datars <= dHora04 and datars >= dHora03
+										totHora = totHora + ((dHora02 - dHora01) + (datars - dHora03))
+										
+									Case datars > dHora04
+										totHora = totHora + ((dHora02 - dHora01) + (dHora04 - dHora03))
+								EndCase 
+							Else
+								totHora = totHora + ((dHora02 - dHora01) + (dHora04 - dHora03))
+							EndIf 					
+							*3.4* Fim ***
+						EndIf 
+						*3.2* Fim ***
+					EndIf 
+					Hoje = hoje + 1	
+				EndIf && Fim verificação feriado				
+			EndFor
+		EndIf 
+		*3* Fim ***
+	EndIf 
+	*2* Fim ***
+
+	Replace Duracaos With fStoH(totHora)
+	Replace Obss     With Nvl(obss,'')
+	Datai = datars
+EndScan
+
+If lnOpMae > 0
+	lcCbTitulo  = 'Histórico da O.P. nº ' + Alltrim(Str(ThisForm.Get_Op.Value))+' - Op Mãe:'+Alltrim(Str(lnOpmae))
+	Replace cb_titulo With lcCbtitulo In CsCabecalho
+EndIf
+
+Select Temp_HisOp
+Go Top
+IF ThisForm.Envelope > 0
+	If Eof('Temp_HisOp')
+		=Messagebox('A Op Não Foi Encontrada!!!', 16, 'Aviso')
+	Else
+		Report Form SigRePhi Preview NoConsole
+	EndIf
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Lparameters pEnvelope
+
+ThisForm.Envelope = 0
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+
+		*** Tiago - 17/04/2012 - Vianna - Checa os acessos que o usuário possui de tipo de produção
+		lcSql = [Select 0 as Acesso, * From SigInTgo ]
+		If (ThisForm.poDataMgr.SqlExecute(lcSql, 'TmpTpGop') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpTpGop)')
+			Return 0
+		EndIf
+		Select TmpTpGop
+		Scan
+			If fChecaAcesso('SIGPRGLOT',Alltrim(TmpTpGop.Codigos))
+				Replace Acesso With 1 In TmpTpGop
+			EndIf
+		EndScan
+		
+		Select * From TmpTpGop Where Acesso = 1 Into Cursor CrTmpTpGop ReadWrite
+		Select CrTmpTpGop
+		Index on Codigos Tag Codigos
+		Go Top
+		
+		If Reccount('CrTmpTpGop') = 1
+			ThisForm.Get_TpGOp.Value = CrTmpTpGop.Codigos
+		Endif
+		***
+
+		=DoDefault()
+	Else
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	ENDIF
+
+	IF TYPE('pEnvelope') = [N]
+		ThisForm.Envelope = pEnvelope
+		ThisForm.Get_Op.Value = pEnvelope
+		ThisForm.Processamento()
+		ThisForm.Release
+		RETURN .f.
+	Endif
+EndWith
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+Report Form SigRePhi To Printer Prompt NoConsole
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE documento
+------------------------------------------------------------
+PROCEDURE documento
+Report Form SigRePhi To Printer NoConsole
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREPHI.Get_TpGOp
+* Classe: textbox (Base: textbox)
+* Registro: 7
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return (Reccount('CrTmpTpGop') > 1)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value) And Not Seek(This.Value, 'crTmpTpGop', 'Codigos')
+	loBrowse = CreateObject('fwbuscasel', 'CrTmpTpGop', 'Codigos', This.Value, 'Tipos de geração de O.P.')
+	loBrowse.AddColuna('Codigos', 'XXXXXXXXXX', 'Codigo', .t., 'Codigos')
+	loBrowse.AddColuna('Descs', ' ', 'Descricao')
+	loBrowse.Show
+	This.Value = CrTmpTpGop.Codigos
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGREPHI
+RESERVED3 (ClassInfo): envelope
+podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 8
+================================================================================

@@ -84,16 +84,16 @@
 *   - ConfigurarObservacao(): cntObservacao - getCodObs com o lookup
 *     completo do legado (faixa ObsIni/ObsFins de SigCdOpe, fallback
 *     FormBuscaAuxiliar em SigCdObs), getDesObs com o gate ALTINFO
-*     (fChecaAcesso) e btnMultObs (abre SigOpIns - fora do acervo,
-*     AvisarLegadoNaoPortado)
+*     (fChecaAcesso) e btnMultObs (abre SigOpIns = classe FormSIGOPins,
+*     task752)
 *   - ConfigurarProtocolo(): cntProtocolo (reaproveita PadraoIncluirAlterarWhen)
 *   - ConfigurarEntrega(): cntEntrega - getContas/getDConta/getCpfs com o
 *     lookup de conta em SigCdCli (checagem de acesso via fAcessoContas em
 *     modo BACKEND - sem pSt1/pSt2 - regra do projeto contra auto-load de
 *     UI, FormBuscaAuxiliar para o restante) e cmdEntrega ("Local de
-*     Entrega", abre SigCdEnd - fora do acervo, AvisarLegadoNaoPortado)
+*     Entrega", abre SigCdEnd = classe FormEnd, task405)
 *   - ConfigurarPedido()/ConfigurarObs2()/ConfigurarLivre(): cntPedido,
-*     CntObs2 (abre SigOpIns - fora do acervo) e cntLivre
+*     CntObs2 (abre SigOpIns = FormSIGOPins, gravando CodObs2) e cntLivre
 *   - KeyPress do Form (F2/F3 do legado) para os dois botoes de navegacao
 *     por atalho, agora que cntEntrega.cmd_4c_CmdEntrega existe
 *
@@ -147,10 +147,17 @@
 *     de itens, fora desta tela), a observacao padrao usa direto
 *     crSigCdOpe.ObsPads - que E o comportamento do legado quando
 *     ChkCFOP = 2, entao nao e invencao, e uma reproducao parcial e fiel.
-* SigCdEnd e SigOpIns (Do Form do legado) NAO vieram no acervo desta
-* migracao - AvisarLegadoNaoPortado() tenta de verdade (CREATEOBJECT) e so
-* avisa (MsgAviso) se a classe realmente nao existir, igual ao padrao de
-* FormSigOpChi/FormSigOpCpo/Formsigopfis.
+* Os TRES "Do Form" do legado ja estao migrados e agora sao chamados por
+* CREATEOBJECT com o nome real da classe (o PILAR 3 renomeia, e por isso o
+* nome deduzido do SCX nunca casava): SigCdEnd -> FormEnd (task405),
+* SigOpSen -> Formsigopsen (task799) e SigOpIns -> FormSIGOPins (task752).
+* Em todos, o 1o argumento do legado (poDataMgr / a conexao) NAO existe no
+* Init migrado, que usa gnConnHandle - conferir o deslocamento ao comparar
+* com o dump.
+*
+* AvisarLegadoNaoPortado() continua no arquivo para a unica dependencia que
+* de fato nao veio: fMontaObs()/TmpOperacao (e fEndEntrega, citada em
+* EntregaLocalClick).
 *
 * As checagens que dependem de crSigCdOpe/CrSigOpCdc (situacao da conta,
 * faixa de observacoes, PedClis=5, ALTINFO) seguem o "falso seguro" ja
@@ -1783,12 +1790,22 @@ DEFINE CLASS Formsigopinf AS FormBase
     *   Do Form SigOpIns With ThisForm.ParentForm.poDataMgr
     *   ThisForm.cntObservacao.getDesObs.Refresh
     *
-    * SigOpIns nao veio no acervo - AvisarLegadoNaoPortado().
+    * SigOpIns ESTA migrado: a classe eh FormSIGOPins (task752). O legado
+    * passa poDataMgr como 1o argumento e NAO passa pLista - no cabecalho do
+    * FormSIGOPins esse eh exatamente o ramo "operacao sem lista"
+    * (observacoes da faixa de SigCdOpe). Como o Init migrado DESCARTA o
+    * pCnx (usa gnConnHandle) e comeca em pLista, o equivalente fiel eh
+    * CREATEOBJECT sem argumento nenhum.
+    *
+    * Aqui o legado NAO consome retorno: depois do Do Form ele so faz
+    * getDesObs.Refresh (quem grava eh a propria tela de selecao). Por isso
+    * este site nao le this_cListaSelecionadas - diferente do irmao
+    * BtnMultObsFinalidadeClick, que grava CodObs2.
     *
     * PUBLIC: alvo de BINDEVENT("Click").
     *==========================================================================
     PROCEDURE BtnMultObsObservacaoClick()
-        LOCAL loc_oTxtCod
+        LOCAL loc_oTxtCod, loc_oDlgIns, loc_oErroIns
         loc_oTxtCod = THIS.cnt_4c_Observacao.txt_4c_CodObs
 
         IF loc_oTxtCod.Value > 0
@@ -1799,8 +1816,29 @@ DEFINE CLASS Formsigopinf AS FormBase
             RETURN
         ENDIF
 
-        THIS.AvisarLegadoNaoPortado("Tela de Sele" + CHR(231) + CHR(227) + "o de Observa" + CHR(231) + CHR(245) + "es (SigOpIns)", ;
-            "selecionar m" + CHR(250) + "ltiplas observa" + CHR(231) + CHR(245) + "es")
+        loc_oDlgIns = .NULL.
+
+        TRY
+            loc_oDlgIns = CREATEOBJECT("FormSIGOPins")
+        CATCH TO loc_oErroIns
+            loc_oDlgIns = .NULL.
+            MsgErro("N" + CHR(227) + "o foi poss" + CHR(237) + "vel abrir a tela de " + ;
+                "Sele" + CHR(231) + CHR(227) + "o de Observa" + CHR(231) + CHR(245) + "es." + ;
+                CHR(13) + CHR(13) + "Detalhe: " + loc_oErroIns.Message, ;
+                "M" + CHR(250) + "ltiplas Observa" + CHR(231) + CHR(245) + "es")
+        ENDTRY
+
+        *-- Show() FORA do TRY (regra #29): a tela eh modal e dentro do bloco
+        *-- todo o uso dela viveria na chamada bloqueante. O dialogo fecha com
+        *-- Hide(), entao quem libera eh o chamador.
+        IF VARTYPE(loc_oDlgIns) = "O"
+            loc_oDlgIns.Show()
+            loc_oDlgIns.Release()
+            loc_oDlgIns = .NULL.
+
+            *-- "ThisForm.cntObservacao.getDesObs.Refresh" do legado
+            THIS.cnt_4c_Observacao.obj_4c_GetDesObs.Refresh()
+        ENDIF
     ENDPROC
 
     *==========================================================================
@@ -2314,10 +2352,22 @@ DEFINE CLASS Formsigopinf AS FormBase
     *       fEndEntrega(@laArray, poDataMgr) -> Replace LocalEnts
     *   EndIf
     *
-    * SigCdEnd nao veio no acervo - AvisarLegadoNaoPortado() no CATCH da
-    * tentativa real. fEndEntrega() resolveria LocalEnts a partir do
-    * RESULTADO de SigCdEnd - sem a tela, nao ha resultado confiavel para
-    * gravar (o aviso acima ja cobre a ausencia).
+    * SigCdEnd ESTA no acervo e migrado: a classe eh FormEnd (task405,
+    * forms\operacionais\FormEnd.prg) - o PILAR 3 renomeia, e por isso a
+    * chamada original deste metodo ("FormSigCdEnd", nome deduzido do SCX)
+    * apontava para classe que nao existe em lugar nenhum, caindo SEMPRE no
+    * CATCH e exibindo "nao veio no acervo" para uma tela que existe.
+    *
+    * A assinatura de FormEnd.Init eh (pGru, pCon, pDes, pEsc, pCnx, pCod) -
+    * a MESMA ordem do "Do Form SigCdEnd With ..." do legado, inclusive o
+    * 5o parametro poDataMgr, que o FormEnd declara e IGNORA (usa
+    * gnConnHandle). Por isso ele vai como .NULL. e TprMvCab.LocalEnts
+    * ocupa o 6o lugar (pCod): passando 5 argumentos, o LocalEnts caia no
+    * slot ignorado e o local de entrega nunca era localizado na tela.
+    *
+    * fEndEntrega() continua FORA do acervo: ela resolveria LocalEnts a
+    * partir do resultado da tela, e sem ela nao ha retorno confiavel para
+    * gravar em TprMvCab. Essa ausencia, sim, segue sinalizada.
     *
     * PUBLIC: alvo de BINDEVENT("Click").
     *==========================================================================
@@ -2341,16 +2391,24 @@ DEFINE CLASS Formsigopinf AS FormBase
             loc_cIClis  = ALLTRIM(cursor_4c_DCompCli.IClis)
             loc_cRClis  = ALLTRIM(cursor_4c_DCompCli.RClis)
 
+            loc_oDlg = .NULL.
+
             TRY
-                loc_oDlg = CREATEOBJECT("FormSigCdEnd", loc_cGrupos, loc_cIClis, loc_cRClis, ;
-                    THIS.this_cPcEscolha, TprMvCab.LocalEnts)
-                IF VARTYPE(loc_oDlg) = "O"
-                    loc_oDlg.Show()
-                ENDIF
+                loc_oDlg = CREATEOBJECT("FormEnd", loc_cGrupos, loc_cIClis, loc_cRClis, ;
+                    THIS.this_cPcEscolha, .NULL., TprMvCab.LocalEnts)
             CATCH TO loc_oErro
-                THIS.AvisarLegadoNaoPortado("Tela de Endere" + CHR(231) + "o de Entrega (SigCdEnd)", ;
-                    "informar/alterar o local de entrega")
+                loc_oDlg = .NULL.
+                MsgErro("N" + CHR(227) + "o foi poss" + CHR(237) + "vel abrir a tela de " + ;
+                    "Endere" + CHR(231) + "o de Entrega." + CHR(13) + CHR(13) + ;
+                    "Detalhe: " + loc_oErro.Message, "Endere" + CHR(231) + "o de Entrega")
             ENDTRY
+
+            *-- Show() FORA do TRY (regra #29): a tela eh modal (WindowType = 1)
+            *-- e dentro do bloco todo o uso dela viveria na chamada bloqueante.
+            IF VARTYPE(loc_oDlg) = "O"
+                loc_oDlg.Show()
+                loc_oDlg = .NULL.
+            ENDIF
         ENDIF
 
         IF USED("cursor_4c_DCompCli")
@@ -2489,14 +2547,53 @@ DEFINE CLASS Formsigopinf AS FormBase
     * BtnMultObsFinalidadeClick - CntObs2.btnMultObs.Valid legado:
     *   Do Form SigOpIns With ThisForm.ParentForm.poDataMgr, TprMvCab.CodObs2
     *   replace CodObs2 with ALLTRIM(listaObs) in TprMvCab
-    * SigOpIns nao veio no acervo - sem a tela (e sem a lista que ela
-    * devolveria em listaObs), nao ha resultado para gravar em CodObs2.
+    *
+    * SigOpIns ESTA migrado: a classe eh FormSIGOPins (task752). O Init
+    * migrado descarta o pCnx (usa gnConnHandle) e comeca em pLista, entao o
+    * CodObs2 corrente - que o legado passa como 2o argumento - vai como
+    * PRIMEIRO. O "listaObs" PUBLIC que a tela legada preenchia corresponde a
+    * property this_cListaSelecionadas, legivel depois do Show() porque o
+    * dialogo fecha com Hide().
+    *
+    * DIVERGENCIA DELIBERADA, documentada: o legado faz o "replace" SEM
+    * condicao, e no cancelamento gravaria o listaObs daquele momento. O
+    * dialogo migrado distingue cancelamento (this_lConfirmado = .F.), e aqui
+    * so gravamos quando houve confirmacao - gravar no cancelar APAGARIA a
+    * finalidade que o usuario ja tinha.
     *
     * PUBLIC: alvo de BINDEVENT("Click").
     *==========================================================================
     PROCEDURE BtnMultObsFinalidadeClick()
-        THIS.AvisarLegadoNaoPortado("Tela de Sele" + CHR(231) + CHR(227) + "o de Finalidade (SigOpIns)", ;
-            "selecionar a finalidade da opera" + CHR(231) + CHR(227) + "o")
+        LOCAL loc_oDlgIns, loc_oErroIns, loc_cListaAtual
+
+        IF !USED("TprMvCab")
+            RETURN
+        ENDIF
+
+        loc_cListaAtual = ALLTRIM(NVL(TprMvCab.CodObs2, ""))
+        loc_oDlgIns     = .NULL.
+
+        TRY
+            loc_oDlgIns = CREATEOBJECT("FormSIGOPins", loc_cListaAtual)
+        CATCH TO loc_oErroIns
+            loc_oDlgIns = .NULL.
+            MsgErro("N" + CHR(227) + "o foi poss" + CHR(237) + "vel abrir a tela de " + ;
+                "Sele" + CHR(231) + CHR(227) + "o de Finalidade." + CHR(13) + CHR(13) + ;
+                "Detalhe: " + loc_oErroIns.Message, "Finalidade")
+        ENDTRY
+
+        *-- Show() FORA do TRY (regra #29); o dialogo fecha com Hide(), entao
+        *-- o resultado segue legivel e o Release eh nosso.
+        IF VARTYPE(loc_oDlgIns) = "O"
+            loc_oDlgIns.Show()
+
+            IF loc_oDlgIns.this_lConfirmado
+                REPLACE CodObs2 WITH ALLTRIM(loc_oDlgIns.this_cListaSelecionadas) IN TprMvCab
+            ENDIF
+
+            loc_oDlgIns.Release()
+            loc_oDlgIns = .NULL.
+        ENDIF
     ENDPROC
 
     *==========================================================================
@@ -3231,14 +3328,20 @@ DEFINE CLASS Formsigopinf AS FormBase
     *   If !llOk -> Messagebox(...) / Return .f.
     *   Else -> thisform.validok = .t. / fGravarLog('T', Dopes, 'LIBPRZENT', ...)
     *
-    * SigOpSen NAO existe na nova arquitetura - sigopsen.SCX so existe em
-    * C:\4install\FortyusMC\Fortyus\, fora do SET PATH (memoria
-    * feedback_sigopsen_ausente_gate_autorizacao). Por ser gate de
-    * AUTORIZACAO, a falha e tratada FAIL-CLOSED: dialogo indisponivel =
-    * NAO autorizado, nunca substituido por MsgConfirma/skip (regra
-    * CLAUDE.md #27). O TRY cobre SO a chamada do "Do Form" (regra #29);
-    * avaliacao do retorno e o fGravarLog ficam FORA do bloco. Mesmo
-    * padrao canonico de FormSigOpEnt.SolicitarLiberacaoPrazo.
+    * O dialogo de senha JA EXISTE no sistema novo: Formsigopsen (task799,
+    * migrado em 2026-11-17). Ate entao nao existia, e este metodo trazia o
+    * "Do Form SigOpSen" do legado, que procura um .scx inexistente aqui e
+    * caia SEMPRE no CATCH - a liberacao era IMPOSSIVEL, nao apenas
+    * fail-closed. Contrato: CREATEOBJECT + Show() modal, resposta lida da
+    * property this_cRetorno (MontarRetorno monta Iif(ZSen,"*"," ")+UsuLibs,
+    * a MESMA expressao do Unload legado, por isso o teste de LEFT(...,1) =
+    * "*" abaixo nao muda); o dialogo fecha com Hide(), entao quem libera eh
+    * o chamador. Por ser gate de AUTORIZACAO, a falha segue FAIL-CLOSED:
+    * dialogo indisponivel = NAO autorizado, nunca substituido por
+    * MsgConfirma/skip (regra CLAUDE.md #27). O TRY cobre SO a CRIACAO e o
+    * Show() fica FORA dele (regra #29); avaliacao do retorno e o fGravarLog
+    * ficam FORA do bloco. Mesmo padrao canonico de
+    * FormSigOpEnt.SolicitarLiberacaoPrazo.
     *
     * Sucesso marca THIS.this_lValidOk = .T. ("thisform.validok = .t."), que
     * os dois guards (Minimo/Maximo) de BtnSalvarClick consultam antes de
@@ -3248,18 +3351,30 @@ DEFINE CLASS Formsigopinf AS FormBase
     *==========================================================================
     PROTECTED FUNCTION SolicitarLiberacaoPrazoEntrega(par_dLimite, par_dValor, par_cRotulo)
         LOCAL loc_cRetorno, loc_lDialogoAbriu, loc_cFalhaDialogo, loc_lAutorizado
-        LOCAL loc_cUsuarioLib, loc_cTransacao, loc_oErroSen
+        LOCAL loc_cUsuarioLib, loc_cTransacao, loc_oErroSen, loc_oDlgSen
 
         loc_cRetorno      = ""
         loc_cFalhaDialogo = ""
         loc_lDialogoAbriu = .F.
+        loc_oDlgSen       = .NULL.
 
         TRY
-            DO FORM SigOpSen WITH "LIBPRZENT", "Libera Prazo de Entrega" TO loc_cRetorno
-            loc_lDialogoAbriu = .T.
+            loc_oDlgSen = CREATEOBJECT("Formsigopsen", "LIBPRZENT", ;
+                                       "Libera Prazo de Entrega")
         CATCH TO loc_oErroSen
             loc_cFalhaDialogo = loc_oErroSen.Message
+            loc_oDlgSen       = .NULL.
         ENDTRY
+
+        *-- Show() FORA do TRY (regra #29). O dialogo fecha com Hide(), entao
+        *-- o retorno segue legivel e o Release eh nosso.
+        IF VARTYPE(loc_oDlgSen) = "O"
+            loc_oDlgSen.Show()
+            loc_cRetorno      = loc_oDlgSen.this_cRetorno
+            loc_lDialogoAbriu = .T.
+            loc_oDlgSen.Release()
+            loc_oDlgSen = .NULL.
+        ENDIF
 
         CLEAR TYPEAHEAD
 

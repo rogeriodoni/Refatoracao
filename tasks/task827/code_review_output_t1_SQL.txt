@@ -1,0 +1,21 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+## Conclus├úo do pass SQL (task827 ÔÇö Formsigremre/sigremreBO)
+
+O ├║nico achado listado ÔÇö **[SQL-FILTRO-INVENTADO]** apontando uma coluna `FILTRO` fantasma ÔÇö ├® **falso positivo**. Confirmado contra o dump real do legado (`tasks/task827/sigremre_form_codigo_fonte.txt`):
+
+| WHERE migrado (`sigremreBO.PrepararDados`) | WHERE legado correspondente |
+|---|---|
+| `a.Emps = ... AND a.Dopes = ... AND a.Datas Between ...` | linha 121-123: `Where a.Emps = '...' And a.Dopes = '...' And a.Datas Between ?lcDtIni And ?lcDtFim` |
+| `a.EmpdopNums = ...` (query n├¡vel 2) | linha 156: `Where a.EmpdopNums = '...'` |
+| `SigMvPec WHERE EmpDopNums = ...` | linha 151: `Where EmpDopNums = '...'` |
+| `SigCdOpe WHERE ndopes = ...` | linha 152: `Where nDopes = ...` |
+
+Todas as 4 condi├º├Áes casam exatamente, sem nenhuma condi├º├úo extra. A coluna `NPOS`, que o detector listou como fazendo parte do WHERE original, n├úo ├® coluna nenhuma ÔÇö ├® a vari├ível de loop `nPos` de um `For nPos = 0 to .TreeView.ListCount` (linha 179), num trecho completamente diferente do m├®todo (impress├úo da ├írvore, n├úo SQL). O extrator do detector confundiu essa vari├ível local com coluna de WHERE e gerou um achado gen├®rico que n├úo corresponde a nada no c├│digo migrado.
+
+Nenhuma altera├º├úo foi feita nos arquivos ÔÇö fazer qualquer mudan├ºa aqui violaria a regra "corrigir apenas os problemas listados / n├úo alterar l├│gica de neg├│cio" para uma condi├º├úo que nem existe. Documentei esse novo modo de falso-positivo do detector em `feedback_sqlfiltro_inventado_variavel_loop_nao_sql.md` (mem├│ria), junto ├á fam├¡lia j├í catalogada (`SQLFILTROoutrat`, `SQLFILTROnegaca`, `SQLFiltroIifConcat`, `SQLFILTROcoment`).
+
+Nota ├á parte (fora do escopo deste pass SQL, n├úo corrigida): o coment├írio em `ConfigurarBotoes` do form afirma que o `PROCEDURE documento` do SCX legado "n├úo est├í ├│rf├úo" para este form, mas isso contradiz a mem├│ria geral `feedback_botao3_docexcel_nao_chama_documento` (medida no framework em 2026-12-04), que diz que `btnReport.Click` case 3 nunca chama `ThisForm.Documento()`. Vale um pass funcional/comportamental dedicado para confirmar isso contra o dump espec├¡fico do SIGREMRE antes de tocar no bot├úo 3.

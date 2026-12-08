@@ -1,0 +1,1064 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: sigrepca.SCX
+* Data/Hora: 04/12/2026 21:12:48
+* Total de registros: 14
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGREPCA
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: chkImpVenda
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: chkImpCusto
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: chkImpRef
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: ChkDesc
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: ChkPeso
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: chkImpCompo
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: chkImpFor
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: chkImpObs
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: chk_compo
+  Parent: SIGREPCA
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: OpcRel
+  Parent: SIGREPCA
+  Class: fwoption
+  BaseClass: optiongroup
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 220
+  Left = 1
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA
+------------------------------------------------------------
+  DataSession = 1
+  Height = 300
+  Width = 800
+  DoCreate = .T.
+  Caption = "Impressões"
+  Name = "SIGREPCA"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Name = "cntSombra"
+  btnReport.AutoSize = .T.
+  btnReport.Visualiza.Top = 5
+  btnReport.Visualiza.Left = 5
+  btnReport.Visualiza.Height = 75
+  btnReport.Visualiza.Width = 75
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 5
+  btnReport.Imprime.Left = 80
+  btnReport.Imprime.Height = 75
+  btnReport.Imprime.Width = 75
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 5
+  btnReport.DocExcel.Left = 155
+  btnReport.DocExcel.Height = 75
+  btnReport.DocExcel.Width = 75
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.sair.Top = 5
+  btnReport.sair.Left = 230
+  btnReport.sair.Height = 75
+  btnReport.sair.Width = 75
+  btnReport.sair.Name = "sair"
+  btnReport.Height = 85
+  btnReport.Left = 495
+  btnReport.Top = -2
+  btnReport.Width = 310
+  btnReport.TabIndex = 2
+  btnReport.Name = "btnReport"
+  REGISTRY1.Top = 156
+  REGISTRY1.Left = 590
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.chkImpVenda
+------------------------------------------------------------
+  Top = 209
+  Left = 187
+  Height = 15
+  Width = 78
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Preço Ve\<nda"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 3
+  ForeColor = 90,90,90
+  Name = "chkImpVenda"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.chkImpCusto
+------------------------------------------------------------
+  Top = 209
+  Left = 416
+  Height = 15
+  Width = 76
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Preço \<Custo"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 5
+  ForeColor = 90,90,90
+  Name = "chkImpCusto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.chkImpRef
+------------------------------------------------------------
+  Top = 209
+  Left = 525
+  Height = 15
+  Width = 93
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "\<Ref Fornecedor"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 6
+  ForeColor = 90,90,90
+  Name = "chkImpRef"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.ChkDesc
+------------------------------------------------------------
+  Top = 226
+  Left = 187
+  Height = 15
+  Width = 64
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "\<Descrição"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 7
+  ForeColor = 90,90,90
+  Name = "ChkDesc"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.ChkPeso
+------------------------------------------------------------
+  Top = 226
+  Left = 285
+  Height = 15
+  Width = 41
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "\<Peso"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 8
+  ForeColor = 90,90,90
+  Name = "ChkPeso"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.chkImpCompo
+------------------------------------------------------------
+  Top = 209
+  Left = 285
+  Height = 15
+  Width = 105
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Preço C\<omposição"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 4
+  ForeColor = 90,90,90
+  Name = "chkImpCompo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.chkImpFor
+------------------------------------------------------------
+  Top = 226
+  Left = 416
+  Height = 15
+  Width = 73
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "\<Fornecedor"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 9
+  ForeColor = 90,90,90
+  Name = "chkImpFor"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.chkImpObs
+------------------------------------------------------------
+  Top = 227
+  Left = 525
+  Height = 15
+  Width = 81
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "O\<bs. Compra"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 10
+  ForeColor = 90,90,90
+  Name = "chkImpObs"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.chk_compo
+------------------------------------------------------------
+  Top = 243
+  Left = 187
+  Height = 15
+  Width = 75
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Composição"
+  SpecialEffect = 0
+  Style = 0
+  TabIndex = 11
+  ForeColor = 90,90,90
+  Name = "chk_compo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREPCA.OpcRel
+------------------------------------------------------------
+  AutoSize = .T.
+  ButtonCount = 10
+  Value = 9
+  Height = 96
+  Left = 182
+  Top = 108
+  Width = 388
+  TabIndex = 1
+  Name = "OpcRel"
+  Option1.FontName = "Tahoma"
+  Option1.Caption = "Relação de Peças"
+  Option1.Value = 0
+  Option1.Left = 5
+  Option1.TabIndex = 1
+  Option1.Top = 5
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.Caption = "Composição Completa"
+  Option2.Value = 0
+  Option2.Left = 5
+  Option2.TabIndex = 2
+  Option2.Top = 22
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Composição Simplificada"
+  Option3.Value = 0
+  Option3.Height = 15
+  Option3.Left = 5
+  Option3.TabIndex = 4
+  Option3.Top = 40
+  Option3.Width = 133
+  Option3.AutoSize = .T.
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option4"
+  Option4.FontName = "Tahoma"
+  Option4.FontSize = 8
+  Option4.BackStyle = 0
+  Option4.Caption = "Composição pela Observação"
+  Option4.Value = 0
+  Option4.Height = 15
+  Option4.Left = 5
+  Option4.TabIndex = 5
+  Option4.Top = 58
+  Option4.Width = 159
+  Option4.AutoSize = .T.
+  Option4.ForeColor = 90,90,90
+  Option4.Name = "Option5"
+  Option5.FontName = "Tahoma"
+  Option5.FontSize = 8
+  Option5.BackStyle = 0
+  Option5.Caption = "Relação Simplificada"
+  Option5.Value = 0
+  Option5.Height = 15
+  Option5.Left = 5
+  Option5.TabIndex = 6
+  Option5.Top = 76
+  Option5.Width = 114
+  Option5.AutoSize = .T.
+  Option5.ForeColor = 90,90,90
+  Option5.Name = "Option6"
+  Option6.FontName = "Tahoma"
+  Option6.FontSize = 8
+  Option6.BackStyle = 0
+  Option6.Caption = "Relação com Pedras"
+  Option6.Value = 0
+  Option6.Height = 15
+  Option6.Left = 235
+  Option6.TabIndex = 7
+  Option6.Top = 5
+  Option6.Width = 114
+  Option6.AutoSize = .T.
+  Option6.ForeColor = 90,90,90
+  Option6.Name = "Option7"
+  Option7.FontName = "Tahoma"
+  Option7.FontSize = 8
+  Option7.BackStyle = 0
+  Option7.Caption = "Impressão de Imagens"
+  Option7.Value = 0
+  Option7.Height = 15
+  Option7.Left = 235
+  Option7.TabIndex = 8
+  Option7.Top = 22
+  Option7.Width = 127
+  Option7.AutoSize = .T.
+  Option7.ForeColor = 90,90,90
+  Option7.Name = "Option8"
+  Option8.FontName = "Tahoma"
+  Option8.FontSize = 8
+  Option8.BackStyle = 0
+  Option8.Caption = "1 Imagem por Folha"
+  Option8.Value = 0
+  Option8.Height = 15
+  Option8.Left = 235
+  Option8.TabIndex = 9
+  Option8.Top = 40
+  Option8.Width = 113
+  Option8.AutoSize = .T.
+  Option8.ForeColor = 90,90,90
+  Option8.Name = "Option9"
+  Option9.FontName = "Tahoma"
+  Option9.FontSize = 8
+  Option9.BackStyle = 0
+  Option9.Caption = "Imagem c/ Código de Barra"
+  Option9.Value = 1
+  Option9.Height = 15
+  Option9.Left = 235
+  Option9.TabIndex = 3
+  Option9.Top = 58
+  Option9.Width = 148
+  Option9.AutoSize = .T.
+  Option9.ForeColor = 90,90,90
+  Option9.Name = "Option3"
+  Option10.FontName = "Tahoma"
+  Option10.FontSize = 8
+  Option10.BackStyle = 0
+  Option10.Caption = "Descritivo de Composição"
+  Option10.Height = 15
+  Option10.Left = 235
+  Option10.Top = 75
+  Option10.Width = 140
+  Option10.AutoSize = .T.
+  Option10.ForeColor = 90,90,90
+  Option10.Name = "Option10"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGREPCA
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE checagemvda
+------------------------------------------------------------
+PROCEDURE checagemvda
+Lparameters pven,moev,retorno
+Local Valor,Cotacao,Cotven,ValVenda,Moeda
+
+If IsEmpty(crSigCdPam.MoedEtqs)
+	Valor = pven
+	Moeda = moev
+Else
+	Cotacao = fBuscarCotacao( crSigCdPam.MoedEtqs,Date(),ThisForm.poDataMgr )
+	CotVen  = fBuscarCotacao( Moev, Date(),ThisForm.poDataMgr )
+	Valor = ROUND(pven*cotven/cotacao,2)
+	Moeda = crSigCdPam.MoedEtqs
+Endif
+If Retorno
+	Return(Valor)
+Else
+	Return(Moeda)
+Endif
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE documento
+------------------------------------------------------------
+PROCEDURE documento
+Do Case
+	Case ThisForm.OpcRel.Value = 1
+		Report Form SigRePca To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 2
+		Report Form SigRePcd To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 3
+		Report Form SigRePcs To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 4
+		Report Form SigRePcb To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 5
+		Report Form SigRePcr To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 6
+		Report Form SigRePcz To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 7
+		Report Form SigRePcg To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 8
+		Report Form SigRePcx To Printer NoConsole
+	Case ThisForm.OpcRel.Value = 9
+		Report Form SigRePcy To Printer NoConsole				
+	Case ThisForm.OpcRel.Value = 10
+		Report Form SigRePc3 To Printer NoConsole
+EndCase
+
+DelArq = Sys(2023) + '\Tempr*'+'.jpg'
+Delete File &DelArq
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+Do Case
+	Case ThisForm.OpcRel.Value = 1
+		Report Form SigRePca To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 2
+		Report Form SigRePcd To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 3
+		Report Form SigRePcs To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 4
+		Report Form SigRePcb To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 5
+		Report Form SigRePcr To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 6
+		Report Form SigRePcz To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 7
+		Report Form SigRePcg To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 8
+		Report Form SigRePcx To Print Prompt NoConsole
+	Case ThisForm.OpcRel.Value = 9
+		Report Form SigRePcy To Print Prompt NoConsole						
+	Case ThisForm.OpcRel.Value = 10
+		Report Form SigRePc3 To Print Prompt NoConsole						
+EndCase
+
+DelArq = Sys(2023) + '\Tempr*'+'.jpg'
+Delete File &DelArq
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Lparameters pOpe, pNum, pEmp
+
+Create Cursor crCab5 (Emps c(3), Dopes c(20), Numes n(6))
+
+Insert Into crCab5 (Dopes, Numes, Emps) ;
+			Values (Iif(Type('pOpe')='C', pOpe, ''), ;
+					Iif(Type('pNum')='N', pNum, ''), ;
+					Iif(Type('pEmp')='C', pEmp, ''))
+
+=DoDefault()
+
+With Thisform
+	.poDataMgr = CreateObject('fSqlConector')
+	.OpcRel.InteractiveChange()
+EndWith
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Wait Window 'Aguarde Processamento !' Nowait
+
+Select CrSigCdEmp
+Go Top
+lcCbEmpresa = IIf(!IsEmpty(CrSigCdEmp.razas),CrSigCdEmp.razas,'')
+llImpDesc   = (ThisForm.ChkDesc.Value = 1)
+llImpPeso   = (ThisForm.ChkPeso.Value = 1)
+llImpObsComp= (Thisform.ChkImpObs.Value = 1)
+lnTpR       = Thisform.OpcRel.Value
+lcCbTitulo  = Iif(lnTpR = 10, [Descritivo de Composição], [])
+lnOpcPreco  = ThisForm.chkImpVenda.Value
+lnOpcCusto  = ThisForm.chkImpCusto.Value
+lnOpcCompo  = ThisForm.chkImpCompo.Value
+lnOpcReffor = ThisForm.chkImpRef.Value
+lnOpcFor    = ThisForm.ChkImpFor.Value
+
+Create Cursor crMemo (CPros c(14), ObsCompr m(4))
+
+Create Cursor CsCabecalho (cb_empresa c(80), cb_titulo c(80), ImpDesc l, ImpPeso l, Dopes c(20), ;
+						   Numes n(6), IClis c(10), RClis c(50), Conjuges c(50), Emps c(3), ;
+						   Obses m(4), ImpObsC l, ImpReff l)
+
+Go Top In crCab5
+
+Insert Into CsCabecalho (cb_empresa, cb_titulo, impdesc, imppeso, Emps, Dopes, Numes, ImpObsC, ImpReff) ;
+				 Values (lcCbEmpresa, lcCbTitulo, llImpDesc, llImpPeso, crCab5.Emps, crCab5.Dopes, ;
+				 		 crCab5.Numes, llImpObsComp, lnOpcReffor = 1)
+
+If Used('Tmp_Imgs')
+	Use in Tmp_Imgs
+EndIf 
+
+Select a.cpros,a.dpros,a.linhas,a.colecoes,a.pvens,a.moevs,a.pesoms,a.moepvs,a.fvendas,a.pcuss,a.moecs,a.cbars,;
+	   a.reffs,a.ifors,a.datas,a.cgrus,a.cunis,a.figjpgs,a.flag,a.tconvs,a.mconvs,a.imppreco,a.custofs,a.moecusfs,a.tpconvs,;
+	   a.mpconvs,a.impcusto,a.impcompo,a.impreffor,a.ImpFor,a.dFors, 9999999999.99 as Estoque, b.ObsCompr, 99999 as pNum ;
+  From CrImagens a Left Join crMemo b On a.CPros = b.CPros ;
+ Where a.flag = 1 ;
+  Into Cursor Tmp_Imgs ReadWrite
+
+Select Tmp_Imgs
+Go Top
+If Eof()
+	Use In Tmp_Imgs
+
+	Select a.cpros,a.dpros,a.linhas,a.colecoes,a.pvens,a.moevs,a.pesoms,a.moepvs,a.fvendas,a.pcuss,a.moecs,a.cbars,;
+		   a.reffs,a.ifors,a.datas,a.cgrus,a.cunis,a.figjpgs,a.flag,a.tconvs,a.mconvs,a.imppreco,a.custofs,a.moecusfs,a.tpconvs,;
+		   a.mpconvs,a.impcusto,a.impcompo,a.impreffor,a.ImpFor, a.dfors, 9999999999.99 as Estoque, b.ObsCompr, 99999 as pNum ;
+	  From CrImagens a Left Join crMemo b On a.CPros = b.CPros ;
+	  Into Cursor Tmp_Imgs Readwrite
+EndIf
+
+Update Tmp_Imgs Set Estoque = 0
+
+If Used('Tmp_Compos')
+	Use in Tmp_Compos
+EndIf
+
+If Used('CrCompo')
+	Use in CrCompo
+EndIf
+
+ThisForm.poDataMgr.SqlExecute([Select a.cpros,a.unicompos,a.etiqs,a.qtds,a.qtscons,a.mats,a.obscompos,a.DCompos ]+;
+		[From SigPrCpo a ],'Tmp_Compos')
+
+Do Case
+	Case (lnTpR = 10) && Descritivo de Composição
+		Select p.CPros, c.DCompos, c.UniCompos, Sum(c.Qtds) as Qtds ; 
+		  From Tmp_Compos c, Tmp_Imgs p ;
+	     Where p.CPros = c.CPros And ;
+	     	   c.Etiqs = [S] ;
+		 Order By p.CPros, c.DCompos ;
+		 Group by p.CPros, c.DCompos, c.UniCompos ;
+		  Into Cursor crCompo1
+	
+		Create Cursor crCompo (CPros c(14), CpComps m(4))
+	  
+	  	lcPro = Replicate(Chr(254), 14)
+	  	Select crCompo1
+	  	Scan
+	  		If (lcPro <> crCompo1.CPros)
+		  		lcPro = crCompo1.CPros
+		  		Insert Into crCompo (CPros) Values (lcPro)
+	  		EndIf
+
+	  		lcQtd = Alltrim(Str(crCompo1.Qtds, 9, 3))
+	  		For I = 1 To 2
+	  			If (Right(lcQtd, 1)=[0])
+	  				lcQtd = Substr(lcQtd, 1, Len(lcQtd) - 1)
+	  			EndIf
+	  		Next
+	  			
+			Replace CpComps With CpComps + Padr(lcQtd + [ ] + Alltrim(crCompo1.UniCompos) + ;
+								 		   [ - ] + Alltrim(crCompo1.DCompos), 45) + Chr(13) In crCompo
+	  	EndScan
+
+	Case Inlist(lnTpR, 1, 2, 3, 7, 8, 9)
+		Select c.unicompos, sum(c.qtds) as qtd, p.cpros, 000.000 as qtd1, 000.000 as qtd2, ;
+			   000.000 as qtd3, c.unicompos as uni1, c.unicompos as uni2, c.unicompos as uni3 ;
+		  From Tmp_Compos c, Tmp_Imgs p ;
+	     Where p.cpros = c.cpros And c.etiqs = 'S' ;
+		 Order by p.cpros ;
+		 Group by 1,3,7,8,9 ;
+		  Into Cursor CrCompo2 Readwrite
+
+		Select CrCompo2
+		Go Top
+
+		lcCpro = CrCompo2.cpros
+		lnQtd = 1
+		lcQtd = Str(lnQtd,1)
+		Scan
+			If lcCpro <> CrCompo2.cpros 
+				lnQtd = 1
+				lcQtd = Str(lnQtd,1)
+			Endif
+			If lnQtd <4
+				Replace CrCompo2.qtd&lcQtd with CrCompo2.qtd
+				Replace CrCompo2.uni&lcQtd with CrCompo2.unicompos
+				If lnQtd = 1
+					lcUni1 = CrCompo2.unicompos
+				Endif
+				If lnQtd = 2
+					lcUni2 = CrCompo2.unicompos
+					Replace CrCompo2.uni1 with lcUni1
+				Endif
+				If lnQtd = 3
+					lcUni3 = CrCompo2.unicompos
+					Replace CrCompo2.uni2 with lcUni2
+				Endif
+				lnQtd = lnQtd + 1
+				lcQtd = Str(lnQtd,1)
+			Endif
+			lcCpro = CrCompo2.cpros
+		EndScan
+
+			 Select c.cpros,uni1,uni2,uni3,sum(c.qtd1) as qtd1,sum(c.qtd2) as qtd2,sum(c.qtd3) as qtd3;
+			   From CrCompo2 c ;
+		      Group by 1,2,3,4 ;
+		       Into Cursor CrCompo
+		Use in CrCompo2
+
+	Case InList(lnTpR, 4, 5)
+
+			 Select c.unicompos,sum(c.qtds) as qtds,p.colecoes as obscompos,sum(c.qtscons) as qtscons,p.cpros,;
+					space(40) as uni1,space(40) as uni2,space(40) as uni3 ;
+			   From Tmp_Compos c, Tmp_Imgs p ;
+			  Where p.cpros = c.cpros And c.etiqs = 'S' And !IsEmpty(p.colecoes) ;
+		   Order by p.cpros ;
+		   Group by 1,3,5 ;
+		Into Cursor CrCompo1
+		Use Dbf('CrCompo1') Alias CrCompo2 Again In 0
+		Use in CrCompo1
+		Select CrCompo2
+		Go Top
+
+		lcCpro = CrCompo2.cpros
+		lnQtd = 1
+		lcQtd = Str(lnQtd,1)
+		Scan
+			If lcCpro <> CrCompo2.cpros 
+				lnQtd = 1
+				lcQtd = Str(lnQtd,1)
+			Endif
+			If lnQtd <4
+				Replace CrCompo2.uni&lcQtd with (padr(CrCompo2.obscompos,10)+' '+Transform(CrCompo2.qtds,'@Z 99999.999')+' '+Padr(CrCompo2.unicompos,3)+' '+Transform(CrCompo2.qtscons,'@Z 99999.999'))
+				If lnQtd = 1
+					lcUni1 = (padr(CrCompo2.obscompos,10)+' '+Transform(CrCompo2.qtds,'@Z 99999.999')+' '+Padr(CrCompo2.unicompos,3)+' '+Transform(CrCompo2.qtscons,'@Z 99999.999'))
+				Endif
+				If lnQtd = 2
+					lcUni2 = (padr(CrCompo2.obscompos,10)+' '+Transform(CrCompo2.qtds,'@Z 99999.999')+' '+Padr(CrCompo2.unicompos,3)+' '+Transform(CrCompo2.qtscons,'@Z 99999.999'))
+					Replace CrCompo2.uni1 with lcUni1
+				Endif
+				If lnQtd = 3
+					lcUni3 = (padr(CrCompo2.obscompos,10)+' '+Transform(CrCompo2.qtds,'@Z 99999.999')+' '+Padr(CrCompo2.unicompos,3)+' '+Transform(CrCompo2.qtscons,'@Z 99999.999'))
+					Replace CrCompo2.uni2 with lcUni2
+				Endif
+				lnQtd = lnQtd + 1
+				lcQtd = Str(lnQtd,1)
+			Endif
+			lcCpro = CrCompo2.cpros
+		EndScan
+
+			 Select c.cpros,c.uni1,c.uni2,c.uni3 ;
+			   From CrCompo2 c ;
+		   Group by 1,2,3,4 ;
+		Into Cursor CrCompo
+		Use in CrCompo2
+
+	Case InList(lnTpR, 6)
+			 Select c.unicompos,sum(c.qtds) as qtds,c.mats as obscompos,sum(c.qtscons) as qtscons,p.cpros,;
+					space(40) as uni1,space(40) as uni2,space(40) as uni3, Space(40) as uni4 ;
+			   From Tmp_Compos c, Tmp_Imgs p ;
+			  Where p.cpros = c.cpros And c.etiqs = 'S' ;
+		   Order by p.cpros ;
+		   Group by 1,3,5 ;
+		Into Cursor CrCompo1
+
+		Create Cursor CrCompo2 (cpros c(14), Unicompos c(3), qtds n(8,3), uni1 c(40), ;
+								Uni2 c(40), Uni3 c(40), uni4 c(40), qtscons n(8,3))
+		Index On cpros tag cpros
+		
+		Select Crcompo1
+		Go top
+		lcCpro = '  '
+		lnQtd = 1
+		lcQtd = Str(lnQtd,1)
+		Scan
+			If lcCpro <> CrCompo1.cpros 
+				lnQtd = 1
+				lcQtd = Str(lnQtd,1)
+				Insert Into CrCompo2 (cpros) values (CrCompo1.Cpros)
+			Endif
+			If lnQtd < 5 and thisform.chk_compo.Value = 1
+				Replace CrCompo2.uni&lcQtd with (padr(CrCompo1.obscompos,10)+' '+Transform(CrCompo1.qtds,'@Z 9999.999')+' '+Padr(CrCompo1.unicompos,3)+' '+Transform(CrCompo1.qtscons,'@Z 9999'))
+				lnQtd = lnQtd + 1
+				lcQtd = Str(lnQtd,1)
+			Endif
+			lcCpro = CrCompo1.cpros
+		EndScan
+
+		Select c.cpros,c.uni1,c.uni2,c.uni3, c.Uni4  ;
+		From CrCompo2 c ;
+		Group by 1,2,3,4,5 ;
+		Into Cursor CrCompo
+		Use in CrCompo2
+		USE in CrCompo1
+
+EndCase
+	
+Select CrCompo
+Index On Cpros Tag Cpros
+
+Select Tmp_Imgs
+Set Relation to cpros into crcompo
+Go Top
+Set Step On 
+lcFigJpg = Addbs(JustPath(ThisForm.poDataMgr.GetDatabase())) + 'BrJpg.JPG'	
+Create Cursor CrBranco (Branco M)
+Select CrBranco
+Append Blank
+Append Memo Branco From (lcFigJpg) Overwrite
+Select Tmp_Imgs
+Go Top
+Num = 1
+Scan
+	Select Tmp_Imgs
+	lnTconvs = ThisForm.Checagemvda(Tmp_Imgs.pvens,Tmp_Imgs.moevs,.T.)
+	lnTPconvs = ThisForm.Checagemvda(Tmp_Imgs.custofs,Tmp_Imgs.moecusfs,.T.)
+	Select Tmp_Imgs
+	lcMconvs = ThisForm.Checagemvda(Tmp_Imgs.pvens,Tmp_Imgs.moevs,.F.)
+	lcMPconvs = ThisForm.Checagemvda(Tmp_Imgs.custofs,Tmp_Imgs.moecusfs,.F.)
+	Select Tmp_Imgs
+	Replace Tmp_Imgs.tconvs    With lnTconvs ;
+			Tmp_Imgs.mconvs    With lcMconvs ;
+	        Tmp_Imgs.tpconvs   With lnTPconvs ;
+			Tmp_Imgs.mpconvs   With lcMPconvs ;
+			Tmp_Imgs.imppreco  With lnOpcPreco ;
+			Tmp_Imgs.impcusto  With lnOpcCusto ;
+			Tmp_Imgs.impcompo  With lnOpcCompo ;
+			Tmp_Imgs.impreffor With lnOpcReffor;
+			Tmp_Imgs.ImpFor    With lnOpcFor;
+			Tmp_Imgs.pNum      With Num
+	xImg = AllTrim(Str(Num,4)) 
+	lcArquivo1 = Sys(2023) + '\Tempr'+xImg+'.jpg'
+	If Not IsEmpty(Tmp_Imgs.figjpgs) And Not IsNull(Tmp_Imgs.figjpgs) And (Len(Alltrim(Tmp_Imgs.figjpgs)) > 10)
+		Clear Resources
+		lcFoto=Strconv(Strtran(Strtran(Strtran(Tmp_Imgs.FigJpgs,[data:image/png;base64,],[]),[data:image/jpeg;base64,],[]),[data:image/jpg;base64,],[]),14)
+		StrToFile(lcFoto, lcArquivo1)	
+	Else
+		Clear Resources
+		Copy Memo CrBranco.Branco to (lcArquivo1)
+	Endif
+	Num = Num + 1
+EndScan
+
+If (lnTpR = 5) && Relação Simplificada
+	Select Space(10) as Linhas, Space(40) as DLinhas, Space(3) as CGrus, Space(20) as DGrus, Space(40) as Reffs, ;
+		   a.CPros, a.DPros, 000000000.00 as TConvs, Space(3) as MConvs, 000000000.00 as Qtds, b.ObsCompr ;
+	  From Tmp_Imgs a Left Join crMemo b On a.CPros = b.CPros ;
+	 Order By a.DPros ;
+	  Into Cursor crImpressao ReadWrite
+
+	Select crImpressao
+	Scan
+		lcQuery = [Select a.Linhas, b.Descs as DLinhas, a.PVens, a.MoeVs, a.Reffs ] + ;
+				    [From SigCdPro a Left Join SigCdLin b On a.Linhas = b.Linhas ] + ;
+				   [Where a.CPros = '] + crImpressao.CPros + [' ] + ;
+				   [Order By a.Linhas]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalLin') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (LocalLin)')
+			Return 0
+		EndIf
+		Go Top In LocalLin
+		If Not Eof('LocalLin')
+			lnTvs = ThisForm.Checagemvda(LocalLin.PVens, LocalLin.Moevs, .t.)
+			lcMvs = ThisForm.Checagemvda(LocalLin.PVens, LocalLin.Moevs, .f.)
+
+			Replace Linhas  With LocalLin.Linhas, ;
+					DLinhas With Nvl(LocalLin.DLinhas, ''), ;
+					TConvs  With lnTvs, ;
+					MConvs  With lcMvs In crImpressao
+		EndIf
+		
+		lcQuery = [Select a.CGrus, a.Reffs, b.DGrus ] + ;
+				    [From SigCdPro a, SigCdGrp b ] + ;
+				   [Where a.CPros = '] + crImpressao.CPros + [' And ] + ;
+				   		 [a.CGrus = b.CGrus ] + ;
+				   [Order By a.CGrus]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalGru') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (LocalGru)')
+			Return 0
+		EndIf
+		Go Top In LocalGru
+		If Not Eof('LocalGru')
+			Replace CGrus With LocalGru.CGrus, ;
+					DGrus With LocalGru.DGrus, ;
+					Reffs With LocalGru.Reffs In crImpressao
+		EndIf
+	EndScan
+
+	If Not Empty(csCabecalho.Dopes) And Not Empty(csCabecalho.Numes)
+		lcEdn = Padr(csCabecalho.Emps, 3) + Padr(csCabecalho.Dopes, 20) + Str(csCabecalho.Numes, 6)
+
+		lcQuery = [Select CPros, Qtds - QtBaixas as Qtds ] + ;
+				    [From SigMvItn ] + ;
+				   [Where EmpDopNums = '] + lcEdn + [']
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalEestI') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (LocalEestI)')
+			Return 0
+		EndIf
+		Go Top In LocalEestI
+		
+		If Used('LocalEestI') And Not Eof('LocalEestI')
+			Select LocalEestI
+			Scan
+				Select crImpressao
+				Go Top
+				Locate For CPros = LocalEestI.CPros
+				If Not Eof('crImpressao')
+					Replace Qtds With LocalEestI.Qtds In crImpressao
+				EndIf
+			EndScan
+		EndIf
+
+		lnTip = 1
+		ThisForm.poDataMgr.CursorQuery('SigCdOpe', 'LocalOpe', 'Dopes', csCabecalho.Dopes, 'Caixas, Opers, COpers')
+		If ((LocalOpe.Caixas = 1)  And (LocalOpe.COpers = 1)) Or ;
+		   ((LocalOpe.Caixas <> 1) And (LocalOpe.Opers <> 1))
+			lnTip = 2
+		EndIf
+
+		lcQuery = [Select c.RClis, c.Conjuges, a.] + Iif(lnTip=1, [ContaOs], [ContaDs]) + [ as Contas, a.Obses ] + ;
+					[From SigMvCab a, SigCdCli c ] + ;
+				   [Where a.EmpDopNums = '] + lcEdn + [' And ] + ;
+				   		 [a.] + Iif(lnTip=1, [ContaOs], [ContaDs]) + [ = c.IClis ] + ;
+				   [Order By c.RClis]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalEest') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (LocalEest)')
+			Return 0
+		EndIf
+		Go Top In LocalEest
+		If Not Eof('LocalEest')
+			Replace IClis    With LocalEest.Contas, ;
+					RClis    With LocalEest.RClis, ;
+					Conjuges With LocalEest.Conjuges, ;
+					Obses	 With Nvl(LocalEest.Obses, []) In csCabecalho
+		EndIf
+	EndIf
+
+	Select crImpressao
+	Index On Linhas + CGrus + DPros Tag Ordem
+Else
+	Select Tmp_Imgs
+EndIf
+
+lcAlias = Alias()
+
+If (lnTpR = 9)
+	ThisForm.poDataMgr.CursorQuery([SigCdGrp],[crTmpGru],.F.,.F.,[cGrus,dGrus])
+	Select a.*, b.dGrus from &lcAlias a inner join crTmpGru b on b.cGrus = a.cGrus into cursor &lcAlias readwrite
+	Index on dGrus+dPros Tag Ordem
+Endif
+
+If Thisform.ChkImpObs.Visible and Thisform.chkImpObs.Value = 1
+	Select &lcAlias 
+	Scan
+		lcCprosObs = &lcAlias..Cpros
+		
+		ThisForm.poDataMgr.CursorQuery([SigCdPro], [crSigCdProObs], [cPros], lcCprosObs , [ObsCompras])
+		If Not Used([crSigCdProObs])
+			=MessageBox([Favor Reinicializar o Processo!!!], 16, [Falha na Conexão (CursorQuery - crSigCdProObs)])
+			Return 0
+		EndIf
+	Select &lcAlias
+	replace ObsCompr with Nvl(crSigCdProObs.ObsCompras,'')
+	EndScan
+EndIf 
+	
+Select &lcAlias
+Go Top
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+Do Case
+	Case ThisForm.OpcRel.Value = 1
+		Report Form SigRePca Preview NoConsole
+	Case ThisForm.OpcRel.Value = 2
+		Report Form SigRePcd Preview NoConsole
+	Case ThisForm.OpcRel.Value = 3
+		Report Form SigRePcs Preview NoConsole
+	Case ThisForm.OpcRel.Value = 4
+		Report Form SigRePcb Preview NoConsole
+	Case ThisForm.OpcRel.Value = 5
+		Report Form SigRePcr Preview NoConsole
+	Case ThisForm.OpcRel.Value = 6
+		Report Form SigRePcz Preview NoConsole
+	Case ThisForm.OpcRel.Value = 7
+		Report Form SigRePcg Preview NoConsole
+	Case ThisForm.OpcRel.Value = 8
+		Report Form SigRePcx Preview NoConsole		
+	Case ThisForm.OpcRel.Value = 9
+		Report Form SigRePcy Preview NoConsole			
+	Case ThisForm.OpcRel.Value = 10
+		Report Form SigRePc3 Preview NoConsole			
+EndCase
+
+DelArq = Sys(2023) + '\Tempr*'+'.jpg'
+Delete File &DelArq
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREPCA.OpcRel
+* Classe: fwoption (Base: optiongroup)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE InteractiveChange
+------------------------------------------------------------
+PROCEDURE InteractiveChange
+Local lnLeft1,lnCnt1,lcObjRef1
+
+Thisform.chkImpVenda.Visible =  Inlist(This.Value,2,3,4,6,10) And fChecaAcesso('SigRePca','VVENDA')
+ThisForm.chkImpCompo.Visible =  Inlist(This.Value,3,4)		  And fChecaAcesso('SigRePca','VCOMPO')
+ThisForm.chkImpCusto.Visible =  Inlist(This.Value,3)		  And fChecaAcesso('SigRePca','VCUSTO')
+ThisForm.chkImpRef.Visible   =  Inlist(This.Value,3,5)		  And fChecaAcesso('SigRePca','REFFOR')
+ThisForm.ChkDesc.Visible     =  Inlist(This.Value,1,7)		  And fChecaAcesso('SigRePca','DESCRI')
+ThisForm.ChkPeso.Visible 	 =  Inlist(This.Value,1,10)		  And fChecaAcesso('SigRePca','PESOS' ) 
+ThisForm.chkImpFor.Visible	 =  Inlist(This.Value,3)		  And fChecaAcesso('SigRePca','FORNEC')
+ThisForm.chkImpObs.Visible	 =  Inlist(This.Value,1,3,7)	  And fChecaAcesso('SigRePca','OBSCOM')
+thisform.chk_compo.Visible   =  Inlist(This.Value,6)
+
+Thisform.SetAll('Value',0,'Checkbox')
+
+Thisform.chkImpVenda.Value =  Iif(This.Value = 10 And Thisform.chkImpVenda.Visible, 1, 0)
+ThisForm.chkPeso.Value     =  Iif(This.Value = 10 And Thisform.chkPeso.Visible, 1, 0)
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGREPCA
+RESERVED3 (ClassInfo): podatamgr
+*checagemvda 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 7
+================================================================================

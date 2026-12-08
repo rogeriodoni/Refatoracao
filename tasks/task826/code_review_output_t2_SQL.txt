@@ -1,0 +1,19 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Reviewed all 4 findings against the legacy dump (`tasks/task826/SigReLcq_form_codigo_fonte.txt`) and made **no changes** ÔÇö all four are false positives from the SQL-FILTRO-INVENTADO pass, matching an already-catalogued failure mode in project memory.
+
+**Why:** The legacy `SIGRELCQ.SCX` `processamento` method does no SQL of its own ÔÇö it only consumes `crSigChLcq`, `crSigCdOpt`, `TempChq`, and `xPar`, cursors that belong to the **calling form's** DataEnvironment (`Formlch`/`SigChLcq`), shared via `.DataSessionId = m.loForm1.DataSessionId` in `Init`. Those cursors arrive to the dialog already filtered by the lot being edited ÔÇö there's no textual `WHERE` to extract because the filtering happened implicitly, upstream, in the parent's DataSession.
+
+The new architecture (no DataSession sharing, per PILAR 3) can't inherit that pre-filtered state, so `SigReLcqBO` correctly reconstitutes the same scope via explicit `SQLEXEC`:
+- `WHERE numlotes = ...` (SigChLcq) ÔÇö replaces the pre-filtered `crSigChLcq`
+- `WHERE operacaos = ...` (SigCdOpt) ÔÇö direct translation of `Seek(crSigChLcq.Codigos, 'crSigCdOpt', 'Operacao')`, literally quoted at the top of the file
+- `WHERE Numlotechs = ...` (SigMvPar) ÔÇö replaces the pre-filtered `xPar` (lot installments)
+
+Removing any of these would make a single lot's report pull cheques/installments/operation data from the **entire database** instead of just that lot ÔÇö the regression the check is trying to prevent, inverted.
+
+`DO` isn't a real column at all ÔÇö it's parser noise from `DO WHILE .T.` (a guard-clause loop in `PrepararDados`); grep confirms zero occurrences of "DO" inside any WHERE clause.
+
+I logged this as a new reincidence (56th) in the existing `feedback_sql_filtro_inventado_lookup_outra_tabela` memory, since this exact pattern (DataSession-shared parent cursor ÔåÆ explicit SQLEXEC scope) and the `DO`-as-noise artifact are both already well documented there from prior rounds.

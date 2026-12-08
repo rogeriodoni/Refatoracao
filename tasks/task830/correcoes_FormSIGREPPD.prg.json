@@ -1,0 +1,21 @@
+﻿{
+    "arquivo":  "C:\\4c\\projeto\\app\\forms\\relatorios\\FormSIGREPPD.prg",
+    "timestamp":  "2026-12-05T03:03:38",
+    "correcoes":  [
+                      {
+                          "Tipo":  "WARN-185-GRID-CHECKBOX-SEM-TOGGLE",
+                          "Linha":  2134,
+                          "Original":  "loc_oGrd.Column1.AddObject(\"chk_4c_Marca\", \"CheckBox\")",
+                          "Corrigido":  "(adicionar handlers Click/MouseDown/MouseUp/KeyPress com NODEFAULT + REPLACE no cursor)",
+                          "Descricao":  "Pattern #185 (Erro146): CheckBox \u0027chk_4c_marca\u0027 eh o CurrentControl de uma coluna de Grid mas NAO tem os handlers de toggle (faltam: keypress, mouseup, mousedown, click). CheckBox em coluna de Grid NAO alterna pelo binding nativo: o legado Fortyus suprime o toggle padrao e alterna por codigo. Sem isso o CheckBox renderiza e recebe foco, mas clicar ou teclar Espaco/Enter nao muda nada — e o sintoma parece bug de Enabled/Column.ReadOnly, que estao corretos. REVISAR MANUAL: adicionar 4 handlers + BINDEVENT em TODO ponto que cria o controle (ConfigurarAba* E o bloco defensivo IF !PEMSTATUS dos Carregar*). KeyPress: IF INLIST(par_nKeyCode,13,32) AND INLIST(THIS.this_cModoAtual,\u0027INCLUIR\u0027,\u0027ALTERAR\u0027) AND USED(\u0027\u003ccursor\u003e\u0027) AND !EOF(\u0027\u003ccursor\u003e\u0027) -\u003e REPLACE \u003ccursor\u003e.\u003ccampo\u003e WITH IIF(\u003ccursor\u003e.\u003ccampo\u003e = 0, 1, 0) + \u003cgrid\u003e.Refresh() + NODEFAULT. MouseUp: THIS.\u003cChk\u003eKeyPress(13,0) + NODEFAULT. MouseDown e Click: NODEFAULT (suprimem o nativo, evitam alternancia dupla). O gate de modo vai DENTRO do KeyPress: BINDEVENT descarta o retorno do delegate, entao \u0027When\u0027 via BINDEVENT nao bloqueia edicao. PRE-REQUISITO: cursor READWRITE (Pattern #184). Ref canonico Formsigredtv.prg:963-1585 e Formacg.prg pos-Erro146."
+                      },
+                      {
+                          "Tipo":  "WARN-216-FORMAT-INPUTMASK-AUSENTE",
+                          "Linha":  0,
+                          "Original":  "(form inteiro)",
+                          "Corrigido":  "(nao mutado - o valor sai do dump, controle a controle)",
+                          "Descricao":  "Pattern #216 WARNING: o dump do legado declara 33 Format e 7 InputMask nao-vazios, mas este .prg tem 3 e 1 - faltam 30 Format e 6 InputMask. Severidade ALTA (InputMask muda o que eh digitado/gravado). O migrador descarta essas duas propriedades e o defeito so aparece na TELA: no FormCEP o CEP exibia \"07083280\" em vez de \"07083-280\" (InputMask = \"99999-999\") e os campos aceitavam minuscula onde o legado forca MAIUSCULA (Format = \"K!\"). Compila limpo, nenhum outro gate pega. NAO auto-fixado: o valor certo eh por CONTROLE e sai do dump, e o mapeamento objeto legado -\u003e objeto migrado eh HUMANO porque o PILAR 3 manda renomear (getTipoNomes -\u003e txt_4c_TipoNomes) - casar por nome nunca funciona (regras #30/#39). Conferir no dump e transcrever. Cuidado: \"Format = \u0027\u0027\" / \"InputMask = \u0027\u0027\" no dump sao override VAZIO do Form Designer, nao formatacao - ignorar. Auditoria em lote: automation\\VerificarFormatInputMask.ps1. Skill: secao 243. Origem: Erro197 (FormCEP)."
+                      }
+                  ],
+    "totalCorrecoes":  2
+}

@@ -1,0 +1,56 @@
+﻿{
+    "arquivo":  "C:\\4c\\projeto\\app\\forms\\operacionais\\FormSIGIMAGE.prg",
+    "timestamp":  "2026-12-04T15:30:26",
+    "correcoes":  [
+                      {
+                          "Tipo":  "RELEASE_APOS_SHOW",
+                          "Linha":  236,
+                          "Original":  "*   loForm.Release()                                 \u0026\u0026 OBRIGATORIO, depois de ler",
+                          "Corrigido":  "(removido)",
+                          "Descricao":  "Release() apos Show() removido"
+                      },
+                      {
+                          "Tipo":  "SHOWWINDOW_AUSENTE",
+                          "Linha":  258,
+                          "Original":  "(ausente)",
+                          "Corrigido":  "ShowWindow = 1",
+                          "Descricao":  "ShowWindow=1 adicionado apos DataSession (form fecha imediatamente sem isso)"
+                      },
+                      {
+                          "Tipo":  "STANDALONE-BTN-THEMES-F",
+                          "Linha":  632,
+                          "Original":  "(.Themes=.F. em standalone CommandButton com Picture)",
+                          "Corrigido":  ".Themes=.T.",
+                          "Descricao":  "Standalone CommandButton com Picture+Themes=.F. nao renderiza icone (Pattern #99)"
+                      },
+                      {
+                          "Tipo":  "STANDALONE-BTN-THEMES-F",
+                          "Linha":  662,
+                          "Original":  "(.Themes=.F. em standalone CommandButton com Picture)",
+                          "Corrigido":  ".Themes=.T.",
+                          "Descricao":  "Standalone CommandButton com Picture+Themes=.F. nao renderiza icone (Pattern #99)"
+                      },
+                      {
+                          "Tipo":  "STANDALONE-BTN-THEMES-F",
+                          "Linha":  689,
+                          "Original":  "(.Themes=.F. em standalone CommandButton com Picture)",
+                          "Corrigido":  ".Themes=.T.",
+                          "Descricao":  "Standalone CommandButton com Picture+Themes=.F. nao renderiza icone (Pattern #99)"
+                      },
+                      {
+                          "Tipo":  "STANDALONE-BTN-THEMES-F",
+                          "Linha":  717,
+                          "Original":  "(.Themes=.F. em standalone CommandButton com Picture)",
+                          "Corrigido":  ".Themes=.T.",
+                          "Descricao":  "Standalone CommandButton com Picture+Themes=.F. nao renderiza icone (Pattern #99)"
+                      },
+                      {
+                          "Tipo":  "WARN-168-MISSING-PICTURE",
+                          "Linha":  0,
+                          "Original":  "(sem fundo_cad_1003.jpg no arquivo)",
+                          "Corrigido":  "(REVISAR MANUAL - injetar THIS.Picture no InicializarForm)",
+                          "Descricao":  "Pattern #168 WARN: form REPORT canonico usa THIS.Picture = gc_4c_CaminhoIcones + \u0027fundo_cad_1003.jpg\u0027 no InicializarForm(). Sem essa injecao form abre com fundo default. Referencia: Formsigrecrf.prg:91."
+                      }
+                  ],
+    "totalCorrecoes":  7
+}

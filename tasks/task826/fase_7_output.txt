@@ -1,0 +1,44 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Fase 7 executada. O arquivo foi modificado (a tentativa anterior devolveu "nada a fazer" e o guard de NO-OP do orquestrador for├ºou este retry).
+
+## O que fiz em `projeto/app/forms/relatorios/FormSigReLcq.prg`
+
+**1. Geometria do `btnReport` ÔÇö corrigida para os overrides do SCX (PILAR 1)**
+
+O coment├írio do c├│digo afirmava *"o SCX original n├úo sobrescreve btnReport, ent├úo usa-se o default"*. Isso ├® **falso**: o dump tem 20 linhas de override de `btnReport`. O form estava usando o default do framework.
+
+| | estava (default framework) | agora (dump do SCX) |
+|---|---|---|
+| grupo Top / Left | 0 / 529 | **-2 / 494** |
+| grupo Width / Height | 273 / 80 | **310 / 85** |
+| bot├Áes Width ├ù Height | 65 ├ù 70 | **75 ├ù 75** |
+| bot├Áes Left | 5/71/137/203 | **5/80/155/230** |
+
+`310├ù85` ├® exatamente o resultado do `AutoSize=.T.` do dump para 4 bot├Áes de 75├ù75 (5+4┬À75+5 e 5+75+5), ent├úo fixar os n├║meros ├® reprodu├º├úo fiel e determin├¡stica (regra #23 ÔÇö `AutoSize` por `AddObject` n├úo ├® confi├ível). Buttons(4) termina em 799, dentro dos 800 do form.
+
+**2. `FormParaRelatorio` passou a zerar `this_cMensagemErro` do BO**
+
+├ë o funil ├║nico dos tr├¬s bot├Áes de gera├º├úo. O BO s├│ *escreve* essa property e o form n├úo fecha entre acionamentos ÔÇö sem o reset, a mensagem da primeira falha reaparecia num acionamento posterior que falhasse sem preencher mensagem pr├│pria.
+
+**3. Coment├írios corrigidos com fato medido** (ver abaixo).
+
+## Verifica├º├úo (VFP9, medido ÔÇö n├úo inferido)
+
+- Compila limpo: `FORM_FXP=SIM ERR=NAO`, `BO_FXP=SIM ERR=NAO` (`.fxp` apagado antes).
+- Instanciado headless (`tasks/task826/_f7/probe.txt`), sem `probe_erros.txt`: grupo `Top=-2 Left=494 W=310 H=85`, bot├Áes `Top=5 Left=5/80/155/230 75├ù75`, os 4 vis├¡veis e com `.Picture` existente.
+- Os 4 bindings est├úo vivos e roteados certo: `CLICK -> BTNVISUALIZARCLICK / BTNIMPRIMIRCLICK / BTNDOCEXCELCLICK / BTNSAIRCLICK`; `Buttons(4).Cancel = .T.` (ESC fecha).
+- `CorretorAutomatico` rodado sobre c├│pia em caminho com `\forms\`: **0 corre├º├Áes, arquivo id├¬ntico** ÔÇö a geometria nova n├úo ├® desfeita no passe 05b (regra #44).
+- Blocos balanceados (17 WITH/ENDWITH, 17 PROCEDURE/ENDPROC, 7 TRY/ENDTRY, 20 IF/ENDIF), 100% ASCII, CRLF, zero `RETURN` dentro de TRY, zero TODO/stub.
+- Gate da Fase 7: dump sem `frmcadastro`/`Grupo_Op` (legado sem CRUD) + 4 handlers `Btn*Click` ÔëÑ piso 2.
+
+## Diverg├¬ncia que encontrei e **n├úo** corrigi ÔÇö decis├úo sua
+
+Medi no `framework.vcx` que o `btnReport.Click` **nunca chama `ThisForm.Documento()`**. Para `This.Value = 3` ele roda `Do form SigPrPdf With thisform` e depois `DocumentoExcel()` (`Copy To ... Type Xl5`/delimitado) ou `fGerPDFCreator()`. As ├║nicas cita├º├Áes de `ThisForm.Documento()` est├úo **comentadas** (`*!*`, bloco antigo do PDFCreator) ÔÇö ou seja, o `PROCEDURE documento` do SIGRELCQ ficou **├│rf├úo**.
+
+Consequ├¬ncia atual: o 3┬║ bot├úo exibe "Arquivos Email" (├¡cone de envelope) e **imprime em sil├¬ncio** na impressora padr├úo. N├úo mexi porque trocar isso por exporta├º├úo de arquivo ├® decis├úo de produto, n├úo de migra├º├úo, e `SigPrPdf`/`fGerPDFCreator` n├úo foram portados. Deixei registrado em coment├írio no `ConfigurarBotoes` e no `BtnDocExcelClick`, em vez da afirma├º├úo anterior de que era "fiel ao legado". Se quiser que o bot├úo exporte XLS/`;` sobre o cursor `TmpRelat` (o caminho que o legado de fato executa), ├® uma altera├º├úo pequena no BO.
+
+Tamb├®m permanecem fora de escopo, como a Fase 6 j├í havia registrado: ningu├®m abre este form ainda (`Formlch` n├úo tem a chamada) e o gating `fChecaAcesso(...,'IMPRIMIR'/'EXCEL')` dos bot├Áes 2/3 ├® decis├úo de arquitetura que nenhum dos ~99 forms REPORT migrados implementa.

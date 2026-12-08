@@ -1,0 +1,34 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+**Fase 3/8 conclu├¡da** ÔÇö `C:\4c\projeto\app\forms\operacionais\FormSigSerPr.prg` criado (21,7 KB).
+
+## O que foi entregue
+
+`DEFINE CLASS FormSigSerPr AS FormBase` com a estrutura base do di├ílogo:
+
+- **Propriedades visuais transcritas do SCX**: 480x540, `BorderStyle=2`, `AutoCenter`, `TitleBar=0`, `ControlBox/MaxButton/MinButton=.F.`, `WindowType=1`, `WindowState=0`, `Themes=.F.`
+- **Propriedades de estado** espelhando as customizadas do legado: `par_oFormPai` (ParentForm), `this_cCpros`, `this_cPcEscolha`, `this_lHouveIncl`, `this_lHouveExcl`
+- **`Init(par_oFormPai, par_cCpros)`** ÔåÆ guarda contexto, desabilita o pai, `RETURN DODEFAULT()`
+- **`InicializarForm()`** ÔåÆ Caption, `SET DELETED/EXACT ON` (DataSession privada), instancia `SigSerPrBO`, decora├º├úo, cabe├ºalho, `TornarControlesVisiveis`
+- **`ConfigurarDecoracao()`** ÔåÆ Picture de fundo + `shp_4c_Shape1` (6/379/90x110, valores literais do SCX)
+- **`ConfigurarCabecalho()`** ÔåÆ `cnt_4c_Cabecalho` (cntSombra: 0/0/800x80, `RGB(100,100,100)`) + `lbl_4c_Sombra` e `lbl_4c_Titulo`
+- **`TornarControlesVisiveis()`** e **`Destroy()`** (reabilita o pai em qualquer caminho de sa├¡da + `DODEFAULT()` por ├║ltimo)
+
+## Verifica├º├Áes executadas
+
+| Verifica├º├úo | Resultado |
+|---|---|
+| Gate Fase 3 (l├│gica real do Orquestrador) | **PASSA** pelo ramo FLAT: dump prova raiz `form` gen├®rico + sem PageFrame; `.prg` tem `InicializarForm` + `AddObject("cnt_4c_` e nenhum `pgf_4c_` |
+| `Test-CompletudeCodigo` (TODO/stubs/pend├¬ncias) | **0 problemas** |
+| Compila├º├úo VFP9 | `.FXP` gerado, **`.err` inexistente** nos dois arquivos (o script gravou o pr├│prio `.txt`, logo a execu├º├úo ├® comprovada) |
+| Instancia├º├úo real (`CREATEOBJECT`) | **OK** ÔÇö `VARTYPE="O"`, Caption "Servi├ºos do Produto", 480x540, DataSession 2, BO `"O"`, faixa `BackColor=6579300`=RGB(100,100,100) vis├¡vel, `lbl_4c_Titulo` 769x46 com ForeColor branco (Height **n├úo** colapsou), `Release()` limpo |
+
+## Dois achados do dump que registrei no cabe├ºalho do `.prg`
+
+1. **O Init legado grava `.pcEscolha = [CONSULTAR]` literal** ÔÇö ao contr├írio do di├ílogo irm├úo `SIGPRCAR`, que herda o modo do pai. Com isso o `When` das duas c├®lulas (`InList(pcEscolha,'INSERIR','ALTERAR')`) devolve sempre `.F.`, e o SCX n├úo tem `cmdInserir`/`cmdExcluir`: no legado esta tela ├® um **visualizador**. Dar-lhe c├®lula edit├ível ou bot├úo de incluir seria mudar comportamento.
+2. **Os `Valid` das colunas da grade s├úo c├│digo morto** ÔÇö copy-paste do `SIGPRCAR`: referenciam `crSigPrCar`, `SigCrRap` e os campos `Codigos`/`Descrs`, nenhum deles pertencente a `sigserpr`. Confirmei no schema que o cat├ílogo real de servi├ºos ├® `SIGCDSER` (`cods char(3)` + `descs char(20)`), que casa exatamente com `sigserpr.cods char(3)` e com o par `crSigSerPr.Cods`/`.Descs` ao qual o Init legado liga a grade. Isso corrige a d├║vida levantada na Fase 1 (que suspeitava de `SigCrRap`).
+
+Tamb├®m n├úo repeti dois desvios que o irm├úo `FormSigPrCar` tem: `Closable = .F.` e `ClipControls = .F.` **n├úo** s├úo declarados no SCX (medido no probe: `Closable` continua `.T.`), e `DoCreate` ├® propriedade de tempo de desenho ÔÇö ficou documentada no coment├írio, n├úo no c├│digo.

@@ -1,0 +1,36 @@
+﻿[33mPermission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+[33mPermission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.[39m
+Phase 8 is complete. `FormSigSubCp.prg` (2.463 linhas) e `SigSubCpBO.prg` (1.964 linhas) est├úo finalizados.
+
+## O que a fase entregou
+
+O gate exigia `BtnCancelarClick`, `FormParaBO`, `BOParaForm` e `CarregarLista` ÔÇö medi antes de escrever (harness standalone do `case 8`, `automation\VerificarGateFase8Task833.ps1`) e confirmei que **nenhum dos 20 ramos de exce├º├úo se aplica**: os quatro s├úo leg├¡timos aqui, o SCX tem bot├úo de abandono real (`btnSair`, Caption `"\<Cancelar"`, `Cancel = .T.`), campos e grade reais.
+
+Mas o buraco de verdade era outro, e maior:
+
+- **As quatro permiss├Áes do BO eram lidas e nunca escritas.** `this_lPermiteVerCusto/CadPro/Confirmar/EditarGrade` valiam `.F.` para sempre ÔÇö a tela abria com os tr├¬s grupos de bot├úo cinza e as colunas de custo com `Width = 0`. Mesma fam├¡lia do defeito `HabilitarCampos` que j├í conhe├ºo.
+- **O cursor da grade era criado vazio e jamais populado.** O `SELECT` do `LocalCompo` legado (dois caminhos) n├úo existia em lugar nenhum.
+- **Todo o contexto do movimento estava morto** (`this_nOpePrecoPs`, `CadProds`, `nDopes`, `IdentFixa`, `citens`, `units`ÔÇª): s├│ o reset a zero no `Init`.
+
+No BO entraram `CarregarContextoDoPai`, `CarregarProdutoPai`, `ResolverPermissoes`, `AtualizarLinhaCorrente` e `CarregarComposicaoDoItem` (os dois caminhos transcritos, com a cascata `Nvl(Nvl(...))` literal); no Form, os funis `CarregarLista`/`AjustarBotoesPorModo`/`HabilitarCampos`, mais `EmModoSemBanco` como fonte ├║nica do "posso consultar o banco?".
+
+## Duas coisas que o teste real revelou
+
+**1.** `FormBase` declara `FormParaBO`/`BOParaForm` como `PROTECTED` e VFP9 n├úo deixa a subclasse alargar o escopo. Escrevi `PROTECTED` expl├¡cito nos dois ÔÇö omitir n├úo os tornaria p├║blicos, s├│ esconderia o fato.
+
+**2.** O form pai **existe e est├í migrado** (`Formsigoppro`), ao contr├írio do que o cabe├ºalho afirmava desde a Fase 3. Ele exp├Áe o modo como `this_cOpEscolha` ÔÇö nome que minha cadeia n├úo tentava. Sem isso, **a tela abria com tudo cinza quando aberta pelo pai real**. Medido: antes `CmdgSubCp=.F. Salvar=.F.`, depois `CmdgSubCp=.T. Salvar=.T.`.
+
+## Verifica├º├úo
+
+Compilei (0 erros, `.fxp` apagados antes) e **instanciei** o form no VFP9 ÔÇö 10 colunas ligadas, os tr├¬s `CurrentControl` de lookup preservados pelo caminho ZAP+APPEND, hooks protegidos exercitados via subclasse, colunas de custo voltando a 100 quando o acesso ├® liberado, inser├º├úo de linha reabilitando o CadPro pelo funil. Gates: Fase 8 PASSA (inclusive com as cita├º├Áes dos nomes removidas dos coment├írios, provando que aprova o c├│digo e n├úo o texto), completude OK nos dois arquivos, `ValidadorSQLSchema` (gate bloqueante) PASSA com 7 statements, e as auditorias de fun├º├úo ├│rf├ú / m├®todo protegido / propriedade inexistente / coluna de empresa / lookup em KeyPress sem nenhuma men├º├úo a SigSubCp.
+
+## O que deixei de fora, e por qu├¬
+
+- **`BtnBuscarClick`/`BtnEncerrarClick`/`BtnSalvarClick`/`LimparCampos` n├úo foram criados.** O SCX tem cinco bot├Áes e nenhuma barra de Lista; o bot├úo de gravar ├® o `btnConfirmar`, cujo handler j├í existe. Invent├í-los violaria o PILAR 1.
+- **Pend├¬ncia de data session, documentada no cabe├ºalho em vez de silenciada:** `Formsigoppro` ├® `DataSession = 2` (privada) e este di├ílogo ├® `1`, ent├úo os cursores do pai n├úo s├úo vis├¡veis aqui. O legado resolvia com `Set DataSession to pnDatSes`; `Form.DataSessionId` ├® somente-leitura em runtime e mexer nisso afeta a liga├º├úo dos controles das duas telas ÔÇö ├® decis├úo da migra├º├úo do m├│dulo de movimenta├º├úo. Consequ├¬ncia medida: `CarregarComposicaoDoItem` cai sempre no caminho 2 (composi├º├úo original via SQL) e o Confirmar avisa em vez de gravar pela metade. O modo atravessa a fronteira porque ├® property, n├úo cursor.
+- **C├ílculo de pre├ºo** (`CalcPreco`/`TotalPlan`/`TotalGrupo`) segue de fora: depende de `fBuscarCotacao`/`fArredondamento` (globais Fortyus ausentes do acervo) e de `CalcPreMoe`, que n├úo consta do dump. Transcrever com cota├º├úo chutada gravaria pre├ºo errado em sil├¬ncio.
+
+Um aviso sobre o lote: `automation/OrquestradorMigracao.ps1` est├í **modificado e n├úo commitado**, e o processo do orquestrador leu o `.ps1` antigo na mem├│ria ÔÇö foi o que fez a Fase 7 desta task reprovar esp├║riamente. Enquanto o patch n├úo for commitado e o lote reiniciado, cada task restante que dependa dele queima um ciclo de retry.

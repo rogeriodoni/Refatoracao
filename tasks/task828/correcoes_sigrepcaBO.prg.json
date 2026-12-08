@@ -1,0 +1,21 @@
+﻿{
+    "arquivo":  "C:\\4c\\projeto\\app\\classes\\sigrepcaBO.prg",
+    "timestamp":  "2026-12-04T22:33:23",
+    "correcoes":  [
+                      {
+                          "Tipo":  "WARN-INDEX-ON-COLLATE-GENERAL",
+                          "Linha":  699,
+                          "Original":  "INDEX ON Linhas + CGrus + DPros TAG Ordem",
+                          "Corrigido":  "(REVISAR MANUAL) SELECT-SQL com ORDER BY em vez de INDEX ON",
+                          "Descricao":  "Pattern #143 WARNING: INDEX ON com 3 componentes concatenados (TAG Ordem). Sob SET COLLATE TO GENERAL (config.prg) limite CDX cai de 240 para ~120 bytes. Se chave \u003e ~60 chars, runtime crash \u0027Invalid key length.\u0027. Fix recomendado: substituir por ORDER BY no SELECT-SQL que criou o cursor. Alternativa: SET COLLATE TO MACHINE antes do INDEX e restaurar depois. Origem: Erro53 (2026-07-21, SIGREAUPBO)."
+                      },
+                      {
+                          "Tipo":  "WARN-157-IF-ELSE-LOC_CFRX",
+                          "Linha":  897,
+                          "Original":  "IF !FILE(loc_cFrx) ... ELSE THIS.ExecutarReportForm(...) ENDIF",
+                          "Corrigido":  "(REVISAR MANUAL) Unwrap ELSE branch (remove IF/ELSE/ENDIF, keep ExecutarReportForm)",
+                          "Descricao":  "Pattern #157 WARNING: BO REPORT tem IF !FILE(loc_cFrx) seguido de ELSE THIS.ExecutarReportForm. Auto-fix nao aplicavel (Shape B). Remover IF header + THEN body + ELSE + ENDIF, manter apenas o corpo do ELSE. Origem: Erro89 (2026-08-05, sigrehtcBO)."
+                      }
+                  ],
+    "totalCorrecoes":  2
+}
