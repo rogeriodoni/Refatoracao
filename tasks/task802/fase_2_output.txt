@@ -3,6 +3,14 @@ Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/r
 Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
 Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
 Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
-The file structure looks correct ÔÇö proper TRY/CATCH usage (no RETURN inside TRY/CATCH, per rule #1), correct PUBLIC/PROTECTED visibility matching BusinessBase's convention (rule #51), and literal shared-cursor names (`crTpmMvIts`/`csTmpDesc`) consistent with the architecture already documented in the Fase 1 header comment.
+I've completed Fase 2/8: added `ObterChavePrimaria()`, `CarregarDoCursor()`, `Inserir()`, and `Atualizar()` to `SigOpSitBO.prg`, following the canonical pattern from `sigmvitsBO.prg` (same legacy table family).
 
-Fase 2 complete: `SigOpSitBO.prg` now has `CarregarDoCursor()`, `Inserir()`, `Atualizar()`, `ExecutarExclusao()`, and `ObterChavePrimaria()`. Since this dialog manipulates the shared in-memory cursor `crTpmMvIts` (not its own SQL table ÔÇö persistence happens later in the parent Movimenta├º├úo form), these methods operate on that cursor directly (APPEND/REPLACE/DELETE), mirroring the legacy `mNovaLinha`/`Apaga.Click` logic, rather than fabricating a SQL table that doesn't exist. `ObterChavePrimaria()` returns `""` so the inherited `RegistrarAuditoria()` safely no-ops instead of logging a bogus key to `LogAuditoria`.
+Key points:
+- All 29 columns of `SigMvIts` already had `this_*` properties declared in Fase 1, so no missing-column gap (rule #22).
+- `cidchaves` (real PK, char(20)) generated via `LEFT(fUniqueIds(), 20)` on insert, never empty.
+- `empdopnums` (char(29), positional key) computed as `PADR(emps,3) + PADR(dopes,20) + STR(numes,6)` ÔÇö no `ALLTRIM` on the inner parts (rule #42).
+- `chksubn` (bit) handled with a `VARTYPE` guard since SQL Server may hand it back as Logical or Numeric.
+- `datatrans`/`dtalts` (nullable datetime) go through `FormatarDataSQL()`, which emits `NULL` for empty dates.
+- `Inserir`/`Atualizar` both call `RegistrarAuditoria()` on success and close their temp cursors.
+
+Next up is Fase 3/8 (creating the Form), which should arrive as the next phase instruction.

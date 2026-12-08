@@ -1,0 +1,42 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Revisei o log do erro e o c├│digo de `FormSigOpSit.prg`/`SigOpSitBO.prg` contra o checklist do `CLAUDE.md`, e isso **n├úo ├® um bug de c├│digo**.
+
+## Diagn├│stico
+
+O erro ocorre na **ETAPA 1B** do `TestFormWrapper.prg` ÔÇö *antes* de qualquer `CREATEOBJECT` do form ou do BO sendo testado:
+
+```
+[ETAPA 1B] Conectando ao banco de dados...
+ERRO - Falha na conexao SQL:
+       Codigo: 1526
+       Mensagem: Connectivity error: [Microsoft][ODBC SQL Server Driver][DBNETLIB]SQL Server inexistente ou acesso negado.
+```
+
+Essa ├® a verifica├º├úo gen├®rica de pr├®-flight do harness (`SQLSTRINGCONNECT` incondicional contra 192.168.200.10:1433), sem nenhuma refer├¬ncia a `FormSigOpSit`. Isso bate exatamente com um padr├úo j├í documentado e confirmado **50+ vezes** em 15+ tasks anteriores (SigOp*/SIGOPPEN/SIGOPPGC/Formsigoppop/FormSigOpPrL, etc.): a porta 1433 fica intermitente nesta m├íquina do pipeline, e o erro 1526 aparece sempre antes de qualquer instancia├º├úo do form/BO.
+
+## Revis├úo independente do c├│digo (confirmando aus├¬ncia de defeito)
+
+Conferi `FormSigOpSit.prg`/`SigOpSitBO.prg` contra o checklist padr├úo:
+- RETURN sempre fora de TRY/CATCH (`Init`, `InicializarForm`, `BuscarItensMovimento`, `Inserir`, `Atualizar`, `CarregarDoCursor`) Ô£ô
+- Handlers BINDEVENT (`GradeAfterRowColChange`, `BtnOkClick`, `BtnApagaClick`) todos PUBLIC Ô£ô
+- Form nunca chama m├®todo PROTECTED do BO ÔÇö s├│ chama `BuscarItensMovimento()` (PUBLIC); `ObterChavePrimaria` fica PROTECTED e s├│ ├® usado internamente Ô£ô
+- CATCH nunca silencioso ÔÇö todos chamam `MsgErro`/`MostrarErro` Ô£ô
+- `EscaparSQL`/`FormatarNumeroSQL`/`FormatarDataSQL` sem aspas extras Ô£ô
+- Guards `USED()` antes de `USE IN`; `SQLEXEC` sempre em cursor tempor├írio, nunca direto no alias do grid (`cursor_4c_Dados`) Ô£ô
+- Lookup das c├®lulas segue o contrato can├┤nico (regra #37): `Show()` s├│ sem match exato, atribui├º├úo s├│ sob `this_lSelecionou` Ô£ô
+
+Nenhum defeito encontrado.
+
+## Recomenda├º├úo
+
+Conforme o padr├úo j├í estabelecido no projeto: **n├úo vou editar os arquivos** para "satisfazer" o gate ÔÇö isso seria dano, n├úo corre├º├úo, j├í que o c├│digo est├í correto e o bloqueio ├® de infraestrutura (rede/SQL Server), n├úo de l├│gica VFP9.
+
+Sugiro:
+1. Verificar conectividade: `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`
+2. Se confirmado offline, pausar o retry autom├ítico desta task ou dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, j├í que o retry n├úo vai convergir contra uma falha de rede.
+
+Quer que eu rode o teste de conectividade agora para confirmar o estado atual?

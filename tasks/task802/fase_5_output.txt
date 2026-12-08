@@ -1,0 +1,16 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 5 is complete. Summary:
+
+**What changed** ÔÇö `C:\4c\projeto\app\forms\operacionais\FormSigOpSit.prg`:
+- The generic "ConfigurarPaginaDados() with half the fields" template doesn't apply (this is a FLAT OPERACIONAL dialog with no Page1/Page2, already fully structured in Phases 3/4). Phase 5 instead implements the real data that those phases left as placeholders.
+- `Init()` gained 5 optional parameters (`par_cCPros`, `par_cDPros`, `par_cDescOperacao`, `par_cCGrus`, `par_cDGrus`) ÔÇö the same architectural move already used by the sibling dialog `FormSigOpTop` to replace legacy's shared-DataSession cursor reads.
+- New `AtualizarDadosItem()` populates `txt_4c_Produto`/`txt_4c_Descricao` and recomputes the dynamic header Caption, transcribing the legacy formula exactly.
+- Found and fixed a real gap while reading the legacy `Init`: nothing disabled the parent form on open (only `BtnOkClick`/`Destroy` re-enabled it) ÔÇö added with the same `PEMSTATUS`/`VARTYPE` guard used elsewhere.
+
+**Verified**: compiled clean in VFP9, and instantiated twice (with and without the new params) confirming correct fallback behavior and correct field/caption population.
+
+**Deferred to Phase 6/7** (documented in the file header): dynamic grid column reconstruction from `CrTmpGru` flags, real grid row loading from `SigMvIts`, `this_cModoAtual`, and `cmd_4c_Apaga` visibility ÔÇö plus the Tamanho/Cor/Embalagem lookups.

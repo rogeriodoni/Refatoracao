@@ -1,51 +1,45 @@
 *====================================================================
 * SigOpSitBO.prg
 *
-* Business Object para Descricao do Item (dialogo filho OPERACIONAL)
-* Form legado: SIGOPSIT ("Cadastro de Testes" / "Descricao do Item")
-*
-* NOTA: SIGOPSIT eh um dialogo chamado pela tela de Movimentacao
-* (parentform) para detalhar a composicao de um item (Tamanho x Cor x
-* Embalagem) do produto que esta sendo lancado. A grade do dialogo
-* (fwGrade) eh ligada DIRETO ao cursor crTpmMvIts, que eh COMPARTILHADO
-* com o form pai de Movimentacao - este BO NAO grava em tabela propria,
-* apenas manipula/valida esse cursor em memoria. A persistencia final
-* em SigMvIts eh responsabilidade do form pai (ao confirmar o
-* lancamento da movimentacao).
+* Business Object para discriminacao de item (Tamanho/Cor/Embalagem)
+* movimentado em operacoes (SigOpSit - Descricao do Item)
+* Tabela: SigMvIts
+* Herda de: BusinessBase
 *====================================================================
 
 DEFINE CLASS SigOpSitBO AS BusinessBase
 
-    *-- Propriedades de cabecalho (somente leitura na tela, espelham o
-    *-- produto cuja composicao esta sendo detalhada - Get_Produto e
-    *-- Get_Descricao do legado)
-    this_cCodigoProduto    = ""    && Get_Produto.Value   - codigo do produto (crTpmMvItn.CPros)
-    this_cDescricaoProduto = ""    && Get_Descricao.Value - descricao do produto (SigCdPro.DPros)
-
-    *-- Propriedades da linha corrente da grade (crTpmMvIts - cursor
-    *-- compartilhado com o form pai de Movimentacao)
-    this_cCItens  = ""    && crTpmMvIts.CItens  - FK para o item da movimentacao (crTpmMvItn.CItens)
-    this_cCodTams = ""    && crTpmMvIts.CodTams - codigo do tamanho (FK SigCdTam)
-    this_cCodCors = ""    && crTpmMvIts.CodCors - codigo da cor (FK SigCdCor)
-    this_cCodEmbs = ""    && crTpmMvIts.CodEmbs - codigo da embalagem (FK SigCdEmb)
-    this_nQtdEmbs = 0     && crTpmMvIts.QtdEmbs - quantidade por embalagem (multiplicador, validado contra SigCdEmb.Multis)
-    this_nQtds    = 0     && crTpmMvIts.Qtds    - quantidade da linha
-    this_nPesos   = 0     && crTpmMvIts.Pesos   - peso da linha
-
-    *-- Propriedades auxiliares de descricao (csTmpDesc - cursor de
-    *-- apoio do legado, usado para exibir a descricao de Tamanho/Cor/
-    *-- Embalagem ao lado da grade de codigos)
-    this_nNControle = 0    && csTmpDesc.nControle - vincula a linha de descricao a linha da grade (Str(RecNo('crTpmMvIts'),8))
-    this_nNLinhas   = 0    && csTmpDesc.nLinhas   - numero sequencial da linha (ordem de exibicao)
-    this_cDescTams  = ""   && csTmpDesc.cDescTams - descricao do tamanho (SigCdTam.DTams)
-    this_cDescCors  = ""   && csTmpDesc.cDescCors - descricao da cor (SigCdCor.DCors)
-    this_cDescEmbs  = ""   && csTmpDesc.cDescEmbs - descricao da embalagem (SigCdEmb.DEmbs)
-
-    *-- Totais da grade (Get_TQtde/Get_TPeso - equivalentes a
-    *-- "Sum(Qtds) As TQtdes, Sum(Pesos) As TPesos From crTpmMvIts Where
-    *-- CItens = crTpmMvItn.CItens And Not IsEmpty(Qtds)" do fwGrade.Procedure legado)
-    this_nTotalQtde = 0    && Get_TQtde.Value - soma de crTpmMvIts.Qtds (linhas com Qtds preenchido)
-    this_nTotalPeso = 0    && Get_TPeso.Value - soma de crTpmMvIts.Pesos (linhas com Qtds preenchido)
+    *-- Propriedades da entidade (mapeamento para tabela SigMvIts)
+    this_cCidChaves     = ""    && cidchaves char(20) - PK
+    this_nCitens        = 0     && citens numeric(4,0)
+    this_cEmps          = ""    && emps char(3)
+    this_cDopes         = ""    && dopes char(20)
+    this_nNumes         = 0     && numes numeric(6,0)
+    this_cCpros         = ""    && cpros char(14)
+    this_cCodEmbs       = ""    && codembs char(3)
+    this_cCodTams       = ""    && codtams char(4)
+    this_cCodCors       = ""    && codcors char(4)
+    this_nQtds          = 0     && qtds numeric(9,3)
+    this_nAQtds         = 0     && aqtds numeric(9,3)
+    this_nQtdEmbs       = 0     && qtdembs numeric(5,1)
+    this_nAQtdEmbs      = 0     && aqtdembs numeric(5,1)
+    this_nQtBaixas      = 0     && qtbaixas numeric(9,3)
+    this_nPrEmbs        = 0     && prembs numeric(9,3)
+    this_cCodEmbEnts    = ""    && codembents char(3)
+    this_nQtdEnts       = 0     && qtdents numeric(9,3)
+    this_nCodBarras     = 0     && codbarras numeric(14,0)
+    this_nPesos         = 0     && pesos numeric(9,3)
+    this_nQtBxProds     = 0     && qtbxprods numeric(9,3)
+    this_nQtProds       = 0     && qtprods numeric(9,3)
+    this_dDataTrans     = {}    && datatrans datetime NULL
+    this_cLocals        = ""    && locals char(10)
+    this_nNTrans        = 0     && ntrans numeric(6,0)
+    this_nQtReservas    = 0     && qtreservas numeric(9,3)
+    this_cEmpDopNums    = ""    && empdopnums char(29)
+    this_lChkSubN       = .F.   && chksubn bit
+    this_nCompris       = 0     && compris numeric(6,2)
+    this_dDtAlts        = {}    && dtalts datetime NULL
+    this_cChaveExterna  = ""    && chaveexterna char(33)
 
     *====================================================================
     * Init - Inicializa Business Object
@@ -53,241 +47,283 @@ DEFINE CLASS SigOpSitBO AS BusinessBase
     PROCEDURE Init()
         LOCAL loc_lSucesso
         loc_lSucesso = .F.
-
         TRY
             DODEFAULT()
-
-            *-- SIGOPSIT nao grava em tabela propria: a grade manipula
-            *-- diretamente o cursor crTpmMvIts, compartilhado com o
-            *-- form pai de Movimentacao (que persiste em SigMvIts ao
-            *-- confirmar o lancamento).
-            THIS.this_cTabela     = ""
-            THIS.this_cCampoChave = ""
-
+            THIS.this_cTabela     = "SigMvIts"
+            THIS.this_cCampoChave = "cidchaves"
             loc_lSucesso = .T.
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "SigOpSitBO.Init")
+        CATCH TO loException
+            MostrarErro(loException, "SigOpSitBO.Init")
         ENDTRY
-
         RETURN loc_lSucesso
     ENDPROC
 
     *====================================================================
-    * CarregarDoCursor - Carrega as propriedades a partir da linha
-    * CORRENTE do cursor compartilhado (crTpmMvIts) e da descricao
-    * correspondente em csTmpDesc, vinculada pelo numero do registro
-    * (Str(RecNo('crTpmMvIts'),8) no legado - csTmpDesc.nControle).
+    * ObterChavePrimaria - Chave real da tabela (cidchaves, PK fisica)
+    *====================================================================
+    PROTECTED PROCEDURE ObterChavePrimaria()
+        RETURN ALLTRIM(THIS.this_cCidChaves)
+    ENDPROC
+
+    *====================================================================
+    * CarregarDoCursor - Carrega do cursor SQL para as propriedades do BO.
+    * SEMPRE usa SELECT (par_cAliasCursor) antes de acessar os campos -
+    * "campo" fora disso eh sintaxe invalida em VFP9 (regra #9 CLAUDE.md).
     *====================================================================
     PROCEDURE CarregarDoCursor(par_cAliasCursor)
-        LOCAL loc_cAlias, loc_lSucesso, loc_cChaveControle
-        loc_lSucesso = .F.
-
-        loc_cAlias = IIF(VARTYPE(par_cAliasCursor) = "C" AND !EMPTY(par_cAliasCursor), ;
-            par_cAliasCursor, "crTpmMvIts")
-
-        IF USED(loc_cAlias) AND !EOF(loc_cAlias)
-            SELECT (loc_cAlias)
-
-            THIS.this_cCItens  = TratarNulo(CItens, "")
-            THIS.this_cCodTams = TratarNulo(CodTams, "")
-            THIS.this_cCodCors = TratarNulo(CodCors, "")
-            THIS.this_cCodEmbs = TratarNulo(CodEmbs, "")
-            THIS.this_nQtdEmbs = TratarNulo(QtdEmbs, 0)
-            THIS.this_nQtds    = TratarNulo(Qtds, 0)
-            THIS.this_nPesos   = TratarNulo(Pesos, 0)
-
-            *-- csTmpDesc eh o cursor de apoio do legado (descricao de
-            *-- Tamanho/Cor/Embalagem ao lado da grade) - vinculo por
-            *-- numero de registro, nao por chave de negocio.
-            IF USED("csTmpDesc")
-                loc_cChaveControle = PADL(ALLTRIM(STR(RECNO(loc_cAlias))), 8, "0")
-                SELECT csTmpDesc
-                LOCATE FOR PADL(ALLTRIM(STR(nControle)), 8, "0") == loc_cChaveControle
-                IF FOUND()
-                    THIS.this_nNControle = nControle
-                    THIS.this_nNLinhas   = nLinhas
-                    THIS.this_cDescTams  = TratarNulo(cDescTams, "")
-                    THIS.this_cDescCors  = TratarNulo(cDescCors, "")
-                    THIS.this_cDescEmbs  = TratarNulo(cDescEmbs, "")
-                ELSE
-                    THIS.this_nNControle = 0
-                    THIS.this_nNLinhas   = 0
-                    THIS.this_cDescTams  = ""
-                    THIS.this_cDescCors  = ""
-                    THIS.this_cDescEmbs  = ""
-                ENDIF
-                SELECT (loc_cAlias)
-            ENDIF
-
-            loc_lSucesso = .T.
-        ENDIF
-
-        RETURN loc_lSucesso
-    ENDPROC
-
-    *====================================================================
-    * Inserir - SIGOPSIT nao tem tabela SQL propria (ver comentario no
-    * Init): a grade manipula direto o cursor crTpmMvIts, compartilhado
-    * com o form pai de Movimentacao, que persiste em SigMvIts somente
-    * ao confirmar o lancamento. "Inserir" aqui significa acrescentar
-    * uma linha nova ao cursor em memoria, equivalente ao que o legado
-    * faz ao detectar Thisform.lNovaLinha (mNovaLinha) na grade.
-    *====================================================================
-    PROCEDURE Inserir()
         LOCAL loc_lSucesso
         loc_lSucesso = .F.
 
-        IF !USED("crTpmMvIts")
-            THIS.this_cMensagemErro = "Cursor crTpmMvIts n" + CHR(227) + "o est" + CHR(225) + " aberto"
-            RETURN .F.
-        ENDIF
-
         TRY
-            SELECT crTpmMvIts
-            APPEND BLANK
-            REPLACE CItens  WITH THIS.this_cCItens, ;
-                    CodTams WITH THIS.this_cCodTams, ;
-                    CodCors WITH THIS.this_cCodCors, ;
-                    CodEmbs WITH THIS.this_cCodEmbs, ;
-                    QtdEmbs WITH THIS.this_nQtdEmbs, ;
-                    Qtds    WITH THIS.this_nQtds, ;
-                    Pesos   WITH THIS.this_nPesos
+            IF USED(par_cAliasCursor)
+                SELECT (par_cAliasCursor)
 
-            IF USED("csTmpDesc")
-                SELECT csTmpDesc
-                APPEND BLANK
-                REPLACE nControle WITH RECNO("crTpmMvIts"), ;
-                        nLinhas   WITH RECCOUNT("csTmpDesc"), ;
-                        cDescTams WITH THIS.this_cDescTams, ;
-                        cDescCors WITH THIS.this_cDescCors, ;
-                        cDescEmbs WITH THIS.this_cDescEmbs
-                THIS.this_nNControle = nControle
-                THIS.this_nNLinhas   = nLinhas
-            ENDIF
+                THIS.this_cCidChaves    = TratarNulo(cidchaves, "")
+                THIS.this_nCitens       = TratarNulo(citens, 0)
+                THIS.this_cEmps         = TratarNulo(emps, "")
+                THIS.this_cDopes        = TratarNulo(dopes, "")
+                THIS.this_nNumes        = TratarNulo(numes, 0)
+                THIS.this_cCpros        = TratarNulo(cpros, "")
+                THIS.this_cCodEmbs      = TratarNulo(codembs, "")
+                THIS.this_cCodTams      = TratarNulo(codtams, "")
+                THIS.this_cCodCors      = TratarNulo(codcors, "")
+                THIS.this_nQtds         = TratarNulo(qtds, 0)
+                THIS.this_nAQtds        = TratarNulo(aqtds, 0)
+                THIS.this_nQtdEmbs      = TratarNulo(qtdembs, 0)
+                THIS.this_nAQtdEmbs     = TratarNulo(aqtdembs, 0)
+                THIS.this_nQtBaixas     = TratarNulo(qtbaixas, 0)
+                THIS.this_nPrEmbs       = TratarNulo(prembs, 0)
+                THIS.this_cCodEmbEnts   = TratarNulo(codembents, "")
+                THIS.this_nQtdEnts      = TratarNulo(qtdents, 0)
+                THIS.this_nCodBarras    = TratarNulo(codbarras, 0)
+                THIS.this_nPesos        = TratarNulo(pesos, 0)
+                THIS.this_nQtBxProds    = TratarNulo(qtbxprods, 0)
+                THIS.this_nQtProds      = TratarNulo(qtprods, 0)
+                THIS.this_dDataTrans    = TratarNulo(datatrans, {})
+                THIS.this_cLocals       = TratarNulo(locals, "")
+                THIS.this_nNTrans       = TratarNulo(ntrans, 0)
+                THIS.this_nQtReservas   = TratarNulo(qtreservas, 0)
+                THIS.this_cEmpDopNums   = TratarNulo(empdopnums, "")
+                THIS.this_nCompris      = TratarNulo(compris, 0)
+                THIS.this_dDtAlts       = TratarNulo(dtalts, {})
+                THIS.this_cChaveExterna = TratarNulo(chaveexterna, "")
 
-            *-- No-op seguro: ObterChavePrimaria() devolve vazio porque nao
-            *-- ha chave de banco para este cursor em memoria (ver abaixo).
-            THIS.RegistrarAuditoria("INSERT")
-
-            loc_lSucesso = .T.
-        CATCH TO loc_oErro
-            THIS.this_cMensagemErro = loc_oErro.Message
-            MsgErro(loc_oErro.Message, "SigOpSitBO.Inserir")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDPROC
-
-    *====================================================================
-    * Atualizar - Grava as propriedades na linha CORRENTE de crTpmMvIts
-    * (e na descricao correspondente em csTmpDesc), equivalente ao que
-    * os Valid de cada coluna da grade fazem no legado ao sair da
-    * celula editada.
-    *====================================================================
-    PROCEDURE Atualizar()
-        LOCAL loc_lSucesso, loc_cChaveControle
-        loc_lSucesso = .F.
-
-        IF !USED("crTpmMvIts") OR EOF("crTpmMvIts")
-            THIS.this_cMensagemErro = "N" + CHR(227) + "o h" + CHR(225) + " linha corrente em crTpmMvIts"
-            RETURN .F.
-        ENDIF
-
-        TRY
-            SELECT crTpmMvIts
-            REPLACE CodTams WITH THIS.this_cCodTams, ;
-                    CodCors WITH THIS.this_cCodCors, ;
-                    CodEmbs WITH THIS.this_cCodEmbs, ;
-                    QtdEmbs WITH THIS.this_nQtdEmbs, ;
-                    Qtds    WITH THIS.this_nQtds, ;
-                    Pesos   WITH THIS.this_nPesos
-
-            IF USED("csTmpDesc")
-                loc_cChaveControle = PADL(ALLTRIM(STR(RECNO("crTpmMvIts"))), 8, "0")
-                SELECT csTmpDesc
-                LOCATE FOR PADL(ALLTRIM(STR(nControle)), 8, "0") == loc_cChaveControle
-                IF FOUND()
-                    REPLACE cDescTams WITH THIS.this_cDescTams, ;
-                            cDescCors WITH THIS.this_cDescCors, ;
-                            cDescEmbs WITH THIS.this_cDescEmbs
-                ENDIF
-                SELECT crTpmMvIts
-            ENDIF
-
-            *-- No-op seguro: ObterChavePrimaria() devolve vazio porque nao
-            *-- ha chave de banco para este cursor em memoria (ver abaixo).
-            THIS.RegistrarAuditoria("UPDATE")
-
-            loc_lSucesso = .T.
-        CATCH TO loc_oErro
-            THIS.this_cMensagemErro = loc_oErro.Message
-            MsgErro(loc_oErro.Message, "SigOpSitBO.Atualizar")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDPROC
-
-    *====================================================================
-    * ExecutarExclusao - Remove a linha CORRENTE de crTpmMvIts e a
-    * descricao correspondente em csTmpDesc, renumerando csTmpDesc.nLinhas
-    * em seguida - transcrito de SIGOPSIT.Apaga.Click do legado (a
-    * checagem adicional de modo feita la por Thisform.cWhere e
-    * responsabilidade do Form, que decide SE pode chamar este metodo).
-    *====================================================================
-    PROTECTED PROCEDURE ExecutarExclusao()
-        LOCAL loc_lSucesso, loc_cChaveControle, loc_nContador
-        loc_lSucesso = .F.
-
-        IF !USED("crTpmMvIts") OR EOF("crTpmMvIts")
-            THIS.this_cMensagemErro = "N" + CHR(227) + "o h" + CHR(225) + " linha corrente em crTpmMvIts"
-            RETURN .F.
-        ENDIF
-
-        TRY
-            SELECT crTpmMvIts
-            loc_cChaveControle = PADL(ALLTRIM(STR(RECNO("crTpmMvIts"))), 8, "0")
-            DELETE
-
-            IF USED("csTmpDesc")
-                SELECT csTmpDesc
-                LOCATE FOR PADL(ALLTRIM(STR(nControle)), 8, "0") == loc_cChaveControle
-                IF FOUND()
-                    DELETE
+                IF VARTYPE(chksubn) = "L"
+                    THIS.this_lChkSubN = chksubn
+                ELSE
+                    THIS.this_lChkSubN = (NVL(chksubn, 0) = 1)
                 ENDIF
 
-                *-- Renumera nLinhas para ficar sequencial apos a exclusao,
-                *-- igual ao Scan .. Replace nLinhas With nContador do legado.
-                loc_nContador = 1
-                GO TOP IN csTmpDesc
-                SCAN
-                    REPLACE csTmpDesc.nLinhas WITH loc_nContador
-                    loc_nContador = loc_nContador + 1
-                ENDSCAN
-                SELECT crTpmMvIts
+                loc_lSucesso = .T.
             ENDIF
-
-            *-- No-op seguro: ObterChavePrimaria() devolve vazio porque nao
-            *-- ha chave de banco para este cursor em memoria (ver abaixo).
-            THIS.RegistrarAuditoria("DELETE")
-
-            loc_lSucesso = .T.
-        CATCH TO loc_oErro
-            THIS.this_cMensagemErro = loc_oErro.Message
-            MsgErro(loc_oErro.Message, "SigOpSitBO.ExecutarExclusao")
+        CATCH TO loException
+            MsgErro(loException.Message, "Erro em SigOpSitBO.CarregarDoCursor")
         ENDTRY
 
         RETURN loc_lSucesso
     ENDPROC
 
     *====================================================================
-    * ObterChavePrimaria - SIGOPSIT nao persiste em tabela propria (ver
-    * comentario no Init), entao nao ha chave de banco para auditar.
-    * Devolver vazio mantem RegistrarAuditoria() (herdada de
-    * BusinessBase) como no-op seguro, em vez de gravar em LogAuditoria
-    * uma chave que nao corresponde a registro algum.
+    * BuscarItensMovimento - Carrega as linhas de SigMvIts do item de
+    * movimento informado (emps/dopes/numes/citens), equivalente ao Init
+    * legado ("Select * From crTpmMvIts Where CItens = crTpmMvItn.CItens",
+    * Fase 7). SQLEXEC SEMPRE em cursor temporario (cursor_4c_ItensMovTemp)
+    * - o form faz ZAP + APPEND FROM DBF() no cursor_4c_Dados ja ligado ao
+    * grid (regra "SQLEXEC sobre alias de grid zera ColumnCount",
+    * CLAUDE.md), nunca SQLEXEC direto nele. A lista de colunas do SELECT
+    * fica na MESMA ORDEM do CREATE CURSOR de
+    * FormSigOpSit.ConfigurarGrid (regra "ordem identica em todos os
+    * locais").
     *====================================================================
-    PROTECTED PROCEDURE ObterChavePrimaria()
-        RETURN ""
+    PROCEDURE BuscarItensMovimento(par_cEmps, par_cDopes, par_nNumes, par_nCitens)
+        LOCAL loc_cSQL, loc_nResultado, loc_lSucesso, loc_cEmps, loc_cDopes, loc_nNumes, loc_nCitens
+        loc_lSucesso = .F.
+
+        *-- Conexao conferida por TYPE() antes do SQLEXEC: com a conexao
+        *-- indisponivel a variavel global pode nem existir, e "SQLEXEC(
+        *-- gnConnHandle, ...)" estoura "Variable 'GNCONNHANDLE' is not found"
+        *-- - erro que acusa uma variavel em vez da conexao e manda o
+        *-- diagnostico para o lugar errado (mesmo guard de sigopproBO).
+        IF TYPE("gnConnHandle") <> "N" OR gnConnHandle <= 0
+            THIS.this_cMensagemErro = "Conex" + CHR(227) + "o com o banco n" + ;
+                                      CHR(227) + "o dispon" + CHR(237) + "vel."
+            RETURN .F.
+        ENDIF
+
+        TRY
+            loc_cEmps   = IIF(VARTYPE(par_cEmps) = "C", par_cEmps, "")
+            loc_cDopes  = IIF(VARTYPE(par_cDopes) = "C", par_cDopes, "")
+            loc_nNumes  = IIF(VARTYPE(par_nNumes) = "N", par_nNumes, 0)
+            loc_nCitens = IIF(VARTYPE(par_nCitens) = "N", par_nCitens, 0)
+
+            loc_cSQL = "SELECT cidchaves, citens, codtams, codcors, codembs, qtdembs, qtds,"
+            loc_cSQL = loc_cSQL + " codembents, qtdents, pesos, codbarras FROM SigMvIts WHERE"
+            loc_cSQL = loc_cSQL + " emps = "     + EscaparSQL(LEFT(loc_cEmps, 3))
+            loc_cSQL = loc_cSQL + " AND dopes = "  + EscaparSQL(LEFT(loc_cDopes, 20))
+            loc_cSQL = loc_cSQL + " AND numes = "  + FormatarNumeroSQL(loc_nNumes, 0)
+            loc_cSQL = loc_cSQL + " AND citens = " + FormatarNumeroSQL(loc_nCitens, 0)
+            loc_cSQL = loc_cSQL + " ORDER BY cidchaves"
+
+            IF USED("cursor_4c_ItensMovTemp")
+                USE IN cursor_4c_ItensMovTemp
+            ENDIF
+
+            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_ItensMovTemp")
+
+            IF loc_nResultado < 0
+                MsgErro("Erro ao buscar itens do movimento:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+            ELSE
+                loc_lSucesso = .T.
+            ENDIF
+        CATCH TO loException
+            MsgErro(loException.Message, "Erro em SigOpSitBO.BuscarItensMovimento")
+        ENDTRY
+
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *====================================================================
+    * Inserir - Insere novo registro em SigMvIts (PROTECTED, chamado por
+    * BusinessBase.Salvar() quando this_lNovoRegistro = .T.). cidchaves eh
+    * a PK real da tabela - NUNCA string vazia, senao o 2o registro colide
+    * no indice unico (regra #22 CLAUDE.md). empdopnums eh chave POSICIONAL
+    * (Emps char(3) + Dopes char(20) + Str(Numes,6) = 29) - NUNCA ALLTRIM
+    * nas partes internas, o padding faz parte da chave (regra #42).
+    *====================================================================
+    PROTECTED PROCEDURE Inserir()
+        LOCAL loc_cSQL, loc_cCidchaves, loc_nResultado, loc_lSucesso
+        loc_lSucesso = .F.
+
+        TRY
+            loc_cCidchaves = LEFT(fUniqueIds(), 20)
+            THIS.this_cCidChaves  = loc_cCidchaves
+            THIS.this_cEmpDopNums = PADR(THIS.this_cEmps, 3) + PADR(THIS.this_cDopes, 20) + STR(THIS.this_nNumes, 6)
+
+            loc_cSQL = "INSERT INTO SigMvIts ("
+            loc_cSQL = loc_cSQL + "cidchaves, citens, emps, dopes, numes, cpros, codembs, codtams,"
+            loc_cSQL = loc_cSQL + "codcors, qtds, aqtds, qtdembs, aqtdembs, qtbaixas, prembs, codembents,"
+            loc_cSQL = loc_cSQL + "qtdents, codbarras, pesos, qtbxprods, qtprods, datatrans, locals, ntrans,"
+            loc_cSQL = loc_cSQL + "qtreservas, empdopnums, chksubn, compris, dtalts, chaveexterna"
+            loc_cSQL = loc_cSQL + ") VALUES ("
+            loc_cSQL = loc_cSQL + EscaparSQL(loc_cCidchaves) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nCitens, 0) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cEmps, 3)) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cDopes, 20)) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nNumes, 0) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCpros, 14)) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodEmbs, 3)) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodTams, 4)) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodCors, 4)) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtds, 3) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nAQtds, 3) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtdEmbs, 1) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nAQtdEmbs, 1) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtBaixas, 3) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPrEmbs, 3) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodEmbEnts, 3)) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtdEnts, 3) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nCodBarras, 0) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPesos, 3) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtBxProds, 3) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtProds, 3) + ","
+            loc_cSQL = loc_cSQL + FormatarDataSQL(THIS.this_dDataTrans) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cLocals, 10)) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nNTrans, 0) + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtReservas, 3) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cEmpDopNums, 29)) + ","
+            *-- IIF devolvendo NUMERO dentro da concatenacao estoura
+            *-- "Operator/operand type mismatch" ao GRAVAR (compila limpo):
+            *-- o literal do bit vai como STRING.
+            loc_cSQL = loc_cSQL + IIF(THIS.this_lChkSubN, "1", "0") + ","
+            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nCompris, 2) + ","
+            loc_cSQL = loc_cSQL + FormatarDataSQL(THIS.this_dDtAlts) + ","
+            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cChaveExterna, 33)) + ")"
+
+            IF USED("cursor_4c_Insert")
+                USE IN cursor_4c_Insert
+            ENDIF
+
+            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Insert")
+
+            IF loc_nResultado < 0
+                MsgErro("Erro ao inserir item do movimento:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+            ELSE
+                THIS.RegistrarAuditoria("INSERT")
+                IF USED("cursor_4c_Insert")
+                    USE IN cursor_4c_Insert
+                ENDIF
+                loc_lSucesso = .T.
+            ENDIF
+        CATCH TO loException
+            MsgErro(loException.Message, "Erro em SigOpSitBO.Inserir")
+        ENDTRY
+
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *====================================================================
+    * Atualizar - Atualiza registro existente em SigMvIts (WHERE cidchaves,
+    * PK fisica real da tabela - regra #22 CLAUDE.md).
+    *====================================================================
+    PROTECTED PROCEDURE Atualizar()
+        LOCAL loc_cSQL, loc_nResultado, loc_lSucesso
+        loc_lSucesso = .F.
+
+        TRY
+            THIS.this_cEmpDopNums = PADR(THIS.this_cEmps, 3) + PADR(THIS.this_cDopes, 20) + STR(THIS.this_nNumes, 6)
+
+            loc_cSQL = "UPDATE SigMvIts SET"
+            loc_cSQL = loc_cSQL + " citens = "     + FormatarNumeroSQL(THIS.this_nCitens, 0) + ","
+            loc_cSQL = loc_cSQL + " emps = "       + EscaparSQL(LEFT(THIS.this_cEmps, 3)) + ","
+            loc_cSQL = loc_cSQL + " dopes = "      + EscaparSQL(LEFT(THIS.this_cDopes, 20)) + ","
+            loc_cSQL = loc_cSQL + " numes = "      + FormatarNumeroSQL(THIS.this_nNumes, 0) + ","
+            loc_cSQL = loc_cSQL + " cpros = "      + EscaparSQL(LEFT(THIS.this_cCpros, 14)) + ","
+            loc_cSQL = loc_cSQL + " codembs = "    + EscaparSQL(LEFT(THIS.this_cCodEmbs, 3)) + ","
+            loc_cSQL = loc_cSQL + " codtams = "    + EscaparSQL(LEFT(THIS.this_cCodTams, 4)) + ","
+            loc_cSQL = loc_cSQL + " codcors = "    + EscaparSQL(LEFT(THIS.this_cCodCors, 4)) + ","
+            loc_cSQL = loc_cSQL + " qtds = "       + FormatarNumeroSQL(THIS.this_nQtds, 3) + ","
+            loc_cSQL = loc_cSQL + " aqtds = "      + FormatarNumeroSQL(THIS.this_nAQtds, 3) + ","
+            loc_cSQL = loc_cSQL + " qtdembs = "    + FormatarNumeroSQL(THIS.this_nQtdEmbs, 1) + ","
+            loc_cSQL = loc_cSQL + " aqtdembs = "   + FormatarNumeroSQL(THIS.this_nAQtdEmbs, 1) + ","
+            loc_cSQL = loc_cSQL + " qtbaixas = "   + FormatarNumeroSQL(THIS.this_nQtBaixas, 3) + ","
+            loc_cSQL = loc_cSQL + " prembs = "     + FormatarNumeroSQL(THIS.this_nPrEmbs, 3) + ","
+            loc_cSQL = loc_cSQL + " codembents = " + EscaparSQL(LEFT(THIS.this_cCodEmbEnts, 3)) + ","
+            loc_cSQL = loc_cSQL + " qtdents = "    + FormatarNumeroSQL(THIS.this_nQtdEnts, 3) + ","
+            loc_cSQL = loc_cSQL + " codbarras = "  + FormatarNumeroSQL(THIS.this_nCodBarras, 0) + ","
+            loc_cSQL = loc_cSQL + " pesos = "      + FormatarNumeroSQL(THIS.this_nPesos, 3) + ","
+            loc_cSQL = loc_cSQL + " qtbxprods = "  + FormatarNumeroSQL(THIS.this_nQtBxProds, 3) + ","
+            loc_cSQL = loc_cSQL + " qtprods = "    + FormatarNumeroSQL(THIS.this_nQtProds, 3) + ","
+            loc_cSQL = loc_cSQL + " datatrans = "  + FormatarDataSQL(THIS.this_dDataTrans) + ","
+            loc_cSQL = loc_cSQL + " locals = "     + EscaparSQL(LEFT(THIS.this_cLocals, 10)) + ","
+            loc_cSQL = loc_cSQL + " ntrans = "     + FormatarNumeroSQL(THIS.this_nNTrans, 0) + ","
+            loc_cSQL = loc_cSQL + " qtreservas = " + FormatarNumeroSQL(THIS.this_nQtReservas, 3) + ","
+            loc_cSQL = loc_cSQL + " empdopnums = " + EscaparSQL(LEFT(THIS.this_cEmpDopNums, 29)) + ","
+            loc_cSQL = loc_cSQL + " chksubn = "    + IIF(THIS.this_lChkSubN, "1", "0") + ","
+            loc_cSQL = loc_cSQL + " compris = "    + FormatarNumeroSQL(THIS.this_nCompris, 2) + ","
+            loc_cSQL = loc_cSQL + " dtalts = "     + FormatarDataSQL(THIS.this_dDtAlts) + ","
+            loc_cSQL = loc_cSQL + " chaveexterna = " + EscaparSQL(LEFT(THIS.this_cChaveExterna, 33))
+            loc_cSQL = loc_cSQL + " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidChaves)
+
+            IF USED("cursor_4c_Update")
+                USE IN cursor_4c_Update
+            ENDIF
+
+            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Update")
+
+            IF loc_nResultado < 0
+                MsgErro("Erro ao atualizar item do movimento:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+            ELSE
+                THIS.RegistrarAuditoria("UPDATE")
+                IF USED("cursor_4c_Update")
+                    USE IN cursor_4c_Update
+                ENDIF
+                loc_lSucesso = .T.
+            ENDIF
+        CATCH TO loException
+            MsgErro(loException.Message, "Erro em SigOpSitBO.Atualizar")
+        ENDTRY
+
+        RETURN loc_lSucesso
     ENDPROC
 
 ENDDEFINE

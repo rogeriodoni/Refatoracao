@@ -1367,18 +1367,25 @@ DEFINE CLASS FormSigOpEnt AS FormBase
     *       =fGravarLog('T', pDop, 'LIBPRZENT', lcTransacao, lcUsuLib)
     *   EndIf
     *
-    * SigOpSen NAO EXISTE na nova arquitetura - o sigopsen.SCX so existe na
-    * pasta do legado (C:\4install\FortyusMC\Fortyus\), fora do SET PATH
-    * montado pelo config.prg (ver memoria
-    * feedback_sigopsen_ausente_gate_autorizacao). "Do Form SigOpSen" dispara
-    * erro 1 "File ... does not exist." em runtime.
+    * O dialogo de senha JA EXISTE no sistema novo: Formsigopsen (task799,
+    * migrado em 2026-11-17). Ate entao nao existia, e este metodo trazia o
+    * "Do Form SigOpSen" do legado - que procura um .scx inexistente no
+    * projeto novo (aqui os forms sao DEFINE CLASS em .prg) e caia SEMPRE no
+    * CATCH: a liberacao era IMPOSSIVEL, nao apenas fail-closed.
     *
-    * Por ser gate de AUTORIZACAO, a falha e tratada FAIL-CLOSED: dialogo
+    * Contrato do Formsigopsen: CREATEOBJECT + Show() modal, resposta lida
+    * da property this_cRetorno - montada por MontarRetorno() com a MESMA
+    * expressao do Unload legado, Iif(ZSen,"*"," ") + UsuLibs - e por isso o
+    * teste de LEFT(...,1) = "*" abaixo continua valendo sem mudanca. Ele
+    * fecha com Hide(), nao Release(), para o chamador conseguir ler o
+    * retorno; liberar eh responsabilidade de quem abriu.
+    *
+    * Por ser gate de AUTORIZACAO, a falha segue tratada FAIL-CLOSED: dialogo
     * indisponivel = NAO autorizado, o mesmo desfecho do "Autorizacao nao
     * Confirmada" do legado - nunca substituido por MsgConfirma/skip (regra
     * CLAUDE.md #27: ausencia tem de ficar VISIVEL, nao mascarada). O TRY
-    * cobre SO a chamada do "Do Form" (regra #29); avaliacao do retorno e o
-    * fGravarLog ficam FORA do bloco.
+    * cobre SO a CRIACAO do dialogo e o Show() fica FORA dele (regra #29);
+    * avaliacao do retorno e o fGravarLog ficam FORA do bloco.
     *
     * _Empr do legado (CLAUDE.md regra "NUNCA usar _EMPR") vira
     * go_4c_Sistema.cCodEmpresa. fGravarLog(...) e no-op documentado
@@ -1395,19 +1402,32 @@ DEFINE CLASS FormSigOpEnt AS FormBase
     PROTECTED FUNCTION SolicitarLiberacaoPrazo(par_dLimite, par_dValor, par_cRotulo)
         LOCAL loc_oBO, loc_cRetorno, loc_lDialogoAbriu, loc_cFalhaDialogo
         LOCAL loc_lAutorizado, loc_cUsuarioLib, loc_cTransacao, loc_oErroSen
+        LOCAL loc_oDlgSen
 
         loc_oBO           = THIS.this_oBusinessObject
         loc_cRetorno      = ""
         loc_cFalhaDialogo = ""
         loc_lDialogoAbriu = .F.
+        loc_oDlgSen       = .NULL.
 
         TRY
-            DO FORM SigOpSen WITH loc_oBO.this_cProgramaLiberacao, ;
-                loc_oBO.this_cTituloLiberacao TO loc_cRetorno
-            loc_lDialogoAbriu = .T.
+            loc_oDlgSen = CREATEOBJECT("Formsigopsen", ;
+                loc_oBO.this_cProgramaLiberacao, ;
+                loc_oBO.this_cTituloLiberacao)
         CATCH TO loc_oErroSen
             loc_cFalhaDialogo = loc_oErroSen.Message
+            loc_oDlgSen       = .NULL.
         ENDTRY
+
+        *-- Show() FORA do TRY (regra #29). O dialogo fecha com Hide(), entao
+        *-- o retorno segue legivel e o Release eh nosso.
+        IF VARTYPE(loc_oDlgSen) = "O"
+            loc_oDlgSen.Show()
+            loc_cRetorno      = loc_oDlgSen.this_cRetorno
+            loc_lDialogoAbriu = .T.
+            loc_oDlgSen.Release()
+            loc_oDlgSen = .NULL.
+        ENDIF
 
         CLEAR TYPEAHEAD
 

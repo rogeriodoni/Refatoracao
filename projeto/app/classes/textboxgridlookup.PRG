@@ -2260,3 +2260,271 @@ DEFINE CLASS TextBoxTransportadoraTrp_4c AS TextBox
         ENDIF
     ENDPROC
 ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxCelulaSit_4c - celulas de lookup da grade de discriminacao do
+* FormSigOpSit (SIGOPSIT.fwGrade - Tamanho/Cor/Embalagem/Embalagem de
+* Entrega, Fase 6).
+*
+* Legado (SIGOPSIT.mValidaColunas, Do Case por poColumn.ControlSource):
+*   CodTams     -> fwBuscaExt SigCdTam (Cods/Descs)
+*   CodCors     -> fwBuscaExt SigCdCor (Cods/Descs) + restricoes de
+*                  SigCdRpo (exclusividade de cor por operacao/grupo/
+*                  conta) - depende de TprMvCab/CrTmpGru do form pai,
+*                  ainda nao recebidos por este dialogo; fica para a
+*                  Fase 7, que tambem cobre as demais validacoes
+*                  cruzadas de mValidaColunas (Qtds, QtdEnts, Pesos)
+*   CodEmbs     -> fwBuscaExt SigCdEmb (Cods/Descs) + replica QtdEmbs
+*                  (Multis) e preenche CodEmbEnts quando vazio
+*   CodEmbEnts  -> fwBuscaExt SigCdEmb (Cods/Descs) + recalcula QtdEnts
+*                  (QtdEmbs * Qtds / Multis)
+*
+* this_cPapel identifica a coluna - "TAM" (Column1/CodTams), "COR"
+* (Column2/CodCors), "EMB" (Column3/CodEmbs), "EMBENT" (Column6/
+* CodEmbEnts). O valor anterior da celula (ThisForm.OldValue do
+* legado) NAO existe como propriedade nativa em VFP9 - fica em
+* THISFORM.this_cOldValorCelula, capturado no When (evento nativo da
+* classe - BINDEVENT em "When" de Column.Text1 nao eh confiavel,
+* regra #3/#46; aqui nao ha esse problema porque o evento eh
+* sobrescrito na propria classe, nao ligado por BINDEVENT).
+*
+* Instalada com Column.AddObject + CurrentControl + Sparse = .F.
+* (regra #18); Valid/KeyPress delegam para metodos PUBLIC do form
+* (regra #46) - dentro do Valid o valor digitado esta em THIS.Value e
+* AINDA NAO chegou ao cursor.
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxCelulaSit_4c AS TextBox
+    FontName    = "Courier New"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+    this_cPapel = ""        && TAM COR EMB EMBENT
+
+    PROCEDURE When()
+        IF PEMSTATUS(THISFORM, "CapturarOldValorCelulaSit", 5)
+            THISFORM.CapturarOldValorCelulaSit(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarCelulaSitExec", 5)
+            RETURN THISFORM.ValidarCelulaSitExec(THIS.this_cPapel, THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    *-- F4/F5 abrem o picker direto (afordancia do sistema novo, igual aos
+    *-- demais lookups de grade deste arquivo) - guard de tecla obrigatorio
+    *-- (regra #47), senao o picker subiria a cada tecla digitada.
+    PROCEDURE KeyPress(par_nKeyCode, par_nShiftAltCtrl)
+        IF INLIST(par_nKeyCode, 115, 116)
+            IF PEMSTATUS(THISFORM, "AbrirLookupCelulaSitGrade", 5)
+                THISFORM.AbrirLookupCelulaSitGrade(THIS.this_cPapel, THIS)
+            ENDIF
+            NODEFAULT
+        ENDIF
+    ENDPROC
+
+    PROCEDURE DblClick()
+        IF PEMSTATUS(THISFORM, "AbrirLookupCelulaSitGrade", 5)
+            THISFORM.AbrirLookupCelulaSitGrade(THIS.this_cPapel, THIS)
+        ENDIF
+    ENDPROC
+ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxProdutoSubItemPro_4c - celula "Produto" (Column1 / cursor_4c_Itens.cpros)
+* da grade de itens do Formsigoppro (SIGOPPRO.fwGrade.PRODUTO.Text1).
+*
+* Serve a UM proposito: dar ao Formsigoppro o evento onde o legado decide abrir
+* o dialogo de sub-itens (SigOpSit -> FormSigOpSit). O legado faz isso no
+* LostFocus da celula (tasks\task790\sigoppro_form_codigo_fonte.txt linha
+* 13349, bloco llSubItem em 13449/13457) - e eh LostFocus, nao Valid, porque o
+* ControlSource da coluna so recebe o valor digitado DEPOIS do Valid: no Valid
+* o cursor ainda tem o produto ANTERIOR, e o gate leria o grupo errado
+* (regra #46).
+*
+* O evento eh sobrescrito NA PROPRIA CLASSE, nao ligado por BINDEVENT - em
+* celula de Column o BINDEVENT nao eh confiavel (regra #46).
+*
+* A aparencia repete a da Column1 (link azul sublinhado do legado) porque com
+* Sparse = .F. eh esta TextBox que desenha todas as linhas, e nao o Text1 da
+* coluna (regra #18).
+*
+* NAO faz validacao de produto: a resolucao do codigo digitado contra
+* SigCdPro/SigCdUni, o PermiteAlterarPreco e o remonte de composicao do mesmo
+* evento legado seguem pendentes no Formsigoppro, documentados em
+* AbrirSubItensDaLinha.
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxProdutoSubItemPro_4c AS TextBox
+    FontName      = "Courier New"
+    FontSize      = 9
+    FontBold      = .T.
+    FontUnderline = .T.
+    BorderStyle   = 0
+    Margin        = 0
+    Format        = "K!"
+    InputMask     = "!!!!!!!!!!!!!!"
+    MaxLength     = 14
+    ForeColor     = RGB(0, 0, 255)
+    BackColor     = RGB(255, 255, 255)
+
+    PROCEDURE LostFocus()
+        IF PEMSTATUS(THISFORM, "AbrirSubItensDaLinha", 5)
+            THISFORM.AbrirSubItensDaLinha()
+        ENDIF
+    ENDPROC
+ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* Celulas da grade de rateio de Centro de Custo do FormSIGCCUSC (dialogo
+* "Centros de Custo" chamado pelo form de Titulos a Pagar/Receber).
+*
+* Legado (SIGCCUSC.Gradcusto):
+*   Column1.Text1 (Grupo)  Valid -> fAcessoContab(Usuar,'C',Value,This,Get_Desc)
+*                          When  -> InList(pcEscolha,'INSERIR','ALTERAR')
+*   Column2.Text1 (Conta)  Valid -> fAcessoContas(Usuar,lcGrupo,'C',Value,This,Column3.Text1,lordem)
+*                          When  -> InList(pcEscolha,'INSERIR','ALTERAR')
+*   Column3.Text1 (RClis)  Valid -> fAcessoContas(Usuar,lcGrupo,'D',Value,Column2.Text1,This) (reciproco)
+*                          When  -> InList(...) And Empty(Column2.Text1.Value)
+*
+* fAcessoContab/fAcessoContas validavam ACESSO do usuario (nao portado - o
+* sistema novo nao modela permissao por usuario/grupo) e resolviam a
+* descricao; so a resolucao de descricao fica, no mesmo padrao ja adotado em
+* CRCBO.BuscarDescricaoGrupo. Column1 (Grupo) usa a classe generica
+* TextBoxGridGrupos (SigCdGcr), ja existente neste arquivo - a descricao do
+* grupo (Get_Desc/txt_4c_Desc) eh refrescada pelo AfterRowColChange do grid,
+* nao por esta celula.
+*
+* Column2/Column3 precisam de classe propria porque a "descricao" da conta EH
+* a celula vizinha (Column3, ligada por ControlSource a cursor_4c_Dados.Rclis)
+* - nao um campo separado do form - e o reciproco (Column3 resolvendo
+* Column2) tambem escreve direto no cursor da linha corrente.
+*
+* Instaladas com Column.AddObject + CurrentControl + Sparse = .F. (regra #18);
+* Valid/When delegam para o form (regra #46) - o corpo recebe o proprio
+* TextBox, porque dentro do Valid o digitado vive em THIS.Value e so a
+* coluna PROPRIA ainda nao chegou ao cursor (a coluna VIZINHA, do MESMO
+* registro ja existente, pode ser escrita direto via REPLACE).
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxContaCcusc_4c AS TextBox
+    FontName    = "Courier New"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarContaGradeExec", 5)
+            RETURN THISFORM.ValidarContaGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    *-- F4/F5 abrem o picker direto (afordancia do sistema novo, igual aos
+    *-- demais lookups de grade) - guard de tecla obrigatorio (regra #47),
+    *-- senao o picker subiria a cada tecla digitada.
+    PROCEDURE KeyPress(par_nKeyCode, par_nShiftAltCtrl)
+        IF INLIST(par_nKeyCode, 115, 116)
+            IF PEMSTATUS(THISFORM, "AbrirLookupContaGrade", 5)
+                THISFORM.AbrirLookupContaGrade(THIS)
+            ENDIF
+            NODEFAULT
+        ENDIF
+    ENDPROC
+ENDDEFINE
+
+
+DEFINE CLASS TextBoxDescContaCcusc_4c AS TextBox
+    FontName    = "Courier New"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    *-- Legado (Column3.Text1.When): a descricao da conta so eh editavel
+    *-- (para digitar o NOME e resolver o codigo) enquanto a coluna da CONTA
+    *-- estiver vazia - mesmo padrao reciproco do Get_Desc/Column1 (regra do
+    *-- GrupoDaLinhaVazio, ja usado em AjustarCamposPorModo do form).
+    PROCEDURE When()
+        IF PEMSTATUS(THISFORM, "DescContaGradeEditavel", 5)
+            RETURN THISFORM.DescContaGradeEditavel()
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarDescContaGradeExec", 5)
+            RETURN THISFORM.ValidarDescContaGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxMaterialSubCp_4c - celulas "Material"/"Descricao" (Column1/Column2)
+* da grade de composicao do FormSigSubCp (SIGSUBCP.grdCompo).
+*
+* Legado (grdCompo.Column1.Text1 / Column2.Text1): o Valid de cada coluna
+* resolve o material contra DOIS universos, dependendo de a linha corrente
+* ter matsubs preenchido:
+*   matsubs preenchido  -> pesquisa SO nos substitutos cadastrados
+*                          (crSigSubCp UNION TmpCompo filtrados por
+*                          matsubs) - titulo "Substituir por"
+*   matsubs vazio       -> pesquisa no catalogo INTEIRO de materia-prima
+*                          (CrMtPrima) - titulo "Materia-Prima"
+* O When grava o valor de entrada da celula (thisform.antcpro no legado
+* para a coluna 1, This.Tag para a coluna 2) para o Valid saber se o
+* usuario realmente mudou o valor. O corpo mora no form
+* (ValidarMaterialGradeExec/AbrirLookupMaterialGrade), que recebe o
+* proprio TextBox e this_cPapel ("COD" para Column1/mats, "DESC" para
+* Column2/dpros) - dentro do Valid o digitado esta em THIS.Value, ainda
+* nao chegou ao cursor (regra #46).
+*
+* Instalado com Column.AddObject + CurrentControl + Sparse = .F. (regra
+* #18); BINDEVENT em Valid/When de Column.Text1 NAO eh confiavel.
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxMaterialSubCp_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+    this_cPapel = ""        && "COD" (Column1/mats) ou "DESC" (Column2/dpros)
+
+    PROCEDURE When()
+        IF PEMSTATUS(THISFORM, "GuardarMaterialAnteriorGrade", 5)
+            THISFORM.GuardarMaterialAnteriorGrade(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarMaterialGradeExec", 5)
+            RETURN THISFORM.ValidarMaterialGradeExec(THIS.this_cPapel, THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    *-- F4/F5 abrem o picker direto (afordancia do sistema novo, igual aos
+    *-- demais lookups de grade) - guard de tecla obrigatorio (regra #47),
+    *-- senao o picker subiria a cada tecla digitada.
+    PROCEDURE KeyPress(par_nKeyCode, par_nShiftAltCtrl)
+        IF INLIST(par_nKeyCode, 115, 116)
+            IF PEMSTATUS(THISFORM, "AbrirLookupMaterialGrade", 5)
+                THISFORM.AbrirLookupMaterialGrade(THIS.this_cPapel, THIS)
+            ENDIF
+            NODEFAULT
+        ENDIF
+    ENDPROC
+ENDDEFINE

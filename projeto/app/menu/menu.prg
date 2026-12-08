@@ -1142,6 +1142,12 @@ PROCEDURE CriarMenuPrincipal()
 
     ON SELECTION BAR 181 OF popMovimentos DO AbrirFormSigOpVdi
 
+    DEFINE BAR 182 OF popMovimentos PROMPT "\-"
+    DEFINE BAR 183 OF popMovimentos PROMPT "Administra" + CHR(231) + CHR(227) + "o da Impressora Fiscal" ;
+           MESSAGE "Leitura X, Redu" + CHR(231) + CHR(227) + "o Z, status da ECF, rodap" + CHR(233) + " do cupom, gaveta, cheque e transa" + CHR(231) + CHR(245) + "es TEF efetuadas (SIGMEFIS)"
+
+    ON SELECTION BAR 183 OF popMovimentos DO AbrirFormsigmefis
+
     * Menu Relatorios
     ON PAD padRelatorios OF _MSYSMENU ACTIVATE POPUP popRelatorios
 
@@ -5427,6 +5433,7 @@ ENDPROC
 PROCEDURE AbrirFormSIGPRCCR()
     LOCAL loc_oForm, loc_oErro
     TRY
+        GarantirClasse("FormSIGPRCCR")
         loc_oForm = CREATEOBJECT("FormSIGPRCCR")
         IF VARTYPE(loc_oForm) <> "O"
             MsgErro("Erro ao criar formul" + CHR(225) + "rio de Impress" + CHR(227) + ;
@@ -5600,6 +5607,7 @@ PROCEDURE AbrirFormsigprdis()
     LOCAL loForm, loException
 
     TRY
+        GarantirClasse("Formsigprdis")
         loForm = CREATEOBJECT("Formsigprdis")
 
         IF VARTYPE(loForm) <> "O"
@@ -5973,6 +5981,7 @@ PROCEDURE AbrirFormsigprenv()
     LOCAL loForm, loException
 
     TRY
+        GarantirClasse("Formsigprenv")
         loForm = CREATEOBJECT("Formsigprenv")
 
         IF VARTYPE(loForm) <> "O"
@@ -6266,6 +6275,7 @@ PROCEDURE AbrirFormsigprima()
     LOCAL loForm, loException
 
     TRY
+        GarantirClasse("Formsigprima")
         loForm = CREATEOBJECT("Formsigprima")
 
         IF VARTYPE(loForm) <> "O"
@@ -13308,6 +13318,41 @@ PROCEDURE AbrirFormSigOpVdi()
     CATCH TO loException
         LOCAL lcMensagem
         lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Pesquisa Detalhada:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormsigmefis - Movimentos > Administracao da Impressora Fiscal (SIGMEFIS)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormsigmefis()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("Formsigmefis")
+        loForm = CREATEOBJECT("Formsigmefis")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Administra" + CHR(231) + CHR(227) + ;
+                       "o da Impressora Fiscal" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Administra" + CHR(231) + CHR(227) + ;
+                     "o da Impressora Fiscal:" + CHR(13) + CHR(13) + ;
                      "Erro: " + loException.Message + CHR(13) + ;
                      "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
                      "Procedure: " + loException.Procedure

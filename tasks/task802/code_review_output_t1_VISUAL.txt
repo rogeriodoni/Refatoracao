@@ -1,0 +1,15 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Resultado
+
+Verifiquei o ├║nico achado deste pass (`[TITULO-NAO-PROPAGADO]`) e ├® **falso positivo** ÔÇö o mesmo padr├úo j├í documentado 20+ vezes na mem├│ria do projeto.
+
+- `FormSigOpSit.prg` ├® form FLAT, sem PageFrame (documentado explicitamente no pr├│prio cabe├ºalho do arquivo). `pgf_4c_Paginas` tem zero ocorr├¬ncias no arquivo ÔÇö aplicar o path sugerido pelo detector quebraria com `Property PGF_4C_PAGINAS is not found`.
+- A propaga├º├úo j├í existe em dois lugares:
+  - `ConfigurarCabecalho()` (linhas 478/496): `lbl_4c_Sombra`/`lbl_4c_Titulo` criados com `.Caption = THIS.Caption` direto no `WITH` de cria├º├úo.
+  - `AtualizarDadosItem()` (linhas 596-597): quando o chamador informa dados reais do item/opera├º├úo, o t├¡tulo din├ómico ├® recalculado e repropagado para os dois labels via `THIS.cnt_4c_Sombra.lbl_4c_Sombra.Caption`/`lbl_4c_Titulo.Caption`.
+
+Nenhuma altera├º├úo foi feita em `FormSigOpSit.prg` nem em `SigOpSitBO.prg` ÔÇö a "corre├º├úo" sugerida introduziria um erro de runtime em vez de resolver algo. Registrei essa reincid├¬ncia na mem├│ria `feedback_titulo_nao_propagado_falso_positivo.md` para o cat├ílogo existente.

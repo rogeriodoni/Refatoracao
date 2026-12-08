@@ -409,6 +409,118 @@ DEFINE CLASS sigopproBO AS BusinessBase
     ENDFUNC
 
     *====================================================================
+    * CarregarContextoSubItem - contexto que o gate de sub-itens do legado
+    * consulta antes de abrir SigOpSit (ver Formsigoppro.AbrirSubItensDaLinha).
+    *
+    * TRANSCRICAO das consultas do dump (tasks\task790\
+    * sigoppro_form_codigo_fonte.txt), na ordem em que o legado as faz
+    * dentro de fwGrade.PRODUTO.Text1.LostFocus:
+    *
+    *   linha 13432  Select TipoEstos, Mercs, cores, tams, embs, cgrus,
+    *                dgrus, Pesos, Entregas From SigCdGrp
+    *                Where CGrus = crTmpPro.CGrus          -> crTmpGru
+    *   linha 13445  Cursorquery('SigCdGpr','CrTmpGgrp','Codigos',
+    *                CrTmpPro.Mercs)                       -> CrTmpGgrp
+    *
+    * crTmpPro eh o SigCdPro do produto da linha, e crSigCdOpe/CrSigOpCdc
+    * sao cursores que no legado vem do data manager do form PAI
+    * (Cursorquery por Dopes). Aqui as duas familias viram dois cursores:
+    *
+    *   par_cCursorPro - produto + grande grupo (SigCdPro + SigCdGrp)
+    *   par_cCursorOpe - operacao (SigCdOpe + SigOpCdc)
+    *
+    * ATENCAO ao altetiqs: existe em DUAS tabelas e as duas aparecem neste
+    * fluxo. O "llAltEtq" que o sigoppro calcula vem de SigCdGpr, mas o
+    * parametro par_lAltEtiqs do FormSigOpSit alimenta logica que o DIALOGO
+    * le como CrSigOpCdc.AltEtiqs (SigOpSit_form_codigo_fonte.txt linhas
+    * 782/1271/1483/1553). Por isso o altetiqs devolvido aqui eh o de
+    * SigOpCdc - quem consome eh o dialogo, nao o sigoppro.
+    *
+    * Nomes de coluna conferidos no schema canonico (regra #14/#48, lido com
+    * Get-Content -Raw): SigCdOpe tem habsubits/confes/ndopes/subnobrigs/
+    * epesos/dopes; SigOpCdc tem altetiqs/dopes; SigCdGrp tem cgrus/dgrus/
+    * tipoestos/cores/tams/embs/entregas/pesos/mercs.
+    *====================================================================
+    FUNCTION CarregarContextoSubItem(par_cCPros, par_cDopes, par_cCursorPro, par_cCursorOpe)
+        LOCAL loc_cSQL, loc_cCurPro, loc_cCurOpe, loc_nResultado, loc_lSucesso, loc_oErro
+
+        loc_lSucesso = .F.
+        loc_cCurPro  = IIF(VARTYPE(par_cCursorPro) = "C" AND !EMPTY(par_cCursorPro), ;
+                           ALLTRIM(par_cCursorPro), "cursor_4c_SubItemPro")
+        loc_cCurOpe  = IIF(VARTYPE(par_cCursorOpe) = "C" AND !EMPTY(par_cCursorOpe), ;
+                           ALLTRIM(par_cCursorOpe), "cursor_4c_SubItemOpe")
+
+        IF VARTYPE(par_cCPros) <> "C" OR EMPTY(par_cCPros)
+            THIS.this_cMensagemErro = "Produto da linha n" + CHR(227) + "o informado."
+            RETURN .F.
+        ENDIF
+
+        IF TYPE("gnConnHandle") <> "N" OR gnConnHandle <= 0
+            THIS.this_cMensagemErro = "Conex" + CHR(227) + "o com o banco n" + ;
+                                      CHR(227) + "o dispon" + CHR(237) + "vel."
+            RETURN .F.
+        ENDIF
+
+        TRY
+            *-- Guard pelo BUFFERING, nunca so por USED (regra #52)
+            IF USED(loc_cCurPro)
+                IF CURSORGETPROP("Buffering", loc_cCurPro) > 1
+                    TABLEREVERT(.T., loc_cCurPro)
+                ENDIF
+                USE IN (loc_cCurPro)
+            ENDIF
+
+            loc_cSQL = "SELECT p.cpros, p.cgrus, p.mercs, p.dpros," + ;
+                       " g.tipoestos, g.cores, g.tams, g.embs," + ;
+                       " g.entregas, g.pesos, g.dgrus" + ;
+                       " FROM SigCdPro p" + ;
+                       " LEFT JOIN SigCdGrp g ON RTRIM(g.cgrus) = RTRIM(p.cgrus)" + ;
+                       " WHERE p.cpros = " + EscaparSQL(LEFT(par_cCPros, 14))
+
+            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, loc_cCurPro)
+
+            IF loc_nResultado < 0
+                THIS.this_cMensagemErro = CapturarErroSQL()
+                MostrarErro("Erro ao consultar o grupo do produto:" + CHR(13) + ;
+                            THIS.this_cMensagemErro, "Erro SQL")
+            ELSE
+                IF USED(loc_cCurOpe)
+                    IF CURSORGETPROP("Buffering", loc_cCurOpe) > 1
+                        TABLEREVERT(.T., loc_cCurOpe)
+                    ENDIF
+                    USE IN (loc_cCurOpe)
+                ENDIF
+
+                *-- Sem dopes nao ha operacao a consultar: o cursor nasce vazio
+                *-- e o gate de sub-item fica .F., como no legado quando
+                *-- crSigCdOpe esta em EOF (HabSubIts nao casa com 1).
+                loc_cSQL = "SELECT o.dopes, o.habsubits, o.confes, o.ndopes," + ;
+                           " o.subnobrigs, o.epesos, c.altetiqs, c.carcompos" + ;
+                           " FROM SigCdOpe o" + ;
+                           " LEFT JOIN SigOpCdc c ON RTRIM(c.dopes) = RTRIM(o.dopes)" + ;
+                           " WHERE o.dopes = " + EscaparSQL(LEFT(IIF(VARTYPE(par_cDopes) = "C", par_cDopes, ""), 20))
+
+                loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, loc_cCurOpe)
+
+                IF loc_nResultado < 0
+                    THIS.this_cMensagemErro = CapturarErroSQL()
+                    MostrarErro("Erro ao consultar a opera" + CHR(231) + CHR(227) + "o:" + ;
+                                CHR(13) + THIS.this_cMensagemErro, "Erro SQL")
+                ELSE
+                    loc_lSucesso = .T.
+                ENDIF
+            ENDIF
+
+        CATCH TO loc_oErro
+            THIS.this_cMensagemErro = loc_oErro.Message
+            MostrarErro("Erro ao carregar o contexto de sub-itens:" + CHR(13) + ;
+                        loc_oErro.Message, "sigopproBO.CarregarContextoSubItem")
+        ENDTRY
+
+        RETURN loc_lSucesso
+    ENDFUNC
+
+    *====================================================================
     * ObterChavePrimaria - cidchaves (PK Fortyus, regra #22). PROTECTED:
     * nunca chamado de fora (so por RegistrarAuditoria/ExecutarExclusao).
     *====================================================================

@@ -1956,16 +1956,28 @@ DEFINE CLASS FormSigOpDes AS FormBase
     * programa pelo Tpdesc e um UNICO bloco de autorizacao, sem repetir a
     * logica tres vezes.
     *
-    * SigOpSen NAO EXISTE na nova arquitetura (ver
-    * feedback_sigopsen_ausente_gate_autorizacao): o sigopsen.SCX so existe
-    * na pasta do legado, fora do SET PATH, e "DO FORM SigOpSen" dispara
-    * erro 1 "File ... does not exist." em runtime. Por ser gate de
-    * AUTORIZACAO, a falha e' tratada FAIL-CLOSED - dialogo indisponivel =>
-    * NAO autorizado, mesmo desfecho do "Autorizacao nao Confirmada" do
-    * legado - e a ausencia fica VISIVEL em MsgErro (regra CLAUDE.md #27),
-    * nunca mascarada/substituida por um MsgConfirma. O TRY cobre SO a
-    * chamada do dialogo (regra CLAUDE.md #29); avaliacao do retorno e
-    * gravacao ficam FORA do bloco.
+    * O dialogo de senha JA EXISTE no sistema novo: Formsigopsen (task799,
+    * migrado em 2026-11-17). Ate entao nao existia, e este metodo trazia o
+    * "DO FORM SigOpSen" do legado - que procura um .scx inexistente no
+    * projeto novo (os forms aqui sao DEFINE CLASS em .prg) e caia SEMPRE no
+    * CATCH: a liberacao era IMPOSSIVEL, nao apenas fail-closed.
+    *
+    * Contrato do Formsigopsen: CREATEOBJECT + Show() modal, resposta lida
+    * da property this_cRetorno - montada por MontarRetorno() com a MESMA
+    * expressao do Unload legado, Iif(ZSen,"*"," ") + UsuLibs - e por isso o
+    * teste de LEFT(...,1) = "*" abaixo continua valendo sem mudanca. Ele
+    * fecha com Hide(), nao Release(), justamente para o chamador conseguir
+    * ler o retorno; liberar eh responsabilidade de quem abriu.
+    *
+    * Por ser gate de AUTORIZACAO, a falha continua FAIL-CLOSED - dialogo
+    * indisponivel => NAO autorizado, mesmo desfecho do "Autorizacao nao
+    * Confirmada" do legado - e a ausencia fica VISIVEL em MsgErro (regra
+    * CLAUDE.md #27), nunca mascarada/substituida por um MsgConfirma. O TRY
+    * cobre SO a CRIACAO do dialogo e o Show() fica FORA dele (regra
+    * CLAUDE.md #29): dentro, a tela inteira viveria na chamada bloqueante e
+    * qualquer erro de runtime dela cairia neste CATCH, matando a referencia
+    * LOCAL e fechando o dialogo sozinho. Avaliacao do retorno e gravacao
+    * ficam FORA do bloco.
     *
     * O toggle (REPLACE Selecao) acontece ANTES do teste de autorizacao,
     * igual ao legado: a' DoDefault() ja alternou this.Value quando o Click
@@ -1974,7 +1986,7 @@ DEFINE CLASS FormSigOpDes AS FormBase
     PROTECTED PROCEDURE ChkSelecaoToggleExec()
         LOCAL loc_nNovoValor, loc_nTpDesc, loc_cPrograma
         LOCAL loc_cRetorno, loc_lAutorizado, loc_lDialogoAbriu, loc_cFalhaDialogo
-        LOCAL loc_oErroSen
+        LOCAL loc_oErroSen, loc_oDlgSen
 
         IF !USED("cursor_4c_Dados") OR EOF("cursor_4c_Dados")
             RETURN
@@ -2005,12 +2017,25 @@ DEFINE CLASS FormSigOpDes AS FormBase
             loc_cFalhaDialogo = ""
             loc_lDialogoAbriu = .F.
 
+            loc_oDlgSen = .NULL.
+
             TRY
-                DO FORM SigOpSen WITH loc_cPrograma, "Libera Desconto", "" TO loc_cRetorno
-                loc_lDialogoAbriu = .T.
+                loc_oDlgSen = CREATEOBJECT("Formsigopsen", loc_cPrograma, ;
+                                           "Libera Desconto", "")
             CATCH TO loc_oErroSen
                 loc_cFalhaDialogo = loc_oErroSen.Message
+                loc_oDlgSen       = .NULL.
             ENDTRY
+
+            *-- Show() FORA do TRY (regra #29). O dialogo fecha com Hide(),
+            *-- entao o retorno segue legivel e o Release eh nosso.
+            IF VARTYPE(loc_oDlgSen) = "O"
+                loc_oDlgSen.Show()
+                loc_cRetorno      = loc_oDlgSen.this_cRetorno
+                loc_lDialogoAbriu = .T.
+                loc_oDlgSen.Release()
+                loc_oDlgSen = .NULL.
+            ENDIF
 
             CLEAR TYPEAHEAD
 
