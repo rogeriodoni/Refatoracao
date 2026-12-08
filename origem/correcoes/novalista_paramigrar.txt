@@ -1,0 +1,284 @@
+Baked for 3m 56s · done 12:12
+> faca agora o seguinte, quero que dessa lista que vc fez procure por esses forms no seguinte caminho: C:\4install\FortyusMC\Fortyus e faca uma lista dos forms que vc encontrou
+
+  Ran 5 shell commands
+
+Encontrei 118 dos 204 na pasta Fortyus (mais os 8 que já tinham fonte). Estou gravando a lista e separando os 86 que não estão lá.
+
+  Ran 1 shell command
+
+Dos 212 programas que faltavam migrar, 126 estão em C:\4install\FortyusMC\Fortyus: os 118 que não tinham fonte no acervo e os 8 que já tinham. Todos ficam na raiz da pasta. Não encontrei os outros 86.
+
+A lista completa está em C:\4c\refatoracao\origem\correcoes\menu_legado_busca_fortyus.csv, com as colunas Encontrado (SIM/NÃO), Programa, Menu, Item, Tipo e Arquivo.
+
+Forms encontrados (118 que não tinham fonte)
+
+Em cada linha: programa legado, nome do item no menu e, entre parênteses, o que existe além do SCX. FRX é o layout de impressão; PRG é código-fonte avulso.
+
+4Control
+- SIGMDSEN: Muda Senha
+
+Cadastros
+- Formacu (Acesso de Usuários)
+- FormSigOpBlo (Bloqueio)
+- FormSIGREEVV
+- Formsigrefc1 (Fechamento da Venda Diária)
+
+Os 32 estão no CSV com o status MIGRADO_SEM_MENU.
+
+Cobertos por outro form
+
+- SIGREDTVP e SIGREDTVM (Demonstrativos e Mapa de Contas): são os tipos 1 e 2 do Formsigredtv.
+- SIGFINAL (Tabela de Finalizações): provavelmente é o Formfnl, que trabalha sobre a tabela SigFiNal. Vale conferir.
+
+Se quiser, posso migrar os 8 que já têm fonte ou incluir no menu.prg os 32 que estão sem entrada.
+
+Baked for 3m 56s · done 12:12
+
+> Esses 204 arquivos que estao faltando sao nome de arquivos que estao no menu do projeto legado, mas nao tem form associado no projeto legado correto?
+
+Não exatamente. São nomes que aparecem no menu do legado (tabela SIGCDPRG, coluna Programas), mas o que verifiquei foi outra coisa: não existe nenhum arquivo com esse nome em C:\4c. Procurei .scx, .frx e .prg com o mesmo nome em todo o C:\4c, fora do projeto\ (o que inclui tasks\, Forms_origem\ e Framework\), e não achei nenhum.
+
+Ou seja, a ausência é no acervo que temos aqui, e não necessariamente no projeto legado. As causas possíveis são:
+
+1. O form existe no legado, mas nunca foi copiado para cá. É o mais provável na maioria dos casos. O acervo local tem só os cerca de 640 SCX/FRX que entraram nas tasks e no Forms_origem, não a pasta completa do sistema legado. Módulos inteiros, como SAC, integrações de e-commerce e boa parte dos relatórios, simplesmente não vieram.
+2. O item está na SIGCDPRG mas o programa foi descontinuado. Ficou a linha na tabela, sem tela correspondente no legado atual.
+3. O item não abre um SCX próprio. Pode chamar um .prg compilado dentro do executável, ou o mesmo SCX de outro item com outro parâmetro (Pagamentos e Recebimentos, por exemplo).
+
+Só dá para separar esses três casos olhando a pasta de fontes do sistema legado em produção, ou o projeto .pjx dele. Se você tiver acesso a essa pasta, me passe o caminho: eu cruzo os 204 nomes com ela e digo quais forms existem e precisam ser trazidos, e quais não existem nem no legado.
+
+Churned for 15s · done 12:15
+
+> faca agora o seguinte, quero que dessa lista que vc fez procure por esses forms no seguinte caminho: C:\4install\FortyusMC\Fortyus e faca uma lista dos forms que vc encontrou
+
+  Ran 5 shell commands
+
+Encontrei 118 dos 204 na pasta Fortyus (mais os 8 que já tinham fonte). Estou gravando a lista e separando os 86 que não estão lá.
+
+  Ran 1 shell command
+
+Dos 212 programas que faltavam migrar, 126 estão em C:\4install\FortyusMC\Fortyus: os 118 que não tinham fonte no acervo e os 8 que já tinham. Todos ficam na raiz da pasta. Não encontrei os outros 86.
+
+A lista completa está em C:\4c\refatoracao\origem\correcoes\menu_legado_busca_fortyus.csv, com as colunas Encontrado (SIM/NÃO), Programa, Menu, Item, Tipo e Arquivo.
+
+Forms encontrados (118 que não tinham fonte)
+
+Em cada linha: programa legado, nome do item no menu e, entre parênteses, o que existe além do SCX. FRX é o layout de impressão; PRG é código-fonte avulso.
+
+4Control
+- SIGMDSEN: Muda Senha
+
+Cadastros
+- Estoque
+  - SIGSTATS: Status por Movimentação
+- Faturamento
+  - SIGIDISR: Séries de RPS
+- Impressora Fiscal
+  - SIGFIRLG: Relatório Gerencial
+  - SIGFITBB: Tabela de Tributos
+- Produção
+  - SIGIDISC: Serviços
+  - SIGIDISP: Serviços Polidor
+- Produtos > Hierarquia de Localização
+  - SIGLCNV1: Base de Localização
+  - SIGLCNV2: Segundo Nível de Localização
+  - SIGLCNV3: Terceiro Nível de Localização
+  - SIGLCNV4: Quarto Nível de Localização
+- Rastreabilidade
+  - SIGCFMQF: Máquinas de Fundição
+
+CRM
+- Clientes
+  - SIGRELCL: Relação de Clientes (+FRX)
+- Mala Direta
+  - SIGMLMLM: Seleção de Filtro
+  - SIGMDMLL: Seleção Manual
+- Publicidade
+  - SIGREPBC: Formas de Publicidade
+- SAC
+  - SIGATACS: Acompanhamento do SAC
+  - SIGATSAC: Atendimento
+  - SIGATCLA: Cadastro de Classificação
+  - SIGATAOP: Operações SAC
+  - SIGATCRT: Relatórios de Atendimento (+FRX)
+
+Ferramentas
+- SIGCOMM: Janela de Comando
+- SIGMDVND: Processamento de Dados - Muda Vendedor
+- Configuração
+  - SIGPARAM: Parâmetros do Sistema
+- Integração > Interface ECommerce
+  - SIGVTSLD: Integração ECommerce Tabelas Auxiliares
+  - SIGVTEX: Integração VTEX
+  - SIGVTCFG: Painel de Configuração Ecommerce
+- Processamento de Dados
+  - SIGMDEMP: Muda Empresa Destino
+  - SIGMDVLR: Muda Valor
+  - SIGNFCCT: Processamento para Executar Processos NFCe
+- Transporte Mov Estoque
+  - SIGTRREC: Recepção de Dados
+  - SIGTRENV: Transporte de Dados
+
+Financeiro
+- Cheques > Lotes
+  - SIGRELCQ: Relatório
+
+Indústria
+- SIGIDVFN: Conferência de Encerramento
+- SIGIDISVT: Gerar Industrialização (S) por Tipo
+- SIGLCPES: Pesagem
+- SIGLCPESI: Pesagem sem Checagem
+- SIGIDISV: Processar Ordem de Serviço
+- SIGIDRPR: Recebimento de Produção
+
+Pesquisas
+- Operacional
+  - SIGCNTIT: Global de Títulos
+  - SIGREPCA: Seleção Peças (+FRX)
+- Produção
+  - SIGCOPCP: Planilha Controle de Produção (+FRX)
+
+Relatórios
+- Gerencial
+  - SIGRETAR: Designer de Produtos
+- Indústria
+  - SIGRENLT: Controle de Lotes (+FRX)
+- Comissão
+  - SIGREMLV: Metas por Loja/Vendedores (+FRX)
+  - SIGREPVM: Posição Mensal de Vendedores (+FRX)
+- Estoque
+  - SIGREPMV: Mais Vendidos (+PRG)
+  - SIGREQTM: Mínimo
+  - SIGREMEF: Movimentação por Fornecedor (+FRX)
+  - SIGREMGR: Movimentação por Grupo (+FRX)
+  - SIGREPSM: por Matéria Prima (+FRX)
+  - SIGREPGG: Produtos por Grande Grupo (+FRX)
+  - SIGRETFR: Total por Fornecedor
+  - SIGREVPC: Venda de Produtos por Cliente (+FRX)
+- Etiquetas
+  - SIGIMPFU: Etiquetas de Funcionários
+- Faturamento
+  - SIGREM3S: Impressão de Ficha Modelo 3 (+FRX)
+  - SIGREMNF: Movimentação de Notas Fiscais
+  - SIGREVCN: Vencimento de Operações (+FRX)
+- Financeiro
+  - SIGREPPO: Parcelas Por Operação (+PRG)
+  - SIGRESCT: Situação de Cartões de Crédito (+FRX)
+  - SIGRELPF: Lucratividade por Fornecedor (+FRX)
+  - SIGREPPT: Posição Patrimonial (+FRX)
+  - SIGRERTB: Rentabilidade (+FRX)
+  - SIGREMVC: Movimentação de Conta (+FRX)
+  - SIGREMCD: Movimentação de Conta Diária (+PRG)
+  - SIGREMVF: Movimentação Financeira (+FRX)
+  - SIGREPSC: Posição de Conta (+FRX)
+  - SIGREPNC: Posição de Conta Não Conciliada (+FRX)
+  - SIGREPFC: Pagamento Por Fornecedor / CC
+  - SIGREPUC: Pagamentos por Centro de Custo
+  - SIGRERPF: Forma de Recebimento (+FRX)
+  - SIGREPRP: Parcelas à Receber (+FRX)
+  - SIGREPRV: Parcelas a Receber por Vendedor (+FRX)
+  - SIGRERPV: Recebimentos por Vendedor
+  - SIGREVRC: Variação de Recebimento (+FRX)
+  - SIGREPOT: Pendências por Operação de Título (+FRX)
+  - SIGRETOC: Títulos Por Ocorrências (+FRX)
+  - SIGRETRS: Títulos por Responsável (+FRX)
+  - SIGRETVC: Títulos por Vencimento (+FRX)
+- Indústria (todos com SCX)
+  - SIGREPDS: Análise de Distribuição de Serviços
+  - SIGREPIS: Composição de SemiAcabado
+  - SIGREPCE: Conferência de Envelope
+  - SIGREPCO: Conferência de OP
+  - SIGREPTS: Estatística de Transferência
+  - SIGREPPS: Estatística Produtividade Por Setor
+  - SIGREPHI: Histórico da OP
+  - SIGREMTH: Histórico de Matéria Prima
+  - SIGREPMO: Material de Composição da OP
+  - SIGREPMP: Material de Composição Por Período
+  - SIGREPRD: Operação Decomposta Produção
+  - SIGREPPP: Pedidos da OP
+  - SIGREPOP: Posição da OP
+  - SIGREPCN: Relação de Entradas / Saídas de Consertos
+  - SIGREPPD: Relação de OP Pendente
+  - SIGREOSG: Relação de OP por Segmento
+  - SIGREPOB: Relação de OS por Código de Observação
+  - SIGRELEC: Relação por Encerramento
+  - SIGREPFS: Relação por Operação
+  - SIGREPXS: Relatório de Produção Por Setor
+  - SIGREPRT: Relatório de Retrabalhos
+  - SIGREPRN: Revisão de Não Conformidades
+  - SIGREPTO: Total OP por Período
+- Indústria (só FRX, sem SCX)
+  - SIGREPCX: Conserto X Caixa
+- Locais
+  - SIGRERSTBX: Rastreabilidade de Locais (Baixados)
+  - SIGREPCL: Rastreabilidade de Locais (Produção)
+- Operações de Estoque
+  - SIGREMVE: Movimentação de Estoque
+  - SIGRENFP: Nota Fiscal Eletrônica
+  - SIGREOEX: Operações Excluídas
+  - SIGREPPM: Produtos em Promoção
+  - SIGREQPR: Quantidade de Produtos Resumo
+  - SIGREQPS: Quantidade de Produtos Sintético
+  - SIGREROF: Resumo de Operações Por Produtos
+  - SIGREORP: Resumo de Operações por Responsável
+  - SIGREPRO: Resumo de Produtos por Operação
+  - SIGRERSP: Resumo de Produtos por Responsável
+  - SIGREROT: Resumo por Operação
+  - SIGREVTV: Total por Vendedor
+  - SIGREUTO: Utilização de Operações
+
+Os 8 que já tinham fonte (também estão na Fortyus)
+
+- SIGPRDIS
+- SIGPRIMA
+- SIGREBCT
+- SIGREBNC
+- SIGRECBH
+- SIGRECCA
+- SIGRECCH
+- SIGREGLR (só FRX)
+
+
+
+  Não encontrados nem na Fortyus (86)
+
+  Estão no CSV com Encontrado = NÃO. Os principais grupos:
+  - Financeiro: Cobrança Bancária inteira (Borderô, CNAB 400, Remessa etc.), Pagamentos e Recebimentos, Lotes de
+    Instruções, Baixa de Cartão.
+  - Cadastros: Perfil de Contas, CashBack, Taxas de Cartão, Tanques, Tipos de Retorno.
+  - Integrações de e-commerce: Tray, WooCommerce, OmniChat.
+  - Relatórios: cerca de 30, como Fluxo de Caixa, Giro de Estoque, Parcelas à Pagar e Mapa Geral de Vendas.
+
+  Esses 86 provavelmente estão em outra versão ou pasta do Fortyus, ou são telas descontinuadas que continuam
+  cadastradas na SIGCDPRG.
+
+  Se quiser, posso copiar os 118 SCX/FRX encontrados para o Forms_origem para entrarem na fila de migração.
+
+✻ Cooked for 1m 21s · done 12:46
+
+❯ pode copiar os 118 arquivos
+  ⎿  1 skill available
+
+  Ran 2 shell commands
+
+● Pronto: copiei os 118 programas para C:\4c\refatoracao\Forms_origem, num total de 347 arquivos.
+
+  ┌────────────────────────────────────┬──────────────────────────────────┐
+  │                Tipo                │            Quantidade            │
+  ├────────────────────────────────────┼──────────────────────────────────┤
+  │ .scx + .sct (forms)                │ 117 pares                        │
+  ├────────────────────────────────────┼──────────────────────────────────┤
+  │ .frx + .frt (layouts de relatório) │ 55 pares                         │
+  ├────────────────────────────────────┼──────────────────────────────────┤
+  │ .prg                               │ 3 (sigrepmv, sigreppo, sigremcd) │
+  └────────────────────────────────────┴──────────────────────────────────┘
+
+  - Nada foi sobrescrito: nenhum desses arquivos já existia em Forms_origem.
+  - Todo .scx veio com o .sct correspondente e todo .frx com o .frt.
+  - O SIGREPCX (Conserto X Caixa) tem só o relatório (.frx/.frt). Na Fortyus não existe tela .scx para ele, então vai
+    precisar de tratamento à parte na migração.
+  - Os 8 que já tinham fonte nas tasks não foram copiados de novo.
+
+  Forms_origem agora tem 141 forms. Os arquivos novos estão no git como não rastreados; não fiz commit.
+
+✻ Brewed for 36s · done 22:07
