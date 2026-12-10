@@ -1,0 +1,23 @@
+CONEXAO	1
+
+===== GRADE DE ITENS
+  Grid Width=387  ColumnCount=5  RecordMark=.T.  ScrollBars=2
+   Column1 Emp            Width= 144  ColumnOrder=1  Enabled=.T.  ControlSource=cursor_4c_Itens.emps
+   Column2 Qtde. Máxima   Width= 102  ColumnOrder=2  Enabled=.T.  ControlSource=cursor_4c_Itens.qmaxs
+   Column3 Tamanho        Width=  46  ColumnOrder=4  Enabled=.T.  ControlSource=cursor_4c_Itens.codtams
+   Column4 Cor            Width=  52  ColumnOrder=3  Enabled=.T.  ControlSource=cursor_4c_Itens.codcores
+   Column5 Departamento   Width=  64  ColumnOrder=5  Enabled=.T.  ControlSource=cursor_4c_Itens.deptos
+  SOMA das colunas = 408   Width da grade = 387   folga = -21 px (precisa cobrir record mark ~11 + barra de rolagem ~16)
+  VEREDITO	ESTOURA - a ultima coluna fica fora da vista <<<<
+
+  BINDEVENT em Column1.Text1 (Empresa): 1 ligacao(oes)
+    evento=[(Object)]  delegate=[GRADEITENSEMPRESALOSTFOCUS]
+
+  linhas na grade ao escolher o produto: 0
+  AdicionarNovaLinhaItem com a linha em BRANCO -> 1 linha(s)  (duplicou <<<<)
+  AdicionarNovaLinhaItem com Empresa=001 -> 2 linha(s)  (correto: linha nova criada)
+
+  VerificarAcessoEmpresa(usuario, '001') = .T.   (usuario=SISTEMA)
+  txt_4c_Ifor.ReadOnly no modo INCLUIR = .T.  (legado: Enabled=.F. e When so em PROCURAR)
+DIALOGOS SUPRIMIDOS	[10/12/2026 12:36:44] Atenção: Produto já cadastrado !!! | 
+FIM

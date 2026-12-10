@@ -587,23 +587,53 @@ DEFINE CLASS FormSigLcNv3 AS FormBase
         loc_oPagina.grd_4c_Nivel.Column2.ReadOnly = .T.
 
         *-- Column3 (Marcas) - checkbox de marcacao (regra #18: AddObject +
-        *-- CurrentControl + Sparse=.F. + ReadOnly=.F. DEPOIS do Grid.ReadOnly)
-        loc_oPagina.grd_4c_Nivel.Column3.AddObject("chk_4c_Check1", "CheckBox")
-        WITH loc_oPagina.grd_4c_Nivel.Column3.chk_4c_Check1
-            .Caption = ""
-            .Visible = .T.
-        ENDWITH
-        loc_oPagina.grd_4c_Nivel.Column3.CurrentControl = "chk_4c_Check1"
-        loc_oPagina.grd_4c_Nivel.Column3.Sparse         = .F.
-        loc_oPagina.grd_4c_Nivel.Column3.ReadOnly       = .F.
-
-        *-- Click bloqueado (legado: Column3.Check1.Click = NoDefault - so
-        *-- alterna via teclado); KeyPress/DblClick transcritos do legado
-        BINDEVENT(loc_oPagina.grd_4c_Nivel.Column3.chk_4c_Check1, "Click", THIS, "ChkNivelClick")
-        BINDEVENT(loc_oPagina.grd_4c_Nivel.Column3.chk_4c_Check1, "KeyPress", THIS, "ChkNivelKeyPress")
-        BINDEVENT(loc_oPagina.grd_4c_Nivel.Column3.chk_4c_Check1, "DblClick", THIS, "ChkNivelDblClick")
+        *-- CurrentControl + Sparse=.F. + ReadOnly=.F. DEPOIS do Grid.ReadOnly).
+        *-- A instalacao mora em GarantirCheckBoxNivel porque tem de ser
+        *-- REFEITA a cada revinculo da grade - ver o comentario la.
+        THIS.GarantirCheckBoxNivel()
+        loc_oPagina.grd_4c_Nivel.Column3.ReadOnly = .F.
 
         THIS.TornarControlesVisiveis(loc_oPagina)
+    ENDPROC
+
+    *===========================================================================
+    * GarantirCheckBoxNivel - Instalador IDEMPOTENTE do CheckBox de marcacao
+    * da Column3 da grade de niveis (legado: grdNivel.Column3.Check1).
+    * Chamado em DOIS pontos: na criacao (ConfigurarPaginaDados) e a cada
+    * revinculo (VincularGradeNiveis) - o BO derruba e recria cursor_4c_Niveis,
+    * e isso zera o CurrentControl da coluna (podendo levar junto o objeto do
+    * Column.AddObject), por isso a instalacao nao pode viver so na
+    * configuracao. O PEMSTATUS eh o gate: AddObject repetido estouraria.
+    * NAO atribuir .Value aqui: na 2a passada o ControlSource da coluna ja
+    * esta ligado e a atribuicao gravaria na linha corrente do cursor.
+    *===========================================================================
+    PROTECTED PROCEDURE GarantirCheckBoxNivel()
+        LOCAL loc_oColuna, loc_lNova
+
+        loc_oColuna = THIS.pgf_4c_Paginas.Page2.grd_4c_Nivel.Columns(3)
+        loc_lNova   = !PEMSTATUS(loc_oColuna, "chk_4c_Check1", 5)
+
+        IF loc_lNova
+            loc_oColuna.AddObject("chk_4c_Check1", "CheckBox")
+
+            WITH loc_oColuna.chk_4c_Check1
+                .Caption = ""
+                .Visible = .T.
+            ENDWITH
+
+            *-- Click bloqueado (legado: Column3.Check1.Click = NoDefault - so
+            *-- alterna via teclado); KeyPress/DblClick transcritos do legado.
+            *-- Os BINDEVENT vao JUNTO com o AddObject: objeto recriado eh
+            *-- outro objeto e as ligacoes antigas morreram com o anterior.
+            BINDEVENT(loc_oColuna.chk_4c_Check1, "Click",    THIS, "ChkNivelClick")
+            BINDEVENT(loc_oColuna.chk_4c_Check1, "KeyPress", THIS, "ChkNivelKeyPress")
+            BINDEVENT(loc_oColuna.chk_4c_Check1, "DblClick", THIS, "ChkNivelDblClick")
+        ENDIF
+
+        *-- Sempre (regra #18): sem CurrentControl a coluna segue desenhando
+        *-- o Text1 dela; sem Sparse=.F. o checkbox so aparece na linha ativa
+        loc_oColuna.CurrentControl = "chk_4c_Check1"
+        loc_oColuna.Sparse         = .F.
     ENDPROC
 
     *===========================================================================
@@ -696,11 +726,24 @@ DEFINE CLASS FormSigLcNv3 AS FormBase
         loc_lResultado = .F.
 
         TRY
+            loc_oGrid = THIS.pgf_4c_Paginas.Page2.grd_4c_Nivel
+
+            *-- Desvincula a grade ANTES de o BO derrubar/recriar o cursor
+            *-- (legado: "This.parent.parent.Dados.grdNivel.RecordSource = []").
+            *-- Fechar (USE IN) o alias que eh RecordSource de um Grid ARRASA a
+            *-- celula da coluna: o CurrentControl volta vazio e, em parte das
+            *-- medicoes, o proprio objeto do Column.AddObject eh destruido.
+            *-- Sem isto, da 2a entrada na Page2 em diante a linha
+            *-- "Column3.CurrentControl = 'chk_4c_Check1'" estourava
+            *--   "Error with Column3 - CurrentControl :
+            *--    Expression evaluated to an illegal value"
+            *-- (erro411 - exatamente ao clicar Alterar depois de ja ter
+            *-- entrado na ficha uma vez). RecordSource = "" NAO arrasa nada.
+            loc_oGrid.RecordSource = ""
+
             IF !THIS.this_oBusinessObject.CarregarGradeNiveis()
                 loc_lResultado = .F.
             ELSE
-                loc_oGrid = THIS.pgf_4c_Paginas.Page2.grd_4c_Nivel
-
                 loc_oGrid.ColumnCount  = 3
                 loc_oGrid.RecordSource = "cursor_4c_Niveis"
 
@@ -716,11 +759,15 @@ DEFINE CLASS FormSigLcNv3 AS FormBase
                 loc_oGrid.Column2.Header1.Caption = "C" + CHR(243) + "digo"
                 loc_oGrid.Column3.Header1.Caption = ""
 
+                *-- Repoe a celula da Column3 (CurrentControl/Sparse) e, se o
+                *-- USE IN do BO tiver levado o objeto, recria o checkbox com
+                *-- os BINDEVENT do legado. O ColumnCount = 3 acima tambem
+                *-- derruba os filhos criados por Column.AddObject.
+                THIS.GarantirCheckBoxNivel()
+
                 *-- Column3.ReadOnly: so marca em INCLUIR/ALTERAR (legado:
                 *-- Check1.When = InList(pcEscolha,'INSERIR','ALTERAR'))
-                loc_oGrid.Column3.CurrentControl = "chk_4c_Check1"
-                loc_oGrid.Column3.Sparse         = .F.
-                loc_oGrid.Column3.ReadOnly       = !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+                loc_oGrid.Column3.ReadOnly = !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
 
                 loc_oGrid.Refresh()
                 loc_lResultado = .T.

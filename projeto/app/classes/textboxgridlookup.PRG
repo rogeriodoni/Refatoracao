@@ -2632,3 +2632,93 @@ DEFINE CLASS TextBoxPrioridadeSubClasseAtCla_4c AS TextBox
         RETURN .T.
     ENDPROC
 ENDDEFINE
+
+*==============================================================================
+* TextBoxProdutoPesagem_4c - celula Produto (Column1/cpros) da grade de itens
+* do FormSigLcPes (Pesagem).
+*
+* Legado: SIGLCPES.Pagina.Dados.fwgrade1.Column1.Text1
+*   When     -> ThisForm.AntPro = This.Value
+*               Return Not InList(pcEscolha,'CONSULTAR','PROCURAR','EXCLUIR')
+*   Valid    -> fwBuscaExt sobre SigCdPro; sem achar exato abre o browse,
+*               depois This.Value = crListaRemota.CPros,
+*               ThisForm.CProAnt = crListaRemota.CPros e
+*               Replace Mercs With CrListaRemota.Mercs In xPesaI
+*   LostFocus-> se mudou o produto, Replace usuars With ' '
+*
+* MaxLength = 14: SigCdPsi.cpros e SigCdPro.cpros sao char(14) (regra #19 -
+* a largura vem da COLUNA, nunca do Width em pixels).
+*==============================================================================
+DEFINE CLASS TextBoxProdutoPesagem_4c AS TextBox
+    FontName    = "Courier New"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    Format      = "K!"
+    MaxLength   = 14
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE When()
+        IF PEMSTATUS(THISFORM, "GuardarProdutoAnteriorGrade", 5)
+            THISFORM.GuardarProdutoAnteriorGrade(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarProdutoGradeExec", 5)
+            RETURN THISFORM.ValidarProdutoGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    PROCEDURE LostFocus()
+        IF PEMSTATUS(THISFORM, "ProdutoGradeLostFocus", 5)
+            THISFORM.ProdutoGradeLostFocus(THIS)
+        ENDIF
+    ENDPROC
+
+    *-- F4/F5 abrem o picker direto (afordancia do sistema novo, igual aos
+    *-- demais lookups de grade) - guard de tecla obrigatorio (regra #47),
+    *-- senao o picker subiria a cada tecla digitada.
+    PROCEDURE KeyPress(par_nKeyCode, par_nShiftAltCtrl)
+        IF INLIST(par_nKeyCode, 115, 116)
+            IF PEMSTATUS(THISFORM, "AbrirLookupProdutoGrade", 5)
+                THISFORM.AbrirLookupProdutoGrade(THIS)
+            ENDIF
+            NODEFAULT
+        ENDIF
+    ENDPROC
+ENDDEFINE
+
+*==============================================================================
+* TextBoxObsPesagem_4c - celula Observacao (Column3/obs) da grade de itens do
+* FormSigLcPes. Eh a ULTIMA coluna na ordem visual (ColumnOrder = 6) e eh ela
+* que cria a linha seguinte.
+*
+* Legado: SIGLCPES.Pagina.Dados.fwgrade1.Column3.Text1.Valid
+*   If InList(pcEscolha,'INSERIR','ALTERAR')
+*      IF LASTKEY() = 13
+*         Insert Into xPesaI (Emps, Codigos, Cpros, Qtds, Obs) ;
+*               Values (crSigCdPsc.Emps, crSigCdPsc.Codigos, ThisForm.CProAnt, 0, '')
+*         KeyBoard '{DnArrow}' Plain
+*      Endif
+*      This.Parent.Parent.Refresh
+*==============================================================================
+DEFINE CLASS TextBoxObsPesagem_4c AS TextBox
+    FontName    = "Courier New"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    MaxLength   = 50
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "NovaLinhaItemSeEnter", 5)
+            RETURN THISFORM.NovaLinhaItemSeEnter()
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE

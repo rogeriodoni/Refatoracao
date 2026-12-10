@@ -1,0 +1,22 @@
+CONEXAO	1
+INCLUIR	modo=INCLUIR
+
+===== CELULAS DA GRADE
+  Column1 (Produto)   CurrentControl=[TXT_4C_PRODUTO]  Sparse=.F.  objeto=EXISTE
+  Column3 (Observacao) CurrentControl=[TXT_4C_OBS]  Sparse=.F.  objeto=EXISTE
+  Produto.MaxLength=14  (SigCdPsi.cpros eh char(14))
+
+===== LOOKUP DE PRODUTO
+  codigo EXATO 'AU 750' -> celula=[AU 750]  cursor.cpros=[AU 750]  mercs=[MTP]
+  this_cProdutoAnterior=[AU 750]
+  codigo VAZIO -> sem picker, celula=[]
+
+===== NOVA LINHA PELA OBSERVACAO
+  antes: 1 linha(s)
+  sem ENTER (LASTKEY=9) -> 1 linha(s)
+  com ENTER (LASTKEY=13) -> 2 linha(s)
+     linha 1: cpros=[AU 750] qtds=10 obs=[]
+     linha 2: cpros=[AU 750] qtds=0 obs=[]
+
+DIALOGOS	(nenhum)
+FIM

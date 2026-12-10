@@ -489,44 +489,24 @@ DEFINE CLASS sigprccpBO AS BusinessBase
 	ENDFUNC
 
 	*====================================================================
-	* ColunasComunsProPrc - Lista das 121 colunas presentes ao mesmo tempo
-	* em SigCdPro e SigCdPrc (extraidas de docs/schema.sql). O legado copia
-	* o registro INTEIRO com "Scatter Memvar Memo" + "Insert Into
-	* CrSigCdPrc From MemVar", que preenche apenas os campos de nome igual
-	* nas duas tabelas - esta lista eh exatamente esse conjunto.
+	* ColunasComunsProPrc - delega para ColunasSigCdProParaPrc() de
+	* utils\functions.prg, que passou a ser a FONTE UNICA da intersecao
+	* SigCdPro x SigCdPrc (121 colunas). A lista estava duplicada aqui e
+	* em mais nenhum lugar; o sigprimaBO precisa da MESMA copia de
+	* registro (idioma "Scatter Memvar Memo" + "Insert From Memvar" do
+	* legado) e duas copias de uma lista de 121 nomes nao se mantem em pe.
 	*
-	* par_lOrigem = .T. devolve as EXPRESSOES do SELECT sobre SigCdPro,
-	* com LEFT() nas 3 colunas que sao mais CURTAS no destino (locals
-	* 10->6, sittricms 3->2, codtams 4->2); sem o LEFT o SQL Server recusa
-	* o INSERT com "String or binary data would be truncated".
-	* par_lOrigem = .F. devolve os nomes crus, para a lista de destino.
+	* Conferido contra o INFORMATION_SCHEMA em 2026-12-10: a intersecao eh
+	* de 122 colunas, 121 depois de tirar usuaalts (que eh override de quem
+	* grava o historico). A versao central corrige um LEFT(codtams, 2) que
+	* existia aqui e TRUNCAVA dado bom: codtams eh char(4) nas DUAS tabelas,
+	* so locals (10->6) e sittricms (3->2) sao mais curtas no destino.
+	*
+	* par_lOrigem = .T. -> expressoes do SELECT sobre SigCdPro (com LEFT)
+	* par_lOrigem = .F. -> nomes crus, para a lista de destino
 	*====================================================================
 	PROTECTED FUNCTION ColunasComunsProPrc(par_lOrigem)
-		LOCAL loc_c
-		loc_c = ""
-		loc_c = loc_c + "matprincs, dtcomps, cbars, cgrus, clfiscals, colecoes, comis, cpros, "
-		loc_c = loc_c + "cunis, custofs, cvens, datas, datatrans, descfis, dpros, dtfilms, "
-		loc_c = loc_c + "fcustos, figjpgs, flagctabs, fvendas, icms, ifors, linhas, "
-		loc_c = loc_c + IIF(par_lOrigem, "LEFT(locals, 6)", "locals") + ", "
-		loc_c = loc_c + "margems, moecs, moecusfs, moedas, moepcs, moepvs, moevs, notas, "
-		loc_c = loc_c + "obspeds, obspes, origmercs, pcuss, pesoms, pvens, pvideals, qmins, "
-		loc_c = loc_c + "reffs, "
-		loc_c = loc_c + IIF(par_lOrigem, "LEFT(sittricms, 2)", "sittricms") + ", "
-		loc_c = loc_c + "tcomps, tipos, transps, valors, varias, situas, "
-		loc_c = loc_c + "dtincs, sgrus, metals, teors, cftios, codservs, mftios, pftios, "
-		loc_c = loc_c + "codcors, "
-		loc_c = loc_c + IIF(par_lOrigem, "LEFT(codtams, 2)", "codtams") + ", "
-		loc_c = loc_c + "compos, montadescs, digimaxs, ordcompos, ean13, cproeqs, "
-		loc_c = loc_c + "chkfunds, casas, impetiqs, qtdcpnts, dpro2s, dsccompras, encoms, obscompras, "
-		loc_c = loc_c + "codacbs, cravcers, cunips, ipis, mercs, pesobs, tamhs, tamls, "
-		loc_c = loc_c + "tamps, tptribs, volumes, obsetqs, ultcomps, vultcomps, multcomps, markupa, "
-		loc_c = loc_c + "tinsts, cclass, cftiocs, figtecs, nivelqs, pftiocs, usuincs, diasinas, "
-		loc_c = loc_c + "idecpros, fabrproprs, qtminfabs, tents, codfinp, codmatp, dpro3s, contaccus, "
-		loc_c = loc_c + "gruccus, consigs, ltminsv, status, aliqipis, codgarras, descecfs, encargos, "
-		loc_c = loc_c + "idpro, nidentfixa, pesobris, pesometal, pesopdrs, extipi, iats, dtsituas, "
-		loc_c = loc_c + "conjunts"
-
-		RETURN loc_c
+		RETURN ColunasSigCdProParaPrc(par_lOrigem)
 	ENDFUNC
 
 	*====================================================================
@@ -564,11 +544,11 @@ DEFINE CLASS sigprccpBO AS BusinessBase
 			*-- m.Origem = Ttoc(Datetime()) + [ SigPrCcp] do legado
 			loc_cOrigemTxt = LEFT(TTOC(DATETIME()) + " SigPrCcp", 30)
 
-			loc_cExtras  = "codcpds, cbms, caracts, cunifors, custocvs, ltmins, markcvs, pesomts, " + ;
-				"pidealcvs, qtdias, retiras, codccnjs, montagens, tmontas, codconc"
-			loc_cValores = EscaparSQL("") + ", 0, " + EscaparSQL("") + ", " + EscaparSQL("") + ;
-				", 0, 0, 0, 0, 0, 0, 0, " + EscaparSQL("") + ", 0, " + EscaparSQL("") + ;
-				", " + EscaparSQL("")
+			*-- As 15 NOT NULL que existem SO em SigCdPrc, em branco: mesma fonte
+			*-- unica do sigprimaBO (utils\functions.prg), para os nomes e os
+			*-- valores nao sairem de sincronia em copias separadas.
+			loc_cExtras  = ColunasSoEmSigCdPrc()
+			loc_cValores = ValoresBrancoSoEmSigCdPrc()
 
 			loc_cDestino = THIS.ColunasComunsProPrc(.F.)
 			loc_cOrigem  = THIS.ColunasComunsProPrc(.T.)

@@ -1,0 +1,148 @@
+﻿================================================================================
+ FORMS LEGADO JA MIGRADOS (os 42 movidos para Forms_origem\_migrados)
+ Nome do form migrado + onde ele esta no menu
+ Gerado em 10/12/2026
+================================================================================
+
+RESUMO
+  Forms_origem tinha ................................. 126 SCX
+  Ja migrados (movidos para _migrados) ...............  42
+  Ainda pendentes (ficaram em Forms_origem) ..........  84
+
+  Dos 42 migrados:
+    A) com entrada no menu ...........................  22
+    B) sem menu, mas abertos por outro form ..........   4
+    C) sem menu e sem nenhum chamador (orfaos) .......  16
+
+
+================================================================================
+ A) COM ENTRADA NO MENU - 22
+================================================================================
+
+SCX LEGADO     FORM MIGRADO       MENU
+------------   ----------------   --------------------------------------------
+SIGPRINT       FormSIGPRINT       Cadastros > Instrucoes de Impressao (BAR 23)
+SIGPRLNC       FormSIGPRLNC       Cadastros > Lancamentos C/C (BAR 24)
+sigprcom       Formsigprcom       Cadastros > Estoque Maximo (BAR 198)
+SigLcNv2       FormSigLcNv2       Cadastros > Nivel de Localizacao (BAR 211)
+SigLcNv3       FormSigLcNv3       Cadastros > Nivel de Localizacao (BAR 212)
+SigLcNv4       FormSigLcNv4       Cadastros > Nivel de Localizacao (BAR 213)
+SigLcPes       FormSigLcPes       Cadastros > Pesagem (BAR 214)
+SigMdMll       FormSigMdMll       Cadastros > Selecao Manual de Mailing (BAR 215)
+
+SigPrCfn       FormSigPrCfn       Movimentos > Calculo de Juros (BAR 28)
+sigprenv       Formsigprenv       Movimentos > Impressao de Etiquetas de Envelopes (BAR 57)
+sigprftp       Formsigprftp       Movimentos > Transferencia e Recebimento FTP (BAR 59)
+SigPrIbb       FormSigPrIbb       Movimentos > Impressao de Boleto Bancario (BAR 65)
+SIGPRNSE       FormSIGPRNSE       Movimentos > Integracao de NF-e Municipal (BAR 89)
+sigprpre       Formsigprpre       Movimentos > Alteracao de Precos (BAR 95)
+SigPrRet       FormSigPrRet       Movimentos > Retorno de Estoque/Etiquetas (BAR 99)
+SIGPRIBL       FormSIGPRIBL       Movimentos > Impressao de Boleto Bancario (BAR 145)
+SigIdVfn       FormSigIdVfn       Movimentos > Conferencia de Encerramento (BAR 185)
+Sigmdemp       FormSigmdemp       Movimentos > Muda Empresa de Destino (BAR 216)
+SIGMDVLR       FormSIGMDVLR       Movimentos > Muda Valor (BAR 218)
+SIGMDVND       FormSIGMDVND       Movimentos > Muda Vendedor (BAR 220)
+SigNfcCt       FormSigNfcCt       Movimentos > Executa Processos NFCe (BAR 222)
+
+SIGPRCCR       FormSIGPRCCR       Relatorios > Impressao de Produtos com Precos
+                                  alterados (BAR 171)
+
+ATENCAO - rotulos repetidos no menu (ficam indistinguiveis com o menu aberto):
+  "Nivel de Localizacao" aparece 3x  -> BAR 211 = SigLcNv2
+                                        BAR 212 = SigLcNv3
+                                        BAR 213 = SigLcNv4
+                                        (tabelas diferentes)
+  "Impressao de Boleto Bancario" 2x  -> BAR  65 = SigPrIbb (por parcela da
+                                                  movimentacao)
+                                        BAR 145 = SIGPRIBL (pela SigCnFBl)
+  As legendas sao as do legado; a diferenca so aparece no MESSAGE da barra.
+
+
+================================================================================
+ B) SEM MENU, MAS ABERTOS DE DENTRO DE OUTRO FORM (dialogo filho) - 4
+================================================================================
+
+SCX LEGADO     FORM MIGRADO       TELA                              QUEM ABRE
+------------   ----------------   -------------------------------   ------------------------
+SIGPRSTF       FormSIGPRSTF       Senha de Risco                    Formsigprdft.prg:1830
+SigRePhi       FormSigRePhi       Analise de OP (Historico da O.P.) FormSigMvSbn.prg:1640
+SIGREPPD       FormSIGREPPD       Analise de O.P. (aberto/encerrada) FormSIGMVMVT.prg:2213
+sigrepca       Formsigrepca       Impressoes (Etiquetas/Composicao) FormSigOpPec.prg:1910
+
+
+================================================================================
+ C) SEM MENU E SEM NENHUM CHAMADOR (orfaos) - 16
+================================================================================
+
+Migrados e compilam, mas NAO HA COMO CHEGAR NELES pela interface.
+
+SCX LEGADO     FORM MIGRADO       TELA
+------------   ----------------   -------------------------------------------
+sigparam       Formsigparam       Parametros do Sistema
+SIGPRCPR       FormSIGPRCPR       Conferencia e Reserva de Producao
+SIGPRPRO       FormSIGPRPRO       Caracteristicas de Produtos
+SigPrCar       FormSigPrCar       Caracteristicas do Produto
+SIGPRTFH       FormSIGPRTFH       SiTef - Consulta de Cheque
+sigprdft       Formsigprdft       SiTef - Cartao de Debito
+sigproer       Formsigproer       Reimpressao do SiTef
+SigPrEml       FormSigPrEml       ALERTA - Email
+SigPrEop       FormSigPrEop       Operacoes
+SigPrScn       FormSigPrScn       Liberacao de Acesso ao Sistema
+SIGPRALE       FormSIGPRALE       dialogo de aguarde da finalizacao
+sigprtam       Formsigprtam       Peso medio por tamanho
+SigLcNv1       FormSigLcNv1       Cadastro de Base de Localizacao
+SigLcPesI      FormSigLcPesI      itens de Pesagem
+SigMlMlm       FormSigMlMlm       Selecao de Filtro de Mailing
+SigReLcq       FormSigReLcq       Parametros de Impressao - Movimentacao de Cheques
+
+OBSERVACOES SOBRE O GRUPO C
+
+1) Formsigparam eh o UNICO com slot reservado no menu:
+   popFerrConfig BAR 8 "Parametros do Sistema", mas com SKIP FOR .T. e
+   MESSAGE "Tela ainda nao migrada (SIGPARAM)". Esta desligado DE PROPOSITO e
+   corretamente - a migracao dele nao terminou (task862, ver
+   tasks\task862\RETOMAR.md). Os outros 15 nao tem sequer barra criada.
+
+2) Formsigprdft eh PAI do FormSIGPRSTF, mas ninguem abre o Formsigprdft:
+   a cadeia SiTef inteira (sigprdft -> SIGPRSTF, mais SIGPRTFH e sigproer)
+   esta sem porta de entrada.
+
+3) Vários do grupo C tem assinatura de DIALOGO FILHO documentada no proprio
+   cabecalho - FormSigPrCar, FormSigPrEop, FormSigPrEml, Formsigprtam e
+   FormSigReLcq recebem o form pai como parametro. Nesses, o que falta eh o
+   form PAI chama-los, nao uma barra de menu.
+
+   Ou seja: os grupos A e B estao resolvidos; estes 16 sao lista de pendencia
+   de INTEGRACAO, nao de migracao.
+
+
+================================================================================
+ COMO A LISTA FOI MONTADA
+================================================================================
+
+Para cada .scx, o nome base foi resolvido em classe do novo sistema por tres
+fontes, na ordem - a primeira que responde vale:
+
+  1. automation\class_mapping.json  (mapeamento explicito, ex.: SIGCDSET -> FormSetor)
+  2. tasks\*\analise.json           (a task que processou o SCX declara o formClass)
+  3. convencao Form<base>
+
+Depois conferiu-se se o .prg da classe EXISTE em
+projeto\app\forms\{cadastros,operacionais,relatorios}. Os 42 satisfazem as DUAS
+condicoes: tem task registrada E o .prg em disco.
+
+O menu veio do parse de projeto\app\menu\menu.prg, casando:
+  PROCEDURE Abrir<Form> (que faz o CREATEOBJECT)
+  -> ON SELECTION BAR <n> OF <popup> DO Abrir<Form>
+  -> DEFINE BAR <n> OF <popup> PROMPT <texto>
+  -> popup -> pad (popCadastros=Cadastros, popMovimentos=Movimentos,
+                   popRelatorios=Relatorios, popFerrConfig=Ferramentas >
+                   Configuracoes, ...)
+
+Para os que nao tem Abrir*, procurou-se CREATEOBJECT("<Form>") em todo
+projeto\app\**\*.prg, descontando as auto-referencias em comentario de
+cabecalho - foi assim que sairam os 4 do grupo B e os 16 do grupo C.
+
+================================================================================
+ FIM
+================================================================================

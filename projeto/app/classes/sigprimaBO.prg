@@ -137,7 +137,7 @@ DEFINE CLASS sigprimaBO AS BusinessBase
         LOCAL loc_cSQL, loc_cQuery, loc_cMsg, loc_cDok, loc_cNom
         LOCAL loc_cArq, loc_cAok, loc_nCnt, loc_lVer, loc_lArq
         LOCAL loc_cImagem, loc_cImagem2, loc_cChave, loc_cOrigem
-        LOCAL loc_nExiste
+        LOCAL loc_cExtras, loc_cValores, loc_cDestino, loc_cColsPro
         LOCAL ARRAY loc_aArq(1)
 
         loc_lSucesso = .F.
@@ -318,72 +318,98 @@ DEFINE CLASS sigprimaBO AS BusinessBase
 
                                         SQLEXEC(gnConnHandle, "BEGIN TRANSACTION")
 
-                                        *-- UPDATE SigCdPro com imagem
-                                        loc_cImagem2 = FILETOSTR(loc_cFig)
-                                        loc_cSQL = "UPDATE SigCdPro SET " + ;
-                                                   "FigJpgs = ?loc_cImagem2, " + ;
-                                                   "DtFilms = GETDATE(), " + ;
-                                                   "Datas = GETDATE(), " + ;
-                                                   "Flagctabs = 1, " + ;
-                                                   "Transps = 0 " + ;
-                                                   "WHERE CPros = " + EscaparSQL(loc_cPro)
-
-                                        IF SQLEXEC(gnConnHandle, loc_cSQL) < 1
-                                            MsgErro("N" + CHR(227) + "o Foi Poss" + CHR(237) + ;
-                                                    "vel Atualizar o Arquivo SigCdPro!!!", ;
-                                                    "Processamento Cancelado!!!")
-                                            SQLEXEC(gnConnHandle, "ROLLBACK TRANSACTION")
-                                            loc_lSucesso = .F.
-                                        ENDIF
-
-                                        IF USED("cursor_4c_UpdPro")
-                                            USE IN cursor_4c_UpdPro
-                                        ENDIF
-
-                                        *-- UPDATE/INSERT SigCdPrc com dados de auditoria
+                                        *-----------------------------------------------------------
+                                        *-- RETRATO EM SigCdPrc (historico) - ANTES do UPDATE
+                                        *--
+                                        *-- Legado (sigprima.scx, bloco do Scan):
+                                        *--     Zap In crSigCdPrc
+                                        *--     Scatter Memvar Memo          && de LocalPro =
+                                        *--                                  && Select * From SigCdPro
+                                        *--     Insert Into crSigCdPrc From Memvar
+                                        *--     Replace DataAlts With DateTime(), HoraAlts With Time(),
+                                        *--             UsuaAlts With Usuar, cIdChaves With fUniqueIds(),
+                                        *--             Origem With Ttoc(Datetime()) + [ SIGPRIMA]
+                                        *--
+                                        *-- Ou seja: o legado grava o REGISTRO INTEIRO de SigCdPro em
+                                        *-- SigCdPrc e sobrepoe 5 colunas de auditoria. A migracao
+                                        *-- listava 6 colunas de 142 e omitia 121 NOT NULL sem DEFAULT:
+                                        *-- o SQL Server recusava o INSERT inteiro e o ROLLBACK abaixo
+                                        *-- abortava a importacao de imagens toda (CLAUDE.md regra #22).
+                                        *--
+                                        *-- Feito com INSERT ... SELECT server-side para nao trazer as
+                                        *-- 121 colunas ao VFP so para devolve-las. A lista eh a fonte
+                                        *-- unica de utils\functions.prg, compartilhada com sigprccpBO.
+                                        *--
+                                        *-- ORDEM: tem de rodar ANTES do UPDATE de SigCdPro, senao o
+                                        *-- historico retrata a imagem NOVA em vez da antiga - erro sem
+                                        *-- sintoma, e a tabela existe exatamente para guardar a antiga.
+                                        *-- No legado isso sai de graca porque o Scatter Memvar le o
+                                        *-- LocalPro, carregado antes de qualquer alteracao.
+                                        *--
+                                        *-- INSERT sempre (nunca UPDATE): SigCdPrc eh historico - a PK
+                                        *-- eh cidchaves, o indice de cpros NAO eh unico e a tabela ja
+                                        *-- tem cpros repetido. O "UPDATE se existe" da migracao
+                                        *-- sobrescrevia o retrato anterior.
+                                        *-----------------------------------------------------------
                                         IF loc_lSucesso
                                             loc_cChave  = fUniqueIds()
-                                            loc_cOrigem = LEFT(TTOC(DATETIME()) + " SIGPRIMA", 50)
+                                            loc_cOrigem = LEFT(TTOC(DATETIME()) + " SIGPRIMA", 30)
 
-                                            IF SQLEXEC(gnConnHandle, ;
-                                                "SELECT COUNT(1) AS nExiste FROM SigCdPrc " + ;
-                                                "WHERE CPros = " + EscaparSQL(loc_cPro), ;
-                                                "cursor_4c_ExistePrc") > 0 AND ;
-                                               USED("cursor_4c_ExistePrc")
-                                                SELECT cursor_4c_ExistePrc
-                                                loc_nExiste = NVL(nExiste, 0)
-                                                USE IN cursor_4c_ExistePrc
-                                            ELSE
-                                                loc_nExiste = 0
-                                            ENDIF
+                                            *-- As listas passam por VARIAVEL, nao por chamada de
+                                            *-- funcao embutida na string: o parser do gate 05f
+                                            *-- (ValidadorSQLSchema) le o texto literal entre os
+                                            *-- parenteses do INSERT e acusaria a propria chamada
+                                            *-- como "coluna que nao existe". Mesmo idioma do
+                                            *-- sigprccpBO.GravarHistoricoPreco.
+                                            loc_cExtras  = ColunasSoEmSigCdPrc()
+                                            loc_cValores = ValoresBrancoSoEmSigCdPrc()
+                                            loc_cDestino = ColunasSigCdProParaPrc(.F.)
+                                            loc_cColsPro = ColunasSigCdProParaPrc(.T.)
 
-                                            IF loc_nExiste > 0
-                                                loc_cSQL = "UPDATE SigCdPrc SET " + ;
-                                                           "DataAlts = GETDATE(), " + ;
-                                                           "HoraAlts = " + EscaparSQL(TIME()) + ", " + ;
-                                                           "UsuaAlts = " + EscaparSQL(ALLTRIM(gc_4c_UsuarioLogado)) + ", " + ;
-                                                           "Origem   = " + EscaparSQL(loc_cOrigem) + ;
-                                                           " WHERE CPros = " + EscaparSQL(loc_cPro)
-                                            ELSE
-                                                loc_cSQL = "INSERT INTO SigCdPrc " + ;
-                                                           "(cIdChaves, CPros, DataAlts, " + ;
-                                                           "HoraAlts, UsuaAlts, Origem) VALUES (" + ;
-                                                           EscaparSQL(loc_cChave)                      + ", " + ;
-                                                           EscaparSQL(loc_cPro)                        + ", " + ;
-                                                           "GETDATE(), "                               + ;
-                                                           EscaparSQL(TIME())                          + ", " + ;
-                                                           EscaparSQL(ALLTRIM(gc_4c_UsuarioLogado))    + ", " + ;
-                                                           EscaparSQL(loc_cOrigem)                     + ;
-                                                           ")"
-                                            ENDIF
+                                            loc_cSQL = "INSERT INTO SigCdPrc " + ;
+                                                       "(dataalts, horaalts, usuaalts, cidchaves, origem, " + ;
+                                                       loc_cExtras + ", " + loc_cDestino + ") " + ;
+                                                       "SELECT GETDATE(), " + ;
+                                                       EscaparSQL(LEFT(TIME(), 8)) + ", " + ;
+                                                       EscaparSQL(LEFT(ALLTRIM(gc_4c_UsuarioLogado), 10)) + ", " + ;
+                                                       EscaparSQL(LEFT(loc_cChave, 20)) + ", " + ;
+                                                       EscaparSQL(loc_cOrigem) + ", " + ;
+                                                       loc_cValores + ", " + loc_cColsPro + " " + ;
+                                                       "FROM SigCdPro WHERE cpros = " + ;
+                                                       EscaparSQL(ALLTRIM(loc_cPro))
 
                                             IF SQLEXEC(gnConnHandle, loc_cSQL) < 1
                                                 MsgErro("N" + CHR(227) + "o Foi Poss" + CHR(237) + ;
-                                                        "vel Atualizar o Arquivo SigCdPrc!!!", ;
+                                                        "vel Atualizar o Arquivo SigCdPrc!!!" + CHR(13) + ;
+                                                        CapturarErroSQL(), ;
                                                         "Processamento Cancelado!!!")
                                                 SQLEXEC(gnConnHandle, "ROLLBACK TRANSACTION")
                                                 loc_lSucesso = .F.
                                             ENDIF
+                                        ENDIF
+
+                                        *-- UPDATE SigCdPro com imagem
+                                        IF loc_lSucesso
+                                            loc_cImagem2 = FILETOSTR(loc_cFig)
+                                            loc_cSQL = "UPDATE SigCdPro SET " + ;
+                                                       "FigJpgs = ?loc_cImagem2, " + ;
+                                                       "DtFilms = GETDATE(), " + ;
+                                                       "Datas = GETDATE(), " + ;
+                                                       "Flagctabs = 1, " + ;
+                                                       "Transps = 0 " + ;
+                                                       "WHERE CPros = " + EscaparSQL(loc_cPro)
+
+                                            IF SQLEXEC(gnConnHandle, loc_cSQL) < 1
+                                                MsgErro("N" + CHR(227) + "o Foi Poss" + CHR(237) + ;
+                                                        "vel Atualizar o Arquivo SigCdPro!!!", ;
+                                                        "Processamento Cancelado!!!")
+                                                SQLEXEC(gnConnHandle, "ROLLBACK TRANSACTION")
+                                                loc_lSucesso = .F.
+                                            ENDIF
+                                        ENDIF
+
+                                        IF USED("cursor_4c_UpdPro")
+                                            USE IN cursor_4c_UpdPro
                                         ENDIF
 
                                         *-- DELETE FROM SigPrPrt

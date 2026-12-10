@@ -166,8 +166,11 @@ DEFINE CLASS FormSigMdMll AS FormBase
             .Left        = 542
             .Width       = 390
             .Height      = 85
-            .BackStyle = 1
-            .BackColor = RGB(255, 255, 255)
+            *-- TRANSPARENTE (regra #10/#11): a faixa cinza termina em 80 e o
+            *-- container vai ate 85. Opaco, esses 5px viravam uma tira BRANCA
+            *-- sob a borda cinza. Transparente, so os botoes (Top=5,
+            *-- Height=75) desenham, encostando exatamente no fim da faixa.
+            .BackStyle   = 0
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -300,8 +303,8 @@ DEFINE CLASS FormSigMdMll AS FormBase
             .Left        = 917
             .Width       = 90
             .Height      = 85
-            .BackStyle = 1
-            .BackColor = RGB(255, 255, 255)
+            *-- TRANSPARENTE, mesmo motivo do cnt_4c_Botoes acima
+            .BackStyle   = 0
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -416,16 +419,19 @@ DEFINE CLASS FormSigMdMll AS FormBase
             .Visible   = .T.
         ENDWITH
 
-        *-- Container Botoes de Acao (Grupo_Salva no legado: Left=814, Top=13, Width=160, Height=85)
-        *-- Canonico: Left=842, Top=33 (4+29 compensacao).
+        *-- Container Botoes de Acao (Grupo_Salva no legado: Left=814, Top=13,
+        *-- Width=160, Height=85). Top = 29 e BackStyle = 0 sao o canonico
+        *-- (regra #11), igual as barras da pagina Lista - NAO Top = 33 com
+        *-- painel opaco: a faixa cinza vai ate 80 e com Top=33 os botoes
+        *-- (Top=5, Height=75) terminavam em 84, 4px ABAIXO da borda, com a
+        *-- sobra branca do container aparecendo junto.
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 33
+            .Top         = 29
             .Left        = 842
             .Width       = 160
             .Height      = 85
-            .BackStyle = 1
-            .BackColor = RGB(255, 255, 255)
+            .BackStyle   = 0
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -740,6 +746,13 @@ DEFINE CLASS FormSigMdMll AS FormBase
                         loc_oGrid.Column4.ControlSource = "cursor_4c_Dados.datins"
                         loc_oGrid.Column5.ControlSource = "cursor_4c_Dados.nregis"
 
+                        *-- FONTE ANTES das larguras (regra #35c): reatribuir
+                        *-- FontName/FontSize faz o VFP recalcular Column.Width
+                        *-- para o default 90. Chamada depois do bloco abaixo,
+                        *-- como estava, jogava fora os 80/220/80/80/80 do
+                        *-- pColuna legado.
+                        THIS.FormatarGridLista(loc_oGrid)
+
                         loc_oGrid.Column1.Width = 80
                         loc_oGrid.Column2.Width = 220
                         loc_oGrid.Column3.Width = 80
@@ -758,7 +771,6 @@ DEFINE CLASS FormSigMdMll AS FormBase
                         loc_oGrid.Column4.Header1.Caption = "Data Entrada"
                         loc_oGrid.Column5.Header1.Caption = "N" + CHR(186) + " Registros"
 
-                        THIS.FormatarGridLista(loc_oGrid)
                         THIS.AjustarBotoesModo()
                     ENDIF
                     loc_lResultado = .T.

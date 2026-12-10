@@ -128,6 +128,16 @@ DEFINE CLASS FormSigLcPes AS FormBase
     this_cUltimoCdConta = ""
     this_cUltimoDsConta = ""
 
+    *-- Grade de itens: ultimo produto escolhido (legado: ThisForm.CProAnt -
+    *-- a linha nova nasce ja com ele) e o valor que a celula Produto tinha ao
+    *-- receber o foco (legado: ThisForm.AntPro, usado no LostFocus para
+    *-- limpar Usuars quando o produto muda). this_lEmLookupProduto eh a
+    *-- guarda de reentrancia do picker (regra #37): ele eh MODAL, tira o foco
+    *-- da celula e redispararia o proprio Valid.
+    this_cProdutoAnterior  = ""
+    this_cProdutoAoEntrar  = ""
+    this_lEmLookupProduto  = .F.
+
     *-- Estado da sessao de pesagem (SigCdPsc) em edicao na Pagina Dados
     *-- (legado: crSigCdPsc/ThisForm.pEmps). O item (SigLcPesBO/SigCdPsi) e o
     *-- cabecalho da sessao (SigCdPsc) sao entidades DIFERENTES - ver nota de
@@ -1002,7 +1012,10 @@ DEFINE CLASS FormSigLcPes AS FormBase
             .Column6.ColumnOrder = 7
             .Column7.ColumnOrder = 3
 
-            .Column1.Text1.MaxLength = 10
+            *-- MaxLength 14, nao 10: SigCdPsi.cpros e SigCdPro.cpros sao
+            *-- char(14). A largura vem da COLUNA do banco (regra #19); com 10
+            *-- o usuario nao conseguia digitar codigo de produto mais longo.
+            .Column1.Text1.MaxLength = 14
             .Column3.Text1.MaxLength = 50
             .Column2.Text1.InputMask = "999,999.999"
 
@@ -1019,16 +1032,41 @@ DEFINE CLASS FormSigLcPes AS FormBase
             .FontSize = 8
         ENDWITH
 
-        *-- Container BotoesAcao (Grupo_Salva no legado)
-        *-- (layout canonico do framework: Top=33, Left=842, Width=160, Height=85)
+        *-----------------------------------------------------------------
+        *-- Celulas com comportamento proprio (regra #18 + #46): o legado
+        *-- valida no Valid do TextBox DA COLUNA, e BINDEVENT em "Valid" de
+        *-- TextBox de Column nao eh confiavel - por isso subclasse com o
+        *-- comportamento embutido, instalada com Column.AddObject +
+        *-- CurrentControl + Sparse = .F., delegando a metodo PUBLIC do form.
+        *--
+        *--   Column1 (cpros) -> lookup de Produto em SigCdPro. Sem isto,
+        *--   digitar o codigo nao abria lista nenhuma (erro413).
+        *--   Column3 (obs)   -> ULTIMA coluna na ordem visual; ENTER nela
+        *--   cria a linha seguinte (legado: Column3.Text1.Valid). Sem isto
+        *--   nao havia como inserir um 2o produto (erro413).
+        *--
+        *-- Depois do bloco de Width/FontName acima de proposito: mexer na
+        *-- fonte do Grid recalcula Column.Width (regra #35c).
+        *-----------------------------------------------------------------
+        THIS.GarantirCelulasGradeItens()
+
+        *-- Container BotoesAcao (Grupo_Salva no legado, Top=22 Left=610 no
+        *-- SCX; o form migrado tem Width=1000 contra 794 do legado, por isso
+        *-- a barra vai para a direita, alinhada com a da pagina Lista).
+        *-- Top = 29 e BackStyle = 0 sao o canonico (regra #11), NAO Top = 33
+        *-- com painel branco: a faixa cinza ocupa Top 29..109, e com Top=33
+        *-- +Height=85 o container terminava em 118 - os 9px que sobravam
+        *-- apareciam como uma tira BRANCA abaixo da borda cinza, levando os
+        *-- botoes Confirmar/Encerrar com ela. Com Top=29 e o container
+        *-- TRANSPARENTE, os botoes (Top=5, Height=75) encostam exatamente no
+        *-- fim da faixa, como os 5 botoes CRUD e o Encerrar da Page1.
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 33
+            .Top         = 29
             .Left        = 842
             .Width       = 160
             .Height      = 85
-            .BackStyle = 1
-            .BackColor   = RGB(255, 255, 255)
+            .BackStyle   = 0
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -1142,7 +1180,16 @@ DEFINE CLASS FormSigLcPes AS FormBase
                 loc_dDtFin = DATE()
             ENDIF
 
-            loc_cSQL = "SELECT Codigos, Datas, Grupos, Contas, ProcBals" + ;
+            *-- Emps FAZ PARTE da lista de colunas, nao so do WHERE: a grade
+            *-- mostra 4 colunas (Codigos/Datas/Grupos/Contas), mas o form le
+            *-- cursor_4c_Dados.Emps em ProcessarOpcaoCrud (bloqueio de
+            *-- periodo), CarregarItensSessao e CarregarCabecalhoSessao. Sem
+            *-- ela, Alterar/Excluir morriam com "Variable 'EMPS' is not
+            *-- found" (erro415). No legado a consulta eh "Select * From
+            *-- SigCdPsc Where Emps = ?pEmp And Datas BetWeen ?pDtI And ?pDtF"
+            *-- - o cursor tem TODAS as colunas e a grade escolhe 4 pelo
+            *-- pColuna; estreitar o SELECT foi desvio da migracao.
+            loc_cSQL = "SELECT Codigos, Datas, Grupos, Contas, ProcBals, Emps" + ;
                 " FROM SigCdPsc" + ;
                 " WHERE Emps = " + EscaparSQL(loc_cEmp) + ;
                 " AND Datas >= " + FormatarDataSQL(loc_dDtIni) + ;
@@ -1473,11 +1520,15 @@ DEFINE CLASS FormSigLcPes AS FormBase
             ENDIF
         ENDIF
 
-        IF USED("cursor_4c_Itens") AND RECCOUNT("cursor_4c_Itens") = 0
-            APPEND BLANK IN cursor_4c_Itens
-        ENDIF
-
+        *-- Legado: "Select xPesaI / If (Reccount() = 0) / Append Blank".
+        *-- Teste por registro VISIVEL, nao por RECCOUNT: RECCOUNT conta os
+        *-- marcados como excluidos, e ai a grade pode abrir sem nenhuma linha
+        *-- editavel (mesma causa do erro412 no BtnLimparItensClick).
         IF USED("cursor_4c_Itens")
+            GO TOP IN cursor_4c_Itens
+            IF EOF("cursor_4c_Itens")
+                APPEND BLANK IN cursor_4c_Itens
+            ENDIF
             GO TOP IN cursor_4c_Itens
         ENDIF
 
@@ -1852,6 +1903,20 @@ DEFINE CLASS FormSigLcPes AS FormBase
 
         TRY
             IF USED("cursor_4c_Itens")
+                *-- Transcricao do legado (btnApagaTudo.Click, SIGLCPES.SCX):
+                *--   Select xPesai / If !Eof()
+                *--     If Empty(xPesai.Noss) / Delete
+                *--     Else / lnOP = xPesai.Noss / Delete For Noss = lnOP
+                *--   Go top / fwgrade1.Refresh
+                *-- O legado NAO tem PACK: PACK eh ILEGAL em cursor. Medido no
+                *-- VFP9 (automation\medir_pack_cursor.prg): PACK num cursor -
+                *-- tanto CREATE CURSOR quanto SELECT ... INTO CURSOR READWRITE
+                *-- - estoura "Invalid operation for the cursor." (erro 1115),
+                *-- que era a mensagem do erro412. E como o CATCH abortava o
+                *-- resto do metodo, nao sobrava nem o GO TOP nem a linha em
+                *-- branco: a grade ficava vazia e sem onde digitar.
+                *-- Nao eh preciso compactar: com SET DELETED ON (medido: ON) o
+                *-- registro marcado some do SCAN e da grade.
                 SELECT cursor_4c_Itens
                 IF !EOF()
                     IF EMPTY(noss)
@@ -1860,10 +1925,17 @@ DEFINE CLASS FormSigLcPes AS FormBase
                         loc_nOP = noss
                         DELETE FOR noss = loc_nOP
                     ENDIF
-                    PACK
                 ENDIF
 
-                IF RECCOUNT("cursor_4c_Itens") = 0
+                *-- Linha em branco para o usuario digitar (legado, na carga:
+                *-- "Select xPesaI / If (Reccount() = 0) / Append Blank").
+                *-- O teste tem de ser por registro VISIVEL, nao por RECCOUNT:
+                *-- medido que RECCOUNT CONTA os marcados como excluidos, entao
+                *-- "RECCOUNT = 0" nunca era verdade depois do DELETE e a grade
+                *-- ficava sem nenhuma linha editavel. GO TOP com SET DELETED ON
+                *-- para no 1o NAO excluido; se todos foram, da EOF.
+                GO TOP IN cursor_4c_Itens
+                IF EOF("cursor_4c_Itens")
                     APPEND BLANK IN cursor_4c_Itens
                 ENDIF
                 GO TOP IN cursor_4c_Itens
@@ -1875,6 +1947,199 @@ DEFINE CLASS FormSigLcPes AS FormBase
             MostrarErro("Erro ao apagar item da pesagem:" + CHR(13) + ;
                 loException.Message, "FormSigLcPes.BtnLimparItensClick")
         ENDTRY
+    ENDPROC
+
+    *===========================================================================
+    * GarantirCelulasGradeItens - Instalador IDEMPOTENTE das celulas com
+    * comportamento proprio da grade de itens (regra #18): Produto (Column1) e
+    * Observacao (Column3). Chamado na criacao e a cada revinculo da grade -
+    * mexer em RecordSource/ColumnCount derruba os filhos criados por
+    * Column.AddObject. PEMSTATUS eh o gate: AddObject repetido estouraria.
+    *===========================================================================
+    PROCEDURE GarantirCelulasGradeItens()
+        LOCAL loc_oGrid, loc_oCol1, loc_oCol3
+
+        loc_oGrid = THIS.pgf_4c_Paginas.Page2.grd_4c_Itens
+
+        loc_oCol1 = loc_oGrid.Columns(1)
+        IF !PEMSTATUS(loc_oCol1, "txt_4c_Produto", 5)
+            loc_oCol1.AddObject("txt_4c_Produto", "TextBoxProdutoPesagem_4c")
+            loc_oCol1.txt_4c_Produto.Visible = .T.
+        ENDIF
+        loc_oCol1.CurrentControl = "txt_4c_Produto"
+        loc_oCol1.Sparse         = .F.
+
+        loc_oCol3 = loc_oGrid.Columns(3)
+        IF !PEMSTATUS(loc_oCol3, "txt_4c_Obs", 5)
+            loc_oCol3.AddObject("txt_4c_Obs", "TextBoxObsPesagem_4c")
+            loc_oCol3.txt_4c_Obs.Visible = .T.
+        ENDIF
+        loc_oCol3.CurrentControl = "txt_4c_Obs"
+        loc_oCol3.Sparse         = .F.
+    ENDPROC
+
+    *===========================================================================
+    * GuardarProdutoAnteriorGrade - When da celula Produto
+    * Legado: fwgrade1.Column1.Text1.When -> ThisForm.AntPro = This.Value
+    * PUBLIC: chamado pela subclasse da celula.
+    *===========================================================================
+    PROCEDURE GuardarProdutoAnteriorGrade(par_oTxt)
+        IF VARTYPE(par_oTxt) = "O"
+            THIS.this_cProdutoAoEntrar = ALLTRIM(TRANSFORM(par_oTxt.Value))
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    *===========================================================================
+    * ValidarProdutoGradeExec - Valid da celula Produto da grade de itens.
+    * Legado: fwgrade1.Column1.Text1.Valid
+    *   If Not Empty(This.Value)
+    *      loLista = CreateObject('fwBuscaExt', ..., 'SigCdPro', 'crListaRemota',
+    *                             'CPros', This.Value, 'Selecao', 500)
+    *      If Not loLista.plAchouRegistro -> mAddColuna CPros/DPros + Show
+    *      This.Value       = crListaRemota.CPros
+    *      ThisForm.CProAnt = crListaRemota.CPros
+    *      Replace Mercs With CrListaRemota.Mercs In xPesaI
+    *   Else
+    *      This.Value = ''
+    * PUBLIC: chamado pela subclasse da celula.
+    *===========================================================================
+    PROCEDURE ValidarProdutoGradeExec(par_oTxt)
+        *-- Guarda de reentrancia (regra #37): o picker eh MODAL e redispara
+        *-- o Valid ao devolver o foco.
+        IF THIS.this_lEmLookupProduto
+            RETURN .T.
+        ENDIF
+        THIS.this_lEmLookupProduto = .T.
+        THIS.AbrirLookupProdutoGrade(par_oTxt)
+        THIS.this_lEmLookupProduto = .F.
+
+        RETURN .T.
+    ENDPROC
+
+    *===========================================================================
+    * AbrirLookupProdutoGrade - Resolve o codigo digitado na celula Produto
+    * contra SigCdPro; sem correspondencia exata abre o picker. Tambem eh o
+    * handler do F4/F5 da celula.
+    * PUBLIC: chamado pela subclasse da celula.
+    *===========================================================================
+    PROCEDURE AbrirLookupProdutoGrade(par_oTxt)
+        LOCAL loc_cValor, loc_oBusca, loc_cCodigo, loc_cMercs
+
+        IF VARTYPE(par_oTxt) != "O"
+            RETURN
+        ENDIF
+
+        loc_cValor = ALLTRIM(TRANSFORM(par_oTxt.Value))
+
+        *-- Codigo em branco: o legado so limpa a celula, sem abrir nada
+        IF EMPTY(loc_cValor)
+            par_oTxt.Value = ""
+            RETURN
+        ENDIF
+
+        loc_cCodigo = ""
+        loc_cMercs  = ""
+
+        TRY
+            loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
+                "SigCdPro", "cursor_4c_BuscaProduto", "cpros", loc_cValor, ;
+                "Sele" + CHR(231) + CHR(227) + "o")
+
+            IF VARTYPE(loc_oBusca) = "O"
+                *-- Show SO se o Init nao resolveu sozinho (regra #37): com
+                *-- codigo exato o picker nao deve subir por cima da tela.
+                IF !loc_oBusca.this_lAchouRegistro
+                    loc_oBusca.mAddColuna("cpros", "", "C" + CHR(243) + "digo")
+                    loc_oBusca.mAddColuna("dpros", "", "Descri" + CHR(231) + CHR(227) + "o")
+                    loc_oBusca.Show()
+                ENDIF
+
+                IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaProduto")
+                    SELECT cursor_4c_BuscaProduto
+                    loc_cCodigo = ALLTRIM(NVL(cursor_4c_BuscaProduto.cpros, ""))
+                    *-- mercs acompanha o produto (legado: Replace Mercs With
+                    *-- CrListaRemota.Mercs In xPesaI) - eh o que decide depois
+                    *-- se a O.S. eh obrigatoria para o produto.
+                    IF TYPE("cursor_4c_BuscaProduto.mercs") = "C"
+                        loc_cMercs = ALLTRIM(NVL(cursor_4c_BuscaProduto.mercs, ""))
+                    ENDIF
+                ENDIF
+
+                loc_oBusca.Release()
+            ENDIF
+
+            IF USED("cursor_4c_BuscaProduto")
+                USE IN cursor_4c_BuscaProduto
+            ENDIF
+
+            *-- Nada escolhido: NAO apagar o que o usuario digitou (regra #50)
+            IF !EMPTY(loc_cCodigo)
+                par_oTxt.Value              = loc_cCodigo
+                THIS.this_cProdutoAnterior  = loc_cCodigo
+
+                IF USED("cursor_4c_Itens") AND !EOF("cursor_4c_Itens")
+                    REPLACE cpros WITH loc_cCodigo IN cursor_4c_Itens
+                    IF !EMPTY(loc_cMercs)
+                        REPLACE mercs WITH loc_cMercs IN cursor_4c_Itens
+                    ENDIF
+                ENDIF
+            ENDIF
+        CATCH TO loException
+            MostrarErro("Erro ao buscar o produto:" + CHR(13) + loException.Message, ;
+                "FormSigLcPes.AbrirLookupProdutoGrade")
+        ENDTRY
+    ENDPROC
+
+    *===========================================================================
+    * ProdutoGradeLostFocus - LostFocus da celula Produto
+    * Legado: If ThisForm.AntPro <> This.Value -> Replace usuars With ' '
+    * (o item deixa de estar "conferido" quando o produto muda)
+    * PUBLIC: chamado pela subclasse da celula.
+    *===========================================================================
+    PROCEDURE ProdutoGradeLostFocus(par_oTxt)
+        IF VARTYPE(par_oTxt) != "O"
+            RETURN
+        ENDIF
+
+        IF THIS.this_cProdutoAoEntrar != ALLTRIM(TRANSFORM(par_oTxt.Value))
+            IF USED("cursor_4c_Itens") AND !EOF("cursor_4c_Itens")
+                REPLACE usuars WITH " " IN cursor_4c_Itens
+            ENDIF
+        ENDIF
+    ENDPROC
+
+    *===========================================================================
+    * NovaLinhaItemSeEnter - Valid da celula Observacao (ULTIMA coluna na ordem
+    * visual): com ENTER, cria a linha seguinte ja com o ultimo produto.
+    * Legado: fwgrade1.Column3.Text1.Valid
+    *   If InList(pcEscolha,'INSERIR','ALTERAR')
+    *      IF LASTKEY() = 13
+    *         Insert Into xPesaI (Emps, Codigos, Cpros, Qtds, Obs) ;
+    *               Values (crSigCdPsc.Emps, crSigCdPsc.Codigos,
+    *                       ThisForm.CProAnt, 0, '')
+    *         KeyBoard '{DnArrow}' Plain
+    *      Endif
+    *      This.Parent.Parent.Refresh
+    * Emps/Codigos nao entram aqui porque cursor_4c_Itens nao tem essas
+    * colunas: a sessao vive nas properties this_cEmpsSessao/this_nCodigoSessao
+    * e eh aplicada na gravacao.
+    * PUBLIC: chamado pela subclasse da celula.
+    *===========================================================================
+    PROCEDURE NovaLinhaItemSeEnter()
+        IF !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            RETURN .T.
+        ENDIF
+
+        IF LASTKEY() = 13 AND USED("cursor_4c_Itens")
+            INSERT INTO cursor_4c_Itens (cpros, qtds, obs) ;
+                VALUES (THIS.this_cProdutoAnterior, 0, "")
+            KEYBOARD "{DNARROW}" PLAIN
+        ENDIF
+
+        THIS.pgf_4c_Paginas.Page2.grd_4c_Itens.Refresh()
+
+        RETURN .T.
     ENDPROC
 
     *===========================================================================
@@ -1974,7 +2239,15 @@ DEFINE CLASS FormSigLcPes AS FormBase
             THIS.this_oBusinessObject.this_cObs     = ALLTRIM(obs)
             THIS.this_oBusinessObject.this_cTpops   = ALLTRIM(tpops)
             THIS.this_oBusinessObject.this_nNoss    = noss
-            THIS.this_oBusinessObject.this_cUsuars  = gc_4c_UsuarioLogado
+            *-- Legado: o Scatter/Gather COPIA o Usuars da linha e so repoe o
+            *-- usuario corrente quando ele esta vazio ("If Empty(m.Usuars) /
+            *-- Replace Usuars With Usuar in CrSigCdPsi"). Sobrescrever sempre
+            *-- apagaria, no ALTERAR, quem de fato pesou cada linha.
+            IF EMPTY(ALLTRIM(usuars))
+                THIS.this_oBusinessObject.this_cUsuars = gc_4c_UsuarioLogado
+            ELSE
+                THIS.this_oBusinessObject.this_cUsuars = ALLTRIM(usuars)
+            ENDIF
             THIS.this_oBusinessObject.this_nPesos   = pesos
             THIS.this_oBusinessObject.this_cCunips  = ALLTRIM(cunips)
             THIS.this_oBusinessObject.this_nPeso2s  = peso2s
@@ -2057,7 +2330,12 @@ DEFINE CLASS FormSigLcPes AS FormBase
                     IF USED("cursor_4c_Itens")
                         SELECT cursor_4c_Itens
                         SCAN
-                            IF !EMPTY(ALLTRIM(cpros))
+                            *-- MESMO criterio do GravarItens e do laco de
+                            *-- validacao do legado ("Not Empty(Cpros) And
+                            *-- (Qtds > 0)"): contar linha que nao sera
+                            *-- gravada faria o Confirmar passar e salvar
+                            *-- sessao sem item nenhum.
+                            IF !EMPTY(ALLTRIM(cpros)) AND qtds > 0
                                 loc_nItensValidos = loc_nItensValidos + 1
                             ENDIF
                         ENDSCAN
@@ -2169,9 +2447,15 @@ DEFINE CLASS FormSigLcPes AS FormBase
         IF USED("cursor_4c_Itens")
             SELECT cursor_4c_Itens
             SCAN
-                IF loc_lSucesso AND !EMPTY(ALLTRIM(cpros))
-                    THIS.FormParaBO()
+                *-- Legado: "If Not Empty(Cpros) And (Qtds > 0)" - linha com
+                *-- quantidade zero NAO vira item de pesagem.
+                IF loc_lSucesso AND !EMPTY(ALLTRIM(cpros)) AND qtds > 0
+                    *-- NovoRegistro() ANTES do FormParaBO(): ele chama
+                    *-- LimparDados(), que zera as properties da entidade -
+                    *-- invertido, a cada linha o estado recem-copiado seria
+                    *-- descartado e o INSERT iria em branco.
                     THIS.this_oBusinessObject.NovoRegistro()
+                    THIS.FormParaBO()
                     IF !THIS.this_oBusinessObject.Salvar()
                         loc_lSucesso = .F.
                     ENDIF

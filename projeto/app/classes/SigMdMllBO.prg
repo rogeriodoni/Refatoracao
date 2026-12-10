@@ -55,6 +55,83 @@ DEFINE CLASS SigMdMllBO AS BusinessBase
     ENDPROC
 
     *====================================================================
+    * Buscar - Popula cursor_4c_Dados para a grade da pagina Lista.
+    *
+    * SEM este override o BO caía no BusinessBase.Buscar(), que usa
+    * this_oDataAccess - e esse objeto so eh criado quando o nome da
+    * tabela chega como PARAMETRO de BusinessBase.Init(pcTabela). Como
+    * o Init daqui chama DODEFAULT() sem argumento e so depois atribui
+    * this_cTabela (padrao de todos os BOs do projeto), o DataAccess
+    * fica .NULL. e Buscar devolvia SEMPRE .F. com "Objeto de acesso a
+    * dados nao inicializado". Resultado: CarregarLista() saía pelo
+    * ramo de falha ANTES de ligar a grade, e a pagina Lista aparecia
+    * como uma caixa branca sem nem os titulos das colunas (erro416).
+    *
+    * Colunas e ordem transcritas do Init legado (regra #35b):
+    *   .AddCursor('SigMlItn', 'Codigos', 'crSigMlItn', '', Grade)
+    *   .pColuna('Codigos','','','Codigo',       080, .t.)
+    *   .pColuna('Descs',  '','','Descricao',    220, .t.)
+    *   .pColuna('UsuIns', '','','Usuario',      080, .f.)
+    *   .pColuna('DatIns', '','','Data Entrada', 080, .f.)
+    *   .pColuna('nRegis', '','','No Registros', 080, .f.)
+    * O AddCursor nao recebe query: o legado lista a tabela INTEIRA,
+    * sem WHERE, ordenada pelo campo-chave do 2o argumento (Codigos).
+    *====================================================================
+    PROCEDURE Buscar(par_cFiltro)
+        LOCAL loc_cSQL, loc_nResultado, loc_lSucesso
+        loc_lSucesso = .F.
+
+        TRY
+            IF TYPE("gnConnHandle") != "N" OR gnConnHandle <= 0
+                IF !USED("cursor_4c_Dados")
+                    SET NULL ON
+                    CREATE CURSOR cursor_4c_Dados ;
+                        (codigos C(10), descs C(30), ativos L, usuins C(10), ;
+                         datins T, usualts C(10), datalts T, ults T, ;
+                         dtents T, unificas M, espelhos C(8), nregis N(8, 0))
+                    SET NULL OFF
+                ENDIF
+                loc_lSucesso = .T.
+            ELSE
+                *-- A grade exibe 5 colunas, mas o cursor precisa das 12 que
+                *-- CarregarDoCursor() le - Alterar/Visualizar/Excluir chamam
+                *-- CarregarDoCursor("cursor_4c_Dados") e um campo ausente
+                *-- estoura "Variable 'X' is not found" em runtime. No legado
+                *-- o AddCursor sem query traz a tabela inteira (SELECT *).
+                loc_cSQL = "SELECT codigos, descs, ativos, usuins, datins," + ;
+                    " usualts, datalts, ults, dtents, unificas, espelhos, nregis" + ;
+                    " FROM SigMlItn"
+
+                IF VARTYPE(par_cFiltro) = "C" AND !EMPTY(par_cFiltro)
+                    loc_cSQL = loc_cSQL + " WHERE " + par_cFiltro
+                ENDIF
+
+                loc_cSQL = loc_cSQL + " ORDER BY codigos"
+
+                IF USED("cursor_4c_Dados")
+                    USE IN cursor_4c_Dados
+                ENDIF
+
+                SET NULL ON
+                loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Dados")
+                SET NULL OFF
+
+                IF loc_nResultado >= 0
+                    loc_lSucesso = .T.
+                ELSE
+                    MostrarErro("Erro ao buscar crit" + CHR(233) + "rios de mailing:" + ;
+                        CHR(13) + CapturarErroSQL(), "Erro SQL")
+                ENDIF
+            ENDIF
+        CATCH TO loException
+            MostrarErro("Erro ao buscar:" + CHR(13) + loException.Message, ;
+                "SigMdMllBO.Buscar")
+        ENDTRY
+
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *====================================================================
     * CarregarDoCursor - Carrega propriedades do BO a partir de cursor
     * REGRA CRITICA: SELECT (par_cAliasCursor) ANTES de acessar campos
     *====================================================================

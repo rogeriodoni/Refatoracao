@@ -539,7 +539,7 @@ DEFINE CLASS FormSIGPRINT AS FormBase
         *-- optTipo (legado): ButtonCount=3, Value=1 (default), ControlSource
         *-- crSigOpIns.Tipos (1=Cheque, 2=Titulo, 3=Follow Up). O migrado nao
         *-- vincula a um cursor vivo - FormParaBO/BOParaForm leem/escrevem
-        *-- THIS.this_oBusinessObject.this_nTipos (regra ControlSource numerico).
+        *-- THIS.this_oBusinessObject.this_nTipo (regra ControlSource numerico).
         loc_oPagina.AddObject("obj_4c_OptTipo", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptTipo
             .ButtonCount = 3
@@ -593,10 +593,18 @@ DEFINE CLASS FormSIGPRINT AS FormBase
         ENDWITH
 
         *-- Container Botoes de Acao (Grupo_Salva no legado) - canonico
-        *-- (cnt_4c_Salva): Left=842, Top=33; Confirmar/Cancelar Left=5/80
+        *-- (cnt_4c_Salva): Left=842; Confirmar/Cancelar Left=5/80
+        *--
+        *-- Top = 29 (nao 33): a faixa desta pagina ocupa Y 29..109 (Top=29 +
+        *-- Height=80, regra #11) e o botao interno tem Top=5 + Height=75. Com o
+        *-- container em 33 os botoes caem em Y 38..113 e ULTRAPASSAM 4 px a
+        *-- borda de baixo da faixa - como sao brancos sobre o cinza escuro, o
+        *-- degrau fica visivel (erro407). Com 29 eles ficam em Y 34..109,
+        *-- exatamente a mesma faixa vertical do cmd_4c_Encerrar da pagina Lista
+        *-- (cnt_4c_Saida tambem Top=29), que ja estava correto neste form.
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 33
+            .Top         = 29
             .Left        = 842
             .Width       = 160
             .Height      = 85
@@ -712,10 +720,14 @@ DEFINE CLASS FormSIGPRINT AS FormBase
         LOCAL loc_oPagina
         loc_oPagina = THIS.pgf_4c_Paginas.Page2
 
-        THIS.this_oBusinessObject.this_cCods   = ALLTRIM(loc_oPagina.txt_4c_Codigo.Value)
-        THIS.this_oBusinessObject.this_cDescrs = ALLTRIM(loc_oPagina.txt_4c_Descrs.Value)
-        THIS.this_oBusinessObject.this_cMensas = ALLTRIM(loc_oPagina.obj_4c_GetMensas.Value)
-        THIS.this_oBusinessObject.this_nTipos  = loc_oPagina.obj_4c_OptTipo.Value
+        *-- Nomes das properties sao os do SIGPRINTBO (this_cCodigo/this_cDescricao/
+        *-- this_cMensagem/this_nTipo), NAO os nomes das COLUNAS do banco
+        *-- (cods/descrs/mensas/tipos). O form usava a grafia das colunas e o
+        *-- VFP estourava "Property THIS_CCODS is not found" ao clicar Confirmar.
+        THIS.this_oBusinessObject.this_cCodigo    = ALLTRIM(loc_oPagina.txt_4c_Codigo.Value)
+        THIS.this_oBusinessObject.this_cDescricao = ALLTRIM(loc_oPagina.txt_4c_Descrs.Value)
+        THIS.this_oBusinessObject.this_cMensagem  = ALLTRIM(loc_oPagina.obj_4c_GetMensas.Value)
+        THIS.this_oBusinessObject.this_nTipo      = loc_oPagina.obj_4c_OptTipo.Value
     ENDPROC
 
     *===========================================================================
@@ -726,10 +738,10 @@ DEFINE CLASS FormSIGPRINT AS FormBase
         LOCAL loc_oPagina
         loc_oPagina = THIS.pgf_4c_Paginas.Page2
 
-        loc_oPagina.txt_4c_Codigo.Value    = THIS.this_oBusinessObject.this_cCods
-        loc_oPagina.txt_4c_Descrs.Value    = THIS.this_oBusinessObject.this_cDescrs
-        loc_oPagina.obj_4c_GetMensas.Value = THIS.this_oBusinessObject.this_cMensas
-        loc_oPagina.obj_4c_OptTipo.Value   = IIF(THIS.this_oBusinessObject.this_nTipos = 0, 1, THIS.this_oBusinessObject.this_nTipos)
+        loc_oPagina.txt_4c_Codigo.Value    = THIS.this_oBusinessObject.this_cCodigo
+        loc_oPagina.txt_4c_Descrs.Value    = THIS.this_oBusinessObject.this_cDescricao
+        loc_oPagina.obj_4c_GetMensas.Value = THIS.this_oBusinessObject.this_cMensagem
+        loc_oPagina.obj_4c_OptTipo.Value   = IIF(THIS.this_oBusinessObject.this_nTipo = 0, 1, THIS.this_oBusinessObject.this_nTipo)
     ENDPROC
 
     *===========================================================================

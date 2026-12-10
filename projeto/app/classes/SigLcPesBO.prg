@@ -41,6 +41,29 @@ DEFINE CLASS SigLcPesBO AS BusinessBase
     ENDPROC
 
     *====================================================================
+    * LimparDados - A BusinessBase so limpa this_cMensagemErro, entao sem
+    * este override o BO levava o estado de uma linha da grade para a
+    * seguinte (erro414: a 2a linha da pesagem ia ao banco com a cidchaves
+    * da 1a). NovoRegistro() chama este metodo, por isso GravarItens() faz
+    * NovoRegistro() ANTES de FormParaBO().
+    *====================================================================
+    PROCEDURE LimparDados()
+        DODEFAULT()
+        THIS.this_cCidchaves = ""
+        THIS.this_cEmps      = ""
+        THIS.this_nCodigos   = 0
+        THIS.this_cCpros     = ""
+        THIS.this_nQtds      = 0
+        THIS.this_cObs       = ""
+        THIS.this_cTpops     = ""
+        THIS.this_nNoss      = 0
+        THIS.this_cUsuars    = ""
+        THIS.this_nPesos     = 0
+        THIS.this_cCunips    = ""
+        THIS.this_nPeso2s    = 0
+    ENDPROC
+
+    *====================================================================
     * CarregarDoCursor - Mapeia campos do cursor crSigCdPsi (ou
     * cursor_4c_* equivalente) para as propriedades do BO
     *====================================================================
@@ -78,9 +101,19 @@ DEFINE CLASS SigLcPesBO AS BusinessBase
         loc_lSucesso = .F.
 
         TRY
-            IF EMPTY(ALLTRIM(THIS.this_cCidchaves))
-                THIS.this_cCidchaves = fUniqueIds()
-            ENDIF
+            *-- SEMPRE uma chave nova, nunca "so se estiver vazia": Inserir()
+            *-- cria um registro NOVO, e no legado o fUniqueIds() fica DENTRO
+            *-- do laco que grava os itens, uma chave por linha:
+            *--   Select xPesaI / Scan
+            *--      Select crSigCdPsi / Append Blank / Gather Memvar Memo
+            *--      Replace Codigos With ..., Emps With ...,
+            *--              cIdChaves With fUniqueIds()
+            *-- Com o guard IF EMPTY(), a 2a linha da pesagem reaproveitava a
+            *-- chave da 1a (this_cCidchaves continua preenchida de uma linha
+            *-- para a outra, porque LimparDados nao eh sobrescrito neste BO) e
+            *-- o SQL Server recusava com "Violacao da restricao PRIMARY KEY
+            *-- 'sigcdpsi_cidchaves'" (erro414).
+            THIS.this_cCidchaves = fUniqueIds()
 
             loc_cSQL = "INSERT INTO SigCdPsi" + ;
                 " (cidchaves, emps, codigos, cpros, qtds, obs," + ;

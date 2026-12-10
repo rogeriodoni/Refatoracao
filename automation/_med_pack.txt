@@ -1,0 +1,10 @@
+SET DELETED esta: ON
+RECCOUNT inicial = 3
+DELETE FOR          -> OK, marcados=3 registros no RECCOUNT (RECCOUNT conta EXCLUIDO)
+   visiveis no SCAN   = 1  (SET DELETED ON esconde os marcados)
+PACK                -> ERRO: [Invalid operation for the cursor.]  (erro 1115)
+PACK (INTO CURSOR)  -> ERRO: [Invalid operation for the cursor.]
+recriar via SELECT  -> OK, RECCOUNT=1  (so os NAO excluidos entram)
+ZAP                 -> OK, RECCOUNT=0
+APPEND BLANK pos-ZAP-> OK, RECCOUNT=1
+FIM

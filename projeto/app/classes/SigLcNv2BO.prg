@@ -129,10 +129,27 @@ DEFINE CLASS SigLcNv2BO AS BusinessBase
             SELECT cursor_4c_Niveis
             REPLACE ALL pkchaves WITH PADR(THIS.this_cCidchaves, 20)
             GO TOP
-            CURSORTOXML("cursor_4c_Niveis", "loc_cXML", 1, 512, 1, "SchNiveis")
-        ENDIF
+            *-- nFlags = 0 e nRecords = 0 sao OBRIGATORIOS. MEDIDO no VFP9
+            *-- (automation\medir_cursortoxml_flags.prg), cursor de 3 linhas:
+            *--
+            *--   nFlags  nRecords  resultado
+            *--   ------  --------  ------------------------------------------
+            *--   512     0 ou 1    len = 0  -> XML **VAZIO**, nada eh gravado
+            *--     0        1      344 chars, **1 linha** so
+            *--     0        0      658 chars, 3 linhas, schema OK, round-trip
+            *--
+            *-- Estava (1, 512, 1): o 512 fazia a funcao devolver string vazia
+            *-- EM SILENCIO - compila limpo, nao estoura, e a marcacao de
+            *-- niveis do usuario nunca chegava ao banco (coluna <nivel> em
+            *-- branco). Ao Alterar nao havia o que remarcar na grade
+            *-- (erro410). O nRecords = 1 ainda serializaria so a 1a linha.
+            CURSORTOXML("cursor_4c_Niveis", "loc_cXML", 1, 0, 0, "SchNiveis")
 
-        THIS.this_cNivel = loc_cXML
+            *-- A atribuicao fica DENTRO do IF: com o cursor fechado,
+            *-- escrever "" aqui faria o UPDATE de Atualizar() APAGAR o
+            *-- XML ja gravado do registro (perda silenciosa).
+            THIS.this_cNivel = loc_cXML
+        ENDIF
     ENDPROC
 
     *====================================================================
