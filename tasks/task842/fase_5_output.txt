@@ -1,0 +1,16 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5/8 conclu├¡da em `FormSigCoPcp.prg`.
+
+**Resumo**: como SIGCOPCP ├® `frmrelatorio` de p├ígina ├║nica (os 6 campos de filtro j├í foram todos criados na Fase 4 ÔÇö n├úo h├í Page2 "Dados" para dividir em metades), o trabalho real desta fase foi o mapeamento formÔåöBO e a liga├º├úo dos bot├Áes, seguindo o padr├úo can├┤nico j├í em produ├º├úo (`Formsigrecrf.prg`):
+
+- `ConfigurarPaginaDados()` ÔÇö BINDEVENT dos 4 bot├Áes do `cmg_4c_Botoes` ÔåÆ `BtnVisualizarClick`/`BtnImprimirClick`/`BtnEmailClick`/`BtnEncerrarClick`
+- `CarregarPadroesIniciais()` ÔÇö espelha o `Init` do legado (Material/Moeda default vindos do BO)
+- `FormParaRelatorio()` ÔÇö copia os 6 filtros do form para o BO
+- `ValidarFiltrosRelatorio()` ÔÇö transcri├º├úo literal da valida├º├úo de datas do `Grupo_op.Click` legado
+- Os 4 handlers de bot├úo, delegando para `Visualizar()`/`Imprimir()`/`ImprimirDireto()`/`Release()` do BO
+
+Compilou limpo no VFP9 (`vfp9.exe -T`, sem erros, `.fxp` removido ap├│s o teste). Deferido para fases 6-7, como j├í previsto na nota da Fase 4: os lookups de Material (`SigCdPro`) e Moeda (`SigCdMoe`) via `FormBuscaAuxiliar` e os guards `When` de `Get_DMat`/`getDmoeda`.

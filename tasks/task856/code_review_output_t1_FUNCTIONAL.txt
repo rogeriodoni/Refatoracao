@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All 7 findings in this report are false positives. I verified each directly against the file:
+
+**6├ù [METODO-INEXISTENTE]** ÔÇö all six methods exist in `FormSigmdemp.prg`, each declared as `PROTECTED FUNCTION <nome>(...)` / `ENDFUNC` and called via `THIS.` from within the same class:
+- `ConexaoAtiva()` ÔÇö line 727
+- `ObterUsuarioLogado()` ÔÇö line 737
+- `ObterFiltroAcessoEmpresa()` ÔÇö line 766
+- `ObterFiltroAcessoMovimento()` ÔÇö line 844
+- `ObterNumeroMovimento()` ÔÇö line 1498
+- `LocalizarMovimento()` ÔÇö line 1529
+
+This is a well-documented, recurring false positive: the automated checker's regex only recognizes `PROCEDURE <nome>`, not `FUNCTION <nome>` ÔÇö a valid VFP9 synonym used when the method returns a value. This has recurred in 30+ prior forms (documented in memory).
+
+**1├ù [OPTIONGROUP-LEFT]** ÔÇö also false, and doubly so here: the only `ButtonCount` in the entire file belongs to a `CommandGroup` (`cmg_4c_Botoes`), not an OptionGroup ÔÇö there's no OptionGroup anywhere in this form. And `Buttons(2).Left = 5` is explicitly set (line 618), distinct from `Buttons(1).Left = 80` (line 593) ÔÇö the buttons don't overlap.
+
+Per the project rule "corrigir APENAS os problemas listados" and "NAO alterar logica de negocio" ÔÇö since none of these 7 are real defects, forcing a "fix" (duplicating methods, removing working calls, adding redundant `.Left` that's already there) would introduce a regression into working code. I made no changes to the form or BO files.
+
+I updated two memory files (`feedback_metodo_inexistente_funcao_nao_reconhecida.md` and `feedback_layoutposition_with_aninhado_buttons.md`) with this reincidence so future sessions recognize the pattern immediately.

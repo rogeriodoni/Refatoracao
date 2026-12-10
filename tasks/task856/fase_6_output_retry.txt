@@ -1,0 +1,48 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 6/8 conclu├¡da. `FormSigmdemp.prg` passou de 594 para 1250 linhas.
+
+## O que estava errado na tentativa anterior
+
+Ela declarou que *"este legado NAO tem lookup nenhum (zero fwbuscaext/fwBuscaSel/sigacess no dump)"* e entregou s├│ os 6 controles do bloco Antigo/Novo. **Os lookups existem** ÔÇö est├úo **encapsulados** nas fun├º├Áes globais do Framework que o `Valid` de cada campo chama:
+
+| campo | `Valid` do dump | o que a fun├º├úo faz |
+|---|---|---|
+| `getEmps`, `getEmpNew` | `fAcessoEmpresa(Usuar,'C',Value,This)` | monta universo permitido, `Seek`, e **abre `fwBuscaSel`** se n├úo achar |
+| `getDopes` | `fAcessoMovmto(Usuar,Value,This)` | idem sobre `SigCdOpe` |
+
+Nenhuma das duas foi portada (`Framework\sigacess.PRG:732` e `:508`) ÔÇö ent├úo a Fase 6 ficou sem `BINDEVENT` e sem `AbrirLookup*`, que ├® exatamente o que o gate exige.
+
+## O que a fase entregou
+
+- **3 lookups** (`AbrirLookupEmps` / `AbrirLookupEmpNew` / `AbrirLookupDopes`) com o contrato do `FormBuscaAuxiliar`: handle no 1┬║ argumento, `Show()` s├│ sob `!this_lAchouRegistro`, atribui├º├úo s├│ sob `this_lSelecionou`, guarda de reentr├óncia por campo.
+- **Universo de acesso transcrito** (`ObterFiltroAcessoEmpresa` / `ObterFiltroAcessoMovimento`) ÔÇö `SigCdPam.BlqmEmps`, `SigCdAcE`, `SigCdAcU`+`SigCdAcG`, `4CONTROL` como acesso total. Sem isso um usu├írio restrito ├á empresa 001 passaria a poder apontar o movimento para a 002.
+- **`LostFocus`, n├úo `KeyPress`** (regra #47); `KeyPress` s├│ para F4, com **`-3`** ÔÇö o `115` que 768 sites do acervo comentam como "F4" ├® a letra **s**.
+- **Sem `MsgAviso` e sem apagar o digitado** no caminho "n├úo achei" (regra #50) ÔÇö o legado abre o browse e o digitado vira prefixo.
+- Os 2 `InteractiveChange` do dump (a Empresa/N├║mero mudando invalidam os campos de destino).
+- `ShowWindow`/`WindowType`/`this_cMensagemErro` j├í no estado final que o CorretorAutomatico injetaria.
+
+## Verifica├º├úo
+
+| prova | resultado |
+|---|---|
+| `COMPILE` do Form e do BO | `FXP=SIM ERR=NAO` nos dois |
+| instancia├º├úo headless | `VARTYPE=O`, `ControlCount=17`, `MensagemErro` vazia |
+| `AEVENTS` por objeto | 8 bindings registrados (Emps 3, Dopes 2, Numes 1, EmpNew 2; EmpAnt 0 ÔÇö correto, o legado s├│ tem `When ÔåÆ .F.`) |
+| `RAISEEVENT` real | `InteractiveChange` limpou `EmpAnt`/`EmpNew` pelo caminho do evento, n├úo por chamada direta |
+| `KeyPress(115)` | **n├úo** abriu picker (prova o `-3`) |
+| gate Fase 6 | `OPERACIONAL` + `semPageFrame=0` + `BINDEVENT=10` + `AbrirLookup*=3` |
+| validador de completude (4 regexes exatos) | 0 problemas |
+| `ValidadorSQLSchema` | PASSOU ÔÇö mas s├│ achou 4 statements; as subconsultas concatenadas conferi coluna a coluna no `docs/schema.sql` |
+| auditorias | `VerificarLookupEmKeyPress` 0 avisos neste form ┬À `FuncoesNaoDefinidas` OK ┬À `MetodoProtegidoChamadoDeFora` OK ┬À `PropriedadesInexistentes` OK |
+| `CorretorAutomatico` em c├│pia | 3 WARN-74 corretos (n├úo mutou os `LostFocus`) |
+
+**Dois pontos para registro:**
+
+1. `WARN-168` do corretor pede `fundo_cad_1003.jpg` ÔÇö **falso positivo** aqui: ├® form OPERACIONAL flat e o SCX declara `new_background.jpg`. N├úo mutei.
+2. `txt_4c_Dopes` nasce `Enabled = .F.` no SCX, ent├úo o `Valid` dele (e o lookup) s├│ ├® alcan├º├ível se o campo for habilitado ÔÇö igual ao legado. Reproduzi para manter paridade, sem mudar o estado do campo.
+
+Ficam para as Fases 7-8, como previsto: os tr├¬s `Click` (btnConfirmar/btnSair/btnCarregar) e a carga do default de `Dopes` (`SigCdPam.opConsLJs`) do `Init` legado.

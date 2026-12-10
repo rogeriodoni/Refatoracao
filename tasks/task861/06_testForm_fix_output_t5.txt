@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**N├úo ├® um bug de c├│digo ÔÇö ├® falha de rede/ambiente, e os arquivos n├úo foram alterados.**
+
+O log mostra o erro na **ETAPA 1B** (`SQLSTRINGCONNECT` do `TestFormWrapper.prg`), que acontece **antes** de qualquer `CREATEOBJECT` de `FormSigNfcCt`/`SigNfcCtBO` ÔÇö nenhum c├│digo destes dois arquivos chega a executar. Confirmei agora mesmo:
+
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded = False   PingSucceeded = False
+```
+
+Isso reconfirma a mesma falha de rede registrada desde 2026-11-05 (mem├│ria do projeto), que j├í afetou de forma id├¬ntica as tasks 858, 859, 860 e esta mesma task861 nas 4 tentativas anteriores ÔÇö sempre com os arquivos recebidos id├¬nticos. Fiz nova revis├úo estrutural dos dois arquivos (m├®todos `PROTECTED` todos de uso interno, handlers de `BINDEVENT` todos `PUBLIC`) e n├úo h├í defeito algum neles.
+
+**Esta ├® a tentativa 5/10.** Editar `.prg` correto para "satisfazer" um erro de rede seria dano, n├úo corre├º├úo ÔÇö por isso n├úo toquei nos arquivos. Recomendo, com urg├¬ncia: dar exce├º├úo ao gate `06_testForm` para o erro 1526/conectividade, ou pausar o retry autom├ítico, antes de esgotar as tentativas restantes contra uma falha que nenhuma edi├º├úo de c├│digo resolve.

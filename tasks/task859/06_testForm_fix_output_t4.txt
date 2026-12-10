@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+N├úo h├í bug de c├│digo aqui ÔÇö ├® a mesma falha de infraestrutura j├í documentada e recorrente desde 2026-11-05.
+
+**Diagn├│stico**: o erro ocorre na ETAPA 1B (conex├úo SQL), **antes** de qualquer `CREATEOBJECT` de `FormSIGMDVND`/`SIGMDVNDBO` ser executado. ├ë literalmente imposs├¡vel que uma edi├º├úo em `.prg` resolva isso ÔÇö a falha ├® de rede/conectividade da m├íquina do pipeline com `192.168.200.10:1433`.
+
+**Confirmei independentemente**:
+- `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` ÔåÆ `TcpTestSucceeded = False` (resposta definitiva, n├úo timeout)
+- Revis├úo estrutural dos dois arquivos (4┬¬ revis├úo independente desta mesma task ÔÇö j├í s├úo 3 revis├Áes anteriores id├¬nticas) contra o checklist do CLAUDE.md: `RETURN` sempre fora de `TRY`/`CATCH`, `PROTECTED` s├│ em m├®todos de uso interno, handlers `BINDEVENT` todos `PUBLIC`, `ObterChavePrimaria` ├® o ├║nico `PROTECTED` do BO e nunca chamado de fora ÔÇö nenhum defeito encontrado nos dois arquivos
+
+**N├úo editei os arquivos** ÔÇö per a regra do projeto registrada em mem├│ria: editar um `.prg` correto s├│ para "satisfazer" o gate `06_testForm` ├® dano, n├úo corre├º├úo. Essa mesma assinatura de erro j├í se repetiu em v├írias outras tasks (task856, task857, task858) nos ├║ltimos dias, sempre como falha de rede, nunca como defeito de c├│digo.
+
+**Restam 6 das 10 tentativas** para esta task. Recomendo ao usu├írio uma das duas a├º├Áes, j├í que nenhuma reescrita de c├│digo vai resolver uma falha de conectividade:
+1. Dar exce├º├úo ao gate `06_testForm` para o erro 1526/conectividade, ou
+2. Pausar o retry autom├ítico at├® a conectividade com `192.168.200.10` ser restaurada.

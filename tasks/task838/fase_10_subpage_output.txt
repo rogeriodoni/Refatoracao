@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+WITH/ENDWITH counts match (101 each), and each method appears exactly once, no duplicates.
+
+## Summary
+
+FASE 10 complete for `Formsigatsac.prg`: migrated the **PgGerada** sub-page (Page4 of `pgf_4c_1`, not Page3 ÔÇö Page3 is `PageOper`, already done in Fase 9).
+
+Added:
+- **`ConfigurarPgPgGerada()`** ÔÇö creates the read-only grid (`grd_4c_Dados`, 5 columns, matching legacy `Grid1` geometry/chrome) and the `cmdSubnivel` CommandGroup (1 button, "Subn├¡veis", icon `geral_pendencia_60.jpg`), called from `ConfigurarPaginaDados()`.
+- **`CarregarGradeGerada()`** ÔÇö populates the grid from `SigCdSLg LEFT JOIN SigMvCab` filtered by the attendance number, applying ControlSource/Width/Headers *after* RecordSource (regra #2/#48), and toggling the Subn├¡veis button's visibility based on whether rows exist (mirrors legacy `PgGerada.Activate` + `Eof()` check). Wired into `BOParaForm()` and `LimparCampos()` so it refreshes on Visualizar/Alterar/Incluir/Buscar.
+- **`BtnSubnivelClick()`** (PUBLIC) ÔÇö opens `FormSIGMVMVT` non-modally with the selected row's Emps/Dopes/Numes, replicating the legacy `Do Form SigMvMvt With .f., ...`.
+- Cursor cleanup for `cursor_4c_Gerada` in `Destroy()`.
+
+All 12 expected legacy objects (Grid1 + 5├ùHeader1/Text1 + cmdSubnivel/btnSubNivel) are represented; no stubs or omissions.

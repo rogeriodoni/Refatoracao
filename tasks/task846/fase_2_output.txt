@@ -1,0 +1,15 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+The file is complete. Phase 2 (BO CRUD methods) for `SigIdIspBO.prg` is done ÔÇö I read the sibling `SigIdIscBO.prg` (same legacy family, `cidchaves`/`fUniqueIds` pattern) and `CcoBO.prg` as references, confirmed the `SigCdSpl` schema (7 columns, all NOT NULL) against the canonical `docs/schema.sql`, and added:
+
+- `ObterChavePrimaria()` ÔÇö returns `this_cChaveUnica`
+- `CarregarDoCursor()` ÔÇö maps all 7 columns from the cursor
+- `Inserir()` ÔÇö generates `cidchaves` via `fUniqueIds()`, full INSERT, calls `RegistrarAuditoria("INSERT")`
+- `Atualizar()` ÔÇö full UPDATE by `cidchaves`, calls `RegistrarAuditoria("UPDATE")`
+- `Buscar(par_cFiltro)` and `CarregarPorCodigo(par_cCidchaves)` ÔÇö needed by the Form phases that follow, matching the sibling BO's complete pattern
+- `ExecutarExclusao()` ÔÇö DELETE by `cidchaves`
+
+No RETURN inside TRY/CATCH, all error messages use `CHR()` for accents, and `EscaparSQL`/`FormatarNumeroSQL` are used per the SQL formatting rules.

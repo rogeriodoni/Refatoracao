@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Verifiquei os 4 achados [GRID-HEADER] contra o dump do legado (`tasks\task854\SigLcPes_form_codigo_fonte.txt:1103-1106`):
+
+```
+.pfSqlTabela(1).pColuna('Codigos', '', '', 'C├│digo', 080, .t.)
+.pfSqlTabela(1).pColuna('Datas',   '', '', 'Data',   080, .t.)
+.pfSqlTabela(1).pColuna('Grupos',  '', '', 'Grupo',  150, .t.)
+.pfSqlTabela(1).pColuna('Contas',  '', '', 'Conta',  150, .t.)
+```
+
+Os captions `C├│digo`/`Data`/`Grupo`/`Conta` do `grd_4c_Lista` (linhas 1194-1197 do form) s├úo **id├¬nticos** a esses ÔÇö essa ├® a grade de sess├Áes de pesagem (SigCdPsc), cujas colunas v├¬m do `pColuna` do `Init` legado (CLAUDE.md regra #35), n├úo do dump de `Header.Caption` do SCX. A lista "Produto, Quantidade, Observa├º├úo, Tipo Material, N├║mero O.S., Usu├írio, Peso" que a ferramenta usou como refer├¬ncia pertence ├á OUTRA grade do form (`grd_4c_Itens`), e por isso n├úo continha esses 4 headers ÔÇö falso positivo do detector, n├úo erro de migra├º├úo.
+
+Os 4 achados s├úo falso-positivo confirmado pelo dump; nenhuma altera├º├úo foi feita no c├│digo (mudar os captions quebraria a fidelidade ao legado). Nenhum dos outros itens de ALINHAMENTO/TITULO-NAO-PROPAGADO/CHECKBOX-TIPO/FONTNAME-ERRADO apareceu na lista de problemas detectados, ent├úo n├úo h├í mais nada a corrigir neste pass.

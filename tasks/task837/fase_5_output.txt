@@ -1,0 +1,28 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 conclu├¡da. `FormSigAtCrt.prg` 673 ÔåÆ 888 linhas, compila limpo (`FXP=SIM ERR=NAO`, com smoke test provando que o VFP9 de fato executou o script de compila├º├úo nesta sess├úo).
+
+## O que mudei
+
+**1. `ConfigurarPaginaLista` ÔåÆ `ConfigurarPaginaDados`** (renomea├º├úo, conte├║do intacto)
+
+O prompt da fase pede "`ConfigurarPaginaDados()` com metade dos campos". Esse form ├® `frmrelatorio` **FLAT**: o SCX legado n├úo tem PageFrame nenhum (os 14 controles s├úo filhos diretos da Form), logo n├úo existe Page2 de Dados ÔÇö e a Fase 4 j├í havia criado **todos** os filtros. Inventar uma Page2 violaria o PILAR 1, e um `ConfigurarPaginaDados` vazio seria o "stub disfar├ºado" que a regra de completude pro├¡be.
+
+`ConfigurarPaginaDados` ├® o nome can├┤nico do projeto para os filtros da Page1 em forms REPORT ÔÇö **103 dos 110** forms em `forms/relatorios/` usam exatamente esse m├®todo para isso (`FormSIGRECTL`, `FormSIGREADS`, `FormSIGREAEG`ÔÇª). A Fase 4 ├® que tinha usado o nome errado.
+
+**2. `FormParaRelatorio()`** ÔÇö funil ├║nico, transfere os **8** filtros ao `SigAtCrtBO` (os 8 declarados no BO, nenhum sobrando). Datas via `ConverterParaData()` (regra #16 ÔÇö o TextBox nasce com `.Value = {}` e `TTOD()` estouraria erro 11 no modo inicial). `OptOrdem`/`optSintetico` s├úo `ControlSource` num├®rico 1-based: `Value` vai direto ao BO, sem `+1`/`-1` (regra #45).
+
+**3. `LimparCampos()`** ÔÇö defaults do `Init` legado, **transcritos literalmente** (regra #17): `01/<m├¬s anterior>` at├® `01/<m├¬s corrente> - 1`, isto ├®, m├¬s anterior completo. Sem essa transcri├º├úo o relat├│rio abriria com per├¡odo vazio e o `PrepararDados` do BO recusaria com *"Data inicial e final devem ser informadas"*.
+
+**4. `AjustarDependenciaSintetico()`** ÔÇö regra do `OptOrdem.Valid` legado que o migrador tinha descartado: ordem 6 (Classifica├º├úo + Sub-Classifica├º├úo) for├ºa Sint├®tico e desabilita o grupo. PUBLIC (alvo de `BINDEVENT`, regra #3), ligado em `InteractiveChange` e chamado no fim do `LimparCampos` para o estado inicial.
+
+**5. `CarregarGrupoPadraoCliente()`** ÔÇö reproduz o `AddCursor('SigCdPam', ÔÇª, [Select GrPadClis From SigCdPam])` do `Init` legado, que os `Valid` de Cliente/Nome leem como `lcGrupo`. Coluna conferida no schema can├┤nico (`grpadclis char(10) NOT NULL`, lido com `Get-Content -Raw` ÔÇö regra #14); sem `WHERE` porque `SigCdPam` ├® linha ├║nica. Guardas `gb_4c_ValidandoUI`/`gb_4c_ModoTeste`/`gnConnHandle` com `IF` aninhado (VFP9 n├úo faz short-circuit em `OR`), guard de `Buffering` no `TABLEREVERT` (regra #52), e falha n├úo derruba o `InicializarForm`.
+
+## Verifica├º├Áes
+
+`WITH/ENDWITH 31/31`, `PROCEDURE/ENDPROC 12/12`, `TRY/CATCH/ENDTRY 4/4/4`, `IF/ENDIF 17/17`, `DEFINE/ENDDEFINE 1/1`; zero `RETURN` dentro de TRY; 100% ASCII (acentos s├│ via `CHR()`); zero TODO/stub/m├®todo vazio. Gate da Fase 5 passa pelo ramo PAGINADO (`temPaginaDados = True`), com os 8 transfers no funil. `.fxp` e scripts auxiliares removidos.
+
+**Para a Fase 6**: ficam os 4 lookups ÔÇö Cliente/NomCli (usando `this_cGrupoPadraoCli`, e **sem** `fAcessoContas` por causa do auto-load do primeiro match), Atendente (`SigCdUsu.Usuarios`), Classifica├º├úo (`SigCdSCl.Codigos/Descs`) ÔÇö mais o `When` do `getNomCli` (`Return(IsEmpty(getCliente.value))`), que ├® territ├│rio de lookup.

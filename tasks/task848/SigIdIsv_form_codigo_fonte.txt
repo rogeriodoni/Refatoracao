@@ -1,0 +1,1692 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigIdIsv.SCX
+* Data/Hora: 09/12/2026 06:23:40
+* Total de registros: 47
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGIDISV
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: cntSombra
+  Parent: SIGIDISV
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGIDISV.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGIDISV.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: Shape5
+  Parent: SIGIDISV
+  Class: shape
+  BaseClass: shape
+
+Objeto: Shape3
+  Parent: SIGIDISV
+  Class: shape
+  BaseClass: shape
+
+Objeto: Label1
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: GetDataei
+  Parent: SIGIDISV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: GetDataef
+  Parent: SIGIDISV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label2
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: Label3
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: GetDatapi
+  Parent: SIGIDISV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: GetDatapf
+  Parent: SIGIDISV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label4
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: Label6
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: Label7
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: TxtPedido
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: Label8
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: GetPrevisão
+  Parent: SIGIDISV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Conta
+  Parent: SIGIDISV
+  Class: container
+  BaseClass: container
+
+Objeto: Get_grupo
+  Parent: SIGIDISV.Conta
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_conta
+  Parent: SIGIDISV.Conta
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_dconta
+  Parent: SIGIDISV.Conta
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Responsavel
+  Parent: SIGIDISV
+  Class: container
+  BaseClass: container
+
+Objeto: Get_grupo
+  Parent: SIGIDISV.Responsavel
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_conta
+  Parent: SIGIDISV.Responsavel
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_dconta
+  Parent: SIGIDISV.Responsavel
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Operação
+  Parent: SIGIDISV
+  Class: container
+  BaseClass: container
+
+Objeto: Get_Operação
+  Parent: SIGIDISV.Operação
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_Operaçãoi
+  Parent: SIGIDISV.Operação
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_Operaçãof
+  Parent: SIGIDISV.Operação
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label9
+  Parent: SIGIDISV.Operação
+  Class: label
+  BaseClass: label
+
+Objeto: Label1
+  Parent: SIGIDISV.Operação
+  Class: label
+  BaseClass: label
+
+Objeto: Label9
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: Usuario
+  Parent: SIGIDISV
+  Class: container
+  BaseClass: container
+
+Objeto: Get_Usuario
+  Parent: SIGIDISV.Usuario
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Cnt_Op
+  Parent: SIGIDISV
+  Class: container
+  BaseClass: container
+
+Objeto: Label8
+  Parent: SIGIDISV.Cnt_Op
+  Class: label
+  BaseClass: label
+
+Objeto: GetNop
+  Parent: SIGIDISV.Cnt_Op
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Cancelar
+  Parent: SIGIDISV
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Processar
+  Parent: SIGIDISV
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label5
+  Parent: SIGIDISV
+  Class: label
+  BaseClass: label
+
+Objeto: Container1
+  Parent: SIGIDISV
+  Class: container
+  BaseClass: container
+
+Objeto: Get_TpGOp
+  Parent: SIGIDISV.Container1
+  Class: textbox
+  BaseClass: textbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 47
+  Left = 20
+  Width = 670
+  Height = 647
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 287
+  Width = 708
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  Caption = "Gerar Industrialização de Serviço"
+  ControlBox = .F.
+  Closable = .F.
+  MaxButton = .F.
+  MinButton = .F.
+  ClipControls = .F.
+  TitleBar = 0
+  ForeColor = 0,0,0
+  gerportp = .F.
+  Name = "SIGIDISV"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 18
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 17
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Shape5
+------------------------------------------------------------
+  Top = 11
+  Left = 494
+  Height = 25
+  Width = 22
+  BackStyle = 0
+  BorderStyle = 0
+  BorderColor = 136,189,188
+  Name = "Shape5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Shape3
+------------------------------------------------------------
+  Top = 250
+  Left = 6
+  Height = 33
+  Width = 660
+  BackStyle = 0
+  SpecialEffect = 1
+  BackColor = 255,255,255
+  BorderColor = 90,90,90
+  Name = "Shape3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Período de Emissão :"
+  Height = 15
+  Left = 32
+  Top = 90
+  Width = 101
+  TabIndex = 13
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.GetDataei
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Format = "K"
+  Height = 23
+  Left = 142
+  SpecialEffect = 1
+  TabIndex = 1
+  Top = 86
+  Width = 77
+  BackColor = 255,255,255
+  Name = "GetDataei"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.GetDataef
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Format = "K"
+  Height = 23
+  Left = 248
+  SpecialEffect = 1
+  TabIndex = 2
+  Top = 86
+  Width = 77
+  BackColor = 255,255,255
+  Name = "GetDataef"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "até"
+  Height = 15
+  Left = 224
+  Top = 90
+  Width = 18
+  TabIndex = 14
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Previsão de Entrega :"
+  Height = 15
+  Left = 27
+  Top = 117
+  Width = 106
+  TabIndex = 15
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.GetDatapi
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Format = "K"
+  Height = 23
+  Left = 142
+  SpecialEffect = 1
+  TabIndex = 3
+  Top = 113
+  Width = 77
+  BackColor = 255,255,255
+  Name = "GetDatapi"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.GetDatapf
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Format = "K"
+  Height = 23
+  Left = 248
+  SpecialEffect = 1
+  TabIndex = 4
+  Top = 113
+  Width = 77
+  BackColor = 255,255,255
+  Name = "GetDatapf"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label4
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "até"
+  Height = 15
+  Left = 224
+  Top = 117
+  Width = 18
+  TabIndex = 16
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "Label4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label6
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Conta :"
+  Height = 15
+  Left = 95
+  Top = 199
+  Width = 38
+  TabIndex = 17
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "Label6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label7
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Vendedor :"
+  Height = 15
+  Left = 78
+  Top = 225
+  Width = 55
+  TabIndex = 18
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "Label7"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.TxtPedido
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Movimentação :"
+  Height = 15
+  Left = 55
+  Top = 172
+  Width = 78
+  TabIndex = 20
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "TxtPedido"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label8
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Previsão de Entrega :"
+  Height = 15
+  Left = 15
+  Top = 259
+  Width = 106
+  TabIndex = 21
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Label8"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.GetPrevisão
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Format = "K"
+  Height = 23
+  Left = 142
+  SpecialEffect = 1
+  TabIndex = 11
+  Top = 255
+  Width = 77
+  BorderColor = 36,84,155
+  Name = "GetPrevisão"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Conta
+------------------------------------------------------------
+  Top = 191
+  Left = 138
+  Width = 531
+  Height = 30
+  BackStyle = 0
+  BorderWidth = 0
+  TabIndex = 7
+  BorderColor = 136,189,188
+  Name = "Conta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Conta.Get_grupo
+------------------------------------------------------------
+  ControlSource = ""
+  Left = 3
+  SpecialEffect = 1
+  Top = 3
+  Width = 80
+  Name = "Get_grupo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Conta.Get_conta
+------------------------------------------------------------
+  ControlSource = ""
+  Left = 86
+  SpecialEffect = 1
+  Top = 3
+  Width = 80
+  Name = "Get_conta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Conta.Get_dconta
+------------------------------------------------------------
+  Left = 168
+  SpecialEffect = 1
+  Top = 3
+  Width = 360
+  Name = "Get_dconta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Responsavel
+------------------------------------------------------------
+  Top = 218
+  Left = 138
+  Width = 531
+  Height = 29
+  BackStyle = 0
+  BorderWidth = 0
+  TabIndex = 8
+  BackColor = 255,255,255
+  BorderColor = 136,189,188
+  Name = "Responsavel"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Responsavel.Get_grupo
+------------------------------------------------------------
+  ControlSource = ""
+  Left = 3
+  SpecialEffect = 1
+  Top = 3
+  Width = 80
+  Name = "Get_grupo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Responsavel.Get_conta
+------------------------------------------------------------
+  ControlSource = ""
+  Left = 86
+  SpecialEffect = 1
+  Top = 3
+  Width = 80
+  Name = "Get_conta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Responsavel.Get_dconta
+------------------------------------------------------------
+  Left = 168
+  SpecialEffect = 1
+  Top = 3
+  Width = 360
+  Name = "Get_dconta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Operação
+------------------------------------------------------------
+  Top = 164
+  Left = 139
+  Width = 342
+  Height = 30
+  BackStyle = 0
+  BorderWidth = 0
+  TabIndex = 6
+  BackColor = 255,255,255
+  BorderColor = 136,189,188
+  Name = "Operação"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Operação.Get_Operação
+------------------------------------------------------------
+  FontName = "Courier New"
+  ControlSource = ""
+  Height = 23
+  Left = 3
+  Margin = 2
+  MaxLength = 20
+  SpecialEffect = 1
+  TabIndex = 1
+  Top = 3
+  Width = 151
+  Name = "Get_Operação"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Operação.Get_Operaçãoi
+------------------------------------------------------------
+  FontName = "Courier New"
+  Alignment = 3
+  Value = 0
+  Format = "K"
+  Height = 23
+  InputMask = "999999"
+  Left = 199
+  MaxLength = 6
+  SpecialEffect = 1
+  TabIndex = 2
+  Top = 3
+  Width = 55
+  Name = "Get_Operaçãoi"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Operação.Get_Operaçãof
+------------------------------------------------------------
+  FontName = "Courier New"
+  Alignment = 3
+  Value = 0
+  Format = "K"
+  Height = 23
+  InputMask = "999999"
+  Left = 283
+  MaxLength = 6
+  SpecialEffect = 1
+  TabIndex = 3
+  Top = 3
+  Width = 55
+  Name = "Get_Operaçãof"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Operação.Label9
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "até"
+  Height = 15
+  Left = 260
+  Top = 8
+  Width = 18
+  TabIndex = 4
+  ForeColor = 90,90,90
+  Name = "Label9"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Operação.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "de :"
+  Height = 15
+  Left = 174
+  Top = 8
+  Width = 21
+  TabIndex = 5
+  ForeColor = 90,90,90
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label9
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Usuario :"
+  Height = 15
+  Left = 495
+  Top = 259
+  Width = 45
+  TabIndex = 19
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Label9"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Usuario
+------------------------------------------------------------
+  Top = 252
+  Left = 550
+  Width = 86
+  Height = 29
+  BackStyle = 0
+  BorderWidth = 0
+  TabIndex = 9
+  BackColor = 255,255,255
+  BorderColor = 136,189,188
+  Name = "Usuario"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Usuario.Get_Usuario
+------------------------------------------------------------
+  Value = 
+  Left = 3
+  MaxLength = 10
+  SpecialEffect = 1
+  Top = 3
+  Width = 80
+  Name = "Get_Usuario"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Cnt_Op
+------------------------------------------------------------
+  Top = 250
+  Left = 266
+  Width = 156
+  Height = 33
+  BackStyle = 0
+  BorderWidth = 0
+  TabIndex = 12
+  BackColor = 255,255,255
+  BorderColor = 136,189,188
+  Name = "Cnt_Op"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Cnt_Op.Label8
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "No. da OS :"
+  Height = 15
+  Left = 12
+  Top = 9
+  Width = 58
+  TabIndex = 16
+  ForeColor = 90,90,90
+  Name = "Label8"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Cnt_Op.GetNop
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  Height = 23
+  InputMask = "999999"
+  Left = 84
+  MaxLength = 6
+  SpecialEffect = 1
+  TabIndex = 18
+  Top = 5
+  Width = 59
+  Name = "GetNop"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Cancelar
+------------------------------------------------------------
+  Top = 2
+  Left = 631
+  Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Cancel = .T.
+  Caption = "Encerrar"
+  TabIndex = 22
+  Name = "Cancelar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Processar
+------------------------------------------------------------
+  Top = 2
+  Left = 556
+  Picture = ..\framework\imagens\geral_processar_60.jpg
+  Caption = "\<Processar"
+  TabIndex = 23
+  Name = "Processar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Label5
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Tipo de O.S.:"
+  Height = 15
+  Left = 67
+  Top = 144
+  Width = 66
+  TabIndex = 10
+  ForeColor = 90,90,90
+  Name = "Label5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Container1
+------------------------------------------------------------
+  Top = 139
+  Left = 139
+  Width = 346
+  Height = 25
+  BackStyle = 0
+  BorderWidth = 0
+  Enabled = .F.
+  TabIndex = 5
+  BorderColor = 136,189,188
+  Name = "Container1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISV.Container1.Get_TpGOp
+------------------------------------------------------------
+  FontName = "Courier New"
+  ControlSource = ""
+  Height = 23
+  Left = 3
+  Margin = 2
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 1
+  Top = 1
+  Width = 80
+  Name = "Get_TpGOp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Courier New, 0, 9, 7, 15, 12, 9, 3, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGIDISV
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+
+LParameters _PedEnCom, lcNomeFrm1, pGerTipo
+
+ThisForm.Encomenda = _PedEnCom
+thisform.GerPorTp = pGerTipo
+
+With ThisForm
+	lcNomeFrm1 = Iif(Type('lcNomeFrm1')=='C' And Not Empty(lcNomeFrm1),lcNomeFrm1,.Name)
+	.Name = lcNomeFrm1
+
+	If pGerTipo
+		ThisForm.Container1.Enabled = .t.
+		ThisForm.Caption = 'Gerar Industrialização de Serviço por Tipo'
+	Endif
+		
+	.cntSombra.lblSombra.Caption = .Caption
+	.cntSombra.lblTitulo.Caption = .Caption
+
+	
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		With .poDataMgr
+			.AddCursor('SigMvHst',   'cIdChaves', 'crSigMvHst',   '', '')
+			.AddCursor('SigOpPic',   'cIdChaves', 'crSigOpPic',   '', '')
+			.AddCursor('SigPdMvf',  'cIdChaves', 'crSigPdMvf',  '', '')
+			.AddCursor('SigCdNec',  'cIdChaves', 'crSigCdNec',  '', '')
+			.AddCursor('SigCdNei', 'cIdChaves', 'crSigCdNei', '', '')
+			.AddCursor('SigMvCab', 'cIdChaves', 'crSigMvCab',  '', '')
+			.AddCursor('SigMvItn', 'cIdChaves', 'crSigMvItn', '', '')
+		EndWith
+
+		lcQuery = [Select b.OpeGops, a.Dopes, a.NDopes, a.Servicos, a.CarcBars, a.DigEnves, a.Pesos, a.Opers, 0 as acesso, b.CodTgOps  ] + ;
+				    [From SigCdOpe a Left Join SigOpCdd b On b.Dopes = a.Dopes ] + ;
+				   [Where a.Servicos In (1, 2)]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'TmpOper2') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpOper2)')
+			Return 0
+		EndIf
+		Select TmpOper2
+		Scan
+			If (ThisForm.Encomenda And Pesos = 1) Or (Not ThisForm.Encomenda And Pesos <> 1 )
+				If fAcessoMovmto(Usuar, TmpOper2.Dopes)
+					Replace Acesso with 1 in TmpOper2
+				EndIf
+			Endif
+		EndScan
+		Select * From TmpOper2 Into Cursor TmpOper ReadWrite
+		Select TmpOper
+		Index On Dopes tag Dopes
+		Go Top
+		If Eof()
+			=Messagebox('Nenhuma Operação Configurada Para Processar Ordem de Serviço!!!', 32, '')
+			Return .f.
+		EndIf
+
+		*** Tiago - 17/04/2012 - Vianna - Checa os acessos que o usuário possui de tipo de produção
+		lcSql = [Select 0 as Acesso, * From SigInTgo ]
+		If (ThisForm.poDataMgr.SqlExecute(lcSql, 'TmpTpGop') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpTpGop)')
+			Return 0
+		EndIf
+		Select TmpTpGop
+		Scan
+			If fChecaAcesso('SIGPRGLOT',Alltrim(TmpTpGop.Codigos))
+				Replace Acesso With 1 In TmpTpGop
+			EndIf
+		EndScan
+		
+		Select * From TmpTpGop Where Acesso = 1 Into Cursor CrTmpTpGop ReadWrite
+		Select CrTmpTpGop
+		Index on Codigos Tag Codigos
+		Go Top
+		
+		If ThisForm.GerPorTp And Reccount('CrTmpTpGop') = 1
+			ThisForm.Container1.Get_TpGOp.Value = CrTmpTpGop.Codigos
+		Endif
+		***
+
+		lcCampos = [GrPadClis, GrPadVens, PrevProds, DopEnvels, DopEntAus, TpOpEntAus, MascNums, ]+;
+					[DoppPads, DoppServs, Ouros, GlobAutos, DopEmpHs, DopReqCs, DopPedcs, DopComps, DopTrfCps ]
+		ThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam', .f., .f., lcCampos)
+
+		ThisForm.poDataMgr.CursorQuery('SigCdPac', 'crSigCdPac')
+
+		ThisForm.Conta.Get_Grupo.Value = Space(10) &&crSigCdPam.GrPadClis
+		ThisForm.GetPrevisão.Value = Date() + crSigCdPam.PrevProds
+		Thisform.UsUARIO.Get_Usuario.Value = Space(10)
+
+		IF Type('gcTpInstalas') = 'C' And gcTpInstalas = 'V'
+			Thisform.UsUARIO.Get_Usuario.Value = Usuar
+		EndIf
+		ThisForm.Cnt_Op.Visible = ( CrSigCdPam.globAutos = 2 )
+		ThisForm.Conta.Refresh
+		ThisForm.Responsavel.Refresh
+		ThisForm.Refresh
+
+		=DoDefault()
+	Else
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.PodataMgr.Release
+DoDefault()
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Conta.Get_grupo
+* Classe: fwget (Base: textbox)
+* Registro: 23
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoContab( Usuar, 'C', This.Value, This ,'',Thisform.conta.get_conta.value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Conta.Get_conta
+* Classe: fwget (Base: textbox)
+* Registro: 24
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'C', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )
+	Messagebox( 'Acesso Negado...', 32, '' )
+	This.Parent.Get_Conta.Value = ''
+	This.Parent.Get_dConta.Value = ''
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return !IsEmpty( This.Parent.Get_Grupo.Value )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Conta.Get_dconta
+* Classe: fwget (Base: textbox)
+* Registro: 25
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )
+	Messagebox( 'Acesso Negado...', 32, '' )
+	This.Parent.Get_Conta.Value = ''
+	This.Parent.Get_dConta.Value = ''
+Endif
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return !IsEmpty( This.Parent.Get_Grupo.Value ) And IsEmpty( This.Parent.Get_Conta.Value )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Responsavel.Get_grupo
+* Classe: fwget (Base: textbox)
+* Registro: 27
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoContab( Usuar, 'C', This.Value, This ,'',Thisform.responsavel.get_conta.value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Responsavel.Get_conta
+* Classe: fwget (Base: textbox)
+* Registro: 28
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'C', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )
+	Messagebox( 'Acesso Negado...', 48, '' )
+	This.Parent.Get_Conta.Value = ''
+	This.Parent.Get_dConta.Value = ''
+Endif
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return !IsEmpty( This.Parent.Get_Grupo.Value )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Responsavel.Get_dconta
+* Classe: fwget (Base: textbox)
+* Registro: 29
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )
+	Messagebox( 'Acesso Negado...', 48, '' )
+	This.Parent.Get_Conta.Value = ''
+	This.Parent.Get_dConta.Value = ''
+Endif
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return !IsEmpty( This.Parent.Get_Grupo.Value ) And IsEmpty( This.Parent.Get_Conta.Value )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Operação.Get_Operação
+* Classe: textbox (Base: textbox)
+* Registro: 31
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty( This.Value ) And !Seek( This.Value, 'TmpOper', 'Dopes' )
+	loBrowse = CreateObject( 'fwbuscasel', 'TmpOper', 'Dopes', This.Value, 'Cadastro de Operações' )
+	loBrowse.AddColuna( 'Dopes', '', 'Operação', .t., 'Dopes' )
+	loBrowse.AddColuna( 'NDopes', '99', 'Cód' )
+	loBrowse.Show
+	This.Value = Iif( Lastkey() == 27, '', TmpOper.Dopes )
+Endif
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Operação.Get_Operaçãoi
+* Classe: textbox (Base: textbox)
+* Registro: 32
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty( This.Value ) And IsEmpty( This.Parent.Get_Operaçãof.Value )
+	This.Parent.Get_Operaçãof.Value = This.Value
+	This.Parent.Get_Operaçãof.Refresh
+Endif
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Usuario.Get_Usuario
+* Classe: fwget (Base: textbox)
+* Registro: 38
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+
+If !Empty(This.Value)
+	m.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdUsu','CrUsuarios','usuarios',This.Value,'Usuários',.T.,.f.,[Not cAtivos='N'])
+	If !(m.loLista.plAchouRegistro)
+		m.loLista.mAddColuna('usuarios','XXXXXXXXXX','Código')
+		m.loLista.Show()
+	EndIf
+	This.Value = Evaluate('CrUsuarios.usuarios')
+	This.Refresh
+EndIf
+Return(.T.)
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Cnt_Op.GetNop
+* Classe: textbox (Base: textbox)
+* Registro: 41
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If This.Value > 0
+	lcSql = [Select Numps From SigOpPic Where Numps = ]+Str(This.Value)
+	If (ThisForm.poDataMgr.SqlExecute(lcSql, 'TmpOpi') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpOpi)')
+		Return 0
+	EndIf
+	If Reccount('TmpOpi') > 0
+		MessageBox('Número de Op já existe. Favor Corrigir!!!',0+48,'')
+		Return 0
+	Endif
+Endif
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Cancelar
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 42
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.Release
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Processar
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 43
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+If IsEmpty( Thisform.GetPrevisão.Value )
+	Messagebox( 'Data de Previsão deve ser preenchida!', 32, 'Aviso' )
+	Thisform.GetPrevisão.SetFocus
+	Return
+Endif
+If CrSigCdPam.GlobAutos = 2 And Thisform.Cnt_Op.GetNop.Value = 0
+	=Messagebox('O Número da OS é Manual e Deve Ser Preenchido!', 32, 'Aviso')
+	Thisform.Cnt_Op.GetNop.SetFocus
+	Return 0
+Endif
+*** Tiago - 17/04/2012 - Vianna - Checa acesso do usuário dos tipos de produção
+If Thisform.GerPorTp And Empty(Thisform.Container1.Get_TpGOp.Value)
+	=Messagebox('Obrigatório informar o tipo de geração da OP!', 32, 'Aviso')
+	Thisform.Container1.Get_TpGOp.SetFocus
+	Return 0
+Endif
+
+
+Local _Dataei, _Dataef, _Datapi, _Datapf, _Grupo, _Conta, _Grupov, _Contav, _Processa
+Local _Operacao, _Operacaoi, _Operacaof, _Conde, _Condp, _Saldo, _Peso, _TPeso
+
+_Dataei    = Thisform.GetDataei.Value
+_Dataef    = Thisform.GetDataef.Value
+_Datapi    = Thisform.GetDatapi.Value
+_Datapf    = Thisform.GetDatapf.Value
+_Operacao  = Thisform.Operação.Get_Operação.Value
+_Operacaoi = Thisform.Operação.Get_Operaçãoi.Value
+_Operacaof = Thisform.Operação.Get_Operaçãof.Value
+_Grupo     = Thisform.Conta.Get_Grupo.Value
+_Conta     = Thisform.Conta.Get_Conta.Value
+_Grupov    = Thisform.Responsavel.Get_Grupo.Value
+_Contav    = Thisform.Responsavel.Get_Conta.Value
+_Usuario   = Thisform.Usuario.Get_Usuario.Value
+_lcTpGOp   = Thisform.Container1.Get_TpGOp.Value
+
+pDei = fDtoSQL(_Dataei)
+pDef = fDtoSQL(_Dataef, '23:59:59')
+pDpi = fDtoSQL(_Datapi)
+pDpf = fDtoSQL(_Datapf, '23:59:59')
+
+If Empty(_Dataef)
+	_Conde = [ ]
+Else
+	If Not IsEmpty(_Dataei) And (_Dataef < _Dataei)
+		=Messagebox('A Data Final Deve Ser Maior Que a Inicial!!!', 32, '')
+		Thisform.GetDataei.SetFocus
+		Return 0
+	Endif
+	_Conde = [a.Datas BetWeen ?pDei And ?pDef And ]
+Endif
+
+If Empty(_Datapi)
+	If Empty(_Datapf)
+		_Condp = []
+	Else
+		_Condp = [a.PrazoEnts <= ?pDef And ]
+	Endif
+Else
+	If Empty(_Datapf)
+		_Condp = [a.PrazoEnts >= ?pDpi And ]
+	Else
+		If (_Datapf < _Datapi)
+			=Messagebox('A Data Final Deve Ser Maior Que a Inicial!!!', 32, '')
+			Thisform.GetDatapi.SetFocus
+			Return 0
+		Endif
+		_Condp = [a.PrazoEnts BetWeen ?pDpi And ?pDpf And ]
+	Endif
+Endif
+
+Create Cursor SelPedra (Cpros c(14), Dpros c(40), Cunis c(3), Qtds N(12,3), Cpro2s c(14))
+
+Create Cursor TmpCabec ( Flag l, Emps c(3), Dopes c(20), Numes N(6), Grupo c(10), Conta c(10),;
+	Datas d Null, Entregas d Null, Grupov c(10), Contav c(10), Obs m Null,;
+	Peso N(12,2), nEnvs N(10), GrupoDs c(10), ContaDs c(10), CarPesos N(1), Dconta c(50) )
+Index On Emps+Dopes+Str(Numes,6) Tag Empdopnum
+Set Order To Empdopnum
+
+Create Cursor TmpItens (Emps c(3), Dopes c(20), Numes N(6), Cpros c(14), Qtds N(12,3), Saldo N(12,3), Cbars N(14),;
+	Peso N(9,3), Obs m Null, Linhas c(10), CodCors c(4), CodTams c(4), Citens N(4), Notas c(6), Dpros c(40), EmpDopSubn c(29))
+Index On Linhas + Cpros Tag LinPro
+Index On Cpros Tag Cpros
+Index On Emps + Dopes + Str(Numes, 6) Tag Empdopnum
+Set Order To Empdopnum
+
+Select TmpOper
+Go Top
+If Not Empty(_Operacao)
+	Seek _Operacao
+Endif
+
+Scan While Not Eof()
+	*** Tiago - 17/04/2012 - Vianna - Checa acesso do usuário dos tipos de produção
+	If Thisform.GerPorTp And TmpOper.CodTgOps <> _lcTpGOp
+		Loop
+	Endif
+
+	lcQuery = [Select a.Emps, a.Dopes, a.Numes, a.Datas, a.PrazoEnts, a.GrupoOs, ] + ;
+		[a.ContaOs, a.GrupoDs, a.ContaDs, a.GrVends, a.Vends, a.Obses, a.Usuars ] + ;
+		[From SigMvCab a ] + ;
+		[Where ] + _Conde + _Condp + ;
+		[a.Dopes = '] + TmpOper.Dopes + [' And a.Nops = 0 ] + ;
+		Iif(Empty(_Grupov), [], [And a.GrVends = '] + _Grupov + [' ]) + ;
+		Iif(Empty(_Contav), [], [And a.Vends = ']   + _Contav + [' ])
+
+	If (Thisform.poDataMgr.SqlExecute(lcQuery, 'TempEest') < 1)
+		=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TempEest)')
+		Return 0
+	Endif
+
+	Select TempEest
+	oProg = Createobject('fwprogressbar', 'Processando Operação ' + '...', Reccount())
+	oProg.Show
+
+	Scan
+
+		oProg.Update(.T.)
+
+		If Not Empty(_Operacao)
+			If Not Empty(_Operacaoi) And Not Empty(_Operacaof) And Not Between(TempEest.Numes, _Operacaoi, _Operacaof)
+				Loop
+			Endif
+		Endif
+
+		If Not Empty(_Usuario) And _Usuario # TempEest.Usuars
+			Loop
+		Endif
+
+		Select TempEest
+
+		If Not Empty(_Grupo) And ( ( TmpOper.Servicos = 1 And GrupoOs # _Grupo ) Or ;
+				( TmpOper.Servicos = 2 And GrupoDs # _Grupo ) )
+			Loop
+		Endif
+		If Not Empty(_Conta) And ( ( TmpOper.Servicos = 1 And ContaOs # _Conta ) Or ;
+				( TmpOper.Servicos = 2 And ContaDs # _Conta ) )
+			Loop
+		Endif
+
+		If TmpOper.Servicos = 1
+			_GrupoG = TempEest.GrupoOs
+			_ContaG = TempEest.ContaOs
+		Else
+			_GrupoG = TempEest.GrupoDs
+			_ContaG = TempEest.ContaDs
+		Endif
+		_TPeso = 0
+		_Processa = .F.
+
+		lcEdn = TempEest.Emps + TempEest.Dopes + Str(TempEest.Numes, 6)
+		
+		lcQuery = [select a.empsubns + b.dopes + str(convert(Int,right(a.codigos,6)),6) EmpDopSubn, a.codigos ] + ;
+			[From sigmvpec a ] + ;
+			[Join sigcdope b on left(a.codigos,(len(a.codigos)-6)) = b.ndopes ] + ;
+			[Where a.EmpDopNums = ']+lcEdn+[' ]
+
+		If (Thisform.poDataMgr.SqlExecute(lcQuery, 'TempMvPec') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TempMvPec)')
+			Return 0
+		Endif
+		lnCItens = 0 
+		Select TempMvPec
+		Go Top
+		Scan
+			
+			lcEDNSubn = TempMvPec.EmpDopSubn
+			lnCodigos = TempMvPec.Codigos
+			
+			lcQuery = [Select CPros, CItens, Qtds, QtBaixas, QtProds, Pesos, Emps, Dopes, Numes, Obs, Notas, Dpros, codbarras, Opers ]+;
+				[From SigMvItn Where EmpDopNums = ']+lcEDNSubn+[' Order by Cpros]
+
+			If (Thisform.poDataMgr.SqlExecute(lcQuery, 'TempEestI') < 1)
+				=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TempEestI)')
+				Return 0
+			Endif
+			
+			Select TempEestI
+			Scan
+			
+				If TmpOper.OPers = 3 And Not IsEmpty(TmpOper.OpeGops) And TempEestI.OPers <> TmpOper.OpeGops
+					Loop
+				Endif
+
+				lcQuery = [Select CPros, CItens, Qtds, QtBaixas, QtProds, Pesos, Emps, Dopes, Numes, Obs, Notas, Dpros, codbarras, Opers ]+;
+				[From SigMvItn ] + ;
+				[Where EmpDopNums = ']+lcEDN+[' ] + ;
+				[And Cpros = ']+TempEestI.CPros+[' ] + ;
+				[And ncodigos = ] + Str(lnCodigos,10)
+
+				If (Thisform.poDataMgr.SqlExecute(lcQuery, 'localEesti') < 1)
+					=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (localEesti)')
+					Return 0
+				Endif
+				lnPesos = localEesti.Pesos
+				lnCItens = localEesti.CItens
+				
+				lcQuery = [Select Pesoms, Linhas, QtdCpnts, Dpros, MatPrincs From SigCdPro Where Cpros = ']+TempEestI.Cpros+[']
+
+				If (Thisform.poDataMgr.SqlExecute(lcQuery, 'CrSigCdPro') < 1)
+					=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (CrSigCdPro)')
+					Return 0
+				Endif
+
+				pItn = TempEestI.Citens
+
+				lcQuery = [Select * ] + ;
+					[From SigMvIts ] + ;
+					[Where EmpDopNums = '] + lcEDNSubn + [' And ] + ;
+					[CItens = ?pItn]
+
+				If (Thisform.poDataMgr.SqlExecute(lcQuery, 'TempEsti2') < 1)
+					=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TempEsti2)')
+					Return 0
+				EndIf
+				
+				Select TempEsti2
+				Go Top
+				
+				If Eof('TempEsti2')
+					Select TempEestI
+					xBaixa = Iif(QtBaixas > 0 And QtBaixas >= QtProds , QtBaixas - QtProds, 0) + QtProds
+					_Saldo = TempEestI.Qtds - xBaixa
+					_Peso  = Iif(Empty(lnPesos), crSigCdPro.Pesoms, lnPesos)
+					
+					*-- Rafael - 02/02/2018 - Se o Peso do Produto esta zerado utiliza o peso medio do material principal
+					If IsEmpty(_Peso) And crSigCdPac.PesMedMtPr = 1
+						lcQuery = [Select Pesoms, Linhas, QtdCpnts, Dpros, MatPrincs From SigCdPro Where Cpros = ']+CrSigCdPro.MatPrincs+[' ]
+						If (Thisform.poDataMgr.SqlExecute(lcQuery, 'CrMatPrin') < 1)
+							=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (CrMatPrin)')
+							Return 0
+						EndIf
+						Select CrMatPrin
+						If Reccount('CrMatPrin')>0
+							_Peso = CrMatPrin.Pesoms
+						EndIf 
+					EndIf 
+					
+					If (_Saldo <> 0)
+						Insert Into TmpItens (Emps, Dopes, Numes, Cpros, Qtds, Saldo, Obs, Peso, Linhas, Citens, Notas, Dpros,Cbars,EmpDopSubn) ;
+							Values (TempEest.Emps, TempEest.Dopes, TempEest.Numes, TempEestI.Cpros, ;
+							TempEestI.Qtds, _Saldo, TempEestI.Obs, _Peso, crSigCdPro.Linhas, ;
+							TempEestI.Citens, TempEestI.Notas, TempEestI.Dpros,;
+							Iif(TmpOper.CarcBars=1,TempEestI.CodBarras,0), lcEDNSubn )
+						_TPeso = _TPeso + _Peso &&( _Peso * TempEesti.Qtds )
+						_Processa = .T.
+
+
+
+					Endif
+				Else
+					Select TempEsti2
+					Scan
+						xBaixa = Iif(QtBaixas > 0 And QtBaixas >= QtProds, QtBaixas - QtProds, 0) + QtProds
+						_Saldo = TempEsti2.Qtds - xBaixa
+						_Peso  = Iif(Empty(lnPesos), crSigCdPro.Pesoms, lnPesos)
+						If (_Saldo <> 0)
+							Insert Into TmpItens (Emps, Dopes, Numes, Cpros, Qtds, Saldo, Obs, Peso, Linhas, ;
+								CodCors, CodTams, Citens, Notas, Dpros,EmpDopSubn) ;
+								Values (TempEest.Emps, TempEest.Dopes, TempEest.Numes, ;
+								TempEsti2.Cpros, TempEsti2.Qtds, _Saldo, TempEestI.Obs, ;
+								_Peso, crSigCdPro.Linhas, TempEsti2.CodCors, TempEsti2.CodTams, ;
+								TempEsti2.Citens, TempEestI.Notas, TempEestI.Dpros, lcEDNSubn )
+
+							_TPeso = _TPeso + (_Peso * _Saldo)
+							_Processa = .T.
+						Endif
+					Endscan
+				Endif
+				Select TempEestI
+			Endscan
+			Select TempMvPec
+		Endscan
+		If _Processa
+			Thisform.poDataMgr.CursorQuery([SigCdCli], [LocalCli], [IClis], _ContaG, [RClis])
+			If Not Used([LocalCli])
+				=Messagebox([Favor Reinicializar o Processo!!!], 16, [Falha na Conexão (CursorQuery - LocalCli)])
+				Return 0
+			Endif
+
+			Insert Into TmpCabec (Flag, Emps, Dopes, Numes, Grupo, Conta, Grupov, Contav, ;
+				Datas, Entregas, Peso, Obs, nEnvs, GrupoDs, ContaDs, CarPesos, Dconta ) ;
+				Values (.T., TempEest.Emps, TempEest.Dopes, TempEest.Numes, _GrupoG, _ContaG, ;
+				TempEest.GrVends, TempEest.Vends, TempEest.DataS, TempEest.PrazoEnts, ;
+				_TPeso, TempEest.Obses, Val(Str(TmpOper.DigEnves,1)+Transf(TempEest.Numes,'@l 999999')),;
+				TempEest.GrupoDs, TempEest.ContaDs, TmpOper.Pesos, LocalCli.Rclis )
+
+		Endif
+	Endscan
+
+	If Not Empty(_Operacao)
+		Exit
+	Endif
+
+Endscan
+
+Select TmpCabec
+Go Top
+
+Select TmpItens
+Go Top
+
+Select TmpOper
+Set Key To
+
+If !Eof( 'TmpItens' ) And !Eof( 'TmpCabec' )
+	Thisform.Enabled = .F.
+	Do Form SigIdIse With Thisform, Thisform.DataSessionId, Thisform.poDataMgr, Thisform.Cnt_Op.GetNop.Value
+Else
+	Messagebox( 'Nenhum item selecionado para processar...', 32, '' )
+	Thisform.GetDataei.SetFocus
+Endif
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISV.Container1.Get_TpGOp
+* Classe: textbox (Base: textbox)
+* Registro: 46
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value) And Not Seek(This.Value, 'crTmpTpGop', 'Codigos')
+	loBrowse = CreateObject('fwbuscasel', 'CrTmpTpGop', 'Codigos', This.Value, 'Tipos de Geracao de O.S.')
+	loBrowse.AddColuna('Codigos', 'XXXXXXXXXX', 'Codigo', .t., 'Codigos')
+	loBrowse.AddColuna('Descs', ' ', 'Descricao')
+	loBrowse.Show
+	This.Value = CrTmpTpGop.Codigos
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGIDISV
+RESERVED3 (ClassInfo): encomenda
+gerportp gerar industrialização por tipo
+podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 20
+================================================================================

@@ -1,0 +1,291 @@
+{
+  "resumo": {
+    "totalMetodos": 16,
+    "metodosComSQL": 5,
+    "metodosComValidacao": 12,
+    "totalQueries": 2,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fAcessoContas", "fAcessoContab", "fGerUniqueKey", "fRecalculaP"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGIDVFN",
+      "evento": "Procedure",
+      "linhas": 27,
+      "codigoOriginal": "Select TmpBaixa\nZap\n\nSelect TmpEnc\nGo Top\n_Chave = _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps, 6)\n\nThisForm.poDataMgr.CursorQuery('SigOpEtq', 'crSigOpEtq', 'EmpDopNums', _Chave)\nSelect crSigOpEtq\nScan\n\t_QtEti = crSigOpEtq.Qtds\n\tIf (_QtEti <> 0)\n\t\tInsert Into TmpBaixa (CodBarra, CPros, Dopes, Numes, Qtde, Nops, QtdeLido, GrupoOs, ContaOs) ;\n\t\t\t\t\t  Values (crSigOpEtq.CBars, crSigOpEtq.Cpros, crSigOpEtq.DopeOs, crSigOpEtq.NumeOs, ;\n\t\t\t\t\t  \t\t  _QtEti, crSigOpEtq.Nops, _QtEti, CrSigOpEtq.Grupos, CrSigOp... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n=DoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN",
+      "evento": "Procedure",
+      "linhas": 15,
+      "codigoOriginal": "=fConfigGeral()\n\nCreate Cursor TmpEnc (Dopps c(20), Numps n(10))\nIndex On Dopps + Str(Numps, 10) Tag TmpEnc\nSet Order To \nAppend Blank\n\nCreate Cursor TmpBaixa (CodBarra n(8), CPros c(14), Dopes c(20), Numes n(6), Qtde n(12,3), ;\n\t\t\t\t\t\tQtdeLido n(12,3), Nops n(10), Grupods c(10), Contads c(10), ;\n\t\t\t\t\t\tGrupoOs c(10), ContaOs c(10))\nIndex On Grupods + Contads Tag GruConta\nIndex On CodBarra Tag CodBarra\n\n=DoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN",
+      "evento": "Init",
+      "linhas": 56,
+      "codigoOriginal": "Private pIds\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\n\npIds = Replicate(Chr(254), 20)\n\nlcQryEest = [Select * From SigMvCab Where cIdChaves = ?pIds]\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDataMgr\n\t\t\t.AddCursor('SigMvCab',  'cIdChaves', 'crSigMvCab')\n\t\t\t.AddCursor('SigMvItn', 'cIdChaves', 'crSigMvItn')\n\t\t\t.AddCursor('SigMvHst',   'cIdChaves', 'crSigMvH... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "Get_Leitura",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Ds_Estoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Empty(ThisForm.Get_Cd_Estoque.Value) And Not Empty(Thisform.Get_leitura.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value) And Not Empty",
+        "controlesReferenciados": "Get_Cd_Estoque,Get_leitura",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Ds_Estoque",
+      "evento": "Valid",
+      "linhas": 15,
+      "codigoOriginal": "Grupo = ThisForm.Get_Cd_GrEstoque.Value\nIf !Empty(This.Value)\n\tIf !fAcessoContas(Usuar,grupo,'D',This.Value,ThisForm.Get_Cd_Estoque,ThisForm.Get_Ds_Estoque)\n\t\tMessageBox('Acesso Negado !!',48,'')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.Get_Cd_Estoque.Value = ''\n\t\tThisForm.Get_Cd_Estoque.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.Get_Cd_Estoque.Value = ''\n\tThisForm.Get_Cd_Estoque.Refresh\n\tReturn(.T.)\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_GrEstoque,Get_Cd_Estoque,Get_Ds_Estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Cd_Estoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return ( Not Empty(Thisform.Get_leitura.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_leitura",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Cd_Estoque",
+      "evento": "Valid",
+      "linhas": 15,
+      "codigoOriginal": "Grupo = ThisForm.Get_Cd_GrEstoque.Value\nIf !Empty(This.Value)\n\tIf !fAcessoContas(Usuar,Grupo,'C',This.Value,ThisForm.Get_Cd_Estoque,ThisForm.Get_Ds_Estoque)\n\t\tMessageBox('Acesso Negado !!',48,'')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.Get_Ds_Estoque.Value = ''\n\t\tThisForm.Get_Ds_Estoque.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.Get_Ds_Estoque.Value = ''\n\tThisForm.Get_Ds_Estoque.Refresh\n\tReturn(.T.)\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_GrEstoque,Get_Cd_Estoque,Get_Ds_Estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Ds_GrEstoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Empty(ThisForm.Get_CD_GrEstoque.Value) And Not Empty(Thisform.Get_leitura.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value) And Not Empty",
+        "controlesReferenciados": "Get_CD_GrEstoque,Get_leitura",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Ds_GrEstoque",
+      "evento": "Valid",
+      "linhas": 7,
+      "codigoOriginal": "If !Empty(This.Value)\n\tfAcessoContab(Usuar,'D',This.Value,ThisForm.Get_Cd_GrEstoque,ThisForm.Get_Ds_GrEstoque)\nElse\n\tThisForm.Get_Cd_GrEstoque.Value = ''\n\tThisForm.Get_Cd_GrEstoque.Refresh\nEndIf\nReturn(.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_GrEstoque,Get_Ds_GrEstoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Cd_GrEstoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return ( Not Empty(Thisform.Get_leitura.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_leitura",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Cd_GrEstoque",
+      "evento": "Valid",
+      "linhas": 7,
+      "codigoOriginal": "If !Empty(This.Value)\n\tfAcessoContab(Usuar,'C',This.Value,ThisForm.Get_Cd_GrEstoque,ThisForm.Get_Ds_GrEstoque)\nElse\n\tThisForm.Get_Ds_GrEstoque.Value = ''\n\tThisForm.Get_Ds_GrEstoque.Refresh\nEndIf\nReturn(.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cd_GrEstoque,Get_Ds_GrEstoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Leitura",
+      "evento": "Valid",
+      "linhas": 28,
+      "codigoOriginal": "If Not Empty(This.Value)\n\t_Oper = Left(Alltrim(This.Value), 2) \n\tSelect crSigCdOpd\n\tIf IsDigit(Left(_Oper, 1)) And IsDigit(Right(_Oper, 1)) And Len(Alltrim(This.Value)) = 12\n\t\tSet Order To NDopps\n\t\t_Chave = _Oper\n\t\t_Numes = Val(Right(Alltrim(This.Value), 10))\n\tElse\n\t\t=Messagebox('Operação Inválida!!!', 32, '')\n\t\tReturn 0\n\tEndIf\n\tIf Not Seek(_Chave) Or (crSigCdOpd.Etiqs <> 1)\n\t\t=Messagebox('Operação Inválida!!!', 32, '')\n\t\tReturn 0\n\tEndIf\n\n\tIf (_Numes <> 0)\n\t\tSelect TmpEnc\n\t\tZap\n\t\tAppend Blank\n\t\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CarregaBars",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Get_Leitura",
+      "evento": "LostFocus",
+      "linhas": 5,
+      "codigoOriginal": "Select TmpBaixa\nGo Top\nThisForm.Grade.Refresh\n\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Sair",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.Release\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDVFN.Ok",
+      "evento": "Click",
+      "linhas": 187,
+      "codigoOriginal": "Private pDat, pBar\n\nIf Empty(ThisForm.Get_Cd_Estoque.Value) Or Empty(Thisform.Get_Cd_GrEstoque.Value)\n\tMessageBox('Grupo / conta de Estoque não pode estar em branco!!!',0+16,'')\n\tThisForm.Get_Cd_GrEstoque.SetFocus\n\tReturn 0\nEndIf\n\nIf Messagebox('Confirma a Conferência das Etiquetas?', 4+32+256, '') = 7\n\tThisForm.Get_Leitura.SetFocus\n\tReturn 0\nEndIf\n\n_lcGrupo = ThisForm.Get_Cd_GrEstoque.Value\n_lcConta = ThisForm.Get_Cd_Estoque.Value\n\nSelect TmpEnc\nlcEDN = _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps,1... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fGerUniqueKey,fRecalculaP",
+        "metodosFormChamados": "Value) Or Empty,Sqlexecute,CursorQuery",
+        "controlesReferenciados": "Get_Cd_Estoque,Get_Cd_GrEstoque,Get_Leitura",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGIDVFN.Procedure",
+      "queryOriginal": "\t\tInsert Into TmpBaixa (CodBarra, CPros, Dopes, Numes, Qtde, Nops, QtdeLido, GrupoOs, ContaOs) ; \t\t\t\t\t  Values (crSigOpEtq.CBars, crSigOpEtq.Cpros, crSigOpEtq.DopeOs, crSigOpEtq.NumeOs, ; \t\t\t\t\t  \t\t  _QtEti, crSigOpEtq.Nops, _QtEti, CrSigOpEtq.Grupos, CrSigOp... [TRUNCADO]",
+      "tabelas": "TmpBaixa",
+      "colunas": "CodBarra,CPros,Dopes,Numes,Qtde,Nops,QtdeLido,GrupoOs,ContaOs",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGIDVFN.Init",
+      "queryOriginal": "lcQryEest = [Select * From SigMvCab Where cIdChaves = ?pIds]",
+      "tabelas": "SigMvCab",
+      "colunas": "cIdChaves",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["TmpBaixa", "SigMvCab"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

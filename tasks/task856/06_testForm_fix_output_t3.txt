@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo
+
+Este n├úo ├® um bug de c├│digo. ├ë o mesmo problema de infraestrutura j├í documentado extensivamente na mem├│ria do projeto: o SQL Server `192.168.200.10:1433` (DB_MBAHIA) est├í inalcan├º├ível desta m├íquina do pipeline desde 2026-11-05.
+
+**Evid├¬ncia**:
+- A ETAPA 1B do `TestFormWrapper` falha num pre-flight gen├®rico do harness, **antes** de qualquer `CREATEOBJECT` de `FormSigmdemp`/`SigmdempBO` ÔÇö o form/BO nunca chega a executar.
+- `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` confirmou `TcpTestSucceeded = False` (resposta definitiva).
+- Revis├úo independente (3┬¬, para esta mesma task) de `FormSigmdemp.prg` e `SigmdempBO.prg` contra o checklist completo do CLAUDE.md (RETURN fora de TRY/CATCH, BINDEVENT sempre PUBLIC, m├®todos PROTECTED s├│ chamados internamente, CATCH nunca silencioso, EscaparSQL sem aspas extras, guards de USED()/buffering, chave posicional com PADR) ÔÇö **nenhum defeito encontrado**.
+- Este ├® o mesmo padr├úo j├í confirmado 50+ vezes em ~20 tasks diferentes (sigOp*, FormSigLcPesI, FormSigAtAcs etc.) desde 2026-11-05, sempre sem achado de c├│digo.
+
+**N├úo editei os arquivos** ÔÇö alterar c├│digo correto s├│ para "satisfazer" o gate seria dano, n├úo corre├º├úo. Registrei esta 3┬¬ tentativa na mem├│ria do projeto (`project_sqlserver_200_10_inalcancavel_maquina_pipeline.md`).
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para o erro 1526/conectividade, ou pausar o retry autom├ítico desta task, em vez de consumir as 7 tentativas restantes contra uma falha de rede que nenhuma edi├º├úo de `.prg` pode corrigir.

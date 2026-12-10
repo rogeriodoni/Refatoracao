@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 conclu├¡da e validada.
+
+## O que a fase entregou
+
+**`projeto/app/forms/operacionais/Formsigparam.prg`** (427 ÔåÆ 677 linhas)
+
+O SIGPARAM **n├úo tem grade nem lista de registros** ÔÇö tem um PageFrame de 11 p├íginas de dom├¡nio. Ent├úo o que a Fase 4 tinha de acrescentar n├úo era um Grid, era a **navega├º├úo entre as p├íginas**, que no legado ├® o `fwselpagina1` (OptionGroup da classe `fwselpagina` do `framework.vcx`):
+
+- **`ConfigurarSeletorPaginas()`** ÔÇö `opt_4c_SelPagina` com 11 bot├Áes (Top=76/Left=10/831x73, bot├Áes 137x32 em duas fileiras), legendas lidas de `Pages(n).Caption` como o `selpage` do legado faz, e um handler por bot├úo (`SelPagina1Click`..`SelPagina11Click`) espelhando as `Option<N>.Click` da classe.
+- **`AlternarPagina(par_nPagina)`** ÔÇö funil ├║nico: `ActivePage` + sincronismo do seletor + `Refresh` da p├ígina (o `page<N>.Activate` legado) + o `Get_TpInstalas.Enabled = (_Screen.FormCount <= 4)` do `page1.Activate`.
+- **`FocarPrimeiroCampoPagina()`** ÔÇö reproduz os `page<N>.Click` do legado (s├│ 5 das 11 p├íginas t├¬m Click; as outras n├úo movem foco ÔÇö isso ├® fidelidade).
+- **PageFrame com a geometria do dump** (`Top = -48`, era 80). Medi no VFP9: faixa de abas = 49px (duas fileiras), controle em `Page.Top=152` cai em y=151 do form, logo abaixo do seletor (76..149). **Consequ├¬ncia registrada no c├│digo: o offset para as Fases 5-8 ├® ZERO** ÔÇö os Tops saem crus do dump.
+
+## Provas (n├úo s├│ exit=0)
+
+- **Compila**: `FXP=SIM ERR=NAO`.
+- **Instancia e funciona**: probe mede os 11 bot├Áes com legenda/geometria batendo com as p├íginas, `AlternarPagina(1..11)` navegando e sincronizando, limites (`0`, `12`, `"x"`) recusados sem estourar, handlers disparando, e **nenhum arquivo de erro do FormBase**.
+- **Completude**: validador 05d ÔåÆ sem TODO/stub/procedure vazia.
+
+## Dois bugs de ferramenta que bloqueavam/danificavam a fase
+
+1. **Gate da Fase 4 (`Test-LegadoTokenGradeProprioForm`)** reprovava por falso positivo: o token `\bgrd|\bGrade\b` casava o texto `Caption = "...Grade da CC Individual..."` e a **coluna** `SigParam.grdrcons`. Exigi que o token esteja usado **como objeto** (`pColuna(` ou `Grade`/`grdXxx` seguido de `.`). Medido nos 861 dumps: 507ÔåÆ491, **16 diverg├¬ncias, todas TrueÔåÆFalse**; 12 t├¬m `BaseClass: grid` (a cl├íusula 1 continua provando a lista) e 4 s├úo falso positivo (string, coment├írio, e `ThisForm.GrDetalhe()` do SIGPRIBL). Monot├┤nico, como a pr├│pria fun├º├úo exige.
+2. **`CorretorAutomatico` pattern `ALIAS_COM_PONTO`** estava reescrevendo **coment├írios**: transformou `Pages(n).Caption` em `PagesCaption`. Passei a pular linhas `*` e ampliei a exclus├úo de cole├º├Áes. Medido nos 1383 `.prg`: 9ÔåÆ6 muta├º├Áes, as 3 removidas **todas em coment├írio** ÔÇö incluindo `Formsigopets.prg:1497`, onde a li├º├úo "NUNCA setar `Buttons(N).Value`" vinha sendo corrompida. Zero linhas de c├│digo afetadas.
+
+Tamb├®m apliquei as 3 corre├º├Áes can├┤nicas que o corretor pedia (`ShowWindow = 1`, `WindowType = 1`, remo├º├úo de `.TabStyle`) ÔÇö rodando o corretor de novo sobre o resultado, ele n├úo muta mais nada.
+
+## Pend├¬ncias que deixei expl├¡citas (n├úo s├úo da Fase 4)
+
+- `WARN-216`: o dump tem 80 `Format`/`InputMask` e o `.prg` tem 0 ÔÇö correto, os **campos** chegam nas Fases 5/6; ├® l├í que isso tem de ser transcrito (regra #49).
+- `WARN-168` pede `fundo_cad_1003.jpg`: **n├úo se aplica** ÔÇö o SIGPARAM usa `new_background.jpg` no form e em todas as p├íginas, e ├® isso que est├í no c├│digo. O pattern classifica o form como REPORT, o que ele n├úo ├®.
+- N├úo verifiquei se `PageFrame.TabStyle` ├® de fato read-only como o corretor afirma; remov├¬-lo aqui ├® in├│cuo (o valor do dump, 0, ├® o default), mas se a premissa estiver errada o pattern silenciaria um `TabStyle = 1` leg├¡timo em outro form.

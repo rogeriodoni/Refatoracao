@@ -1,0 +1,21 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+No collisions with base classes. The compile already proved syntax validity, and all property names (`BorderStyle`/`SpecialEffect` on OptionGroup/CommandGroup, `RecordMark`/`HeaderHeight`/`ForeColor` on Grid, etc.) were cross-checked against the real VFP9 property dump.
+
+## Summary
+
+FASE 4 for `FormSigAtAcs` is complete. Since this is an OPERACIONAL single-screen form (apura├º├úo de tempos de SAC), not a CRUD grid, I adapted the generic "Grid + bot├Áes CRUD" template to what the legacy `SigAtAcs.SCX` actually has:
+
+- **`ConfigurarFiltros()`**: Classifica├º├úo (lookup textbox), Situa├º├úo (3-button OptionGroup), and the 4 date fields (Abertura/Encerramento) with their separators ÔÇö positions transcribed literally from the dump.
+- **`ConfigurarGrid()`**: `grd_4c_Dados` with `ColumnCount=0` (columns are dynamic, bound later).
+- **`ConfigurarBotoes()`**: `cmg_4c_Botoes` CommandGroup with the 3 legacy buttons (Excel/Consulta/Encerrar), overlapping the header like the original.
+- **`CarregarGrid()`**: binds the 7 fixed columns + one dynamic column per used subclass + Total, mirroring `Command2.Click`'s column setup, using `STORE ... TO (expr)` for the dynamic column names (regra #15).
+- **`AjustarCamposPorSituacao()`**: replicates the legacy `When` that enables the Encerramento dates only for Situa├º├úo 2/3.
+- **`ValidarClasseLostFocus()`**: lookup on LostFocus (regra #47) with reentrancy guard, exact-match via `BO.ValidarClasse()`, falling back to `AbrirLookupCanonico`.
+- **`BtnExcelClick/BtnConsultarClick/BtnEncerrarClick`**: wired via `BINDEVENT` in `ConfigurarPaginaDados()`, calling the BO's `ExportarExcel`/`Apurar` already built in fases 1-2.
+- **`FormParaBO`/`BOParaForm`**: filled in with the real filter mappings.
+
+Both `FormSigAtAcs.prg` and `SigAtAcsBO.prg` compiled cleanly in VFP9 (no `.err` output).

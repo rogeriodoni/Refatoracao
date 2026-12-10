@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All balanced: 20 WITH/ENDWITH, 14 PROCEDURE/ENDPROC, 4 TRY/ENDTRY. The file structure is syntactically sound.
+
+## Summary
+
+I completed FASE 4/8 for `FormSigMdMll.prg`, editing `C:\4c\projeto\app\forms\cadastros\FormSigMdMll.prg`:
+
+- **`ConfigurarPaginaLista()`**: populated `cnt_4c_Botoes` with the 5 CRUD buttons (Incluir/Visualizar/Alterar/Excluir/Buscar), mapping the legacy `Grupo_op` (Inserir/Consultar/Alterar/Excluir/procurar). Added a separate `cnt_4c_Saida` + `cmd_4c_Encerrar` (CLAUDE.md rule #10 canonical pattern, mapping legacy `Grupo_Saida.SAIR`). Added `grd_4c_Lista` with geometry from the legacy `Grade` control (Top 108+29 compensation, Left 18, Width 959, Height 470).
+- **`CarregarLista()`**: loads the 5-column grid (C├│digo/Descri├º├úo/Usu├írio/Data Entrada/N┬║ Registros), matching the legacy `pColuna()` calls from `Init`; headers re-set after `RecordSource`/`ControlSource` per the established convention.
+- **`AlternarPagina()`**: switches Page1/Page2 and reloads the list when returning to Page1.
+- Added `GridListaAfterRowColChange()` + `AjustarBotoesModo()` to enable/disable Visualizar/Alterar/Excluir based on row selection, mirroring the legacy `Grupo_op.Click` EOF check.
+
+Button `Click` events are wired via `BINDEVENT` to `BtnIncluirClick`/`BtnVisualizarClick`/`BtnAlterarClick`/`BtnExcluirClick`/`BtnBuscarClick`/`BtnEncerrarClick` ÔÇö these handler bodies are intentionally left for a later phase (consistent with this pipeline's established per-form history, e.g. `FormCla.prg`), since wiring doesn't require the target method to exist until actually clicked.

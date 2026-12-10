@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 4 est├í conclu├¡da e **validada**.
+
+## O que estava errado
+
+A tentativa anterior entregou um form substancialmente completo e correto ÔÇö a Fase 4 reprovou por **UM nome de m├®todo**. Medi o gate standalone (`case 4` do `OrquestradorMigracao.ps1`, recortado por ├óncora, fun├º├Áes carregadas via AST para n├úo disparar migra├º├úo real) em vez de adivinhar:
+
+| ramo do gate | veredito | por qu├¬ |
+|---|---|---|
+| PAGINADO | False | tinha `ConfigurarPaginaLista`, n├úo tinha `AlternarPagina` |
+| **FLAT** | **False** | `temGrade` Ô£ô ┬À `temBotoes` Ô£ô ┬À **`temCarga` Ô£ù** |
+| 6 ramos de dispensa | False | todos exigem legado **sem lista**; o dump tem `BaseClass: grid` |
+
+`temCarga` exige `CarregarLista|CarregarDados|MontaGrade` ÔÇö e o m├®todo se chamava **`CarregarGrid`**.
+
+## Corre├º├úo
+
+Renomeei `CarregarGrid` ÔåÆ **`CarregarDados`** (5 sites). ├ë o nome can├┤nico de form OPERACIONAL ÔÇö e o ├║nico, junto com `MontaGrade`, que satisfaz *tanto* o gate *quanto* a classifica├º├úo do `TesteAutomatico.prg`. Tamb├®m atualizei o cabe├ºalho, que ainda dizia que grid/filtros/bot├Áes viriam "nas fases seguintes".
+
+Descartei explicitamente o atalho de criar um `AlternarPagina` vazio para passar pelo ramo PAGINADO: o legado n├úo tem PageFrame, seria stub disfar├ºado (viola PILAR 1 + regra de completude). O gate estava certo; o defeito era o nome.
+
+## Verifica├º├úo
+
+- **Gate Fase 4**: `VALIDADO=True / FALTANTES=(nenhum)` ÔÇö com **controle negativo** no conte├║do pr├®-fix confirmando `False`, provando que o rename ├® a causa real e n├úo ru├¡do de harness.
+- **Compila├º├úo VFP9 real**: smoke test primeiro (esta sess├úo executa headless ÔÇö n├úo ├® constante entre sess├Áes), depois `COMPILE` de form e BO ÔåÆ `.FXP=SIM / .ERR=NAO` nos dois.
+- **Gate de completude** (`Test-CompletudeCodigo`): OK nos dois arquivos, zero TODO/stub/procedure vazia.
+- **Contrato do BO**: `Apurar`/`ValidarClasse`/`ExportarExcel` s├úo todos PUBLIC (regra #51 satisfeita); `cSubClas1..N` + `Total` + `this_nColunasGrade = N+8` batem exatamente com o que `CarregarDados` espera.
+
+Duas coisas que pareciam bugs e **est├úo certas** ÔÇö n├úo mexi: `HeaderHeight = 0` sem nenhum `Header1.Caption` ├® fiel (o legado faz isso na linha 1020 e tem todos os captions comentados com `*!*`); e o la├ºo de colunas din├ómicas ├® transcri├º├úo literal do `Command2.Click`, inclusive usando `STORE ... TO (expr)` em vez de macro `&` (regra #15).
+
+Artefatos tempor├írios e `.fxp` dos alvos removidos. Os dois arquivos seguem **untracked** (migra├º├úo nova) ÔÇö n├úo commitei, j├í que n├úo foi pedido.
+
+Registrei a li├º├úo como adendo ├á mem├│ria `feedback_gate_fase4_temcarga_dialogo_grade_do_chamador`, com o achado novo que custou o ciclo: **as duas listas de nome divergem** ÔÇö `CarregarGrade` (com E) passa no harness e **reprova o gate**, `CarregarGrid` (com I) falha em ambos; s├│ `CarregarDados` e `MontaGrade` satisfazem os dois em form OPERACIONAL.

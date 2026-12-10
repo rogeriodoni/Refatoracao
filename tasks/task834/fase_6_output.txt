@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+This looks correct and complete. The implementation is done.
+
+## Summary
+
+Phase 6/8 for `FormSigAtAcs` (Acompanhamento do Sac) turned out to be nearly complete already ÔÇö Phase 5 had migrated all 5 input fields (Classifica├º├úo + 4 dates) with their visual fidelity fixes, and the lookup skeleton already existed. But Phase 5's own report explicitly flagged a gap for Phase 6: the Classifica├º├úo lookup was using the generic 2-column `AbrirLookupCanonico` helper, while the legacy `getClass.Valid` opens a browse with **three** columns (Codigos/Descs/Prazos) and clears the field when the user cancels with ESC (`This.Value = Iif(Lastkey()=27,'',...)`).
+
+I fixed that gap in `C:\4c\projeto\app\forms\operacionais\FormSigAtAcs.prg`:
+- Added `AbrirLookupClasse()` using the manual Pattern A (`CREATEOBJECT("FormBuscaAuxiliar")` + `mAddColuna` ├ù3), matching the project's established convention (e.g. `FormMun.ValidarUFIBGES`), reusing `cursor_4c_Busca` already populated by the BO's `ValidarClasse()`/`BuscarClasses()`.
+- `ValidarClasseLostFocus()` now calls this new method instead of the 2-column generic helper.
+- When nothing is selected (ESC-equivalent), the field is cleared, reproducing the legacy behavior exactly.
+
+Verified the BO's SQL against `docs/schema.sql` (UTF-16, `Get-Content -Raw`) ÔÇö `SigCdSOs`, `SigCdSOi`, `SigCdSCl` and all referenced columns exist with matching names. Compiled the form with VFP9 (`COMPILE`) ÔÇö clean, no errors. No TODO/stub markers present.

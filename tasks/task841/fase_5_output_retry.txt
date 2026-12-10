@@ -1,0 +1,60 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Fase 5 ÔÇö entreg├ível correto; a reprova├º├úo ├® self-reference do gate
+
+**N├úo toquei no `.prg`.** O `FormSigCOMM.prg` segue com mtime 23:48:38, anterior a esta sess├úo.
+
+### Diagn├│stico
+
+Apliquei o passo 1 do procedimento conhecido ÔÇö comparar o `LastWriteTime` do `.ps1` com o in├¡cio da task:
+
+| | hor├írio |
+|---|---|
+| in├¡cio da task841 (`logs/02_extractCode.log`) | **23:01:23** |
+| `automation/OrquestradorMigracao.ps1` | **23:44:47** |
+
+Orquestrador modificado **depois** do in├¡cio da task ÔçÆ o processo vivo tem o gate antigo em mem├│ria. O `case 5` ├® inline no `.ps1` (linha 11330), n├úo um script externo, ent├úo n├úo h├í recarga poss├¡vel nesta execu├º├úo.
+
+### Prova do entreg├ível (fora do gate)
+
+Smoke test do VFP9 primeiro (execu├º├úo **confirmada** nesta sess├úo: gravou `VIVO`), depois `.fxp` apagados e probe real ÔÇö 14 checagens, todas passando:
+
+- `COMPILE` limpo: `FXP=.T.`, **sem `.err`**
+- instancia com 5 controles; `obj_4c_GetCommand` e `lbl_4c_LblCommand` presentes
+- EditBox `83/345/290/100`, `VARTYPE(.Value)=C`, `LEN(ControlSource)=0`, roundtrip de valor OK
+- Label **n├úo colapsou** (199x15 com `AutoSize=.F.`), `ForeColor` n├úo-branco
+- zero sobreposi├º├úo: EditBox 83..183 ÔåÆ Label 188..203 ÔåÆ Lista 207; nada sob a faixa de 80px
+- Fases 3ÔÇô4 intactas; `CarregarLista()` funcional (`ListCount=1`)
+- **nenhum di├ílogo capturado**
+
+`Test-CompletudeCodigo`: OK no form **e** no BO (sem TODO/stub/procedure vazia).
+
+### Veredito do `case 5` REAL (recortado por ├óncora)
+
+| orquestrador | VALIDADO | FALTANTES |
+|---|---|---|
+| **PRE** (= o que o processo vivo executa) | `False` | **(nenhum)** |
+| **disco** (com o patch) | `True` ÔÇö ramo LISTA EM LISTBOX | (nenhum) |
+
+`FALTANTES = (nenhum)` nos dois: **nenhum m├®todo falta no form**. A reprova├º├úo ├® "nenhum ramo reconheceu o layout", n├úo aus├¬ncia de c├│digo ÔÇö exatamente o caso em que inventar m├®todo/campo violaria o PILAR 1 e a regra de completude.
+
+Conferi tamb├®m que a linha de veredito ├® **disjun├º├úo puramente aditiva** (`-or $temLayoutListaListBoxF5` acrescentado aos 8 ramos, nenhum alterado): o patch s├│ pode virar REPROVAÔåÆPASSA, nunca o contr├írio.
+
+### Um defeito real que achei e corrigi ÔÇö no harness, n├úo no form
+
+O `automation/VerificarGateFase5Task841.ps1` **reimplementava** o ramo novo em vez de recortar o `case 5`. Consequ├¬ncia: rodado com e sem o patch imprimia sa├¡da **id├¬ntica** (`FASE 5 VALIDADA` nas duas) ÔÇö o controle negativo exigido pelo procedimento estava **cego**, e nada avisava. Um harness que sempre passa confirma o diagn├│stico certo por acidente e, na pr├│xima task, confirmaria o errado.
+
+Reescrevi a cauda: os predicados refeitos ├á m├úo ficaram s├│ como diagn├│stico por termo, e o **veredito vem do corpo real do `case`** via `. ([scriptblock]::Create(...))`, com todas as 104 fun├º├Áes carregadas (o subconjunto `Test-Legado*`/`Get-Contagem*` n├úo bastava). Agora PRE=`REPROVADA` (rc=1) e disco=`VALIDADA` (rc=0). Corrigi tamb├®m um bug meu no caminho: `@()` ├® falsy em PowerShell, ent├úo `if ($metodosFaltantes -and $metodosFaltantes.Count -eq 0)` nunca entrava justamente no caso que a mensagem existe para explicar.
+
+Registrei a armadilha na mem├│ria do gate standalone (4┬¬ armadilha, com o teste de aceita├º├úo: exigir vereditos **diferentes** entre disco e c├│pia sem patch).
+
+### O que depende de voc├¬
+
+1. **Esta execu├º├úo vai reprovar de novo** a Fase 5, fa├ºa eu o que fizer ÔÇö e o retry de escala├º├úo s├│ faz `Test-Path` do form, ent├úo a pipeline avan├ºa sozinha.
+2. **O conserto de verdade ├® commitar o patch do orquestrador + reiniciar o `RunLoop.ps1`.** Enquanto n├úo houver commit e restart, **cada task restante que dependa deste ramo queima um ciclo completo de retry** (foram ~14 min de Opus aqui).
+3. **N├úo commitei** ÔÇö a pol├¡tica deste repo ├® commitar s├│ quando voc├¬ pede. Dois pontos para a sua decis├úo: o `OrquestradorMigracao.ps1` est├í modificado-n├úo-commitado com os patches das Fases 4 **e** 5 desta task, e o HEAD est├í em `fix/erro283-tabstretch`, n├úo na `main` (onde, pela conven├º├úo registrada, os commits v├úo direto).
+
+Arquivos que mexi: `automation/VerificarGateFase5Task841.ps1` (harness, reescrito) e a mem├│ria. Limpei os intermedi├írios; deixei `tmp/Orq_PRE_f5.ps1` como baseline para remedir (espelha o `Orq_PRE_task717.ps1` j├í existente).

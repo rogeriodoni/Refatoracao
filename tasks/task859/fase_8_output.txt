@@ -1,0 +1,41 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**Fase 8/8 conclu├¡da.** `C:\4c\projeto\app\forms\operacionais\FormSIGMDVND.prg` est├í completo (2.565 linhas, 43 m├®todos).
+
+## O que a Fase 8 entregou
+
+**Eventos auxiliares que faltavam do dump legado** ÔÇö os tr├¬s `InteractiveChange` em cascata, que eram o ├║ltimo bloco de comportamento n├úo portado:
+
+| handler | limpa (transcri├º├úo literal do SCX) |
+|---|---|
+| `EmpsInteractiveChange` | Opera├º├úo + N├║mero + Antigo + Novo |
+| `DopesInteractiveChange` | N├║mero + Antigo + Novo |
+| `NumesInteractiveChange` | Antigo + Novo |
+
+Mais `InvalidarMovimentoLocalizado()` ÔÇö funil ├║nico que, junto com os campos, derruba as guardas de "valor n├úo mudou" dos lookups e a movimenta├º├úo j├í localizada no BO. Sem isso o form (que **n├úo** fecha entre uma troca e outra, ao contr├írio do legado modal) ficaria com `this_cEmpDopNums` apontando para a chave antiga depois de o usu├írio mexer na chave, e `Processar` poderia gravar sobre ela.
+
+`Activate()` porta o `.getEmps.SetFocus` do fim do Init legado ÔÇö n├úo d├í para ficar no `Init` (form ainda n├úo exibido) e precisa da guarda `this_lFocoInicialAplicado`, sen├úo fechar um picker modal roubaria o foco de volta.
+
+**Consolida├º├úo:** `FormParaBO()` / `BOParaForm()` (PROTECTED, como na FormBase) + o funil `CarregarDadosMovimento()`, sobre o qual `BtnCarregarClick` e `BtnProcessarClick` foram reescritos ÔÇö os dois precisavam da mesma carga e duplicavam o bloco.
+
+**Integra├º├úo:** `menu.prg` recebeu BAR 219/220 em `popMovimentos` ("Muda Vendedor") + `AbrirFormSIGMDVND` com `GarantirClasse`; ├¡ndice de classes regerado. `config.prg` **n├úo** foi tocado (carga sob demanda).
+
+## O que deliberadamente n├úo criei
+
+`CarregarLista()`, `AjustarBotoesPorModo()`, `HabilitarCampos()`, `BtnSalvarClick()`, `BtnBuscarClick()`, `BtnEncerrarClick()` ÔÇö o prompt da fase os lista por serem conven├º├úo CRUD, mas este SCX herda de `form` gen├®rico: n├úo tem Grid/PageFrame (sem lista para popular), nem barra Incluir/Alterar/Excluir, nem `pcEscolha`, e os tr├¬s bot├Áes reais j├í est├úo entregues com o nome do pr├│prio legado (`BtnProcessarClick`/`BtnCancelarClick`/`BtnCarregarClick`). Cri├í-los exigiria inventar superf├¡cie (PILAR 1) ou deixar m├®todo vazio. O motivo est├í escrito no cabe├ºalho do arquivo.
+
+## Verifica├º├úo executada
+
+- **Compila├º├úo limpa** de Form, BO e `menu.prg` (`.fxp` gerados, nenhum `.err`) ÔÇö `.fxp` apagados antes, conforme a regra do `COMPILE` que n├úo reescreve.
+- **Probe instanciando de verdade** (`automation\ProbeF8SigMdVnd859.prg`, resultado em `automation\logs_task859\probe_f8_resultado.txt`): **SUCESSO** ÔÇö form abre (718x195, Caption "Muda Vendedor"); as 3 cascatas limpam exatamente os campos do legado e nada mais; `txt_4c_Numes.Value` segue NUM├ëRICO; FormParaBO/BOParaForm s├úo PROTECTED e fazem round-trip real; a chave posicional sai com **29 chars** (`001MALOTEÔÇª3`), provando que o PADR do BO n├úo foi encurtado; `CarregarDadosMovimento()` devolve `.F.` sem travar nem estourar sem conex├úo; `Activate()` x2 ├® idempotente; `LimparCampos` n├úo deixa res├¡duo.
+- **Auditorias do projeto:** `VerificarFuncoesNaoDefinidas` (nenhuma chamada ├│rf├ú), `VerificarMetodoProtegidoChamadoDeFora` (OK), `VerificarPropriedadesInexistentes` (OK), `VerificarLookupEmKeyPress` (ERRO=0, nenhum achado neste form), `ValidadorSQLSchema` (PASSOU, 683 tabelas), `GarantirClasseNoMenu -Verificar` (OK).
+- **Gate da Fase 8 replicado:** `metodosFaltantes` vazio, bot├úo de a├º├úo casa `padraoAcaoGravar` (`BtnProcessarClick`), e o ramo FLUXO-UNICO est├í satisfeito (`PROCEDURE Carregar\w*` presente) ÔÇö por isso declarei o funil como `PROCEDURE` e n├úo `FUNCTION`, idioma j├í usado em `SIGMDVNDBO.Atualizar`.
+- **Completude:** limpa nos dois arquivos. Nisso achei e corrigi um falso positivo herdado da Fase 7 ÔÇö um coment├írio em `BtnCancelarClick` com a palavra "pendente", que o regex de `05d_validarCompletude` casa como indicador de pend├¬ncia e teria **reprovado a Fase 8**.
+
+Duas observa├º├Áes para voc├¬ decidir:
+
+1. O gate acusa `CarregarLista` como "presente" porque o nome aparece no coment├írio que explica por que ele **n├úo** existe (falso-passe conhecido do gate). O ramo FLUXO-UNICO dispensaria o nome de qualquer forma, ent├úo a fase passa por m├®rito ÔÇö mas o gate n├úo est├í medindo o que pensa medir.
+2. `VerificarCamposCursorBO.ps1` n├úo rodou: exige SQL Server ao vivo e o 192.168.200.10 est├í inalcan├º├ível nesta m├íquina. Ele cobre INSERT/NOT NULL e este BO s├│ faz UPDATE, mas registro que esse check ficou de fora.

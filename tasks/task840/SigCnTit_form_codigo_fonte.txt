@@ -1,0 +1,2650 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigCnTit.SCX
+* Data/Hora: 08/12/2026 21:19:45
+* Total de registros: 69
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGCNTIT
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: Shape3
+  Parent: SIGCNTIT
+  Class: shape
+  BaseClass: shape
+
+Objeto: Shape2
+  Parent: SIGCNTIT
+  Class: shape
+  BaseClass: shape
+
+Objeto: Shape1
+  Parent: SIGCNTIT
+  Class: shape
+  BaseClass: shape
+
+Objeto: grdTitulos
+  Parent: SIGCNTIT
+  Class: grid
+  BaseClass: grid
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colEmp
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colEmp
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colTitulo
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colTitulo
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colEmissor
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colEmissor
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colVencto
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colVencto
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colVlOrig
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colVlOrig
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colVlPagar
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colVlPagar
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colMoeda
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colMoeda
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colTitBanc
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colTitBanc
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colDias
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colDias
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colJuros
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colJuros
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colUsuario
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colUsuario
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colDopcs
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colDopcs
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colUsuOrig
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colUsuOrig
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.colDepto
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.colDepto
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGCNTIT.grdTitulos.ColResp
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGCNTIT.grdTitulos.ColResp
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: cntLegenda
+  Parent: SIGCNTIT
+  Class: container
+  BaseClass: container
+
+Objeto: Label3
+  Parent: SIGCNTIT.cntLegenda
+  Class: label
+  BaseClass: label
+
+Objeto: Label4
+  Parent: SIGCNTIT.cntLegenda
+  Class: label
+  BaseClass: label
+
+Objeto: Label5
+  Parent: SIGCNTIT.cntLegenda
+  Class: label
+  BaseClass: label
+
+Objeto: Label6
+  Parent: SIGCNTIT.cntLegenda
+  Class: label
+  BaseClass: label
+
+Objeto: Label1
+  Parent: SIGCNTIT
+  Class: label
+  BaseClass: label
+
+Objeto: getDConta
+  Parent: SIGCNTIT
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getConta
+  Parent: SIGCNTIT
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Dt_inicial
+  Parent: SIGCNTIT
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGCNTIT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getGrupo
+  Parent: SIGCNTIT
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Dt_final
+  Parent: SIGCNTIT
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGCNTIT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label7
+  Parent: SIGCNTIT
+  Class: label
+  BaseClass: label
+
+Objeto: txtUsuario
+  Parent: SIGCNTIT
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label8
+  Parent: SIGCNTIT
+  Class: label
+  BaseClass: label
+
+Objeto: txtUsuResp
+  Parent: SIGCNTIT
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label10
+  Parent: SIGCNTIT
+  Class: label
+  BaseClass: label
+
+Objeto: Label2
+  Parent: SIGCNTIT
+  Class: label
+  BaseClass: label
+
+Objeto: txtEmissor
+  Parent: SIGCNTIT
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: txtDptResp
+  Parent: SIGCNTIT
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_class3
+  Parent: SIGCNTIT
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label3
+  Parent: SIGCNTIT
+  Class: label
+  BaseClass: label
+
+Objeto: cntSombra
+  Parent: SIGCNTIT
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGCNTIT.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGCNTIT.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: CmdProcessar
+  Parent: SIGCNTIT
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: btnExcel
+  Parent: SIGCNTIT
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: CmdMovimento
+  Parent: SIGCNTIT
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: iDoc
+  Parent: SIGCNTIT
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: SAIDA
+  Parent: SIGCNTIT
+  Class: commandgroup
+  BaseClass: commandgroup
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 0
+  Height = 0
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT
+------------------------------------------------------------
+  BorderStyle = 2
+  Height = 700
+  Width = 1198
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  Caption = "Pesquisa global de títulos"
+  TitleBar = 0
+  WindowState = 0
+  fsqlconector = .F.
+  podatamgr = .F.
+  multemps = .F.
+  datainicial = .F.
+  datafinal = .F.
+  usuario = .F.
+  grupooper = .F.
+  Name = "SIGCNTIT"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Shape3
+------------------------------------------------------------
+  Top = 83
+  Left = 144
+  Height = 139
+  Width = 552
+  BackStyle = 0
+  Name = "Shape3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Shape2
+------------------------------------------------------------
+  Top = -5
+  Left = 703
+  Height = 41
+  Width = 29
+  BackStyle = 0
+  BorderStyle = 0
+  BorderColor = 136,189,188
+  Name = "Shape2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Shape1
+------------------------------------------------------------
+  Top = 20
+  Left = 1056
+  Height = 119
+  Width = 96
+  BackStyle = 0
+  BorderStyle = 0
+  BorderColor = 136,189,188
+  Name = "Shape1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos
+------------------------------------------------------------
+  ColumnCount = 15
+  FontName = "Tahoma"
+  FontSize = 8
+  DeleteMark = .F.
+  Height = 428
+  Left = 26
+  RowHeight = 17
+  ScrollBars = 3
+  TabIndex = 23
+  Top = 227
+  Visible = .T.
+  Width = 1146
+  GridLineColor = 238,238,238
+  AllowAutoColumnFit = 2
+  Name = "grdTitulos"
+  Column1.FontName = "Tahoma"
+  Column1.FontSize = 8
+  Column1.Width = 31
+  Column1.Movable = .F.
+  Column1.Resizable = .F.
+  Column1.ReadOnly = .T.
+  Column1.Visible = .T.
+  Column1.Name = "colEmp"
+  Column2.FontName = "Tahoma"
+  Column2.FontSize = 8
+  Column2.ColumnOrder = 2
+  Column2.Width = 76
+  Column2.Movable = .F.
+  Column2.Resizable = .F.
+  Column2.ReadOnly = .T.
+  Column2.Visible = .T.
+  Column2.Name = "colTitulo"
+  Column3.FontName = "Tahoma"
+  Column3.FontSize = 8
+  Column3.Width = 190
+  Column3.Movable = .F.
+  Column3.Resizable = .F.
+  Column3.ReadOnly = .T.
+  Column3.Visible = .T.
+  Column3.Name = "colEmissor"
+  Column4.FontName = "Tahoma"
+  Column4.FontSize = 8
+  Column4.Width = 67
+  Column4.Movable = .F.
+  Column4.Resizable = .F.
+  Column4.ReadOnly = .T.
+  Column4.Visible = .T.
+  Column4.Name = "colVencto"
+  Column5.FontName = "Tahoma"
+  Column5.FontSize = 8
+  Column5.Width = 80
+  Column5.Movable = .F.
+  Column5.Resizable = .F.
+  Column5.ReadOnly = .T.
+  Column5.Visible = .T.
+  Column5.Name = "colVlOrig"
+  Column6.FontName = "Tahoma"
+  Column6.FontSize = 8
+  Column6.Width = 80
+  Column6.Movable = .F.
+  Column6.Resizable = .F.
+  Column6.ReadOnly = .T.
+  Column6.Visible = .T.
+  Column6.Name = "colVlPagar"
+  Column7.FontName = "Tahoma"
+  Column7.FontSize = 8
+  Column7.Width = 30
+  Column7.Movable = .F.
+  Column7.Resizable = .F.
+  Column7.ReadOnly = .T.
+  Column7.Visible = .T.
+  Column7.Name = "colMoeda"
+  Column8.FontName = "Tahoma"
+  Column8.FontSize = 8
+  Column8.Width = 68
+  Column8.Movable = .F.
+  Column8.Resizable = .F.
+  Column8.ReadOnly = .T.
+  Column8.Visible = .T.
+  Column8.Name = "colTitBanc"
+  Column9.FontName = "Tahoma"
+  Column9.FontSize = 8
+  Column9.Width = 31
+  Column9.Movable = .F.
+  Column9.Resizable = .F.
+  Column9.ReadOnly = .T.
+  Column9.Visible = .T.
+  Column9.Name = "colDias"
+  Column10.FontName = "Tahoma"
+  Column10.FontSize = 8
+  Column10.Width = 60
+  Column10.Movable = .F.
+  Column10.Resizable = .F.
+  Column10.ReadOnly = .T.
+  Column10.Visible = .T.
+  Column10.Name = "colJuros"
+  Column11.FontName = "Tahoma"
+  Column11.FontSize = 8
+  Column11.Width = 130
+  Column11.Movable = .F.
+  Column11.Resizable = .F.
+  Column11.ReadOnly = .T.
+  Column11.Visible = .T.
+  Column11.Name = "colUsuario"
+  Column12.FontName = "Tahoma"
+  Column12.FontSize = 8
+  Column12.ColumnOrder = 12
+  Column12.Width = 105
+  Column12.Movable = .F.
+  Column12.Resizable = .F.
+  Column12.ReadOnly = .T.
+  Column12.Visible = .T.
+  Column12.Name = "colDopcs"
+  Column13.FontName = "Tahoma"
+  Column13.FontSize = 8
+  Column13.Width = 74
+  Column13.Movable = .F.
+  Column13.Resizable = .F.
+  Column13.ReadOnly = .T.
+  Column13.Visible = .T.
+  Column13.Name = "colUsuOrig"
+  Column14.FontName = "Tahoma"
+  Column14.FontSize = 8
+  Column14.Width = 80
+  Column14.Movable = .F.
+  Column14.Resizable = .F.
+  Column14.ReadOnly = .T.
+  Column14.Sparse = .T.
+  Column14.Visible = .T.
+  Column14.Name = "colDepto"
+  Column15.FontName = "Tahoma"
+  Column15.FontSize = 8
+  Column15.Width = 80
+  Column15.Movable = .F.
+  Column15.Resizable = .F.
+  Column15.ReadOnly = .T.
+  Column15.Visible = .T.
+  Column15.Name = "ColResp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colEmp.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Emp"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colEmp.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colTitulo.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Título"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colTitulo.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colEmissor.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Emissor"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colEmissor.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colVencto.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Vencimento"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colVencto.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colVlOrig.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Valor Original"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colVlOrig.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colVlPagar.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Valor a Pagar"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colVlPagar.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colMoeda.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Moe"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colMoeda.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colTitBanc.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Tit. Banco"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colTitBanc.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colDias.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Dias"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colDias.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colJuros.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Juros"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colJuros.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colUsuario.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Conferente"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colUsuario.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colDopcs.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Operação"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colDopcs.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colUsuOrig.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Originador"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colUsuOrig.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colDepto.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Departamento"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.colDepto.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.ColResp.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Responsável"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.grdTitulos.ColResp.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntLegenda
+------------------------------------------------------------
+  Top = 83
+  Left = 9
+  Width = 132
+  Height = 84
+  MousePointer = 1
+  TabIndex = 18
+  BackColor = 255,255,255
+  Name = "cntLegenda"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntLegenda.Label3
+------------------------------------------------------------
+  AutoSize = .F.
+  FontName = "Tahoma"
+  Alignment = 2
+  BorderStyle = 1
+  Caption = "Título Cancelado"
+  Height = 17
+  Left = 6
+  Top = 5
+  Width = 120
+  ForeColor = 255,0,0
+  BackColor = 255,255,255
+  ToolTipText = "Letra Vermelha - Título Cancelado"
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntLegenda.Label4
+------------------------------------------------------------
+  AutoSize = .F.
+  FontName = "Tahoma"
+  Alignment = 2
+  BorderStyle = 1
+  Caption = "Título Em Atraso"
+  Height = 17
+  Left = 6
+  Top = 44
+  Width = 120
+  ForeColor = 0,0,0
+  BackColor = 207,241,241
+  ToolTipText = "Fundo Azul - Título em Atraso"
+  Name = "Label4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntLegenda.Label5
+------------------------------------------------------------
+  AutoSize = .F.
+  FontName = "Tahoma"
+  Alignment = 2
+  BorderStyle = 1
+  Caption = "Título Pago"
+  Height = 17
+  Left = 6
+  Top = 25
+  Width = 120
+  ForeColor = 0,128,0
+  BackColor = 255,255,255
+  ToolTipText = "Letra Verde - Título Pago"
+  Name = "Label5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntLegenda.Label6
+------------------------------------------------------------
+  AutoSize = .F.
+  FontName = "Tahoma"
+  Alignment = 2
+  BorderStyle = 1
+  Caption = "Título Conferido"
+  Height = 17
+  Left = 6
+  Top = 63
+  Width = 120
+  ForeColor = 0,0,0
+  BackColor = 189,173,140
+  ToolTipText = "Fundo Marrom - Título Conferido"
+  Name = "Label6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .T.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 9
+  BackStyle = 1
+  Caption = " Filtros "
+  Height = 16
+  Left = 161
+  Top = 77
+  Width = 47
+  TabIndex = 1
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.getDConta
+------------------------------------------------------------
+  Comment = ""
+  FontName = "Tahoma"
+  ControlSource = ""
+  Format = "K"
+  Height = 23
+  Left = 420
+  MaxLength = 40
+  SpecialEffect = 1
+  TabIndex = 17
+  Top = 191
+  Width = 228
+  ForeColor = 0,0,0
+  ZOrderSet = 8
+  Name = "getDConta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.getConta
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 9
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  ControlSource = ""
+  Format = "K"
+  Height = 23
+  InputMask = ""
+  Left = 338
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 16
+  ToolTipText = ""
+  Top = 191
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 9
+  Name = "getConta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Dt_inicial
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 3
+  Value = {}
+  Height = 23
+  Left = 256
+  SpecialEffect = 1
+  TabIndex = 3
+  Top = 90
+  Style = 0
+  ForeColor = 0,0,0
+  Name = "Dt_inicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Say1
+------------------------------------------------------------
+  AutoSize = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Vencimento :"
+  Height = 15
+  Left = 183
+  Top = 94
+  Width = 65
+  TabIndex = 2
+  ForeColor = 90,90,90
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.getGrupo
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Format = "K"
+  Height = 23
+  Left = 256
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 15
+  Top = 191
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 11
+  Name = "getGrupo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Dt_final
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 3
+  Value = {}
+  Height = 23
+  Left = 370
+  SpecialEffect = 1
+  TabIndex = 5
+  Top = 90
+  Style = 0
+  ForeColor = 0,0,0
+  Name = "Dt_final"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Say2
+------------------------------------------------------------
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Até: "
+  Left = 342
+  Top = 94
+  TabIndex = 4
+  ForeColor = 90,90,90
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Label7
+------------------------------------------------------------
+  AutoSize = .T.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Originador : "
+  Height = 15
+  Left = 189
+  Top = 119
+  Width = 62
+  TabIndex = 8
+  ForeColor = 90,90,90
+  Name = "Label7"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.txtUsuario
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 23
+  Left = 256
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 9
+  Top = 115
+  Width = 96
+  ForeColor = 0,0,0
+  Name = "txtUsuario"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Label8
+------------------------------------------------------------
+  AutoSize = .T.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Responsável : "
+  Height = 15
+  Left = 178
+  Top = 145
+  Width = 73
+  TabIndex = 10
+  ForeColor = 90,90,90
+  Name = "Label8"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.txtUsuResp
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 23
+  Left = 256
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 11
+  Top = 140
+  Width = 96
+  ForeColor = 0,0,0
+  Name = "txtUsuResp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Label10
+------------------------------------------------------------
+  AutoSize = .T.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Departamento : "
+  Height = 15
+  Left = 170
+  Top = 169
+  Width = 81
+  TabIndex = 12
+  ForeColor = 90,90,90
+  Name = "Label10"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Emissor : "
+  Height = 15
+  Left = 468
+  Top = 94
+  Visible = .F.
+  Width = 48
+  TabIndex = 6
+  ForeColor = 90,90,90
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.txtEmissor
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 23
+  Left = 520
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 7
+  Top = 90
+  Visible = .F.
+  Width = 151
+  ForeColor = 0,0,0
+  Name = "txtEmissor"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.txtDptResp
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 23
+  Left = 256
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 13
+  Top = 165
+  Width = 96
+  ForeColor = 0,0,0
+  Name = "txtDptResp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Get_class3
+------------------------------------------------------------
+  FontName = "Tahoma"
+  ControlSource = ""
+  Height = 23
+  Left = 650
+  SpecialEffect = 1
+  TabIndex = 26
+  ToolTipText = "É o primeiro digito da classe a ser pesquisada para agilizar a pesquisa"
+  Top = 191
+  Width = 27
+  ForeColor = 0,0,0
+  ZOrderSet = 61
+  Name = "Get_class3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Centro de Custo : "
+  Height = 15
+  Left = 160
+  Top = 194
+  Width = 91
+  TabIndex = 14
+  ForeColor = 90,90,90
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 1200
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 25
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 24
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.CmdProcessar
+------------------------------------------------------------
+  Top = 3
+  Left = 817
+  Height = 75
+  Width = 75
+  FontBold = .T.
+  FontItalic = .T.
+  FontName = "Comic Sans MS"
+  FontSize = 8
+  Picture = ..\framework\imagens\geral_processar_60.jpg
+  Caption = "\<Processar"
+  TabIndex = 19
+  ToolTipText = "Processamento"
+  Visible = .T.
+  PicturePosition = 13
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  ZOrderSet = 101
+  Themes = .F.
+  Alignment = 2
+  Name = "CmdProcessar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.btnExcel
+------------------------------------------------------------
+  Top = 3
+  Left = 1045
+  Height = 75
+  Width = 75
+  FontBold = .T.
+  FontItalic = .T.
+  FontName = "Comic Sans MS"
+  FontSize = 8
+  Picture = ..\framework\imagens\geral_excel_60.jpg
+  Caption = "\<Excel"
+  TabIndex = 20
+  ToolTipText = "Gera Excel do Resultado da Grade de Titulos"
+  Visible = .T.
+  PicturePosition = 13
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  ZOrderSet = 101
+  Themes = .F.
+  Alignment = 2
+  Name = "btnExcel"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.CmdMovimento
+------------------------------------------------------------
+  Top = 3
+  Left = 893
+  Height = 75
+  Width = 75
+  FontBold = .T.
+  FontItalic = .T.
+  FontName = "Comic Sans MS"
+  FontSize = 8
+  Picture = ..\framework\imagens\geral_configuracao_60.jpg
+  Caption = "\<Movimento"
+  TabIndex = 19
+  ToolTipText = "Processamento"
+  Visible = .T.
+  PicturePosition = 13
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  ZOrderSet = 101
+  Themes = .F.
+  Alignment = 2
+  Name = "CmdMovimento"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.iDoc
+------------------------------------------------------------
+  Top = 3
+  Left = 969
+  Height = 75
+  Width = 75
+  FontBold = .T.
+  FontItalic = .T.
+  FontName = "Comic Sans MS"
+  FontSize = 8
+  Picture = ..\framework\imagens\geral_impressora_normal_60.jpg
+  Caption = "Im\<pressão"
+  TabIndex = 21
+  ToolTipText = "Impressão"
+  Visible = .T.
+  PicturePosition = 13
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  ZOrderSet = 101
+  Themes = .F.
+  Alignment = 2
+  Name = "iDoc"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCNTIT.SAIDA
+------------------------------------------------------------
+  ButtonCount = 1
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 0
+  ControlSource = ""
+  Height = 108
+  Left = 1120
+  Top = 1
+  Width = 84
+  TabIndex = 22
+  Name = "SAIDA"
+  Command1.Top = 2
+  Command1.Left = 1
+  Command1.Height = 75
+  Command1.Width = 75
+  Command1.FontBold = .T.
+  Command1.FontItalic = .T.
+  Command1.FontName = "Comic Sans MS"
+  Command1.FontSize = 8
+  Command1.Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Command1.Cancel = .T.
+  Command1.Caption = "\<Sair"
+  Command1.ToolTipText = "[ESC] Sair"
+  Command1.PicturePosition = 13
+  Command1.ForeColor = 90,90,90
+  Command1.BackColor = 255,255,255
+  Command1.Themes = .F.
+  Command1.Name = "CANCELA"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGCNTIT
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE atualizagrade
+------------------------------------------------------------
+PROCEDURE atualizagrade
+* Atualiza grade de títulos
+Thisform.Draw
+
+ldDataIni = fDtoSQL(Thisform.Dt_inicial.Value)
+ldDataFim = fDtoSQL(Thisform.Dt_final.Value, '23:59:59')
+lcUsuario = Thisform.txtUsuario.Value
+lcResp	  = Thisform.txtusuresp.Value
+*lcDptOrig = ThisForm.txtDptOrig.Value
+lcDptResp = Thisform.txtDptResp.Value
+lcTipos   = Space(01)
+lcSgrupo  = Thisform.getGrupo.Value
+lcSConta  = Thisform.getConta.Value
+lcEmps 	  = Thisform.multemps
+
+Thisform.grdTitulos.RecordSource = []
+*ThisForm.podatamgr.Requery('crTitulos')
+
+
+lcQueryTit = [Select a.Emps,a.titulos, a.vencs, a.valors, a.valpags, a.moedas, a.CidChaves, a.EmpDopNcs, ]+;
+	[a.bGrupos, a.bContas, a.Tipos, a.Pagos, 0 as Flags, b.Rclis, a.datas, a.Hist2s, a.TitCancs, ]+;
+	[a.UsuConfs, a.DtConfs, a.Valocurs, a.NoperCancs, a.UsuAlts, a.TitBans, c.nComps, ] + ;
+	[a.Nopers, 9999 as Dias, d.Rclis as Rcli2s, a.Jobs, o.Juros, o.LancCCEs, a.dopcs, a.Numcs, ] + ;
+	[case o.LancCCEs when 1 then d.rclis else b.rclis end as emissor, a.valors - a.valpags as vlpagar, ] + ;
+	[a.rContas, 'P' as Tipo, a.dopes, a.numes, a.vopers ]+;
+	[From SigMvCpv a ] + ;
+	[Left Join SigCdCli b On a.Contems=b.Iclis  ]+;
+	[Left Join SigCdCli d On a.Contas=d.Iclis ] +;
+	[Left Join SigCdUsu c On a.UsuAlts = c.Usuarios  ]+;
+	[Left Join SigOpOpe o On a.dopcs = o.dopes ]+;
+	[Where a.Vencs Between ?ldDataIni And ?ldDataFim ]+;
+	[And a.opers = 'C' ]+;
+	[And a.tipos = ?lcTipos ]+;
+	[And a.usualts = COALESCE(NULLIF(?lcUsuario,''),a.usualts) ]+;
+	[And a.bcontas = COALESCE(NULLIF(?lcDptResp,''),a.bcontas) ]+;
+	[And a.rcontas = COALESCE(NULLIF(?lcResp,''),a.rcontas) ]+;
+	[And a.cidchaves in(Select cidchaves ]+;
+	[from SigMvCpv where 0=0 ]+;
+	[And scontas = COALESCE(NULLIF(?lcsConta,''),scontas) ]+;
+	[And sGrupos = COALESCE(NULLIF(?lcsGrupo,''),sGrupos) ]+;
+	[union all ]+;
+	[Select cidchaves ]+;
+	[from SigMvCpv where 0=0 ]+;
+	[And contems = COALESCE(NULLIF(?lcsConta,''),contems) ]+;
+	[And grupems = COALESCE(NULLIF(?lcsGrupo,''),grupems)) ] + ;
+	[And a.Emps In ] + lcEmps +;
+	[ Union All Select a.Emps, a.titulos, a.vencs, a.valors, a.valpags, a.moedas, a.cidchaves, a.empdopNcs, ]+;
+	[a.bGrupos, a.bContas, a.Tipos, a.Pagos, 0 as Flags, b.Rclis, a.datas, a.Hist2s, a.TitCancs, ]+;
+	[a.UsuConfs, a.DtConfs, a.Valocurs, a.NoperCancs, a.UsuAlts, a.TitBans, c.nComps, ]+;
+	[a.Nopers, 9999 as Dias, d.Rclis as Rcli2s, a.Jobs, o.Juros, o.LancCCEs, a.dopcs, a.Numcs, ]+;
+	[case o.LancCCEs when 1 then d.rclis else b.rclis end as emissor, a.valors - a.valpags as vlpagar, ] + ;
+	[a.rContas, 'R' as Tipo, a.dopes, a.numes, a.vopers ]+;
+	[From SigMvCcr a ] +;
+	[Left Join SigCdCli b On a.Contems=b.Iclis  ]+;
+	[Left Join SigCdCli d On a.Contas=d.Iclis ] +;
+	[Left Join SigCdUsu c On a.UsuAlts = c.Usuarios  ]+;
+	[Left Join SigOpOpe o On a.dopcs = o.dopes ]+;
+	[Where a.Vencs Between ?ldDataIni And ?ldDataFim ]+;
+	[And a.opers = 'C' ]+;
+	[And a.tipos = ?lcTipos ]+;
+	[And a.usualts = COALESCE(NULLIF(?lcUsuario,''),a.usualts) ]+;
+	[And a.bcontas = COALESCE(NULLIF(?lcDptResp,''),a.bcontas) ]+;
+	[And a.rcontas = COALESCE(NULLIF(?lcResp,''),a.rcontas) ]+;
+	[And a.cidchaves in(Select cidchaves ]+;
+	[from SigMvCcr where 0=0 ]+;
+	[And scontas = COALESCE(NULLIF(?lcsConta,''),scontas) ]+;
+	[And sGrupos = COALESCE(NULLIF(?lcsGrupo,''),sGrupos) ]+;
+	[union all ]+;
+	[Select cidchaves ]+;
+	[from SigMvCcr where 0=0 ]+;
+	[And contems = COALESCE(NULLIF(?lcsConta,''),contems) ]+;
+	[And grupems = COALESCE(NULLIF(?lcsGrupo,''),grupems)) ] + ;
+	[And a.Emps In ] + lcEmps
+
+Thisform.podatamgr.SqlExecute(lcQueryTit, 'crTitulos')
+
+Select crTitulos
+Index On emps Tag emps
+Index On Titulos Tag Titulos
+Index On emissor Tag emissor
+Index On vencs Tag Vencimento
+Index On valors Tag VlOrig
+Index On vlpagar Tag vlpagar
+Index On moedas Tag Moeda
+Index On titbans Tag TitBanco
+Index On dias Tag dias
+Index On usuconfs Tag conferente
+Index On dopcs Tag operacao
+
+Update crTitulos Set dias = 0
+Update crTitulos Set dias = Date() - Ttod(crTitulos.vencs)
+Go Top
+
+
+With Thisform.grdTitulos
+	.RecordSource = 'crTitulos'
+	.colEmp.ControlSource = 'crTitulos.Emps'
+	.colTitulo.ControlSource = 'crTitulos.titulos'
+	*	.colEmissor.ControlSource = Iif(crTitulos.LancCCEs <> 1,"crTitulos.Rclis","crTitulos.Rcli2s")
+	.colEmissor.ControlSource = 'crTitulos.emissor'
+	.colVencto.ControlSource = 'crTitulos.vencs'
+	.colVlOrig.ControlSource = 'crTitulos.valors'
+	.colVlPagar.ControlSource = 'crTitulos.vlpagar'
+	.colMoeda.ControlSource = 'crTitulos.moedas'
+	.colTitBanc.ControlSource = 'crTitulos.titbans'
+	.colDias.ControlSource = 'crTitulos.Dias'
+	.colJuros.ControlSource = "Iif(crTitulos.Valors - crTitulos.ValPags = 0,0,Round((crTitulos.Valors * (1 + (crTitulos.Juros / 100)) ^ (date() - Ttod(crTitulos.Vencs))) - crTitulos.Valors ,2))"
+	.colUsuario.ControlSource = 'crTitulos.usuconfs'
+	.colDopcs.ControlSource = 'crTitulos.dopcs'
+	.colUsuOrig.ControlSource = 'crTitulos.usualts'
+	.colDepto.ControlSource = 'crTitulos.bContas'
+	.colResp.ControlSource = 'crTitulos.rContas'
+	.SetAll('DynamicForeColor','Iif(crTitulos.TitCancs=1,RGB(255,0,0),Iif(crTitulos.Valors - crTitulos.ValPags = 0, RGB(0,128,0), RGB(0,0,0)))','Column')
+	.SetAll('DynamicBackColor','Iif(Not crTitulos.UsuConfs=[ ],RGB(189,173,140),Iif(crTitulos.TitCancs<>1 and crTitulos.Valors - crTitulos.ValPags <> 0 and crTitulos.Vencs < Date(),RGB(207,241,241),RGB(255,255,255)))','Column')
+	.Refresh
+Endwith
+
+Select crTitulos
+Index On emps Tag emps
+Index On Titulos Tag Titulos
+Index On emissor Tag emissor
+Index On vencs Tag Vencimento
+Index On valors Tag VlOrig
+Index On vlpagar Tag vlpagar
+Index On moedas Tag Moeda
+Index On titbans Tag TitBanco
+Index On dias Tag dias
+Index On usuconfs Tag conferente
+Index On dopcs Tag operacao
+
+Thisform.grdTitulos.SetFocus
+Go Top
+Thisform.Refresh
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE listaempresas
+------------------------------------------------------------
+PROCEDURE listaempresas
+* Captura a lista de empresas que o usuário tem acesso e as adiciona na variável MultEmps
+
+lcQuery = [Select Cemps From SigCdEmp Where Ativas = 1]
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, [LocalEmp]) < 1)
+	=MessageBox([Favor Reinicializar o Processo!!!], 16, [Falha na Conexão (LocalEmp)])
+	Return .f.
+Endif
+
+lcCemp = []
+Select LocalEmp
+Scan
+	llOk = fAcessoEmpresa(Usuar,'C',LocalEmp.Cemps,'','',ThisForm.PodataMgr,.t.)
+	If llOk
+		lcCemp = lcCemp + Iif(!Empty(lcCemp),[,'],[']) + LocalEmp.Cemps + [']
+	Endif
+Endscan
+lcCemp = Iif(!Empty(lcCemp),[(] + lcCemp + [)],[])
+thisform.MultEmps = lcCemp
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Private ldDataIni, ldDataFim, lcUsuario, lcResp, lcEmps, lcDptOrig, lcDptResp, lcSgrupo, lcSConta
+
+ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
+ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
+
+Thisform.podatamgr = Createobject('fSqlConector', Thisform.Name)
+
+If (Thisform.podatamgr.pnIdconn > 0)
+	=DoDefault()
+Else
+	=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')
+	Return .F.
+Endif
+
+pData = Thisform.podatamgr.GetDatetime()
+Thisform.Dt_inicial.Value = Ttod(pData) - goSistema.PerFiltros
+Thisform.Dt_Final.Value   = Ttod(pData) + goSistema.PerFiltros
+Thisform.txtUsuario.Value = Usuar
+
+thisform.get_class3.Value =5
+thisform.get_class3.refresh	
+
+Thisform.listaempresas
+Thisform.GrupoOper = []
+
+ldDataIni = fDtoSQL(Thisform.Dt_inicial.Value)
+ldDataFim = fDtoSQL(Thisform.Dt_Final.Value,[23:59:59])
+lcUsuario = Thisform.txtUsuario.Value
+lcResp	  = Thisform.txtUsuResp.Value
+lcEmps 	  = Thisform.multemps
+*lcDptOrig = Thisform.txtDptOrig.Value
+lcDptResp = Thisform.txtDptResp.Value
+lcTipos	  = Space(01)
+lcSgrupo  = ThisForm.getGrupo.Value 
+lcSConta  = ThisForm.getConta.Value 
+
+ThisForm.podatamgr.SqlExecute([Select * From SigCdVca], [crSigCdVca])
+ThisForm.podatamgr.SqlExecute([Select * From SigCdUsu Where Not cAtivos='N'], [CrSigCdUsu])
+
+Select crSigCdVca
+Index on Resp Tag Resp
+If Seek(lcUsuario,[crSigCdVca],[Resp])
+	Thisform.txtUsuResp.Value = lcUsuario
+EndIf 
+
+Select crSigCdUsu
+Index on Usuarios Tag Usuarios
+If Seek(lcUsuario,[crSigCdUsu],[Usuarios])
+	Thisform.txtDptResp.Value = crSigCdUsu.Deptos
+EndIf 
+
+lcQueryTit = [Select a.Emps,a.titulos, a.vencs, a.valors, a.valpags, a.moedas, a.CidChaves, a.EmpDopNcs, ]+;
+	[a.bGrupos, a.bContas, a.Tipos, a.Pagos, 0 as Flags, b.Rclis, a.datas, a.Hist2s, a.TitCancs, ]+;
+	[a.UsuConfs, a.DtConfs, a.Valocurs, a.NoperCancs, a.UsuAlts, a.TitBans, c.nComps, ] + ;
+	[a.Nopers, 9999 as Dias, d.Rclis as Rcli2s, a.Jobs, o.Juros, o.LancCCEs, a.dopcs, a.Numcs, ] + ;
+	[case o.LancCCEs when 1 then d.rclis else b.rclis end as emissor, a.valors - a.valpags as vlpagar, a.rContas ]+;
+	[From SigMvCpv a ] + ;
+	[Left Join SigCdCli b On a.Contems=b.Iclis  ]+;
+	[Left Join SigCdCli d On a.Contas=d.Iclis ] +;
+	[Left Join SigCdUsu c On a.UsuAlts = c.Usuarios  ]+;
+	[Left Join SigOpOpe o On a.dopcs = o.dopes ]+;
+	[Where a.Vencs Between ?ldDataIni And ?ldDataFim ]+;
+	[And a.opers = 'C' ]+;
+	[And a.tipos = ?lcTipos ]+;
+	[And a.usualts = COALESCE(NULLIF(?lcUsuario,''),a.usualts) ]+; &&[And a.contas = COALESCE(NULLIF(?lcDptOrig,''),a.contas) ]
+	[And a.bcontas = COALESCE(NULLIF(?lcDptResp,''),a.bcontas) ]+;
+	[And a.rcontas = COALESCE(NULLIF(?lcResp,''),a.rcontas) ]+;  &&[And COALESCE(v.resp,'') = COALESCE(NULLIF(?lcResp,''),COALESCE(v.resp,'')) ]
+	[And a.Titulos in(Select Titulos from SigMvCpv where 0=0 ] + ;
+	[And (scontas = COALESCE(NULLIF(?lcsConta,''),scontas) or contems = COALESCE(NULLIF(?lcsConta,''),contems)) ] + ;
+	[And (sGrupos = COALESCE(NULLIF(?lcsGrupo,''),sGrupos) or grupems = COALESCE(NULLIF(?lcsGrupo,''),grupems))) ] + ;
+	[And a.Emps In ] + lcEmps +;
+	[ Union All Select a.Emps, a.titulos, a.vencs, a.valors, a.valpags, a.moedas, a.cidchaves, a.empdopNcs, ]+;
+	[a.bGrupos, a.bContas, a.Tipos, a.Pagos, 0 as Flags, b.Rclis, a.datas, a.Hist2s, a.TitCancs, ]+;
+	[a.UsuConfs, a.DtConfs, a.Valocurs, a.NoperCancs, a.UsuAlts, a.TitBans, c.nComps, ]+;
+	[a.Nopers, 9999 as Dias, d.Rclis as Rcli2s, a.Jobs, o.Juros, o.LancCCEs, a.dopcs, a.Numcs,  ]+;
+	[case o.LancCCEs when 1 then d.rclis else b.rclis end as emissor, a.valors - a.valpags as vlpagar, a.rContas ]+;
+	[From SigMvCcr a ] +;
+	[Left Join SigCdCli b On a.Contems=b.Iclis  ]+;
+	[Left Join SigCdCli d On a.Contas=d.Iclis ] +;
+	[Left Join SigCdUsu c On a.UsuAlts = c.Usuarios  ]+;
+	[Left Join SigOpOpe o On a.dopcs = o.dopes ]+;
+	[Where a.Vencs Between ?ldDataIni And ?ldDataFim ]+;
+	[And a.opers = 'C' ]+;
+	[And a.tipos = ?lcTipos ]+;
+	[And a.usualts = COALESCE(NULLIF(?lcUsuario,''),a.usualts) ]+; &&[And a.contas = COALESCE(NULLIF(?lcDptOrig,''),a.contas) ]
+	[And a.bcontas = COALESCE(NULLIF(?lcDptResp,''),a.bcontas) ]+;
+	[And a.rcontas = COALESCE(NULLIF(?lcResp,''),a.rcontas) ]+;  &&[And COALESCE(v.resp,'') = COALESCE(NULLIF(?lcResp,''),COALESCE(v.resp,'')) ]
+	[And a.Titulos in(Select Titulos from SigMvCcr where 0=0 ] + ;
+	[And (scontas = COALESCE(NULLIF(?lcsConta,''),scontas) or contems = COALESCE(NULLIF(?lcsConta,''),contems)) ] + ;
+	[And (sGrupos = COALESCE(NULLIF(?lcsGrupo,''),sGrupos) or grupems = COALESCE(NULLIF(?lcsGrupo,''),grupems))) ] + ;
+	[And a.Emps In ] + lcEmps
+
+Thisform.podatamgr.AddCursor('SigMvCpv', 'CidChaves', 'crTitulos','', Thisform.GrdTitulos,lcQueryTit,.T.)
+
+= DoDefault()
+
+Select crTitulos
+Index On emps Tag emps
+Index On Titulos Tag Titulos
+Index On emissor Tag emissor
+Index On vencs Tag Vencimento
+Index On valors Tag VlOrig
+Index On vlpagar Tag vlpagar
+Index On moedas Tag Moeda
+Index On titbans Tag TitBanco
+Index On dias Tag dias
+Index On usuconfs Tag conferente
+Index On dopcs Tag operacao
+
+ThisForm.txtUsuario.Enabled = fChecaAcesso( 'SIGCNTIT','ALTUSUAR')
+ThisForm.txtusuresp.Enabled = fChecaAcesso( 'SIGCNTIT','ALTRESP')
+ThisForm.txtDptResp.Enabled = fChecaAcesso( 'SIGCNTIT','ALTDEPTO')
+ThisForm.cmdMovimento.Enabled = fChecaAcesso( 'SIGCNTIT','MOVIMENTO')
+ThisForm.txtUsuario.Refresh
+ThisForm.txtusuresp.Refresh
+ThisForm.txtDptResp.Refresh
+
+Thisform.atualizagrade
+Thisform.Refresh
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+Thisform.podatamgr.Release
+DoDefault()
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos
+* Classe: grid (Base: grid)
+* Registro: 7
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE AfterRowColChange
+------------------------------------------------------------
+PROCEDURE AfterRowColChange
+Lparameters nColIndex
+
+llAceMov = fChecaAcesso( 'SIGCNTIT','MOVIMENTO')
+
+If llAceMov
+	_MAnexa = .F.
+	lcEmpr = crTitulos.Emps
+	lcDope = crTitulos.Dopes
+	lnNume = crTitulos.Numes
+	lcDopc = crTitulos.Dopcs
+	lnNumc = crTitulos.Numcs
+	lnVoper= crTitulos.VOpers
+	lnOper = crTitulos.Nopers
+	lcEmpo = Left( crTitulos.VOpers, 3 )
+	lcvope = Val(Padl( Alltrim( Substr( crTitulos.VOpers, 4 ) ), 7 ))
+	lcJob = crTitulos.Jobs
+
+	lcQuery = [Select NDopes, RealPrevs ] + ;
+		[From SigOpOpe ] + ;
+		[Where Dopes = '] + lcDopc + [']
+
+	If (Thisform.poDataMgr.SqlExecute(lcQuery, 'crSigOpOpe') < 1)
+		=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigOpOpe)')
+		Return 0
+	Endif
+
+	lcQuery = [Select cIdChaves ] + ;
+		[From SigCdPgr ] + ;
+		[Where EmpDopNums = '] + lcEmpr + lcDope + Str(lnNume, 6) + [']
+
+	If (Thisform.poDataMgr.SqlExecute(lcQuery, 'crAchou') < 1)
+		=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crAchou 1)')
+		Return 0
+	Endif
+
+	If (Reccount('crAchou') > 0)
+		_MAnexa = .T.
+	Endif
+
+	If Not _MAnexa
+		lcQuery = [Select cIdChaves ] + ;
+			[From SigMvCab ] + ;
+			[Where EmpDopNums = '] + lcEmpr + lcDope + Str(lnNume, 6) + [']
+
+		If (Thisform.poDataMgr.SqlExecute(lcQuery, 'crAchou') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crAchou 2)')
+			Return 0
+		Endif
+
+		If (Reccount('crAchou') > 0)
+			_MAnexa = .T.
+		Endif
+	Endif
+
+	If Not _MAnexa
+		If (fChecaAcesso('C' + Padl(crSigOpOpe.NDopes, 8, '0')) And ;
+				Not Empty(crTitulos.Emps) And Not Empty(crTitulos.Dopcs) And Not Empty(crTitulos.Numcs))
+			_MAnexa = .T.
+		Endif
+	Endif
+
+	If Not _MAnexa
+		lcQuery = [Select cIdChaves ] + ;
+			[From SigCqChm ] + ;
+			[Where Emps = '] + lcEmpo + [' And ] + ;
+			[Numos = ] + Str(lcvope, 8)
+
+		If (Thisform.poDataMgr.SqlExecute(lcQuery, 'crAchou') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crAchou 3)')
+			Return 0
+		Endif
+
+		If (Reccount('crAchou') > 0)
+			_MAnexa = .T.
+		Endif
+	Endif
+
+	If Not _MAnexa
+		lcQuery = [Select cIdChaves ] + ;
+			[From SigPrCtb ] + ;
+			[Where EmpDopNums = '] + lcEmpr + lcDope + Str(lnNume, 6) + [']
+
+		If (Thisform.poDataMgr.SqlExecute(lcQuery, 'crAchou') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crAchou 4)')
+			Return 0
+		Endif
+
+		If (Reccount('crAchou') > 0)
+			_MAnexa = .T.
+		Endif
+	Endif
+
+	If Not _MAnexa
+		lcQuery = [Select cIdChaves ] + ;
+			[From SigCdNec ] + ;
+			[Where EmpDnPs = '] + lcEmpr + lcDope + Str(lnNume, 10) + [']
+
+		If (Thisform.poDataMgr.SqlExecute(lcQuery, 'crAchou') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crAchou 6)')
+			Return 0
+		Endif
+
+		If (Reccount('crAchou') > 0)
+			_MAnexa = .T.
+		Endif
+	Endif
+
+	Thisform.CmdMovimento.Enabled = _MAnexa
+Endif
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colEmp.Header1
+* Classe: header (Base: header)
+* Registro: 8
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO emps in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colTitulo.Header1
+* Classe: header (Base: header)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO Titulos in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colEmissor.Header1
+* Classe: header (Base: header)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO Emissor in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colVencto.Header1
+* Classe: header (Base: header)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO vencimento in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colVlOrig.Header1
+* Classe: header (Base: header)
+* Registro: 16
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO VlOrig in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colVlPagar.Header1
+* Classe: header (Base: header)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO VlPagar in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colMoeda.Header1
+* Classe: header (Base: header)
+* Registro: 20
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO Moeda in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colTitBanc.Header1
+* Classe: header (Base: header)
+* Registro: 22
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO TitBanco in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colDias.Header1
+* Classe: header (Base: header)
+* Registro: 24
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO dias in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colUsuario.Header1
+* Classe: header (Base: header)
+* Registro: 28
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO conferente in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.grdTitulos.colDopcs.Header1
+* Classe: header (Base: header)
+* Registro: 30
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+IF USED('crTitulos')
+	WITH ThisForm.GrdTitulos
+		SET ORDER TO operacao in crTitulos
+		.Refresh
+	ENDWITH
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.getDConta
+* Classe: textbox (Base: textbox)
+* Registro: 44
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.getConta.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.getGrupo.Value
+lcDigClass = ThisForm.Get_class3.Value 
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'D', This.Value, ThisForm.getConta, ThisForm.getDConta,,,,.t.,,,,,lcDigClass)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		This.Refresh
+		ThisForm.getConta.Value = ''
+		ThisForm.getConta.Refresh
+	EndIf
+Else
+	ThisForm.getConta.Value = ''
+	ThisForm.getConta.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.getConta
+* Classe: textbox (Base: textbox)
+* Registro: 45
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.getGrupo.Value
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'C', This.Value, ThisForm.getConta, ThisForm.getDConta)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		This.Refresh
+		ThisForm.getDConta.Value = ''
+		ThisForm.getDConta.Refresh
+	EndIf
+Else
+	ThisForm.getDConta.Value = ''
+	ThisForm.getDConta.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.getGrupo
+* Classe: textbox (Base: textbox)
+* Registro: 48
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	=fAcessoContab(Usuar, 'C', This.Value, ThisForm.getGrupo, '')
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.Dt_final
+* Classe: fweditdata (Base: textbox)
+* Registro: 49
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+*ThisForm.atualizagrade
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.txtUsuario
+* Classe: textbox (Base: textbox)
+* Registro: 52
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+local xbrow
+If !Empty(this.value)
+	Select Distinct usuarios ;
+	  From crSigCdUsu ;
+	  Into Cursor Selecao
+	
+	select Selecao
+	Index On usuarios Tag Usuarios
+	set near on
+	If !Seek(UPPER(this.value))
+		xBrow=CreateObject('fwbuscasel','Selecao','Usuarios',this.value,'Seleção')
+		xBrowCol=xBrow.AddColuna('Usuarios','','Usuario',.t.,'Usuarios')
+		xBrow.Show		
+	EndIf
+	set near off
+	this.value = evaluate('usuarios')
+	this.refresh
+EndIf
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.txtUsuResp
+* Classe: textbox (Base: textbox)
+* Registro: 54
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+local xbrow
+If !Empty(this.value)
+	Select Distinct resp ;
+	  From crSigCdVca ;
+	  Into Cursor Selecao
+	
+	select Selecao
+	Index On resp Tag resp
+	set near on
+	If !Seek(this.value)
+		xBrow=CreateObject('fwbuscasel','Selecao','resp',this.value,'Seleção')
+		xBrowCol=xBrow.AddColuna('resp','','resp',.t.,'resp')
+		xBrow.Show		
+	EndIf
+	set near off
+	this.value = evaluate('resp')
+	this.refresh
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.txtEmissor
+* Classe: textbox (Base: textbox)
+* Registro: 57
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+*!*local xbrow
+*!*If !Empty(this.value)
+*!*	Select Distinct Deptos ;
+*!*	  From crSigCdUsu ;
+*!*	  Into Cursor Selecao
+*!*	
+*!*	select Selecao
+*!*	Index On Deptos Tag Deptos
+*!*	set near on
+*!*	If !Seek(this.value)
+*!*		xBrow=CreateObject('fwbuscasel','Selecao','Deptos',this.value,'Seleção')
+*!*		xBrowCol=xBrow.AddColuna('Deptos','','Departamento',.t.,'Deptos')
+*!*		xBrow.Show		
+*!*	EndIf
+*!*	set near off
+*!*	this.value = evaluate('Deptos')
+*!*	this.refresh
+*!*EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.txtDptResp
+* Classe: textbox (Base: textbox)
+* Registro: 58
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+local xbrow
+If !Empty(this.value)
+	Select Distinct Deptos ;
+	  From crSigCdUsu ;
+	  Into Cursor Selecao
+	
+	select Selecao
+	Index On Deptos Tag Deptos
+	set near on
+	If !Seek(this.value)
+		xBrow=CreateObject('fwbuscasel','Selecao','Deptos',this.value,'Seleção')
+		xBrowCol=xBrow.AddColuna('Deptos','','Departamento',.t.,'Deptos')
+		xBrow.Show		
+	EndIf
+	set near off
+	this.value = evaluate('Deptos')
+	this.refresh
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.Get_class3
+* Classe: fwget (Base: textbox)
+* Registro: 59
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+RETURN .F.
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.CmdProcessar
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 64
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+If Empty(ThisForm.Dt_inicial.Value) Or Empty(ThisForm.Dt_final.Value)
+	MessageBox([Favor informar o Vencimento.],0+64,[Atenção])
+	Return .F.
+EndIf 
+
+Thisform.atualizagrade
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.btnExcel
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 65
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Local lcExl, lcErr, llErr
+
+llErr = .f.
+lcErr = On([Error])
+On Error llErr = .t.
+
+lcExl = PutFile([Nome da Planilha], [], [XLS;TXT])
+
+If fVerificaPasta(lcExl, 2)
+	If (Lower(Alltrim(JustExt(lcExl))) = [xls])
+		Copy To (lcExl) Type Xl5
+	Else 
+		Copy To (lcExl) Delimited With '' With Character ';'
+	EndIf 
+
+	If File(lcExl)
+		=MessageBox([Planilha Gerada Com Sucesso], 0+48+32, [Geração de Planilha])
+	EndIf
+Else
+	llErr = .t.
+EndIf
+
+If llErr
+	=MessageBox([Falha na Geração da Planilha. Verifique o Diretório ou Planilha Em Uso], 0+48+32, [Geração de Planilha])
+EndIf 
+
+On Error &lcErr.
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.CmdMovimento
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 66
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Local lcEmpr, lcDope, lnNume, lnNumc, lnVoper, lnOper, lcEmpo, lcVope
+Local laCampo1(3,2), laCampo2(2,2), laCampo3(1,2)
+Private lcDopc
+
+If This.Enabled &&And Not (crTitulos.Tipo = [P])
+
+	_MAnexa = .f.
+	lcEmpr = crTitulos.Emps
+	lcDope = crTitulos.Dopes
+	lnNume = crTitulos.Numes
+	lcDopc = crTitulos.Dopcs
+	lnNumc = crTitulos.Numcs
+	lnVoper= crTitulos.VOpers
+	lnOper = crTitulos.Nopers
+	lcEmpo = Left( crTitulos.VOpers, 3 ) 
+	lcvope = Val(Padl( Alltrim( Substr( crTitulos.Vopers, 4 ) ), 7 ))
+
+	laCampo1(1,1) = 'Emps'
+	laCampo1(1,2) = lcEmpr
+	laCampo1(2,1) = 'Dopes'
+	laCampo1(2,2) = lcDope
+	laCampo1(3,1) = 'Numes'
+	laCampo1(3,2) = lnNume
+
+	laCampo2(1,1) = 'Emps'
+	laCampo2(1,2) = lcEmpo
+	laCampo2(2,1) = 'Numos'
+	laCampo2(2,2) = lcvope
+
+	laCampo3(1,1) = 'EmpDopNums'
+	laCampo3(1,2) = lcEmpr + lcdope + Str(lnNume,6)
+
+
+	lcQuery = [Select NDopes, RealPrevs From SigOpOpe Where Dopes = ?lcDopc ]
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crSigOpOpe') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigOpOpe)')
+		Return 0
+	EndIf
+
+	Select crTitulos
+	If Not Eof()
+		Do Case
+			Case ThisForm.poDataMgr.ChkRegister('SigCdPgr',@laCampo1)
+				Do Form SigCdPgr With Left( crTitulos.Dopes, 1 ), .t., crTitulos.Emps, crTitulos.Dopes, crTitulos.Numes
+
+			Case ThisForm.poDataMgr.ChkRegister('SigMvCab',@laCampo3)
+				If WExist('FORM_')
+					MessageBox('Impossível Consultar Documento ... ' + Chr(13) + Chr(10) + ;
+							   'Feche a Movimentação de Estoque',0+48,'')
+				Else
+					If fChecaAcesso([SIGOPIND], [ALTMOV])
+						Do Form SigMvCab With crTitulos.Dopes, crTitulos.Numes, crTitulos.Emps, .t., 3, ThisForm
+						This.Enabled = .f.
+					Else
+						Do Form SigMvExp with crTitulos.Dopes, 'C',crTitulos.Numes, crTitulos.Emps, .t.
+					EndIf
+				EndIf
+
+			Case !Empty(crTitulos.Emps) .And. !Empty(crTitulos.Dopcs) .And. !Empty(crTitulos.Numcs)
+				If fChecaAcesso('C'+Padl(crSigOpOpe.NDopes, 8, '0')) 
+					Do Form SigPgTit With crTitulos.Dopcs, 'ALTERAR', crTitulos.Emps, Str(crTitulos.Numcs, 6), ( CrSigOpOpe.RealPrevs = 2 ), .T.
+				Else
+					MessageBox('Usuário não tem acesso a Consultar Títulos!!!',0+16,'')
+				EndIf
+
+			Case ThisForm.poDataMgr.ChkRegister('SigCqChm',@laCampo2)
+				Do Form SigCdLch with .t., Left( crTitulos.VOpers, 3 ), Val( Alltrim( Substr( crTitulos.Vopers, 4 ) ) )
+
+			Case ThisForm.poDataMgr.ChkRegister('SigPrCtb',@laCampo1)
+				Do Form SigCdPgb With crTitulos.Emps, crTitulos.Dopes, crTitulos.Numes
+
+			Case ThisForm.poDataMgr.ChkRegister('SigCdNec','EmpDnPs',crTitulos.emps+crTitulos.dopes+Str(crTitulos.numes,10))
+				Do Form SigMvPdt With crTitulos.dopes,"C",crTitulos.numes,crTitulos.emps,.T.
+
+		Endcase
+	Endif
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.iDoc
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 67
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+If !Empty(crTitulos.Emps) And !Empty(crTitulos.Dopcs) And !Empty(crTitulos.Numcs)
+	Do Form SigReIdt With Thisform,crTitulos.Emps, crTitulos.Dopcs, crTitulos.Titulos, crTitulos.Numcs
+EndIf
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCNTIT.SAIDA
+* Classe: commandgroup (Base: commandgroup)
+* Registro: 68
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE CANCELA.Click
+------------------------------------------------------------
+PROCEDURE CANCELA.Click
+Local lcFrm
+
+With ThisForm
+	.Release
+	lcFrm = .Name
+	Release &lcFrm.
+EndWith
+* Fim **************************************************************************************
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGCNTIT
+RESERVED3 (ClassInfo): fsqlconector
+podatamgr
+multemps
+datainicial
+datafinal
+usuario
+grupooper
+*atualizagrade Atualização da lista de títulos
+*listaempresas Checa todas as empresas que o usuário tem acesso e as disponibiliza no campo MultEmps
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 31
+================================================================================

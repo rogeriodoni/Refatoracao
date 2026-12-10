@@ -1,0 +1,8 @@
+SMOKE_OK
+OptionGroup  ButtonCount default = 0
+CommandGroup ButtonCount default = 0
+WITH loPag.og2 + WITH .Buttons(1) com ButtonCount ANTES -> OK, Cap=[A]
+WITH aninhado SEM ButtonCount -> ERRO: BUTTONS is not an object.
+Caminho explicito SEM ButtonCount -> ERRO: BUTTONS is not an object.
+Explicito COM ButtonCount=2 -> OK, Bt2=[D]
+FIM

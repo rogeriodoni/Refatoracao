@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Confirmado: um ├║nico `ENDDEFINE` no BO tamb├®m, sem duplica├º├úo.
+
+## Resumo
+
+O `SIGCNTIT` ├® uma tela de **consulta** (pesquisa global de t├¡tulos), sem Incluir/Alterar/Visualizar/Excluir ÔÇö o pr├│prio c├│digo j├í documentava isso ("inventar os bot├Áes CRUD can├┤nicos violaria o PILAR 1"). Os bot├Áes reais do legado s├úo Processar, Movimento, Impress├úo, Excel e Sair, nenhum ainda com handler. Implementei os eventos reais em vez dos gen├®ricos do template:
+
+**No BO (`SigCnTitBO.prg`)**: adicionei `ObterCasoMovimento()`, que generaliza o booleano j├í existente `VerificarMovimentoDisponivel()` para dizer **qual** das 6 telas de destino do legado (SigCdPgr/SigMvCab/acesso-por-opera├º├úo/SigCqChm/SigPrCtb/SigCdNec) se aplica ao t├¡tulo corrente.
+
+**No Form (`FormSigCnTit.prg`)**:
+- `GradeAfterRowColChange` ÔÇö materializa a linha corrente no BO e habilita/desabilita o bot├úo Movimento (equivalente ao `AfterRowColChange` legado).
+- `BtnProcessarClick` ÔÇö valida per├¡odo preenchido e recarrega a grade.
+- `BtnMovimentoClick` ÔÇö despacha para a tela correta conforme o caso; usa par├ómetros reais para `FormSigMvExp`/`FormPgb`/`FormSigMvPdt` (que aceitam deep-link); abre `Formpgr`/`Formsigmvcab`/`Formlch` na lista (esses CRUDs n├úo aceitam par├ómetros de navega├º├úo); para o caso do legado `SigPgTit` (n├úo migrada no projeto), exibe aviso honesto em vez de simular funcionalidade.
+- `BtnImprimirClick` ÔÇö abre `FormSigReIdt` com os mesmos par├ómetros do `DO FORM SigReIdt` legado.
+- `BtnExcelClick` ÔÇö usa `PUTFILE()` + `fVerificaPasta()` + `SigCnTitBO.ExportarParaExcel()`.
+- `BtnSairClick` ÔÇö fecha a tela.
+
+Todos os `BINDEVENT` foram registrados nos pontos corretos (fim de `ConfigurarBotoesAcao` e `ConfigurarPaginaLista`), e nenhum handler ficou `PROTECTED` (exig├¬ncia de `BINDEVENT`).

@@ -2528,3 +2528,107 @@ DEFINE CLASS TextBoxMaterialSubCp_4c AS TextBox
         ENDIF
     ENDPROC
 ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxOperacaoSOp_4c - celula "Operacoes" (Column1) da grade de operacoes
+* do FormSigAtAop (SIGATAOP.Pagina.Dados.Grid1.Column1.Text1).
+*
+* Legado (Grid1.Column1.Text1.Valid): com o valor nao vazio, faz fwBuscaExt
+* contra SigCdOpe (campo Dopes - PK e descricao ao mesmo tempo); This.Value
+* recebe o Dopes escolhido. Sem KeyPress proprio no legado - o lookup so
+* dispara ao SAIR da celula (Valid), nunca a cada tecla (regra #47).
+*
+* Instalado com Column.AddObject + CurrentControl + Sparse = .F. (regra #18);
+* Valid delega para o form (regra #46) - dentro do Valid o digitado esta em
+* THIS.Value e ainda nao chegou ao cursor da grade.
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxOperacaoSOp_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    MaxLength   = 20
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarOperacaoGradeExec", 5)
+            RETURN THISFORM.ValidarOperacaoGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxDepartamentoAtCla_4c - celula "Departamentos" (Column1) da grade de
+* departamentos vinculados a sub-classificacao do FormSigAtCla
+* (SIGATCLA.Pagina.Dados.Grid1.Column1.Text1).
+*
+* Legado (Grid1.Column1.Text1.Valid): com o valor nao vazio, faz fwBuscaExt
+* contra SigCdDpt (campo Descricaos) e, ao escolher, grava o Descricaos na
+* celula (exibicao) E o Codigos no campo CodDep do cursor (coluna que NAO
+* aparece na grade). Sem KeyPress proprio no legado - o lookup so dispara ao
+* SAIR da celula (Valid), nunca a cada tecla (regra #47).
+*
+* Instalado com Column.AddObject + CurrentControl + Sparse = .F. (regra #18);
+* Valid delega para o form (regra #46) - dentro do Valid o digitado esta em
+* THIS.Value e ainda nao chegou ao cursor da grade.
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxDepartamentoAtCla_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    MaxLength   = 40
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarDepartamentoGradeExec", 5)
+            RETURN THISFORM.ValidarDepartamentoGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxPrioridadeSubClasseAtCla_4c - celula "P" (Column2/nchkdess) da grade
+* de sub-classificacoes do FormSigAtCla (SIGATCLA.Pagina.Dados.Gradei.Column2.Text1).
+*
+* Legado (Gradei.Column2.Text1.Valid): "If ! InList(This.Value,0,1,2,3) /
+* MessageBox('Prioridade deve estar entre 0 e 3 !!!', 16,'') / Return(.f.)" -
+* so aceita 0,1,2 ou 3; fora da faixa a celula mantem o foco.
+*
+* Instalado com Column.AddObject + CurrentControl + Sparse = .F. (regra #18);
+* Valid delega para o form (regra #46).
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxPrioridadeSubClasseAtCla_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    Alignment   = 2
+    InputMask   = "9"
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    *-- ControlSource aponta para coluna NUMERIC (nchkdess) - o TextBox
+    *-- vinculado via Column.CurrentControl assume THIS.Value do mesmo
+    *-- tipo do campo (Numeric), NAO Character - ALLTRIM direto estouraria
+    *-- "Function argument type mismatch".
+    PROCEDURE Valid()
+        LOCAL loc_nValor
+        loc_nValor = THIS.Value
+        IF VARTYPE(loc_nValor) = "C"
+            loc_nValor = VAL(ALLTRIM(loc_nValor))
+        ENDIF
+        IF !INLIST(loc_nValor, 0, 1, 2, 3)
+            MsgAviso("Prioridade deve estar entre 0 e 3 !!!")
+            RETURN .F.
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE

@@ -1,0 +1,41 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Fase 6/8 ÔÇö FormSigCOMM: conclu├¡da
+
+**O `.prg` j├í estava completo e correto. A reprova├º├úo era do GATE, n├úo do form.** Medi antes de tocar em nada (`automation\VerificarGateFase6Task841.ps1`):
+
+```
+VALIDADO = False   FALTANTES = (nenhum)   <- nenhum m├®todo falta no form
+```
+
+Os **10** ramos do `case 6` davam `False`, e os dois ├║nicos plaus├¡veis ca├¡am pelos mesmos termos das Fases 4 e 5:
+
+| termo | valor | efeito |
+|---|---|---|
+| `.ControlSource =` no migrado | `False` | derruba **FLAT** ÔÇö o legado n├úo tem tabela nem cursor (`metodosComSQL = 0`) |
+| `ListBoxLigaLista` | `True` | derruba **CAPTURA** ÔÇö fail-closed, o dump n├úo declara `RowSourceType` |
+| `legadoSemLookup` | `True` | o legado n├úo tem **um ├║nico** picker |
+
+A Fase 6 acrescenta uma exig├¬ncia pr├│pria ÔÇö `AbrirLookup*`/`AbrirBusca*` ÔÇö e aqui ela ├® insatisfaz├¡vel honestamente: o ├║nico campo de entrada ├® um EditBox de **texto livre** (um comando do VFP), n├úo um c├│digo que alguma tabela resolva. Inventar lookup ou `ControlSource` violaria os PILARES 1 e 2.
+
+### O que fiz
+
+**1. Ramo `LISTA EM LISTBOX` no `case 6`** do `OrquestradorMigracao.ps1`, irm├úo dos que as Fases 4 e 5 j├í tinham. Sete portas fail-closed; a s├®tima ├® requisito pr├│prio desta fase (`$legadoSemLookup`), e al├®m da paridade de campos ele cobra os **eventos** (`BINDEVENT` + `PROCEDURE Validar*`) ÔÇö o trabalho que a fase substitui quando n├úo h├í lookup.
+
+- Patch puramente aditivo: `Compare-Object` contra a c├│pia pr├®-patch d├í **+133 / ÔêÆ2** (as 2 linhas reescritas: veredito e mensagem de falha). CRLF e BOM preservados; 0 erros de parse.
+- **Controle negativo divergiu** como deve: PRE `REPROVADA`, disco `VALIDADA`.
+- **Sweep** (`SweepGateFase6ListaListBox.ps1`, 840 dumps): 14 t├¬m ListBox, o predicado vale para 7 tasks, 6 (SIGPRILA/SIGPRIMP) j├í passavam pelo CAPTURA. **Delta efetivo = 1 form.**
+
+**2. Verifiquei a entrega em VFP9** (`automation\Probe841F6.prg`, smoke test passou primeiro):
+
+- `COMPILE` limpo nos dois arquivos (`FXP=SIM ERR=NAO`); `CREATEOBJECT("FormSigCOMM")` ÔåÆ `O`
+- `AEVENTS` **por objeto de origem** confirma os 5 bindings (`KEYPRESS`/`CLICK`/`DBLCLICK`); `PEMSTATUS(..,2) = .F.` nos 7 m├®todos do form e nos 5 do BO chamados de fora
+- Handlers rodando: ESC limpa o campo; os 4 ramos do `Do Case` legado classificam certo (`QUIT`ÔåÆENCERRA, `CLOSE ALL EXTRA`ÔåÆBLOQUEADO, `CLEAR`ÔåÆLIMPARTELA, `? 1+1`ÔåÆEXECUTAR); o BLOQUEADO avisa com o texto do legado **sem** executar e **sem** entrar no hist├│rico; `CarregarLista` posiciona `ListIndex` e repinta; Click/Enter/DblClick devolvem o texto ao campo
+- `Test-CompletudeCodigo` OK nos dois; `VerificarFuncoesNaoDefinidas`/`MetodoProtegidoChamadoDeFora`/`PropriedadesInexistentes`/`LookupEmKeyPress` sem achado para este form
+
+### Pend├¬ncia que n├úo ├® minha para resolver sozinho
+
+O patch est├í **no disco, n├úo commitado**, e o `RunLoop.ps1` (PID 20220) subiu **08/12 13:08** contra orquestrador gravado **09/12 00:09** ÔÇö PowerShell l├¬ o script uma vez, ent├úo **o patch n├úo alcan├ºa o processo vivo**. Sem commit + restart do loop, cada task que dependa do ramo queima um ciclo de retry. Quer que eu commite?

@@ -1,0 +1,18 @@
+=== PROBE LOOKUP FASE 6 - FormSigIdVfn ===
+Handle: 1
+Usuar: [SISTEMA]
+SigCdGcr  res=1 rows=3
+   GCR [11101] CAIXAS
+   GCR [11102] BANCOS
+   GCR [11103] CHEQUES
+EXATO GCR [11101] res=1 rows=1
+LIKE  GCR [1%] res=1 rows=11
+fAcessoContab(check) [11101] = .T.
+fAcessoContab(check) [ZZZZZZZZZZ] = .F.
+SigCdCli grp[11101] res=1 rows=3
+   CLI [1110100001] GAVETA - LOJA 001 CHAMPÁ JOIAS E RELÓGIOS
+   CLI [1110100002] GAVETA - LOJA 002 RELOJOARIA EXATA
+   CLI [1110100003] GAVETA - LOJA 003 ADELU
+EXATO CLI [1110100001] res=1 rows=1
+fAcessoContas(check) [11101/1110100001] = .T.
+=== FIM (sem travar em picker modal) ===

@@ -1,0 +1,579 @@
+{
+  "resumo": {
+    "totalMetodos": 34,
+    "metodosComSQL": 9,
+    "metodosComValidacao": 10,
+    "totalQueries": 2,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fwBuscaExt", "for Dopes = Space", "fwBuscaSel"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGATAOP",
+      "evento": "Init",
+      "linhas": 43,
+      "codigoOriginal": "LParameters lcAcesso\n\nPrivate lcCodigo\nlcCodigo = ''\n\nlcQuery = [Select a.*, IsNull(b.dPros,'') as cDescServ From SigCdSOp a ] + ;\n\t\t  [left join SigCdPro b on b.cPros = a.cCodServs ] + ;\n\t\t  [Where Codigos = ?lcCodigo]\n\nThisform.plAcInserir = .F.\n\nWith ThisForm\n\t.LockScreen = .T.\n\t.poDatamgr = CreateObject('fSqlConector')\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\n\t\tWith .poDatamgr\n\t\t\t.AddCursor('SigCdDpt','codigos','crSigCdDpt','',ThisForm.pagina.lista.grade)\n\t\t\t.pfSqlTabela(1).pColuna('codigos',\t   '', ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SQLExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGATAOP",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Select crSigCdDpt\nLocate for Codigos = ThisForm.Pagina.Dados.GetCodDp.Value",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP",
+      "evento": "Click",
+      "linhas": 38,
+      "codigoOriginal": "LParameters lnOpcao\n\nIf Type( 'lnOpcao' ) = 'N'\n\tThis.Value = lnOpcao\nEndif\n\nIf !dodefault( lnOpcao )\n\tThisform.mAtivapagina1\n\tReturn\nEndif\n\nlcCodigo = crSigCdDpt.Codigos\n\nThisForm.Pagina.Dados.Grid1.RecordSource = ''\n\nThisForm.poDataMgr.Requery('crSigCdSOp')\nGo Top\nThisform.Pagina.Dados.Refresh \n\nThisForm.Pagina.Dados.Grid1.RecordSource = 'crSigCdSOp'\nThisForm.Pagina.Dados.Grid1.Column1.ControlSource = 'crSigCdSOp.Dopes'\nThisForm.Pagina.Dados.Grid1.Column2.ControlSource = 'crSigCdSOp.GerOpers'\n... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Requery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP",
+      "evento": "Click",
+      "linhas": 21,
+      "codigoOriginal": "DO Case\n\n\tCase InList(Thisform.pcEscolha,'ALTERAR')\n\t\tThisForm.poDatamgr.UpDate('crSigCdSOp')\n\t\tThisForm.poDatamgr.Commit\n\t\n\tCase InList(Thisform.pcEscolha,'EXCLUIR')\n\t\tIf MessageBox('Confirma Exclução ?',36,'') = 7\n\t\t\tReturn\n\t\tEndif\n\t\tSelect crSigCdSOp\n\t\tDelete All\n\t\tThisForm.poDatamgr.UpDate('crSigCdSOp')\n\t\tThisForm.poDatamgr.Commit\n\t\n\tOtherwise \n\t\tDoDefault()\n\t\t\nEndCase\n\nthisform.mAtivapagina1",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "UpDate",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "=DoDefault()\nIf ThisForm.plCancelar\n\tThisForm.mAtivapagina1\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1",
+      "evento": "Procedure",
+      "linhas": 11,
+      "codigoOriginal": "LPARAMETERS nColIndex\n\nWith ThisForm.Pagina.Dados\n\t.Optiongroup1.Refresh\n\t.Optiongroup2.Refresh\n\t.get_CodServ.Refresh\n\t.get_DescServ.Refresh\n\t.get_VlServ.Refresh\n\t.get_ISS.Refresh\n\t.get_CondPag.Refresh      \nEndWith\t",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Optiongroup1,Optiongroup2,get_CodServ,get_DescServ,get_VlServ,get_ISS,get_CondPag",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(ThisForm.pcEscolha='ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 20,
+      "codigoOriginal": "Local bLimpa\n\nbLimpa = .F.\nIf ! Empty(This.Value)\n\tm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdOpe','crSigCdOpe','Dopes',This.Value,'Operação',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tbLimpa = .T.\n\t\tm.loLista.mAddColuna('Dopes','','Código')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 \n\t\tThis.Value = Evaluate('crSigCdOpe.Dopes')\n\tElse\t\t\n\t\tIf( bLimpa )\n\t\t\tThis.Value = ''\n\t\tEndif\t\t\t\n\tEndIf\nEndIf\nThis.Refresh\nReturn(.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column2.Check1",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "NoDefault",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column2.Check1",
+      "evento": "KeyPress",
+      "linhas": 15,
+      "codigoOriginal": "LParameters nKeyCode, nShiftAltCtrl\n\nLocal GerOpers\n\nIf InList(nKeyCode, 13, 32)\n\tm.GerOpers = Iif(crSigCdSOp.GerOpers=0, 1, 0)\n\n\tSelect crSigCdSOp\n\tGather Memvar Fields GerOpers\n\tThisForm.Pagina.Dados.grid1.Refresh \n\n\tNoDefault\nEndIf\n* Fim ********************************************************************************************\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column2.Check1",
+      "evento": "Procedure",
+      "linhas": 12,
+      "codigoOriginal": "LParameters nButton, nShift, nXCoord, nYCoord\n\nLocal GerOpers\n\nm.GerOpers = Iif(crSigCdSOp.GerOpers=0, 1, 0)\n\nSelect crSigCdSOp\nGather Memvar Fields GerOpers\nThisForm.Pagina.Dados.grid1.Refresh \n\nNoDefault\n* Fim ********************************************************************************************",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column2.Check1",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "LParameters nButton, nShift, nXCoord, nYCoord\n\nNoDefault\n* Fim ********************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column3.Check1",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "NoDefault",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column3.Check1",
+      "evento": "KeyPress",
+      "linhas": 15,
+      "codigoOriginal": "LParameters nKeyCode, nShiftAltCtrl\n\nLocal GerOpServs\n\nIf InList(nKeyCode, 13, 32)\n\tm.GerOpServs = Iif(crSigCdSOp.GerOpServs=0, 1, 0)\n\n\tSelect crSigCdSOp\n\tGather Memvar Fields GerOpServs\n\tThisForm.Pagina.Dados.grid1.Refresh \n\n\tNoDefault\nEndIf\n* Fim ********************************************************************************************\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column3.Check1",
+      "evento": "Procedure",
+      "linhas": 13,
+      "codigoOriginal": "LParameters nButton, nShift, nXCoord, nYCoord\n\nLocal GerOpServs\n\nm.GerOpServs = Iif(crSigCdSOp.GerOpServs=0, 1, 0)\n\nSelect crSigCdSOp\nGather Memvar Fields GerOpServs\nThisForm.Pagina.Dados.grid1.Refresh \n\nNoDefault\n* Fim ********************************************************************************************\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Grid1.Column3.Check1",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "LPARAMETERS nButton, nShift, nXCoord, nYCoord\n\nNoDefault",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Commandgroup1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "Select crSigCdSOp\nLocate for Dopes = Space(20)\nIf Eof()\n\tInsert into crSigCdSOp (Codigos, cIdChaves) Values(ThisForm.PaGINA.DaDOS.GetCodDp.Value,fUniqueIds())\n\tGo bott\nEndIf \nThis.Parent.Parent.Grid1.Column1.text1.SetFocus",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "for Dopes = Space",
+        "metodosFormChamados": "Value,fUniqueIds",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Commandgroup1",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Return(ThisForm.pcEscolha='ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Commandgroup1",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select crSigCdSOp\nDelete\nGo Top\nThisForm.PAGINA.DADOS.Grid1.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Commandgroup1",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "Return(ThisForm.pcEscolha='ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.GetCodDp",
+      "evento": "Valid",
+      "linhas": 22,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdDpt', ;\n\t\t\t\t\t\t   'crListaRemota', 'Codigos', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Codigos',    '', 'Código')\n\t\tloLista.mAddColuna('Descricaos', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value                 = crListaRemota.Codigos\n\tThis.Parent.GetDesDp.Value = crListaRemota.Descricaos\n\t\t\n\tUse In crListaRemota\n\t\nElse\n\tThis.Parent.Ge... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.GetCodDp",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(ThisForm.pcEscolha='PROCURAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.GetDesDp",
+      "evento": "Valid",
+      "linhas": 20,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdDpt', ;\n\t\t\t\t\t\t   'crListaRemota', 'Descricaos', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Descricaos', '', 'Descrição')\n\t\tloLista.mAddColuna('Codigos',    '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.GetCodDp.Value = crListaRemota.Codigos\n\tThis.Parent.GetDesDp.Value = crListaRemota.Descricaos\n\n\tUse In crListaRemota\n\nEndIf\n\n* Fim *******... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.GetDesDp",
+      "evento": "When",
+      "linhas": 3,
+      "codigoOriginal": "Return(ThisForm.pcEscolha='PROCURAR' And Empty(This.Parent.GetCodDp.Value))\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "pcEscolha='PROCURAR' And Empty",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Optiongroup1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.Optiongroup2",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_CodServ",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tIf Not Seek(This.Value,'crSigCdPro','cPros')\n\t\tloLista = CreateObject('fwBuscaSel', 'crSigCdPro', 'CPros', This.Value, 'Serviços')\n\t\tloLista.AddColuna('CPros', '', 'Código')\n\t\tloLista.AddColuna('DPros', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = crSigCdPro.cPros\n\tThis.Parent.get_DescServ.Value = crSigCdPro.dPros \nElse\n\tThis.Value = ''\n\tThis.Parent.get_DescServ.Value = '' \nEndIf\nThis.Refresh \nThis.Parent.get_DescServ.Refresh  \n* Fim *********... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_DescServ",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_CodServ",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_DescServ",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tIf Not Seek(This.Value,'crSigCdPro','dPros')\n\t\tloLista = CreateObject('fwBuscaSel', 'crSigCdPro', 'DPros', This.Value, 'Serviços')\n\t\tloLista.AddColuna('DPros', '', 'Descrição')\n\t\tloLista.AddColuna('CPros', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.get_CodServ.Value   = crSigCdPro.CPros \n\tThis.Value = crSigCdPro.DPros\nElse\n\tThis.Parent.get_CodServ.Value = '' \n\tThis.Value = ''\nEndIf\nThis.Parent.get_CodServ.Refresh  \nThis.Refresh \n* Fim **********... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_CodServ",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_DescServ",
+      "evento": "When",
+      "linhas": 4,
+      "codigoOriginal": "Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and (crSigCdSOp.GerOpServs = 1) and ;\n\t\tEmpty(This.Parent.get_CodServ.Value)  )\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "pcEscolha,'INSERIR','ALTERAR') and",
+        "controlesReferenciados": "get_CodServ",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_ISS",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_CondPag",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigOpFp', ;\n\t\t\t\t\t\t   'crListaRemota', 'fPags', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('fPags',    '', 'Cond Pagto')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = crListaRemota.fPags\n\tUse In crListaRemota\t\nEndIf\n\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_CondPag",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATAOP.PAGINA.DADOS.get_VlServ",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGATAOP.Init",
+      "queryOriginal": "lcQuery = [Select a.*, IsNull(b.dPros,'') as cDescServ From SigCdSOp a ] + ; \t\t  [left join SigCdPro b on b.cPros = a.cCodServs ] + ; \t\t  [Where Codigos = ?lcCodigo]",
+      "tabelas": "SigCdSOp,SigCdPro",
+      "colunas": "dPros",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGATAOP.PAGINA.DADOS.Commandgroup1.Click",
+      "queryOriginal": "\tInsert into crSigCdSOp (Codigos, cIdChaves) Values(ThisForm.PaGINA.DaDOS.GetCodDp.Value,fUniqueIds())",
+      "tabelas": "crSigCdSOp",
+      "colunas": "Codigos,cIdChaves",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdSOp", "SigCdPro", "crSigCdSOp"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

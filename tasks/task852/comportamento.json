@@ -1,0 +1,266 @@
+{
+  "resumo": {
+    "totalMetodos": 14,
+    "metodosComSQL": 3,
+    "metodosComValidacao": 7,
+    "totalQueries": 3,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fXmlToCursor", "MontaGrade", "fUniqueIds", "fCursorToXml"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGLCNV3",
+      "evento": "Procedure",
+      "linhas": 36,
+      "codigoOriginal": "Local lnOldSel, lcXML\n\nlnOldSel = Select()\nlcXML = []\n\nIf Used([CrAux])\n\tUse in CrAux\nEndIf \n\nSelect CrSigLcNv2\nSelect Marcas, Cods, Descs From CrSigLcNv2 Where 1=0 Into Cursor CrAux ReadWrite\n\nSelect CrSigLcNv3\t\t\t\t\nlcXML = Nvl(CrSigLcNv3.Nivel,[])\n\nIf Not Empty(lcXML)\n\t\n\t= fXmlToCursor(lcXML, [CrAux], .f.)\n\t\n\tSelect CrAux\n\tScan\n\t\tUpdate CrSigLcNv2 set Marcas =  CrAux.Marcas Where Cods = CrAux.Cods\n\t\tSelect CrAux\t\n\tEndScan \n\nEndIf \n\nSelect CrSigLcNv2\nGo Top \nThisForm.Pagina.Dados.grdNivel.Refres... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fXmlToCursor",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3",
+      "evento": "Init",
+      "linhas": 19,
+      "codigoOriginal": "With ThisForm\n\t.poDataMgr = CreateObject([fSqlConector], .Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDataMgr\n\t\t\t.AddCursor([SigLcNv3], [cIdChaves], [crSigLcNv3], [], ThisForm.Pagina.Lista.Grade)\n\t\t\t.pfSqlTabela(1).pColuna([Cods],  [], [], [Código],    080, .t.)\n\t\t\t.pfSqlTabela(1).pColuna([Descs], [], [], [Descrição], 150, .t.)\n\t\tEndWith\n\n\t\t=DoDefault()\n\n\t\t.Pagina.Lista.Grade.Column1.SetFocus\n\tElse\n\t\t=Messagebox([Impossível Efetuar Conexão Com o Servidor de Banco de Dados...], 0+48, [CreateOb... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCNV3",
+      "evento": "Procedure",
+      "linhas": 6,
+      "codigoOriginal": "Local lcBusca\n\nIf Not Empty(ThisForm.Pagina.Dados.getCods.Value)\n\tThisForm.poDataMgr.LocateCursor([crSigLcNv3], [Cods], ThisForm.Pagina.Dados.getCods.Value)\nEndIf\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "LocateCursor",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3",
+      "evento": "Click",
+      "linhas": 34,
+      "codigoOriginal": "Parameters lnOpcao\n\nIf Not DoDefault(lnOpcao)\n\tThisForm.mAtivaPagina1\n\tReturn .f.\nEndIf\n\nThis.parent.parent.Dados.grdNivel.RecordSource = []\n\nlcQuery = [Select 0 as Marcas, Cods, Descs, cidchaves, Space(20) As PkChaves from SigLcNv2 ]\nThisform.poDatamgr.SqlExecute(lcQuery,[crSigLcNv2])\n\nWith This.parent.parent.Dados.grdNivel\n\t.RecordSource = [crSigLcNv2]\n\t.column1.ControlSource = [crSigLcNv2.Descs]\n\t.column2.ControlSource = [crSigLcNv2.Cods]\n\t.column3.ControlSource = [crSigLcNv2.Marcas]\n\t.Refres... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "MontaGrade",
+        "metodosFormChamados": "SqlExecute,MontaGradeNivel",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCNV3",
+      "evento": "Click",
+      "linhas": 55,
+      "codigoOriginal": "If InList(ThisForm.pcEscolha, [INSERIR], [ALTERAR])\n\tIf Empty(ThisForm.Pagina.Dados.getCods.Value)\n\t\t=Messagebox([Código Inválido!!!], 48, [Atenção!!!])\n\t\tThisForm.Pagina.Dados.getCods.SetFocus()\n\t\tReturn .f.\n\tEndIf\n\n\tIf Empty(ThisForm.Pagina.Dados.getDescs.Value)\n\t\t=Messagebox([Descrição Inválida!!!], 48, [Atenção!!!])\n\t\tThisForm.Pagina.Dados.getDescs.SetFocus()\n\t\tReturn .f.\n\tEndIf\n\t\n\tIf (ThisForm.pcEscolha = [INSERIR])\n\t\tlcQuery = [Select Cods ] + ;\n\t\t\t\t    [From SigLcNv3 ] + ;\n\t\t\t\t   [Where C... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fUniqueIds,fCursorToXml",
+        "metodosFormChamados": "SetFocus,SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCNV3",
+      "evento": "Click",
+      "linhas": 6,
+      "codigoOriginal": "=DoDefault()\n\nIf ThisForm.plCancelar\n\tThisForm.mAtivapagina1\nEndIf\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.grdNivel.Column1.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .F.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.grdNivel.Column2.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .F.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.grdNivel.Column3.Check1",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "NoDefault",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.grdNivel.Column3.Check1",
+      "evento": "KeyPress",
+      "linhas": 7,
+      "codigoOriginal": "LParameters nKeyCode, nShiftAltCtrl\n\nIf InList(m.nKeyCode,13,32)\n\tReplace crSigLcNv2.Marcas With IIf(crSigLcNv2.Marcas == 0,1,0)\t\n\tThis.parent.parent.Refresh \n\tNoDefault\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.grdNivel.Column3.Check1",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "LParameters nButton, nShift, nXCoord, nYCoord\n\nNoDefault",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.grdNivel.Column3.Check1",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "LParameters nButton, nShift, nXCoord, nYCoord\n\nThis.KeyPress(13,0)\nNoDefault",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.grdNivel.Column3.Check1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(INLIST(Thisform.pcEscolha,'INSERIR','ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCNV3.Pagina.Dados.getCods",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, [INSERIR], [PROCURAR])",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGLCNV3.Procedure",
+      "queryOriginal": "Select Marcas, Cods, Descs From CrSigLcNv2 Where 1=0 Into Cursor CrAux ReadWrite",
+      "tabelas": "CrSigLcNv2",
+      "colunas": "Marcas,Cods,Descs,CrAux,ReadWrite",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGLCNV3.Procedure",
+      "queryOriginal": "\t\tUpdate CrSigLcNv2 set Marcas =  CrAux.Marcas Where Cods = CrAux.Cods",
+      "tabelas": "CrSigLcNv2",
+      "colunas": "Marcas",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGLCNV3.Click",
+      "queryOriginal": "lcQuery = [Select 0 as Marcas, Cods, Descs, cidchaves, Space(20) As PkChaves from SigLcNv2 ]",
+      "tabelas": "SigLcNv2",
+      "colunas": "Cods,Descs,cidchaves",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["CrSigLcNv2", "SigLcNv2"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

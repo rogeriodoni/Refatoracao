@@ -1,0 +1,30 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 conclu├¡da e **medida** em `C:\4c\projeto\app\forms\operacionais\FormSigmdemp.prg`.
+
+## O que foi entregue
+
+O texto gen├®rico da fase pede *"Grid + 6 bot├Áes CRUD + ConfigurarPaginaLista/AlternarPagina"*, mas o `SIGMDEMP.scx` **n├úo tem nada disso**: zero `BaseClass: grid|pageframe|listbox`, zero bot├úo de cadastro. Invent├í-los violaria o PILAR 1 e a regra "NUNCA inventar". A fase entregou a superf├¡cie que o dump realmente tem:
+
+**`ConfigurarMolduras()`** ÔÇö as 4 Shapes decorativas (`shp_4c_Shape1/3/4/2`), na mesma ordem do legado e antes dos campos (s├úo `BackStyle = 0`; criadas depois, a caixa transparente bloquearia o clique nos campos que cercam ÔÇö regra #23). O `ZOrderSet` do dump **n├úo** foi transcrito (regra #33).
+
+**`ConfigurarBotoes()`** ÔÇö `cmg_4c_Botoes` (CommandGroup, `Processar`/`Cancelar` com os `\<` de atalho preservados) + `cmd_4c_BtnCarregar` (o `...`, classe `fwbtnp`). Criados **depois** de `cnt_4c_Sombra`, porque o grupo fica em `Top = -2`, dentro da faixa do cabe├ºalho, e ├® transparente. Cor/fonte nos `Buttons(N)`, nunca no grupo (CommandGroup n├úo tem `ForeColor`/`FontName`). Os `Click` ficam para as Fases 7-8.
+
+Os dois ├¡cones foram conferidos em `vbmp\` (`cadastro_sair_60.jpg`, `geral_configuracao_60.jpg`) ÔÇö regra #25.
+
+## Verifica├º├úo (n├úo ├® alega├º├úo)
+
+Smoke test do VFP9 passou primeiro (`VIVO` gravado), ent├úo compile e probe realmente executaram:
+
+- **Compila limpo**: `FORM_FXP=SIM FORM_ERR=NAO`, `BO_FXP=SIM BO_ERR=NAO`
+- **Instancia**: `VARTYPE=O`, `ControlCount=7`, sem exce├º├úo e sem arquivo de erro
+- **Geometria fiel ao dump**: `cmg` em `562,-2 160x85`; captions `[\<Cancelar]` / `[\<Processar]`; `Buttons(1/2).Visible = .T.` (membro de CommandGroup n├úo precisa de recurs├úo no `TornarControlesVisiveis`, que n├úo enxerga `ControlCount` nele); shapes em `86,28` / `119` / `119` / `W=197`
+- **Gate da Fase 4** medido com os helpers extra├¡dos por AST: `PAGINADO=False`, `FLAT=False`, **`CAPTURA=True`** ÔÇö o ramo correto para este legado (sem lista estrita, com campo edit├ível, sem API de n├│s). N├úo escrevi `ConfigurarPaginaLista`/`AlternarPagina` nem em coment├írio, justamente para o veredito n├úo vir do ramo errado.
+- Sem `TODO/FIXME/PLACEHOLDER` em in├¡cio de coment├írio e sem a frase "nao implement" (validador 05d).
+
+## Uma altera├º├úo fora do form
+
+`tasks/task856/mapeamento.json`: `SIGMDEMP.cntBotoes` era `obj_4c_CntBotoes` (prefixo que o `GeradorMapeamento` usa quando n├úo reconhece o tipo). O can├┤nico do projeto para CommandGroup ├® `cmg_4c_`, e `obj_4c_` reprova o ramo FLAT do gate. Corrigi o JSON junto com o `.prg` para a valida├º├úo de UI (etapa 07) n├úo divergir. Shapes e `cmd_4c_BtnCarregar` j├í batiam com o JSON.

@@ -1,0 +1,15 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+I reviewed `FormSigLcNv1.prg` against the single reported issue, `[TITULO-NAO-PROPAGADO]`.
+
+**No fix applied ÔÇö this is a known false positive**, already documented in memory (`feedback_titulo_nao_propagado_falso_positivo`, 20+ prior reincidences of the exact same templated finding).
+
+Checked the actual code:
+- Page1 (`ConfigurarPaginaLista`, lines 157-171): `lbl_4c_Sombra.Caption = THIS.Caption` and `lbl_4c_Titulo.Caption = THIS.Caption` are already set, inside the `WITH` block at object creation.
+- Page2 (`ConfigurarPaginaDados`, lines 387-416): same propagation, same pattern.
+- The container is `cnt_4c_Cabecalho` (per CLAUDE.md regra #11) ÔÇö the path the finding suggests (`cnt_4c_Sombra`) doesn't exist in this form at all. Applying the suggested fix verbatim would have thrown `Property CNT_4C_SOMBRA is not found`.
+
+I appended this occurrence to the existing memory file so future review passes on this file (or the pattern in general) aren't re-litigated. No changes to `FormSigLcNv1.prg` or `SigLcNv1BO.prg` were needed.

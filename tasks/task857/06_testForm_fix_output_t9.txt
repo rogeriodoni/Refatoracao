@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+N├úo editei `FormSigMdMll.prg` nem `SigMdMllBO.prg`. O erro reportado n├úo ├® um bug de c├│digo ÔÇö ├® falha de infraestrutura:
+
+**Diagn├│stico**: o log mostra a falha na **ETAPA 1B** (conex├úo SQL), **antes** de qualquer `CREATEOBJECT` do form/BO ser testado. ├ë o pre-flight gen├®rico do harness (`SQLSTRINGCONNECT`), que n├úo tem nenhuma rela├º├úo com o c├│digo do form. Confirmei agora mesmo:
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded = False
+PingSucceeded    = False
+```
+Isso reconfirma a mesma indisponibilidade de rede documentada em mem├│ria desde 2026-11-05 (dezenas de ocorr├¬ncias em 15+ tasks diferentes), inclusive **8 tentativas anteriores id├¬nticas nesta mesma task857/FormSigMdMll** ÔÇö todas com revis├úo independente completa dos dois arquivos contra o checklist do CLAUDE.md, sem achar defeito algum relacionado.
+
+Fiz minha pr├│pria 9┬¬ revis├úo independente (n├úo s├│ confiando na mem├│ria) cobrindo RETURN fora de TRY/CATCH, handlers BINDEVENT PUBLIC, `ObterChavePrimaria`/`ExecutarExclusao` PROTECTED nunca chamados de fora (regra #51), CATCH nunca silencioso, EscaparSQL/FormatarDataSQL/FormatarNumeroSQL sem aspas extras, contrato do `FormBuscaAuxiliar` (regras #36/#37) ÔÇö nenhum defeito relacionado ao erro 1526.
+
+**Observa├º├úo sem a├º├úo** (fora do escopo, n├úo relacionada ao erro atual): em `CarregarLista`, `FormatarGridLista()` ├® chamado *depois* de atribuir `Column.Width` ÔÇö pela regra #35(c) do CLAUDE.md isso ├® candidato a reset de largura para 90px. Mas como o harness nunca chega a executar `CarregarLista` nesta etapa (falha ├® antes do `CREATEOBJECT`), n├úo editei isso agora ÔÇö seria mudar c├│digo fora do que o erro reportado pede.
+
+**Restam apenas 1 das 10 tentativas de retry.** Recomendo fortemente: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou pausar o retry autom├ítico desta task ÔÇö nenhuma edi├º├úo de `.prg` vai resolver uma falha de rede, e a ├║ltima tentativa sozinha n├úo vai convergir.

@@ -1,0 +1,39 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8/8 conclu├¡da. `FormSigCoPcp.prg` est├í completo (1325 linhas).
+
+## O que foi entregue
+
+Os 9 nomes do contrato da Fase 8, cada um mapeado para o equivalente **real** de um `frmrelatorio` ÔÇö sem inventar bot├úo (PILAR 1) e sem m├®todo vazio:
+
+| M├®todo | Implementa├º├úo |
+|---|---|
+| `BtnBuscarClick` | ÔåÆ `BtnVisualizarClick` (ver na tela) |
+| `BtnSalvarClick` | ÔåÆ `BtnImprimirClick` (conven├º├úo de 65 dos 76 forms REPORT do projeto) |
+| `BtnCancelarClick` | `LimparCampos` + refoca o 1┬║ campo (PUBLIC ÔÇö o harness chama de fora) |
+| `FormParaBO` | delega a `FormParaRelatorio` (fonte ├║nica dos 6 filtros) |
+| `BOParaForm` | rep├Áe os **6** filtros do BO nos TextBox, com `ConverterParaData` (regra #16) |
+| `HabilitarCampos` | `ReadOnly` nos 6 campos, com `PEMSTATUS` antes de cada um |
+| `LimparCampos` | per├¡odo vazio + descri├º├Áes vazias + defaults do Init legado |
+| `CarregarLista` | devolve `.T.` ÔÇö o SCX n├úo declara Grid nem lista de registros |
+| `AjustarBotoesPorModo` | rep├Áe `Enabled` percorrendo `ButtonCount` (regra #3) |
+
+## Defeito real corrigido no caminho
+
+Os defaults de Material/Moeda eram lidos de `this_oRelatorio.this_cMaterial`/`this_cMoeda` ÔÇö properties que `FormParaRelatorio` **sobrescreve** com o que o usu├írio digitou a cada Visualizar/Imprimir. Depois da primeira sa├¡da, o "default" passava a ser o ├║ltimo valor digitado, e `LimparCampos` restauraria esse valor em vez do `SigCdPam.Ouros` / `'AU '` do legado. Os defaults passaram a ser capturados uma vez em `InicializarForm` (`this_cMaterialPadrao`/`this_cMoedaPadrao`), e `CarregarPadroesIniciais` virou o funil ├║nico de abertura **e** de Cancelar.
+
+## Verifica├º├úo (n├úo s├│ est├ítica)
+
+O VFP9 headless **executou** nesta sess├úo. Log em `tasks/task842/logs/fase8_compile.txt`:
+
+- **Compila├º├úo**: `FORM_FXP=SIM FORM_ERR=NAO`, `BO_FXP=SIM BO_ERR=NAO`, com `SMOKE_OK` provando execu├º├úo e **controle negativo** `NEG_ERR=SIM` no mesmo run ÔÇö sem ele, `.err` ausente n├úo provaria nada.
+- **Instancia├º├úo real**: `CREATE=O`, 4 bot├Áes, `CarregarLista=.T.`, `AjustarBotoesPorModo` rep├┤s `Enabled`, `HabilitarCampos(.F./.T.)` alternou os 6 campos, nenhum `MsgErro` disparado.
+- **Regress├úo provada**: enchi o per├¡odo, sujei Material/Moeda (`DIGITADO`/`BRL`), cliquei Visualizar (o BO ficou com `DIGITADO`/`BRL`) e depois Cancelar ÔåÆ voltou `OURO18`/`AU`. **VEREDITO=OK**. Com o c├│digo anterior teria voltado `DIGITADO`/`BRL`.
+- **Escopo medido** com `PEMSTATUS(...,2)`: `CarregarLista`/`AjustarBotoesPorModo`/`BtnCancelarClick` saem PUBLIC (o harness os chama de fora ÔÇö regra #3); `FormParaBO`/`BOParaForm`/`LimparCampos` ficam PROTECTED por heran├ºa do `FormBase`, e nada os chama de fora.
+- **Gate da Fase 8** simulado com os regexes do orquestrador: os 4 nomes exigidos + `padraoAcaoGravar` + `BtnSalvarClick` ÔåÆ todos `True`.
+- **Auditorias**: `Test-CompletudeCodigo` OK no Form e no BO; `VerificarFuncoesNaoDefinidas` (projeto inteiro, 1343 `.prg`) sem chamada ├│rf├ú; `VerificarPropriedadesInexistentes` e `VerificarLookupEmKeyPress` sem achado; `VerificarMetodoProtegidoChamadoDeFora` limpo.
+
+Uma ressalva de ambiente, n├úo do c├│digo: o SQL Server 192.168.200.10 ├® inalcan├º├ível nesta m├íquina, ent├úo `SigCdPam.Ouros` n├úo p├┤de ser lido e o default de Material veio vazio no probe ÔÇö por isso forcei o valor na property para que a prova de regress├úo cobrisse tamb├®m o Material. O `Connection handle is invalid` que aparece no log vem da├¡, e est├í sendo reportado corretamente pelo CATCH do BO.

@@ -1,0 +1,47 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 3 conclu├¡da e verificada. Arquivo criado: `projeto/app/forms/operacionais/FormSigLcPesI.prg` (167 linhas, CRLF).
+
+## Por que a tentativa anterior falhou
+
+N├úo foi o c├│digo: o `fase_3_output.txt` (2.164 bytes) cont├®m um aviso de regra de permiss├úo do CLI seguido de erro do `claude.ps1` ÔÇö **o prompt nunca chegou ao modelo** (10,7 s de execu├º├úo, exit 0). Nada havia sido gerado.
+
+## Achado que muda o escopo da task
+
+`Forms_origem\SigLcPesI.SCX` ├® um **stub vazio**: 1.469 bytes, *"Total de registros: 4"*, *"Total de metodos/eventos com codigo: 0"*. A ├írvore inteira ├® `Dataenvironment` (sem cursor) + `Form1` (`Class: form`, 375x250, `Caption = "Form1"`, `TitleBar = 0`). Zero PageFrame, zero Container, zero controle, zero c├│digo. O irm├úo `SigLcPes.SCX` (task854, j├í migrado como `FormSigLcPes`, "Pesagem") tem 5.938 bytes.
+
+Por isso o form entregue **n├úo** tem `pgf_4c_Paginas` nem `cnt_4c_*` ÔÇö cri├í-los seria desenhar tela que o original n├úo possui. O gate da Fase 3 tem exatamente esse ramo ("flat sem container") e ele passa legitimamente:
+
+```
+raizFormGenerico: True | legadoSemPageFrame: True | legadoSemContainer: True
+GATE FASE 3 (flat s/cnt): True
+```
+
+## O que foi entregue e provado
+
+| Verifica├º├úo | Resultado |
+|---|---|
+| Gate Fase 3 (r├®plica exata do Orquestrador) | passa pelo ramo flat sem container |
+| `Test-CompletudeCodigo` (4 regexes) | 0 problemas ÔÇö sem TODO/stub/procedure vazia |
+| `COMPILE` no VFP9 (ap├│s smoke test obrigat├│rio) | `FXP=SIM ERR=SEM_ERR` |
+| `CREATEOBJECT("FormSigLcPesI")` | `VARTYPE=O`, BO instanciado (`tab=SigCdPsc`), `Release=OK` |
+| Props do dump | `375x250`, `TitleBar=0`, `Caption=[Form1]` |
+| `Closable` | ficou `.T.` ÔÇö n├úo inventei `.F.`, ent├úo Alt+F4 ├® sa├¡da v├ílida enquanto n├úo h├í bot├úo Encerrar |
+| Harness `WindowType = 0` | aceito (n├úo ca├¡ na armadilha de `Visible` no Init) |
+| Acentos literais / `RETURN` em TRY | nenhum |
+
+`WindowType = 1` + `ShowWindow = 1` can├┤nicos (o SCX n├úo declara; transcrever o default 0 mataria a tela aberta por `CREATEOBJECT` + `Show()`). `Caption` transcrito literal ÔÇö ├® o que o `ValidarUIFidelity` compara contra o mapeamento (`Form1 -> Form`), e com `TitleBar = 0` nem aparece. Limpei os `.fxp` e scripts tempor├írios que gerei.
+
+## Decis├úo que precisa de voc├¬ antes das Fases 4-8
+
+O `SigLcPesIBO` (Fases 1-2) foi escrito sobre a entidade do **irm├úo** (`SigCdPsc`/`SigCdPsi`) e seu cabe├ºalho afirma que o menu legado faz `Do Form SigLcPes With .t.`, sendo `SigLcPesI` apenas chave de `fChecaAcesso`. **N├úo consegui provar isso**: `sigmen.prg`/`SIGFUNCS.PRG` n├úo est├úo no acervo, e `SigLcPesI` n├úo aparece em nenhum lugar do repo fora dos arquivos gerados pela pr├│pria task855.
+
+As Fases 4-8 v├úo pedir grade, campos e eventos que o legado n├úo tem ÔÇö tudo que aparecer ali ├® inven├º├úo. Dois caminhos:
+
+- **(a)** conseguir o dump do menu legado; confirmado, `FormSigLcPesI` vira entrada fina que abre `FormSigLcPes` no modo "pula check da O.S.";
+- **(b)** encerrar a task855 sem superf├¡cie, registrando que n├úo h├í tela a migrar.
+
+Registrei o achado na mem├│ria do projeto (`P~siglcpesi_scx_eh_stub_vazio`) para a pr├│xima sess├úo n├úo redescobrir isso do zero.

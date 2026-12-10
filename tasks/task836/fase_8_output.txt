@@ -1,0 +1,32 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 executada. Resumo do que encontrei e fiz.
+
+## Defeito que impedia a tela de abrir (achado nesta fase)
+
+`FormSigAtCla.prg:1027` tinha `.Column1.MaxLength = 50`. **`Column` n├úo tem `MaxLength`** ÔÇö confirmei na tabela medida do pr├│prio projeto (`automation/propriedades_baseclasses.txt`: `COLUMN` ÔåÆ 0 ocorr├¬ncias, `TEXTBOX` ÔåÆ 1). Compilava limpo e estourava `Property MAXLENGTH is not found` dentro do `TRY` do `InicializarForm`, que devolvia `.F.` ÔåÆ `CREATEOBJECT` devolvia `.F.` ÔåÆ **o usu├írio clicava no menu e nada acontecia** (regra #33). Corrigido para `Column1.Text1.MaxLength = 50` (o 50 vem de `SigCdSCl.csubclas char(50)` no schema, n├úo de pixels ÔÇö regra #19).
+
+Isso vinha das fases 6/7 e passou por todos os port├Áes porque ningu├®m instanciou o form. Medi o gate: reinstalei o bug e o `VerificarPropriedadesInexistentes.ps1` **continua dizendo OK** ÔÇö ele resolve a classe pelo `AddObject`, e `Column1` nasce do `ColumnCount`, ent├úo ├® cego para colunas de grid.
+
+## Lacunas de paridade que entraram
+
+1. **`AjustarBotoesPorModo` estava definido e nunca chamado** ÔÇö Visualizar/Alterar/Excluir nunca refletiam sele├º├úo. Chamada injetada no funil `AlternarPagina` + fim de `CarregarLista` (regra #40).
+2. **As 3 valida├º├Áes do `Grupo_Salva.Salva.Click` do legado que a migra├º├úo descartou**: c├│digo j├í cadastrado; "J├í existe registro com c├│digo autom├ítico!"; "J├í existe registro de sub-classe com c├│digo autom├ítico!". As duas primeiras usam m├®todos somente-leitura novos no BO (`ContarPorCodigo`/`ContarOutrosAutomaticos`); a terceira conta no cursor repondo o `RECNO` depois do `SCAN` (o ponteiro do cursor **├®** a linha selecionada da grade).
+3. **`get_codigo.Valid`** ÔåÆ `ValidarCodigoLostFocus` em `"LostFocus"`, n├úo `"KeyPress"` (regra #47), com guarda de valor-n├úo-mudou.
+4. **`Do Case` de foco inicial** ÔåÆ `PosicionarFocoInicial`.
+5. **Integra├º├úo de menu ausente por completo** ÔÇö n├úo havia `AbrirFormSigAtCla` nem item. Adicionados BAR 203 em `popCadastros` + `ON SELECTION` + procedure com `GarantirClasse` e `Show()` fora do `TRY` (regra #29). ├ìndice de classes regerado.
+
+`FormParaBO`/`BOParaForm` cobrem 6 de 6 properties de cabe├ºalho ÔÇö conferido por contagem contra o BO.
+
+## Verifica├º├úo
+
+Compilam limpos (sem `.err`): BO, Form, `menu.prg`. Probe headless (`automation/ProbeFase8SigAtCla.prg`): form agora instancia (`VARTYPE=O`), escopo PUBLIC correto nos 8 m├®todos chamados de fora, bot├Áes desabilitados corretamente com lista vazia, as 3 valida├º├Áes disparam na ordem do legado, e com uma s├│ `autos1=1` o fluxo atravessa tudo e chega no `INSERT` real. `VerificarMetodoProtegidoChamadoDeFora` e `VerificarFuncoesNaoDefinidas`: OK.
+
+## O que n├úo pude verificar e um ponto para voc├¬ decidir
+
+- **Valida├º├Áes (a) e (b) n├úo foram exercitadas de ponta a ponta**: dependem de consulta ao banco, e `192.168.200.10` est├í inalcan├º├ível nesta m├íquina, ent├úo os dois m├®todos novos caem no caminho "sem conex├úo" (devolvem 0). A l├│gica foi transcrita do dump e as colunas (`codigos`, `autos`) existem no schema, mas o comportamento com dado real segue n├úo medido.
+- **Achei um bug no harness, n├úo corrigi**: `EscreverErroParaArquivo` (`messages.prg:52`) faz `FOPEN(arquivo, 1)` ÔÇö modo **read-only** ÔÇö quando o arquivo j├í existe, ent├úo o `FPUTS` seguinte n├úo grava e **s├│ a primeira mensagem de erro de cada execu├º├úo ├® registrada**. Isso me custou um ciclo de diagn├│stico (o erro do `MaxLength` existia e o arquivo vinha vazio); contornei com `SET ALTERNATE`. Est├í fora do escopo da Fase 8 e afeta todo o pipeline ÔÇö vale corrigir separadamente.
+- **Observa├º├úo sobre a persist├¬ncia (desenho das fases 1/2, n├úo mexi)**: `Inserir()` grava a linha de cabe├ºalho com `csubclas = SPACE(50)`, e ├® o `SalvarSubClasses()` (delete-and-reinsert) que a remove. O legado nunca persistia linha de `csubclas` vazio. Se o `SalvarSubClasses` falhar no meio, sobra uma linha ├│rf├ú que aparece na lista sem sub-classifica├º├Áes. Janela estreita, mas ├® uma diverg├¬ncia real do legado ÔÇö redesenhar isso ├® decis├úo sua, n├úo cabia eu mudar a estrat├®gia de grava├º├úo na fase de consolida├º├úo.

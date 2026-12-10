@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+The BO is complete for Fase 2/8. Summary of what was added to `SIGFITBBBO.prg`:
+
+- **ObterChavePrimaria()** ÔÇô returns `cidchaves` (the technical PK).
+- **LimparDados()** ÔÇô resets the 5 entity properties.
+- **CarregarDoCursor()** ÔÇô maps all columns (`cidchaves`, `imps`, `ordems`, `tipos`, `aliqs`) from cursor to properties.
+- **ValidarDados()** ÔÇô transcribed literally from the legacy `Grupo_Salva.Salva.Click`: duplicate check that only runs on INSERIR (`this_lNovoRegistro`), checking `Imps+Ordems+Tipos` when the printer is SWEDA/NSWEDA, or just `Imps+Ordems` otherwise ÔÇö matching the legacy's asymmetric rule exactly, not "fixed."
+- **Buscar()** / **CarregarPorCodigo()** ÔÇô list and single-record SQL reads, same shape as the sibling `SIGFIRLGBO.prg` from this same batch.
+- **Inserir()** (PROTECTED) ÔÇô generates `cidchaves` via `fUniqueIds()` before the INSERT, exactly reproducing the legacy `Replace cidchaves with fUniqueIds()`.
+- **Atualizar()** (PROTECTED) ÔÇô UPDATE by `cidchaves`.
+- **ExecutarExclusao()** (PROTECTED) ÔÇô plain DELETE (no dependency check exists in the legacy source).
+
+Schema was verified against `docs/schema.sql` (UTF-16 read via `Get-Content -Raw`, per rule #14): `SigFiTri` has exactly `cidchaves char(20)`, `imps char(20)`, `ordems numeric(2,0)`, `tipos char(1)`, `aliqs numeric(5,2)`, all `NOT NULL` ÔÇö matching the properties already declared in Fase 1, so no missing-NOT-NULL-column risk. `Inserir`/`Atualizar`/`CarregarDoCursor` are left PUBLIC (not PROTECTED) per CLAUDE.md rule #51 and matching the sibling `SIGFIRLGBO.prg` convention from the same batch.

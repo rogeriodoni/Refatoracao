@@ -1,0 +1,46 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 5 is complete and validated.
+
+## What was actually wrong
+
+The Phase 5 **code was already written** by the earlier run ÔÇö `ConfigurarCamposPrincipais()` existed with 8 fields. The failure was the gate, and running it standalone isolated the exact term:
+
+```
+legadoCaptura (CAPTURA)  = True        <- ramo correto reconhecido
+campos no legado         = 17
+campos no migrado        = 8
+piso (metade, teto)      = 9           <- 8 < 9  = REPROVADA
+```
+
+`SIGIDISV` is a filter dialog ÔÇö 17 TextBoxes, **all with `ControlSource = ""`** (unbound), no Grid/PageFrame/ListBox. So it validates through the **CAPTURA** branch, which requires half the legacy fields (ceil(17/2) = 9). Phase 5 had delivered only 8, one short.
+
+## Changes made
+
+**Added the 9th field** ÔÇö `GetPrevis├úo` + its `Label8`, transcribed from the dump:
+
+- `txt_4c_Previsao`: `Alignment=3`, `Value={}`, `Format="K"`, `Top=255`, `Left=142`, `77x23`, `SpecialEffect=1`, `BorderColor=RGB(36,84,155)`. The dump declares `BorderColor` but **not** `BackColor` (unlike `GetDataei`/`GetDataef`) ÔÇö I transcribed it that way and commented why, so it doesn't look like an omission. The blue border is the legacy's mandatory-field cue; `Processar` aborts with *"Data de Previs├úo deve ser preenchida!"* when empty.
+- `lbl_4c_PrevisaoEntrega`: `ForeColor=RGB(0,0,0)` ÔÇö this label *declares* its color in the dump, unlike its siblings which use the canonical `90,90,90` (rule #12).
+- Commented that this is **not** the same as `lbl_4c_PrazoEntrega` (Label3, Top=117) ÔÇö the legacy has two labels with the identical caption at different Tops, an easy place to collapse two fields into one.
+
+**Normalized 8 labels to `.AutoSize = .F.`** ÔÇö the dump declares `AutoSize = .T.`, and rule #23 says to write `.F.` with `Width`/`Height` transcribed (the Form Designer's values already *are* the autosize result). These weren't broken (single-line, no `WordWrap`), but the rule is unambiguous and `Width`/`Height` were already exact.
+
+**Updated the phase header** to move `GetPrevisao` from the Phase 6 list to Phase 5, so the roadmap matches the code. Phase 6 still has the other 8 fields (Conta ├ù3, Responsavel ├ù3, Usuario, No. da OS) plus the 3 lookups.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Phase 5 gate (real `case 5` body) | **VALIDADA** ÔÇö was REPROVADA before |
+| VFP9 `COMPILE` | `FXP=SIM ERR=NAO` |
+| `Test-CompletudeCodigo` (05d) | OK ÔÇö no TODO/stub/empty procedure |
+| `VerificarPropriedadesInexistentes` | OK ÔÇö `BorderColor` confirmed on TEXTBOX |
+| Duplicate `AddObject` names | none |
+| Footer-row overlap (rules #28/#30) | clean: `15..121 \| 142..219 \| 266..422 \| 550..636` |
+
+Two notes on what I did **not** prove: I ran `COMPILE` only, not an instantiation probe ÔÇö this machine can't reach SQL Server 192.168.200.10, so `SigIdIsvBO.Init()` would fail for environmental reasons rather than code ones. And per rule #39 I did not attempt automated migrated-vs-legacy geometry validation; the footer coordinates were checked by hand against the dump instead. I deleted the generated `.fxp` so later phases don't compile against stale bytecode.
+
+Left behind for the pipeline: `automation/CompilarF5SigIdIsv848.prg` (follows the existing `CompilarF5*` convention) and its output `_f5sigidisv848_compile.txt`.

@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\FormSigmdemp.prg` (1250 ÔåÆ 1786 linhas).
+
+## O que foi entregue
+
+O SIGMDEMP **n├úo tem CRUD**: herda de `form` puro, sem `frmcadastro`, sem `Grupo_Op`, sem `Pagina.Lista/Dados`. Os ├║nicos bot├Áes do dump s├úo tr├¬s, e foram esses os eventos portados ÔÇö criar `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick` exigiria inventar bot├Áes (viola o PILAR 1) ou deixar m├®todos vazios (proibido pela regra de completude).
+
+| Legado (SE├ç├âO 3 do dump) | Migrado |
+|---|---|
+| `cntBotoes.btnConfirmar.Click` | `BtnProcessarClick` ÔåÆ `ProcessarAlteracaoExec` |
+| `cntBotoes.btnSair.Click` | `BtnCancelarClick` |
+| `btnCarregar.Click` | `BtnCarregarClick` |
+
+Apoio: `ValidarPreAcao` (as 3 valida├º├Áes que o legado repete nos dois Clicks ÔÇö funil ├║nico), `LocalizarMovimento`, `FormParaBO`, `LimparCamposAcao`, `FocarCampo` (SetFocus guardado ÔÇö `txt_4c_Dopes` ├® `Enabled=.F.` e `txt_4c_EmpAnt` ├® ReadOnly), `ObterNumeroMovimento`, e `Activate` para o `.getEmps.SetFocus` do Init legado.
+
+Tamb├®m implementei `CarregarDefaultOperacao` (o `getDopes.Value = crSigCdPam.opConsLJs` que o Init legado faz e o cabe├ºalho reservava para esta fase): sem ele `txt_4c_Dopes` nasce vazia, a valida├º├úo "A Opera├º├úo N├úo Foi Informada" barraria **toda** a├º├úo e os dois bot├Áes ficariam inalcan├º├íveis.
+
+Tr├¬s pontos onde n├úo transcrevi literalmente, cada um comentado no c├│digo: `Set Step On` (abriria o depurador), `fGravarLog` (no-op documentado no projeto; o equivalente ├® o `RegistrarAuditoria` que o BO j├í executa, e o conte├║do da mensagem ├® o que a linha de SigMdEmp grava), e o `SqlExecute(lcUpdate) < 1` do legado ÔÇö SQLEXEC n├úo devolve linhas afetadas em lote T-SQL, ent├úo a inexist├¬ncia do movimento ├® checada por consulta pr├®via com a **mesma** mensagem do legado, sen├úo um `EmpDopNums` inexistente gravaria log calado.
+
+## Verifica├º├úo (medida, n├úo presumida)
+
+- **Compila limpo**: `FXP=SIM ERR=NAO`.
+- **Instancia**: `CREATEOBJECT` ÔåÆ objeto, Caption correto; os 3 handlers s├úo PUBLIC (`protected=.F.`, exig├¬ncia do BINDEVENT); clicar `Buttons(2)` e `cmd_4c_BtnCarregar` **executa** os handlers do form (prova funcional do bind); `Buttons(1)` libera o form; a flag de reentr├óncia volta a `.F.` ap├│s RETURN antecipado e o Processar roda 2├ù seguidas.
+- **Auditorias**: propriedades inexistentes, m├®todo PROTECTED chamado de fora, fun├º├Áes n├úo definidas, lookup em KeyPress e `ValidadorSQLSchema` (683 tabelas) ÔÇö todas sem achado para este form/BO.
+- **Gate da Fase 7**: `legadoSemCrud` = verdadeiro, 3 handlers ÔëÑ m├¡nimo 2 ÔåÆ passa. `BOParaForm` e `CarregarLista` seguem para a Fase 8.
+
+Dois defeitos meus que a medi├º├úo pegou e eu corrigi: `CHR(227)` duplicado em 3 t├¡tulos ("Aten├º├ú├úo") e o guard `PEMSTATUS` virou `IF` aninhado.
+
+## Preciso reportar um estrago
+
+Ao limpar os `.fxp` tempor├írios usei `Remove-Item 'C:\4c\automation\*.fxp'`, que apagou **273 `.FXP` rastreados** de tasks anteriores. Restaurei com `git checkout -- automation/` ÔÇö e esse checkout **descartou uma modifica├º├úo n├úo commitada de `automation/OrquestradorMigracao.ps1`** que existia antes da minha sess├úo e que eu n├úo tinha tocado. Os 273 `.FXP` est├úo de volta; a modifica├º├úo do Orquestrador n├úo ├® recuper├ível pelo git (nunca foi staged, e o backup local mais novo ├® de 18/nov, 1.668.197 bytes contra 1.810.721 do HEAD).
+
+O que consegui apurar: as 185 li├º├Áes do prompt gerado da task856 **est├úo todas** presentes no template do HEAD, ent├úo n├úo era adi├º├úo ao bloco de li├º├Áes. As duas explica├º├Áes poss├¡veis s├úo (a) um `sed -i`, que nesta base converte o Orquestrador para LF e faz o git marcar " M" sem diferen├ºa de conte├║do ÔÇö caso em que nada de fato se perdeu ÔÇö, ou (b) uma edi├º├úo real de template/gate. N├úo tenho como distinguir as duas agora. O arquivo est├í hoje id├¬ntico ao HEAD.

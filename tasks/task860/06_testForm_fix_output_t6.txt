@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Este n├úo ├® um bug de c├│digo ÔÇö ├® a mesma falha de infraestrutura j├í registrada nas 5 tentativas anteriores desta task (e em v├írias outras tasks desde 2026-11-05).
+
+**Evid├¬ncia:**
+- O log mostra `[ETAPA 1] OK - Dependencias carregadas` seguido direto de `[ETAPA 1B] ERRO - Falha na conexao SQL` ÔÇö o erro 1526 (DBNETLIB) ocorre no `SQLSTRINGCONNECT` do pr├│prio `TestFormWrapper.prg`, **antes** de qualquer `CREATEOBJECT` de `FormSigMlMlm`/`SigMlMlmBO`. Nenhuma linha destes dois arquivos chegou a executar.
+- Reconfirmei agora: `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` ÔåÆ `TcpTestSucceeded = False` / `PingSucceeded = False` (resposta definitiva, n├úo timeout).
+- Revis├úo estrutural dos dois arquivos (6┬¬ revis├úo independente, arquivos id├¬nticos ├ás 5 anteriores): os ├║nicos m├®todos `PROTECTED` s├úo de uso interno no form (`InicializarForm`, `ConfigurarPageFrame`, `ConfigurarPaginaLista`, `FormatarGridLista`, `ConfigurarPaginaDados`, `TornarControlesVisiveis`) e no BO (`ObterChavePrimaria`, `ExecutarExclusao` ÔÇö nunca chamados de fora, regra #51). Nenhum defeito.
+
+N├úo editei os arquivos ÔÇö eles est├úo corretos, e alterar c├│digo correto s├│ para "satisfazer" o gate seria dano, n├úo corre├º├úo (nenhuma edi├º├úo de `.prg` resolve uma falha de rede).
+
+**Restam apenas 4 das 10 tentativas.** Recomendo fortemente, antes que a task esgote sem solu├º├úo poss├¡vel por c├│digo:
+1. Verificar VPN/rede desta m├íquina at├® `192.168.200.10:1433`, ou
+2. Dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou pausar o retry autom├ítico desta task.

@@ -1,0 +1,104 @@
+=== INSTANCIACAO ===
+VARTYPE=O (esperado O)
+BaseClass=[Form] Caption=[Pesquisa global de títulos]
+Width=1198 Height=700 ControlCount=20
+
+=== (1) CONTROLES DA FASE 5 ===
+  OK shp_4c_Shape3        BaseClass=Shape          Visible=.T.
+  OK shp_4c_Shape2        BaseClass=Shape          Visible=.T.
+  OK shp_4c_Shape1        BaseClass=Shape          Visible=.T.
+  OK cnt_4c_Legenda       BaseClass=Container      Visible=.T.
+  OK lbl_4c_Label1        BaseClass=Label          Visible=.T.
+  OK lbl_4c_Say1          BaseClass=Label          Visible=.T.
+  OK txt_4c_Dt_inicial    BaseClass=Textbox        Visible=.T.
+  OK lbl_4c_Say2          BaseClass=Label          Visible=.T.
+  OK txt_4c_Dt_final      BaseClass=Textbox        Visible=.T.
+  OK lbl_4c_Label2        BaseClass=Label          Visible=.F.
+  OK txt_4c_TxtEmissor    BaseClass=Textbox        Visible=.F.
+  OK lbl_4c_Label7        BaseClass=Label          Visible=.T.
+  OK txt_4c_TxtUsuario    BaseClass=Textbox        Visible=.T.
+
+=== (2) LABELS DA LEGENDA ===
+  OK lbl_4c_Label3        BaseClass=Label          Visible=.T.
+  OK lbl_4c_Label5        BaseClass=Label          Visible=.T.
+  OK lbl_4c_Label4        BaseClass=Label          Visible=.T.
+  OK lbl_4c_Label6        BaseClass=Label          Visible=.T.
+
+=== (3) FILTRO EMISSOR CONTINUA OCULTO ===
+lbl_4c_Label2.Visible=.F. (esperado .F.)
+txt_4c_TxtEmissor.Visible=.F. (esperado .F.)
+lbl_4c_Say1.Visible=.T. (esperado .T. - nao pode ter sido pego pelo filtro)
+lbl_4c_Label3(legenda).Visible=.T. (esperado .T. - recursao no container)
+
+=== (4) VALORES INICIAIS ===
+Dt_inicial.Value=08/11/2026 VARTYPE=D (esperado D)
+Dt_final.Value  =07/01/2027 VARTYPE=D (esperado D)
+intervalo em dias=60 (esperado 60 = 2 x 30 do fallback)
+TxtUsuario.Value=[4CONTROL] (esperado 4CONTROL = usuario logado)
+TxtEmissor.Value=[] VARTYPE=C (esperado C)
+
+=== (5) GEOMETRIA (migrado x dump) ===
+  OK   shp_4c_Shape3        T/L/W/H=83/144/552/139 esperado=83/144/552/139
+  OK   shp_4c_Shape2        T/L/W/H=-5/703/29/41 esperado=-5/703/29/41
+  OK   shp_4c_Shape1        T/L/W/H=20/1056/96/119 esperado=20/1056/96/119
+  OK   cnt_4c_Legenda       T/L/W/H=83/9/132/84 esperado=83/9/132/84
+  OK   lbl_4c_Label1        T/L/W/H=77/161/47/16 esperado=77/161/47/16
+  OK   lbl_4c_Say1          T/L/W/H=94/183/65/15 esperado=94/183/65/15
+  OK   txt_4c_Dt_inicial    T/L/W/H=90/256/80/23 esperado=90/256/80/23
+  OK   lbl_4c_Say2          T/L/W/H=94/342/28/15 esperado=94/342/28/15
+  OK   txt_4c_Dt_final      T/L/W/H=90/370/80/23 esperado=90/370/80/23
+  OK   lbl_4c_Label2        T/L/W/H=94/468/48/15 esperado=94/468/48/15
+  OK   txt_4c_TxtEmissor    T/L/W/H=90/520/151/23 esperado=90/520/151/23
+  OK   lbl_4c_Label7        T/L/W/H=119/189/62/15 esperado=119/189/62/15
+  OK   txt_4c_TxtUsuario    T/L/W/H=115/256/96/23 esperado=115/256/96/23
+
+=== (6) TEXTO x WIDTH DO LABEL ===
+  CABE  lbl_4c_Label1          texto=  45px Width=  47px AutoSize=.F. [ Filtros ]
+  CABE  lbl_4c_Say1            texto=  62px Width=  65px AutoSize=.F. [Vencimento :]
+  CABE  lbl_4c_Say2            texto=  24px Width=  28px AutoSize=.F. [Até: ]
+  CABE  lbl_4c_Label2          texto=  46px Width=  48px AutoSize=.F. [Emissor : ]
+  CABE  lbl_4c_Label7          texto=  60px Width=  62px AutoSize=.F. [Originador : ]
+  CABE  legenda.lbl_4c_Label3  texto=  90px Width= 120px AutoSize=.F. [Título Cancelado]
+  CABE  legenda.lbl_4c_Label4  texto=  91px Width= 120px AutoSize=.F. [Título Em Atraso]
+  CABE  legenda.lbl_4c_Label5  texto=  62px Width= 120px AutoSize=.F. [Título Pago]
+  CABE  legenda.lbl_4c_Label6  texto=  87px Width= 120px AutoSize=.F. [Título Conferido]
+
+=== (7) LIMITES ===
+shp_4c_Shape3 termina em Top=222 (grade comeca em 227)
+shp_4c_Shape1 termina em Left=1152 (Form.Width=1198)
+cnt_4c_Legenda termina em Top=167
+
+=== (8) ORDEM DE CRIACAO (Controls) ===
+  [ 1] CNT_4C_SOMBRA
+  [ 2] SHP_4C_SHAPE3
+  [ 3] SHP_4C_SHAPE2
+  [ 4] SHP_4C_SHAPE1
+  [ 5] CNT_4C_LEGENDA
+  [ 6] LBL_4C_LABEL1
+  [ 7] LBL_4C_SAY1
+  [ 8] TXT_4C_DT_INICIAL
+  [ 9] LBL_4C_SAY2
+  [10] TXT_4C_DT_FINAL
+  [11] LBL_4C_LABEL2
+  [12] TXT_4C_TXTEMISSOR
+  [13] LBL_4C_LABEL7
+  [14] TXT_4C_TXTUSUARIO
+  [15] CMD_4C_CMDPROCESSAR
+  [16] CMD_4C_CMDMOVIMENTO
+  [17] CMD_4C_IDOC
+  [18] CMD_4C_BTNEXCEL
+  [19] CMG_4C_SAIDA
+  [20] GRD_4C_DADOS
+
+=== (9) TABINDEX APLICADO ===
+lbl_4c_Label1=1 (dump 1)
+txt_4c_Dt_inicial=3 (dump 3)
+txt_4c_Dt_final=5 (dump 5)
+txt_4c_TxtUsuario=9 (dump 9)
+cnt_4c_Legenda=11 (dump 18)
+grd_4c_Dados=16 (dump 23 - VFP9 limita ao ControlCount=20)
+
+=== (10) PerFiltros PRESENTE no go_4c_Sistema ===
+reinstanciou com PerFiltros=7: intervalo em dias=14 (esperado 14 = 2 x 7)
+
+NENHUM ERRO CAPTURADO

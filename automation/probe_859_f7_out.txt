@@ -1,0 +1,38 @@
+=== 1. ABERTURA ===
+  VARTYPE(loF) = O (esperado O)
+=== 2. MEMBROS DA FASE 7 ===
+  BtnCarregarClick             = .T.
+  BtnProcessarClick            = .T.
+  BtnCancelarClick             = .T.
+  ValidarCamposObrigatorios    = .T.
+  ObterNumeroInformado         = .T.
+  AvisarMovimentoNaoLocalizado = .T.
+  LimparCampos                 = .T.
+=== 3. ESCOPO (esperado .F. em todos) ===
+  BtnCarregarClick protegido          = .F.
+  BtnProcessarClick protegido         = .F.
+  BtnCancelarClick protegido          = .F.
+  ValidarCamposObrigatorios protegido = .F.
+  LimparCampos protegido              = .T.
+=== 4. BINDS DE CLICK (esperado 1 em cada) ===
+  cmd_4c_BtnCarregar   = 1
+  Buttons(1) Processar = 1
+  Buttons(2) Cancelar  = 1
+=== 5. GUARD COM TELA VAZIA ===
+  ValidarCamposObrigatorios = .F. (esperado .F.)
+  BtnCarregarClick vazio  = OK (sem excecao)
+  BtnProcessarClick vazio = OK (sem excecao)
+=== 6. CAMPOS PREENCHIDOS, SEM CONEXAO ===
+  ObterNumeroInformado      = 3 tipo=N (esperado 3 / N)
+  ValidarCamposObrigatorios = .T. (esperado .T.)
+  BtnCarregarClick  = OK (sem excecao, sem SQL)
+  BtnProcessarClick = OK (sem excecao, sem SQL)
+=== 7. CHAVE POSICIONAL ===
+  [001MALOTE                   3] len=29 (esperado 29)
+=== 8. LIMPARCAMPOS (via caminho interno) ===
+  chamada EXTERNA protegida = .T. (esperado .T.)
+  Emps=[] Dopes=[] Numes=0 tipo=N VndAnt=[] VndNew=[]
+  guardaEmps=[] BO.carregado=.F.
+=== 9. BTNCANCELARCLICK ===
+  Release OK - VARTYPE(loF) = X
+=== FIM ===

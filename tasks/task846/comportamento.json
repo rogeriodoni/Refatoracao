@@ -1,0 +1,396 @@
+{
+  "resumo": {
+    "totalMetodos": 23,
+    "metodosComSQL": 10,
+    "metodosComValidacao": 15,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fUniqueIds", "fAcessoContab", "fAcessoContas", "fwBuscaExt"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Procedure",
+      "linhas": 32,
+      "codigoOriginal": "Chave = crSigCdSpl.Grupos\nIf not IsEmpty(Chave)\n\tthisform.podatamgr.cursorquery('SigCdGcr','crCursorPesq','Codigos',Chave)\n\tthisform.pagina.dados.get_Desc_Gru.value = crCursorPesq.DesCrs\nElse\n\tthisform.pagina.dados.get_Desc_Gru.value = ''\nEndIf\n\nChave = crSigCdSpl.GruFins\nIf not IsEmpty(Chave)\n\tthisform.podatamgr.cursorquery('SigCdGcr','crCursorPesq','Codigos',Chave)\n\tthisform.pagina.dados.get_Desc_GruFin.value = crCursorPesq.DesCrs\nElse\n\tthisform.pagina.dados.get_Desc_GruFin.value = ''\nEndIf\n\nC... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "cursorquery",
+        "controlesReferenciados": "get_Desc_Gru,get_Desc_GruFin,get_Desc_Con,get_Desc_Moe",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Init",
+      "linhas": 29,
+      "codigoOriginal": "lcQrySer = [Select * From SigCdSpl ]\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDataMgr\n\t\t\t.AddCursor('SigCdSpl', 'cIdChaves', 'crSigCdSpl', '', ThisForm.Pagina.Lista.Grade, lcQrySer)\n\t\t\t.pfSqlTabela(1).pColuna('grupos', '', '', 'Grupo', 80, .t.)\n\t\t\t.pfSqlTabela(1).pColuna('contas', '', '', 'Conta', 80, .t.)\n\t\t\t.pfSqlTabela(1).pColuna('GruFins', '', '', 'Grupo Fin', 80)\n\t\t\t.pfSqlTabela(1).pColuna('cmoeDs', '', '', 'Moe', 30)\n... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=fConfigGeral()\n=DoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Procedure",
+      "linhas": 10,
+      "codigoOriginal": "Set Near On\nWith ThisForm.pagina.dados\n\tChave=.get_Grupos.Value+.get_Contas.Value\nEndWith\nSelect crSigCdSpl\nIndex On grupos+contas tag CcGruCon\nSet Order To CcGruCon\nSeek Chave\nSet Near Off\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Grupos,get_Contas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "ThisForm.podatamgr.Release\n=DoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Click",
+      "linhas": 20,
+      "codigoOriginal": "LPARAMETERS opcao\nIf !dodefault( Opcao )\n\tThisForm.mAtivapagina1\n\tReturn\nEndif\n\nDo Case\n\tCase Inlist( ThisForm.pcEscolha, 'INSERIR', 'PROCURAR', 'ALTERAR')\n\t\tthisform.pagina.dados.Get_Grupos.SetFocus\t\n\tCase Inlist( ThisForm.pcEscolha, 'CONSULTAR', 'EXCLUIR' )\n\t\tthisform.pagina.dados.grupo_salva.salva.setfocus\nEndcase\n\nIf ThisForm.pcescolha <> 'INSERIR'\n\tThisForm.iniciadesc()\nEndIf\n\nSelect crSigCdSpl\nThisForm.Pagina.Dados.Refresh\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "iniciadesc",
+        "controlesReferenciados": "Get_Grupos",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Click",
+      "linhas": 30,
+      "codigoOriginal": "If Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' )\n\tIf IsEmpty(ThisForm.Pagina.Dados.Get_GruFins.Value)\n   \t   MessageBox( 'Obrigatório Informar o Grupo Financeiro.', 48, '' )\n\t   ThisForm.Pagina.Dados.Get_GruFins.SetFocus\n\t   Return\n    Endif\n\n\tIf ThisForm.pcEscolha = 'INSERIR'\n\t\tlcQuery = [Select grupos,contas ] + ;\n\t\t\t    [From SigCdSpl ] + ;\n\t\t\t    [ where grupos=']+ThisForm.Pagina.Dados.Get_Grupos.Value+[']+;\n\t\t\t    [ and  contas=']+ThisForm.Pagina.Dados.Get_Contas.Value+[']\n\t\tIf (ThisFo... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fUniqueIds",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Get_GruFins,Get_Grupos,Get_Contas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "=DoDefault()\nIf ThisForm.plCancelar\n\tThisForm.mAtivapagina1\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_Gru",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If !IsEmpty(this.value)\n\tfAcessoContab(Usuar,'D',this.value,thisform.pagina.dados.get_Grupos,This)\nElse\n\tthisform.pagina.dados.get_Grupos.value = ''\n\tthisform.pagina.dados.get_Grupos.refresh\nendif\nselect crSigCdSpl\nreturn(.t.)\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Grupos",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_Gru",
+      "evento": "When",
+      "linhas": 3,
+      "codigoOriginal": "Return(IsEmpty(Thisform.pagina.dados.get_grupos.value) AND ;\n       Inlist(ThisForm.pcEscolha, \"INSERIR\", \"ALTERAR\", \"PROCURAR\"))\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_grupos",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Grufins",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If !IsEmpty(this.value)\n\tfAcessoContab(Usuar,'C',this.value,This,thisform.pagina.dados.get_Desc_GruFin)\nElse\n\tthisform.pagina.dados.get_Desc_GruFin.value = ''\n\tthisform.pagina.dados.get_Desc_GruFin.refresh\nendif\nselect crSigCdSpl\nreturn(.t.)",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Desc_GruFin",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Grufins",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, \"INSERIR\", \"PROCURAR\", \"ALTERAR\")\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Grupos",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If !IsEmpty(this.value)\n\tfAcessoContab(Usuar,'C',this.value,This,This.Parent.Get_Desc_Gru)\nElse\n\tThis.Parent.Get_Desc_Gru.value = ''\n\tThis.Parent.Get_Desc_Gru.refresh\nendif\nselect crSigCdSpl\nreturn(.t.)",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Desc_Gru",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Grupos",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, \"INSERIR\", \"PROCURAR\", \"ALTERAR\")\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Contas",
+      "evento": "Valid",
+      "linhas": 18,
+      "codigoOriginal": "grupo = thisform.pagina.dados.Get_Grupos.value\nIf !IsEmpty(this.value)\n\tIf !fAcessoContas(Usuar,grupo,'C',this.value,This,thisform.pagina.dados.get_Desc_Con)\n\t\tMessagebox('Acesso Negado !!',0+48,'')\n\t\tThis.Value=''\n\t\tThis.Refresh\n\t\tthisform.pagina.dados.get_Desc_Con.Value = ''\n\t\tthisform.pagina.dados.get_Desc_Con.Refresh\n\t\tselect crSigCdSpl\n\t\treturn 0 \n\tEndif\nElse\n\tthisform.pagina.dados.get_Desc_Con.Value = ''\n\tthisform.pagina.dados.get_Desc_Con.Refresh\n\tselect crSigCdSpl\n\treturn(.t.)\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupos,get_Desc_Con",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Contas",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, \"INSERIR\", \"PROCURAR\", \"ALTERAR\")\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Cmoeds",
+      "evento": "Valid",
+      "linhas": 24,
+      "codigoOriginal": "if not IsEmpty(this.value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;\n\t\t\t\t\t\t   'crListaRemota', 'CMOES', This.Value, 'Seleção', .T.)\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CMOES', '', 'Código')\n\t\tloLista.mAddColuna('DMOES', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\tIf Lastkey() = 27\n\t\tThis.Value = ''\n\t\tthisform.pagina.dados.get_Desc_Moe.value = ''\n\tElse\n\t\tthis.value = crListaRemota.Cmoes\n\t\tthisform.pagina.dados.get_Desc_Moe.value = crListaRemo... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Desc_Moe",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_GruFin",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If !IsEmpty(this.value)\n\tfAcessoContab(Usuar,'D',this.value,thisform.pagina.dados.get_GruFins,this)\nElse\n\tthisform.pagina.dados.get_GruFins.value = ''\n\tthisform.pagina.dados.get_GruFins.refresh\nendif\nselect crSigCdSpl\nreturn(.t.)\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_GruFins",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_GruFin",
+      "evento": "When",
+      "linhas": 3,
+      "codigoOriginal": "Return(IsEmpty(Thisform.pagina.dados.get_gruFins.value) AND ;\n       Inlist(ThisForm.pcEscolha, \"INSERIR\", \"ALTERAR\", \"PROCURAR\"))\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_gruFins",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_Con",
+      "evento": "Valid",
+      "linhas": 18,
+      "codigoOriginal": "grupo = thisform.pagina.dados.Get_Grupos.value\nIf !IsEmpty(this.value)\n\tIf !fAcessoContas(Usuar,grupo,'D',this.value,thisform.pagina.dados.get_Contas,this)\n\t\tMessagebox('Acesso Negado !!',0+48,'')\n\t\tThis.Value=''\n\t\tThis.Refresh\n\t\tthisform.pagina.dados.get_Contas.Value = ''\n\t\tthisform.pagina.dados.get_Contas.Refresh\n\t\tselect crSigCdSpl\n\t\treturn 0 \n\tEndif\nElse\n\tthisform.pagina.dados.get_Contas.Value = ''\n\tthisform.pagina.dados.get_Contas.Refresh\n\tselect crSigCdSpl\n\treturn(.t.)\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupos,get_Contas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_Con",
+      "evento": "When",
+      "linhas": 3,
+      "codigoOriginal": "Return(IsEmpty(Thisform.pagina.dados.get_contas.value) AND ;\n       Inlist(ThisForm.pcEscolha, \"INSERIR\", \"ALTERAR\", \"PROCURAR\"))\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_contas",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_Moe",
+      "evento": "Valid",
+      "linhas": 24,
+      "codigoOriginal": "if not IsEmpty(this.value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;\n\t\t\t\t\t\t   'crListaRemota', 'DMOES', This.Value, 'Seleção', .T.)\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DMOES', '', 'Descrição')\n\t\tloLista.mAddColuna('CMOES', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\tIf Lastkey() = 27\n\t\tThis.Value = ''\n\t\tthisform.pagina.dados.get_Cmoeds.value = ''\n\tElse\n\t\tthis.value = crListaRemota.DMoes\n\t\tthisform.pagina.dados.get_Cmoeds.value = crListaRemota.C... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Cmoeds",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISP.Pagina.Dados.Get_Desc_Moe",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return(IsEmpty(Thisform.pagina.dados.get_CMoeds.value) AND ;\n       Inlist(ThisForm.pcEscolha, \"INSERIR\", \"ALTERAR\"))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_CMoeds",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGIDISP.Init",
+      "queryOriginal": "lcQrySer = [Select * From SigCdSpl ]",
+      "tabelas": "SigCdSpl",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdSpl"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

@@ -1,0 +1,23 @@
+[1] inicio
+[2] fim
+
+DataSession   = 1
+DataSessionId = 1
+SET DATASESSION do probe = 1
+
+TXT_4C_EMPS      bindings = 3
+    evento [LOSTFOCUS] -> delegate [VALIDAREMPSLOSTFOCUS]
+    evento [KEYPRESS] -> delegate [EMPSKEYPRESS]
+    evento [INTERACTIVECHANGE] -> delegate [EMPSINTERACTIVECHANGE]
+TXT_4C_DOPES     bindings = 2
+    evento [LOSTFOCUS] -> delegate [VALIDARDOPESLOSTFOCUS]
+    evento [KEYPRESS] -> delegate [DOPESKEYPRESS]
+TXT_4C_NUMES     bindings = 1
+    evento [INTERACTIVECHANGE] -> delegate [NUMESINTERACTIVECHANGE]
+TXT_4C_EMPANT    bindings = 0
+TXT_4C_EMPNEW    bindings = 2
+    evento [LOSTFOCUS] -> delegate [VALIDAREMPNEWLOSTFOCUS]
+    evento [KEYPRESS] -> delegate [EMPNEWKEYPRESS]
+
+RAISEEVENT(txt_4c_Numes, InteractiveChange): EmpAnt=[] EmpNew=[]
+RAISEEVENT(txt_4c_Emps, LostFocus): encaminhou sem erro

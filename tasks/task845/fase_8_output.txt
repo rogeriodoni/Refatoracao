@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Everything checks out. Here's a summary of what was done for Phase 8/8 of the FormSigIdIsc migration:
+
+**Found:** The form and BO files were already fully implemented with all required Phase 8 methods (BtnBuscarClick, BtnEncerrarClick, BtnSalvarClick, BtnCancelarClick, FormParaBO/BOParaForm covering all 10 BO properties, HabilitarCampos, LimparCampos, CarregarLista, AjustarBotoesPorModo) ÔÇö no stubs or TODOs.
+
+**What I added/fixed:**
+1. **Menu integration** (`menu.prg`) ÔÇö added `DEFINE BAR 208 OF popCadastros`, the `ON SELECTION`, and the `AbrirFormSigIdIsc()` procedure using the canonical `GarantirClasse` + `VARTYPE` + `Show()` outside TRY pattern.
+2. Ran `CorretorAutomatico.ps1` on both files:
+   - It correctly added `.Format = "M"` for `txt_4c_Base` (P,Q,V list) per rule #24.
+   - It "fixed" 6 F4-keypress checks from `par_nKeyCode = 63` to `= 115` ÔÇö but per the project's own measured feedback memory, **115 is the letter "s", not F4** (F4 is `-3`). I corrected all 6 sites to `-3` with an explanatory comment, overriding the corrector's wrong pattern.
+   - BO file needed no changes.
+3. Verified block balance (PROCEDURE/ENDPROC, TRY/ENDTRY, WITH/ENDWITH, DEFINE CLASS/ENDDEFINE all matched) and confirmed no leftover TODO/stub markers.
+
+Both `FormSigIdIsc.prg` and `SigIdIscBO.prg` are now complete, integrated into the menu, and reachable via Cadastros.

@@ -1,0 +1,21 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+No stale `.fxp` files to worry about. Both files are complete and consistent with the codebase's established conventions for this exact multi-phase pipeline.
+
+## Summary
+
+Completed **Fase 4/8** for `FormSigIdIsc`:
+
+**`FormSigIdIsc.prg`** ÔÇö `ConfigurarPaginaLista()` now adds:
+- 5 CRUD buttons inside `cnt_4c_Botoes` (Incluir/Visualizar/Alterar/Excluir/Buscar), positioned per `framework_frmcadastro_layout.md`
+- A separate `cnt_4c_Saida` container with `cmd_4c_Encerrar`, per CLAUDE.md regra #10 (canonical Sa├¡da/Encerrar pattern overrides the phase template's "6 buttons in one container")
+- `grd_4c_Lista`, with columns mirroring the legacy `pColuna` calls exactly (Categoria/Grupo/Conta/Valor/Moeda/Base ÔÇö not the SCX `Say` labels, per regra #35b)
+
+Also added `CarregarLista()`, `AlternarPagina()`, `FormatarGridLista()`, and all six button click handlers (public, for `BINDEVENT`), including `BtnBuscarClick`/`ExecutarBuscaExemplo`, which transcribes the legacy `msv_procurar` search-by-example (seek on Categoria+Grupo+Conta) rather than opening a `FormBuscaAuxiliar` picker ÔÇö the legacy dump confirms this form uses the search-by-example pattern, not a lookup.
+
+**`SigIdIscBO.prg`** ÔÇö Fase 2 had left out `Buscar()`, `CarregarPorCodigo()`, and `ExecutarExclusao()` (confirmed by comparing against another completed task in this same pipeline, where Fase 2 always produces all five CRUD methods). Since the grid and the Alterar/Excluir/Visualizar buttons depend on these, I added them now following the exact established pattern (e.g. `SIGFITBBBO.prg`), so Fase 4's deliverable is actually functional rather than referencing a dead `Buscar()`.
+
+Structural balance verified (`PROCEDURE`/`ENDPROC`, `WITH`/`ENDWITH`, `TRY`/`ENDTRY` all match) in both files. `BOParaForm`/`HabilitarCampos`/`LimparCampos`/`AjustarBotoesPorModo`/`FormParaBO` are referenced but not yet defined ÔÇö expected at this stage, same as the reference form, since Page2 fields arrive in Fases 5-7.

@@ -1,0 +1,25 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+That timestamp is auto-managed, no need to force it. The memory update is done ÔÇö moving on to report findings.
+
+## Diagn├│stico: N├âO ├® um bug de c├│digo ÔÇö ├® falha de rede/infra (mesma do hist├│rico)
+
+O erro reportado (`06_testForm`, C├│digo 1526, DBNETLIB, "SQL Server inexistente ou acesso negado") ocorre na **ETAPA 1B** do `TestFormWrapper.prg` ÔÇö **antes** de qualquer `CREATEOBJECT("FormSIGMDVND")`/`CREATEOBJECT("SIGMDVNDBO")` ser executado. Ou seja, o erro acontece antes do c├│digo que voc├¬ forneceu sequer come├ºar a rodar.
+
+Confirmei agora mesmo a conectividade:
+```
+TcpTestSucceeded : False
+PingSucceeded    : False
+```
+Resposta definitiva (n├úo timeout) ÔÇö o SQL Server em `192.168.200.10:1433` est├í inalcan├º├ível desta m├íquina do pipeline.
+
+Isso ├® uma falha **documentada e recorrente** desde 2026-11-05 (mem├│ria do projeto), que j├í afetou `task856`, `task857`, `task858` e as duas tentativas anteriores desta pr├│pria `task859`/`FormSIGMDVND` ÔÇö sempre com a mesma assinatura, sempre antes de qualquer `CREATEOBJECT`.
+
+Fiz uma 3┬¬ revis├úo independente do `FormSIGMDVND.prg`/`SIGMDVNDBO.prg` contra o checklist (RETURN sempre fora de TRY/CATCH, handlers `BINDEVENT` todos PUBLIC, `ObterChavePrimaria` ├® o ├║nico PROTECTED no BO e nunca ├® chamado de fora ÔÇö regra #51, etc.) e **n├úo encontrei nenhum defeito**. Os arquivos recebidos s├úo id├¬nticos ├ás tentativas 1 e 2.
+
+**Por isso N├âO editei os arquivos** ÔÇö per CLAUDE.md e a li├º├úo j├í registrada na mem├│ria do projeto: editar um `.prg` correto s├│ para "satisfazer" o gate `06_testForm` seria dano, n├úo corre├º├úo, j├í que nenhuma mudan├ºa de c├│digo resolve uma falha de rede.
+
+**Recomenda├º├úo (reiterada de tentativas anteriores):** dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou pausar o retry autom├ítico desta task at├® a conectividade com `192.168.200.10:1433` ser restabelecida ÔÇö restam 7 das 10 tentativas, e nenhuma delas vai convergir enquanto a rede estiver fora.

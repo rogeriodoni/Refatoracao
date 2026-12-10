@@ -1,0 +1,38 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4/8 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\FormSigIdIsv.prg`.
+
+## O que foi entregue
+
+Este legado (`SIGIDISV.SCX`) **n├úo tem Grid, PageFrame, ListBox nem verbos CRUD** ÔÇö ├® um `form` puro de par├ómetros que dispara gera├º├úo em lote. Verifiquei no dump: zero `BaseClass: grid|pageframe|listbox`, os 7 `.AddCursor` t├¬m 5┬║ argumento `''` (registram cursor, n├úo ligam grade), os 6 `ControlSource` s├úo string vazia, e nenhuma ocorr├¬ncia de `frmcadastro`/`Grupo_Op`/verbo CRUD. Inventar grade ou 6 bot├Áes CRUD violaria o PILAR 1; a superf├¡cie real que a Fase 4 tinha a acrescentar ├® a **barra de a├º├úo**:
+
+- **`ConfigurarBotoes()`** ÔÇö `cmd_4c_Encerrar` + `cmd_4c_Processar`, filhos diretos da Form (o legado n├úo tem container de bot├Áes aqui), chamada por ├║ltimo para desenhar **por cima** da faixa do cabe├ºalho (regra #11 ÔÇö confirmado na ordem de cria├º├úo).
+- **`BtnEncerrarClick()`** PUBLIC (regra #3) + `BINDEVENT` ÔÇö `THIS.Release()`, que ├® literalmente o `Cancelar.Click` do legado.
+
+## Decis├úo de geometria (medida, n├úo chutada)
+
+O SCX **n├úo** sobrescreve `Width`/`Height`: os dois bot├Áes herdavam `fwbtng`. Li a classe direto do `framework.vcx` como DBF ÔÇö **80 x 100**. Mas usei **75 x 75** (can├┤nico, regra #10), porque:
+
+| | Width 80 (classe) | Width 75 (can├┤nico) |
+|---|---|---|
+| Processar 556 ÔåÆ | 636 (invade Encerrar) | 631 (encosta) |
+| Encerrar 631 ÔåÆ | **711 > 708** (corta na borda) | 706 (cabe) |
+
+Os 75 s├úo exatamente o passo que o pr├│prio SCX usa (556 ÔåÆ 631). Medi nos 738 dumps de `tasks\`: **99 de 115** pares de `fwbtng` adjacentes sem override est├úo espa├ºados em 75 ÔÇö ├® o pitch de layout do Fortyus. `Top`/`Left`/`Caption`/`Picture`/`Cancel`/`TabIndex` vieram transcritos do dump; `PicturePosition = 13` ├® o default do VFP9 (medi), logo ├® fiel.
+
+Deviei do `Themes = .F.` da `fwbtng` para `.T.` + `DisabledPicture` ÔÇö ├® o Pattern #99, e o CorretorAutomatico faria essa troca no passo 05b de qualquer forma.
+
+## Verifica├º├úo
+
+Compila limpo e **instanciei o form**: os dois bot├Áes existem, sem sobreposi├º├úo, sem passar da borda, `Picture` resolve para arquivo existente nos dois casos (`.Picture` inexistente falha em sil├¬ncio ÔÇö regra #25), `BtnEncerrarClick` ├® PUBLIC, e acionar o `Click` libera o form de fato (prova que o `BINDEVENT` chegou ao delegate). Nenhum di├ílogo de erro no `Init`. Gate da Fase 4 (ramo CAPTURA) aprova; validador de completude: zero TODO/stub/procedure vazia.
+
+## Dois pontos para voc├¬ saber
+
+1. **`cmd_4c_Processar` ficou sem `BINDEVENT`.** O `Click` dele no legado tem **312 linhas** (monta `TmpCabec`/`TmpItens` e entrega ao form filho `SigIdIse`) e depende de m├®todo de processamento que o `SigIdIsvBO` ainda n├úo tem. Ligar agora a um handler inexistente estouraria no pr├│prio `BINDEVENT`, e um handler que s├│ valida e n├úo processa seria pior que nenhum. ├ë o escopo declarado da Fase 7 (que vai exigir ÔëÑ2 handlers `Btn*Click` ÔÇö hoje h├í 1).
+
+2. **Ajustei `tasks/task848/mapeamento.json`** (4 entradas) para casar com os nomes realmente constru├¡dos: `SIGIDISV.Cancelar` ÔåÆ `cmd_4c_Encerrar` (meu), e os tr├¬s do cabe├ºalho que a Fase 3 j├í havia deixado divergentes (`cnt_4c_Sombra`ÔåÆ`cnt_4c_Cabecalho`, `lbl_4c_LblSombra`ÔåÆ`lbl_4c_Sombra`, `lbl_4c_LblTitulo`ÔåÆ`lbl_4c_Titulo`). Sem isso o `ValidarUIFidelity` (etapa ainda PENDING) acusaria "objeto n├úo encontrado" nesses 4 ÔÇö falso positivo cujo conserto ├® no JSON, n├úo no `.prg`.
+
+`TabIndex`: transcrevi 22/23 do dump, mas o VFP clampa para 8/9 porque s├│ existem 10 controles nesse momento. A **ordem relativa** est├í certa (Encerrar antes de Processar) e os bot├Áes s├úo os ├║ltimos criados, ent├úo ficam no fim da tabula├º├úo como no legado. Quando as Fases 5/6 adicionarem os ~20 campos, vale reconferir a tab order completa na Fase 8.

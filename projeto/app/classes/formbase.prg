@@ -61,7 +61,14 @@ DEFINE CLASS FormBase AS Form
                 IF !EMPTY(THIS.this_cMensagemErro)
                     LOCAL loc_nHErr
                     loc_nHErr = FCREATE(gc_4c_ArquivoErroTeste)
-                    IF loc_nHErr > 0
+                    *-- ZERO eh handle VALIDO (FCREATE devolve -1 em caso de
+                    *-- erro). Medido no VFP9 em 2026-12-10: o primeiro handle
+                    *-- de baixo nivel da sessao eh 0, entao com "> 0" este
+                    *-- diagnostico - a UNICA pista de por que o form nao
+                    *-- abriu - era descartado em silencio e o arquivo ficava
+                    *-- ABERTO, travando o FILETOSTR que o pipeline faz depois.
+                    *-- Mesmo defeito corrigido em utils\messages.prg.
+                    IF loc_nHErr >= 0
                         FPUTS(loc_nHErr, "FormBase.Init FALHOU - InicializarForm retornou .F.")
                         FPUTS(loc_nHErr, "Form: " + THIS.Name)
                         FPUTS(loc_nHErr, "Erro: " + THIS.this_cMensagemErro)

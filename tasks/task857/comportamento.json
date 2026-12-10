@@ -1,0 +1,479 @@
+{
+  "resumo": {
+    "totalMetodos": 26,
+    "metodosComSQL": 10,
+    "metodosComValidacao": 11,
+    "totalQueries": 6,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "MontaGrade", "fValidarCPF", "Found", "fUniqueIds", "fwBuscaExt"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Procedure",
+      "linhas": 30,
+      "codigoOriginal": "Lparameters pColuna\n\nSelect crSigMlCab\n\nThisForm.GridOrder = Iif(Type('pColuna')='N', pColuna, ThisForm.GridOrder)\n\nDo Case\n\tCase (ThisForm.GridOrder = 1)\n\t\t lcOrd = 'IClis'\n\tCase (ThisForm.GridOrder = 2)\n\t\t lcOrd = 'RClis'\n\tCase (ThisForm.GridOrder = 3)\n\t\t lcOrd = 'Cpfs'\nEndCase\n\nlnRec = Recno()\nSet Order To &lcOrd.\nIf Between(lnRec,1,Reccount('crSigMlCab'))    &&(Reccount('crSigMlCab') > 0)\n\tGo lnRec\nEndIf\n\nWith Thisform.Pagina.Dados.GridC\n\tFor I=1 To .ColumnCount\n\t\tlcNum = Alltrim(Str(I))\n\t\t.... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "GridOrder = Iif,GridOrder=I, RGB",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Procedure",
+      "linhas": 28,
+      "codigoOriginal": "Private pCod\n\npCod = crSigMlItn.Codigos\n\nWith ThisForm.Pagina.Dados.Gridc\n\t.RecordSource = ''\n\n\tThisForm.poDataMgr.Requery('crSigMlCab')\n\n\tSelect crSigMlCab\n\tIndex On IClis Tag IClis\n\tIndex On RClis Tag RClis\n\tIndex On Cpfs  Tag Cpfs\n\t\n\tThisForm.AcertaGrades()\n\t\n\t.RecordSource='crSigMlCab'\n\t.Column1.ControlSource='crSigMlCab.IClis'\n\t.Column2.ControlSource='crSigMlCab.RClis'\n\t.Column3.ControlSource='crSigMlCab.Cpfs'\n\t\n\tGo Top In crSigMlCab\n\n\t.Refresh\nEndWith\n\nSelect crSigMlCab\n* Fim *************... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Requery,AcertaGrades",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Pagina.Lista.btnBuscar.Click",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Procedure",
+      "linhas": 31,
+      "codigoOriginal": "Private pCod\n\npCod = crSigMlItn.Codigos\n\n=DoDefault()\n\nIf (ThisForm.Excluiu Or ThisForm.Inseriu)\n\tWith ThisForm.poDataMgr\n\t\tlcQuery = 'Select IClis From SigMlCab Where Codigos = ?pCod Order By IClis'\n\t\tIf (.SqlExecute(lcQuery, 'crTmp') < 1)\n\t\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')\n\t\t\tReturn 0\n\t\tEndIf\n\t\tlnRegis = Reccount('crTmp')\n\t\tUse In crTmp\n\n\t\tReplace NRegis With lnRegis In crSigMlItn\n\t\t\n\t\tIf Not .Update('crSigMlItn')\n\t\t\t=MessageBox('Favor Reinicializar o P... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Procedure",
+      "linhas": 9,
+      "codigoOriginal": "=fConfigGeral()\n\n=DoDefault()\n\nWith ThisForm\n\t.plAcinserir = .f.\n\t.plAcexcluir = .f.\nEndWith\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Init",
+      "linhas": 35,
+      "codigoOriginal": "LParameters lcAcesso\n\nPrivate pCod\n\npCod = ''\nlcQryMala = 'Select * From SigMlCab Where Codigos = ?pCod'\nWith ThisForm\n\t.Buscar = .f.\n\n\t.poDatamgr = CreateObject('fSqlConector')\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDatamgr\n\t\t\t* Cursor Principal Para Montagem da Lista\n\t\t\t.AddCursor('SigMlItn', 'Codigos', 'crSigMlItn', '', ThisForm.Pagina.Lista.Grade)\n\t\t\t.pfSqlTabela(1).pColuna('Codigos', '', '', 'Código',       080, .t.)\n\t\t\t.pfSqlTabela(1).pColuna('Descs',   '', '', 'Descrição',    220, .t.)\n\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Click",
+      "linhas": 79,
+      "codigoOriginal": "Parameters Opcao\n\nIf (Type('Opcao') = 'N')\n\tThis.Value = Opcao\nEndIf\n\nIf( This.Value == 5 )\n\tThisForm.GridOrder = 2 && RClis\n\tThisForm.MontaGrades\n\tThisForm.Pagina.Lista.btnBuscar.Click()\n\tReturn\nEndif\n\nThisForm.Buscar = .F.\n\nIf (Eof('crSigMlItn') And ThisForm.pcEscolha<>'INSERIR') Or (Not DoDefault(Opcao))\n\tThisForm.mAtivapagina1\n\tReturn 0\nEndIf\n\nThisForm.Excluiu   = .f.\nThisForm.Inseriu   = .f.\nThisForm.GridOrder = 2 && RClis\n\nThisForm.MontaGrades\n\nIf Inlist(ThisForm.pcEscolha,'CONSULTAR','ALT... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "MontaGrade",
+        "metodosFormChamados": "Click,pcEscolha<>'INSERIR') Or,AcertaGrades",
+        "controlesReferenciados": "Get_Descs,Get_Icli,Get_dicli",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Click",
+      "linhas": 32,
+      "codigoOriginal": "Private pCod\n\nLocal lnRegis\n\npCod = crSigMlItn.Codigos\n\nIf (ThisForm.pcEscolha <> 'PROCURAR' )\n\tIf (ThisForm.Excluiu Or ThisForm.Inseriu)\n\t\tWith ThisForm.poDataMgr\n\t\t\tIf ThisForm.Excluiu\n\t\t\t\tIf (.SQLExecute('Delete From SigMlCab Where Codigos = ?pCod', '') < 1)\n\t\t\t\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')\n\t\t\t\t\tReturn 0\n\t\t\t\tEndIf\n\t\t\tEndIf\n\n\t\t\tIf Not .Update('crSigMlCab')\n\t\t\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão...')\n\t\t\t\tReturn 0\n\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL",
+      "evento": "Click",
+      "linhas": 6,
+      "codigoOriginal": "=DoDefault()\n\nIf ThisForm.plCancelar\n\tThisForm.mAtivapagina1\nEndIf\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Lista.btnBuscar",
+      "evento": "Click",
+      "linhas": 47,
+      "codigoOriginal": "With ThisForm\n\t.Excluiu   = .f.\n\t.Inseriu   = .f.\n\t.GridOrder = 1 && IClis\n\n\tThisForm.MontaGrades\n\n\tloGBotaosalva = .Pagina.Dados.Grupo_Salva\n\t.pcEscolha = 'PROCURAR'\n\t.Buscar = .t.\n\tloGBotaosalva.Salva.Caption = '\\<Ok'\n\n\t.LockScreen = .t.\n\t\n\t.Pagina.ActivePage = 2\n\t\n\tIf ThisForm.Buscar\n\t\tWith ThisForm.Pagina.Dados\n\t\t\t.Say1.Visible = .t.\n\t\t\t.Say2.Visible = .f.\n\t\t\t.Say3.Visible = .t.\n\t\t\t.Say4.Visible = .t.\n\t\t\t.Say5.Visible = .t.\n\n\t\t\t.get_Icli.Visible  = .t.\n\t\t\t.get_DIcli.Visible = .t.\n\t\t\t.getCpf.... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "MontaGrade",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Icli,get_DIcli,get_Descs",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.getCpf",
+      "evento": "Valid",
+      "linhas": 88,
+      "codigoOriginal": "Local lcCgcCpf, lcCpfs\n\nlcCgcCpf = This.Value\nlcCodigo = crSigMlItn.Codigos\n\nThis.Tag = ''\n\nWith ThisForm.Pagina.Dados\n\tlcCpfs = Alltrim(StrTran(StrTran(StrTran(lcCgcCpf,'.',''),'-',''),'/',''))\n\n\tIf Not Empty(lcCpfs)\n\t\tlcCgcCpf = TransForm(lcCpfs, Iif(Len(Alltrim(lcCpfs))<>14, '@R 999.999.999-99', '@R 99.999.999/9999-99'))\n\t\tThis.Value = lcCgcCpf\n\t\tIf Not fValidarCPF(Alltrim(lcCgcCpf))\n\t\t\t=MessageBox('CPF/CNPJ Inválido!!!', 0+64, 'Atenção!!!')\n\t\t\tReturn 0\n\t\tEndIf\n\t\n\t\tSelect Cpfs From crSigMlCab... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fValidarCPF,Found,fUniqueIds",
+        "metodosFormChamados": "AcertaGrades,CursorQuery,Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.getCpf",
+      "evento": "LostFocus",
+      "linhas": 5,
+      "codigoOriginal": "If !Empty(This.Value) Or Not Empty(This.Tag)\n\tlcNum = Alltrim(Str(ThisForm.GridOrder))\n\tThisForm.Pagina.Dados.gridC.Column&lcNum..SetFocus\nEndif\n* Fim **************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.Get_icli",
+      "evento": "Valid",
+      "linhas": 91,
+      "codigoOriginal": "Local loLista, lcGrupo\n\nlcCodigo = crSigMlItn.Codigos\n\nThis.Tag = ''\n\nIf ThisForm.Buscar\n\tIf Not Empty(This.Value)\n\t\tSelect crSigMlCab\n\t\tSet Order To IClis\n\t\tSet Near On\n\t\tSeek This.Value\n\t\tSet Near Off\n\n\t\tIf Found()\n\t\t\tWait Window 'Registro Encontrado!!!' NoWait TimeOut .2\n\t\tElse\n\t\t\tWait Window 'Registro NÃO Encontrado!!!' NoWait TimeOut .2\n\t\tEndIf\n\n\t\tThisForm.AcertaGrades(1)\n\t\t\n\t\tThis.Tag   = 'Vai Para a Grade'\n\t\tThis.Value = ''\n\tEndIf\nElse\n\tIf Not Empty(This.Value)\n\t\tloLista = CreateObject('f... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt,Found,fUniqueIds",
+        "metodosFormChamados": "AcertaGrades,CursorQuery,Refresh",
+        "controlesReferenciados": "get_ICli",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.Get_icli",
+      "evento": "LostFocus",
+      "linhas": 6,
+      "codigoOriginal": "If Not Empty(This.Value) Or Not Empty(This.Tag)\n\tlcNum = Alltrim(Str(ThisForm.GridOrder))\n\tThisForm.Pagina.Dados.gridC.Column&lcNum..SetFocus\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.Get_dicli",
+      "evento": "Valid",
+      "linhas": 92,
+      "codigoOriginal": "Local loLista, lcGrupo\n\nlcCodigo = crSigMlItn.Codigos\n\nThis.Tag = ''\n\nIf ThisForm.Buscar\n\tIf Not Empty(This.Value)\n\t\tSelect crSigMlCab\n\t\tSet Order To RClis\n\t\tSet Near On\n\t\tSeek This.Value\n\t\tSet Near Off\n\n\t\tIf Found()\n\t\t\tWait Window 'Registro Encontrado!!!' NoWait TimeOut .2\n\t\tElse\n\t\t\tWait Window 'Registro NÃO Encontrado!!!' NoWait TimeOut .2\n\t\tEndIf\n\n\t\tThisForm.AcertaGrades(2)\n\n\t\tThis.Tag   = 'Vai Para a Grade'\n\t\tThis.Value = ''\n\tEndIf\nElse\n\tIf Not Empty(This.Value)\n\t\tloLista = CreateObject('fwB... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt,Found,fUniqueIds",
+        "metodosFormChamados": "AcertaGrades,CursorQuery,Refresh",
+        "controlesReferenciados": "get_ICli,get_DIcli",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.Get_dicli",
+      "evento": "LostFocus",
+      "linhas": 6,
+      "codigoOriginal": "If Not Empty(This.Value) Or Not Empty(This.Tag)\n\tlcNum = Alltrim(Str(ThisForm.GridOrder))\n\tThisForm.Pagina.Dados.gridC.Column&lcNum..SetFocus\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.btnLimpaSelecao",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(Thisform.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.btnLimpaSelecao",
+      "evento": "Click",
+      "linhas": 17,
+      "codigoOriginal": "Private pCod\n\npCod = crSigMlItn.Codigos\n\nIf (MessageBox('Deseja Limpar a Seleção?', 4+32+256, '')=6)\n\tWith ThisForm.poDataMgr\n\t\tReplace NRegis With 0 In crSigMlItn\n\t\tIf (.SQLExecute('Delete From SigMlCab Where Codigos = ?pCod', '') < 1)\n\t\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')\n\t\t\tReturn 0\n\t\tEndIf\n\t\tThisForm.MontaGrades\n\tEndWith\n\tThisForm.Pagina.Dados.gridC.Refresh\nEndIf\n* Fim ***********************************************************************\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "MontaGrade",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.btnExcluiConta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(Thisform.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.btnExcluiConta",
+      "evento": "Click",
+      "linhas": 27,
+      "codigoOriginal": "Private pCod\n\npCod = crSigMlItn.Codigos\npCli = crSigMlCab.IClis\n\nIf (MessageBox('Deseja Excluir a Conta Desta Seleção?', 4+32+256, '')=6)\n\tWith ThisForm.poDataMgr\n\t\tThisForm.Excluiu = .t.\n\t\tSelect crSigMlCab\n\t\tDelete\n\n\t\tThisForm.AcertaGrades\n\t\t\n\t\tIf (.SQLExecute('Delete From SigMlCab Where IClis = ?pCli And Codigos = ?pCod', '') < 1)\n\t\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')\n\t\t\tReturn 0\n\t\tEndIf\n\t\tIf (.Commit() < 1)\n\t\t\t=MessageBox('Favor Reinicializar o Processo!... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.GridC.Column1.Header1",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.AcertaGrades(1)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "AcertaGrades",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.GridC.Column1.Text1",
+      "evento": "KeyPress",
+      "linhas": 7,
+      "codigoOriginal": "LPARAMETERS nKeyCode, nShiftAltCtrl\n\nIf (nKeyCode=9) && Tab\n\tThisForm.Pagina.Dados.getCpf.SetFocus \nEndIf\n* Fim ***********************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.GridC.Column2.Header1",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.AcertaGrades(2)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "AcertaGrades",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.GridC.Column2.Text1",
+      "evento": "KeyPress",
+      "linhas": 7,
+      "codigoOriginal": "LPARAMETERS nKeyCode, nShiftAltCtrl\n\nIf (nKeyCode=9) && Tab\n\tThisForm.Pagina.Dados.getCpf.SetFocus \nEndIf\n* Fim ***********************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.GridC.Column3.Header1",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.AcertaGrades(3)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "AcertaGrades",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDMLL.Pagina.Dados.GridC.Column3.Text1",
+      "evento": "KeyPress",
+      "linhas": 7,
+      "codigoOriginal": "LPARAMETERS nKeyCode, nShiftAltCtrl\n\nIf (nKeyCode=9) && Tab\n\tThisForm.Pagina.Dados.getCpf.SetFocus \nEndIf\n* Fim ***********************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGMDMLL.Procedure",
+      "queryOriginal": "\t\tlcQuery = 'Select IClis From SigMlCab Where Codigos = ?pCod Order By IClis'",
+      "tabelas": "SigMlCab",
+      "colunas": "IClis,Codigos",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGMDMLL.Init",
+      "queryOriginal": "lcQryMala = 'Select * From SigMlCab Where Codigos = ?pCod'",
+      "tabelas": "SigMlCab",
+      "colunas": "Codigos",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGMDMLL.Click",
+      "queryOriginal": "\t\t\t\tIf (.SQLExecute('Delete From SigMlCab Where Codigos = ?pCod', '') < 1)",
+      "tabelas": "SigMlCab",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGMDMLL.Pagina.Dados.getCpf.Valid",
+      "queryOriginal": "\t\tSelect Cpfs From crSigMlCab... [TRUNCADO]",
+      "tabelas": "",
+      "colunas": "Cpfs",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGMDMLL.Pagina.Dados.btnLimpaSelecao.Click",
+      "queryOriginal": "\t\tIf (.SQLExecute('Delete From SigMlCab Where Codigos = ?pCod', '') < 1)",
+      "tabelas": "SigMlCab",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGMDMLL.Pagina.Dados.btnExcluiConta.Click",
+      "queryOriginal": "\t\tIf (.SQLExecute('Delete From SigMlCab Where IClis = ?pCli And Codigos = ?pCod', '') < 1)",
+      "tabelas": "SigMlCab",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigMlCab"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

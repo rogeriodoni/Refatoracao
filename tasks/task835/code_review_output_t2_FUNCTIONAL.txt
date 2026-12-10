@@ -1,0 +1,19 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Resumo da revis├úo (pass FUNCTIONAL ÔÇö FormSigAtAop.prg)
+
+Verifiquei os 9 achados diretamente contra o c├│digo e, quando necess├írio, contra o dump legado (`tasks\task835\SigAtAop_form_codigo_fonte.txt`). Resultado:
+
+**Falsos positivos confirmados (8 de 9) ÔÇö nenhuma altera├º├úo aplicada:**
+- 2x `[BUSCA-CURSOR]` (`AbrirLookupCodServico`/`AbrirLookupDescServico`): j├í usam `DefinirCursor()` + `Mostrar()`, que internamente seta `this_cCursorDestino` antes de `Show()` ÔÇö Pattern A can├┤nico.
+- 1x `[GRID-WITH]` (`ConfigurarGradeOperacoes`): `ColumnCount`/`RecordSource` j├í est├úo fora do `WITH`, exatamente na ordem can├┤nica da regra #41.
+- 1x `[GRID-HEADER]` ("Opera├º├Áes"): bate byte a byte com o header legado do `grd_4c_Dados` ÔÇö o pr├│prio achado cita esse texto na lista de "legado encontrados".
+- 4x `[GRID-HEADER]` ("Opera├º├úo"/"Servi├ºo"/"Cond Pagto"/"Valor Servi├ºo" da grade de Lista): n├úo t├¬m correspondente de header no legado porque a **p├ígina Lista legada lista departamentos (SigCdDpt), n├úo opera├º├Áes (SigCdSOp)** ÔÇö o migrado reinterpretou o gr├úo da listagem. Corrigir os captions sem mudar a fonte de dados seria cosm├®tico sobre uma diverg├¬ncia de arquitetura; isso ├® uma decis├úo maior, fora do escopo deste pass (documentado em mem├│ria de projeto para decis├úo futura).
+
+**Bug real corrigido (1 de 9):**
+- `[GRID-HEADER]` "Departamento" (Column1 de `CarregarLista`): essa coluna exibe `codigos` (c├│digo do departamento), mas o legado reserva "Departamento" para a coluna `Descricaos` e usa "C├│digo" para `codigos`. Corrigi o caption de Column1 para `"C├│digo"` ÔÇö mudan├ºa pontual de texto, sem tocar l├│gica ou geometria.
+
+Registrei os achados (falsos positivos e o real) na mem├│ria do projeto para evitar retrabalho em futuros passes, incluindo a diverg├¬ncia arquitetural da p├ígina Lista como pend├¬ncia separada para decis├úo do usu├írio.

@@ -1,0 +1,24 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+I read the actual legacy source before touching anything, and found a blocker worth flagging rather than acting past it.
+
+**`tasks\task855\SigLcPesI_form_codigo_fonte.txt` is an essentially blank form:**
+- Only two objects exist: `Dataenvironment` (empty, `DataSource = .NULL.`) and `Form1` (375├ù250, `Caption = "Form1"`, default name never renamed).
+- **Zero custom controls** (no TextBox, Grid, Label, CommandButton ÔÇö nothing).
+- **"Total de metodos/eventos com codigo: 0"** ÔÇö no Init, no Click, no SQL, nothing.
+
+This is consistent with every other artifact in `tasks\task855\`: `analise.json`, `layout.json`, `comportamento.json`, and `mapeamento.json` are all empty stubs (0 campos, 0 lookups, 0 objects beyond the Dataenvironment/Form1 pair), and the auto-generated skeletons (`SigLcPesIBO_esqueleto.prg`, `FormSigLcPesI_esqueleto.prg`) have literally no table name, no SQL columns, no fields to transfer ÔÇö just `TODO` placeholders everywhere.
+
+I'm stopping here instead of writing Fase 1, because:
+- CLAUDE.md's PILAR 2/3 and "REGRA FUNDAMENTAL" require fidelity to the legacy behavior and schema ÔÇö there's no legacy behavior or schema to be faithful to. Any properties/table/SQL I write for `SigLcPesIBO.prg` would be **invented**, not extracted.
+- This isn't the "insufficient context ÔåÆ split the task" case from CLAUDE.md; it's "the source itself has nothing in it."
+
+Possible explanations, in order of likelihood:
+1. `SigLcPesI.scx` is a genuinely unused/leftover template in the legacy acervo (never built out) and this task shouldn't be migrated at all.
+2. The wrong `.scx`/`.sct` pair was dropped into `tasks\task855\` (note `task_state.json`'s `02_extractCode` step even records `"arquivoGerado": "SIGCDCOR_codigo_fonte.txt"` ÔÇö a mismatched filename from a different task/entity ÔÇö while the actual file on disk is `SigLcPesI_form_codigo_fonte.txt`, suggesting a mix-up during setup).
+3. Extraction itself failed to pull the real `.sct` method/control records (the SCX dump shows "Total de registros: 4" ÔÇö unusually small for any real form).
+
+Could you confirm which of these it is (e.g., point me at the correct source form in the legacy acervo, or confirm this form should be marked `BLOCKED`/skipped)? I don't want to fabricate a BO/Form around a non-existent entity.

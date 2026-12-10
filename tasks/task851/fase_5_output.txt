@@ -1,0 +1,16 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+The edit looks correct. Phase 5/8 is complete: `ConfigurarPaginaDados()` on `FormSigLcNv2.prg` now has:
+
+- **Cabecalho band** (`cnt_4c_Cabecalho` + `lbl_4c_Sombra`/`lbl_4c_Titulo`) as the first `AddObject` call on Page2, per CLAUDE.md regra #11 (faixa nas duas p├íginas, criada antes dos containers de bot├úo).
+- **cnt_4c_BotoesAcao** moved after the header (unchanged properties) so it draws on top.
+- First half of the data fields, transcribed from the SCX dump with the `+29` PageFrame compensation:
+  - `lbl_4c_Label1` / `txt_4c_Codigo` (Say1/getCods ÔåÆ `Cods char(2)`, business key)
+  - `lbl_4c_Label2` / `txt_4c_Descricao` (Say2/getDescs ÔåÆ `Descs char(20)`)
+- `MaxLength` set from the schema column width (2/20), not pixel width (regra #19).
+- `TornarControlesVisiveis(loc_oPagina)` called at the end.
+
+Not included yet (reserved for Fase 6 per the phase scope): the `grdNivel` marking grid and its 3 columns, plus `FormParaBO`/`BOParaForm`/`HabilitarCampos` wiring for these two fields.

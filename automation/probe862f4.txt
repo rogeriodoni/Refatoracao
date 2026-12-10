@@ -1,0 +1,41 @@
+PROBE INICIO
+config.prg carregado
+ConfigurarAmbiente OK
+GarantirClasse OK
+CREATEOBJECT -> VARTYPE=O
+Caption=[Parâmetros do Sistema] Width=850 Height=600
+Form z-order: CNT_4C_CABECALHO | PGF_4C_PAGINAS | OPT_4C_SELPAGINA | CMG_4C_BOTOES
+PageFrame: Top=-48 Left=0 W=850 H=1939 PageCount=11 Tabs=.T. TabStretch=0 ActivePage=1 Visible=.T.
+opt_4c_SelPagina existe=.T.
+SelPagina: Top=76 Left=10 W=831 H=73 ButtonCount=11 Value=1 BackStyle=0 BorderStyle=0 Visible=.T.
+  Bt1: Cap=[Geral / Produtos] PagCap=[Geral / Produtos] L=5 T=5 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt2: Cap=[Fechamento do Caixa] PagCap=[Fechamento do Caixa] L=142 T=5 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt3: Cap=[Impressoras] PagCap=[Impressoras] L=279 T=5 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt4: Cap=[Operações] PagCap=[Operações] L=416 T=5 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt5: Cap=[Recebimentos / Pagamentos] PagCap=[Recebimentos / Pagamentos] L=553 T=5 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt6: Cap=[Cadastros] PagCap=[Cadastros] L=690 T=5 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt7: Cap=[Comissões] PagCap=[Comissões] L=5 T=39 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt8: Cap=[Produção] PagCap=[Produção] L=142 T=39 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt9: Cap=[Diversos] PagCap=[Diversos] L=279 T=39 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt10: Cap=[Inventário / Produção] PagCap=[Inventário / Produção] L=416 T=39 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+  Bt11: Cap=[Fiscal / TEF] PagCap=[Fiscal / TEF] L=553 T=39 W=137 H=32 Style=1 Vis=.T. Font=Comic Sans MS Fore=5921370
+Ultimo botao: Left+Width=690 <= Grupo.Width=831
+PROTECTED? AlternarPagina=.F. SelPagina1Click=.F. SelPagina11Click=.F. BtnConfirmarClick=.F. BtnCancelarClick=.F.
+AlternarPagina(1)=.T. -> ActivePage=1 SelPagina.Value=1
+AlternarPagina(2)=.T. -> ActivePage=2 SelPagina.Value=2
+AlternarPagina(3)=.T. -> ActivePage=3 SelPagina.Value=3
+AlternarPagina(4)=.T. -> ActivePage=4 SelPagina.Value=4
+AlternarPagina(5)=.T. -> ActivePage=5 SelPagina.Value=5
+AlternarPagina(6)=.T. -> ActivePage=6 SelPagina.Value=6
+AlternarPagina(7)=.T. -> ActivePage=7 SelPagina.Value=7
+AlternarPagina(8)=.T. -> ActivePage=8 SelPagina.Value=8
+AlternarPagina(9)=.T. -> ActivePage=9 SelPagina.Value=9
+AlternarPagina(10)=.T. -> ActivePage=10 SelPagina.Value=10
+AlternarPagina(11)=.T. -> ActivePage=11 SelPagina.Value=11
+AlternarPagina(0)=.F. AlternarPagina(12)=.F. AlternarPagina('x')=.F. -> ActivePage=11
+SelPagina7Click -> ActivePage=7 Value=7
+SelPagina11Click -> ActivePage=11 Value=11
+cmg_4c_Botoes: ButtonCount=2 Bt1=[Confirmar] PicOK=.T. Bt2=[Cancelar] PicOK=.T.
+Release OK
+Sem arquivo de erro do FormBase
+PROBE FIM

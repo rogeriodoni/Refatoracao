@@ -1,0 +1,38 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 executada. `ConfigurarCampos()` saiu de vazia para os 10 primeiros objetos da ├írea de dados, transcritos da SE├ç├âO 2 do dump.
+
+## O que entrou (primeira metade ÔÇö bloco "Movimenta├º├úo" + molduras)
+
+| migrado | legado | Top/Left/W/H |
+|---|---|---|
+| `shp_4c_Shape5/2/4/3/1` | Shape5/2/4/3/1 | 182┬À24┬À399┬À31 / 117┬À24┬À399┬À62 / 117┬À24┬À197┬À62 / 117┬À24┬À399┬À24 / 84┬À24┬À399┬À31 |
+| `lbl_4c_Say1` | Say1 "Movimenta├º├úo :" | 92┬À29┬À80┬À15 |
+| `txt_4c_Emps` | getEmps (fwget) | 88┬À123┬À38┬À23, `Format "K!"`, `MaxLength 3` |
+| `txt_4c_Dopes` | getDopes (fwget) | 88┬À163┬À157┬À23, `Enabled = .F.`, `DisabledBackColor` branco |
+| `txt_4c_Numes` | getNumes (fwget) | 88┬À323┬À59┬À23, `Value 0`, `InputMask "999999"`, `MaxLength 6` |
+| `cmd_4c_BtnCarregar` | btnCarregar (fwbtnp) | 87┬À385┬À34┬À24, `"..."` |
+
+Fase 6 fica com os 8 restantes: `lbl_4c_Label1/2/3/4/5`, `txt_4c_VlrAnt`, `txt_4c_VlrNew`, `cbo_4c_CmbMotivos`.
+
+## Verificado (n├úo presumido)
+
+- **VFP9 executa nesta sess├úo** ÔÇö smoke test gravou antes de qualquer conclus├úo.
+- **Compila limpo**: `.FXP` sim, `.ERR` n├úo ÔÇö com controle negativo (um `.prg` com `WITH` sem `ENDWITH` gerou `.err`, provando o detector vivo).
+- **Instancia**: `CREATEOBJECT` devolve `O`, 12 controles, geometria lida de volta id├¬ntica ao dump nos 10; `txt_4c_Dopes` com `Ena=.F.`, `txt_4c_Numes` com `Value` num├®rico e `txt_4c_Emps` caractere.
+- **Gate da Fase 5** standalone: `VALIDADO=True` pelo ramo CAPTURA (piso de 3 campos, 3 no migrado).
+- **`Test-CompletudeCodigo`**: Form e BO OK, zero stub.
+- **`VerificarPropriedadesInexistentes`**: nenhuma atribui├º├úo a propriedade inexistente.
+- **`VerificarFormatInputMask`**: `Format 3/3`; `InputMask 1/3` ÔÇö os 2 ALTA que faltam s├úo `getVlrNew`/`getVlrAnt`, exatamente a metade da Fase 6.
+- Arquivo segue LF-only (`CR=0`, como estava), +261 linhas.
+
+## Tr├¬s decis├Áes que vale voc├¬ conhecer
+
+**1. Colis├úo de nome no `mapeamento.json`.** `SIGMDSTS.Say1` e `SIGMDSTS.Label1` apontavam os dois para `lbl_4c_Label1` ÔÇö dois `AddObject` com o mesmo nome no mesmo pai estouram *"Object is already defined"* e matam o Init. Say1 passou a `lbl_4c_Say1` no `.prg` **e** no JSON (o `ValidarUIFidelity` l├¬ de l├í). Mudan├ºa de uma linha, CRLF do JSON preservado.
+
+**2. `TabIndex` n├úo foi escrito inline ÔÇö e isso ├® deliberado.** Os literais do SCX (`getEmps=10`, `getDopes=12`, `getNumes=14`, `btnCarregar=15`) **excedem** a contagem de irm├úos existentes no instante em que cada objeto nasce, e o VFP clampa no load. Simulei o load no VFP9 e a ordem efetiva do legado ├® contra-intuitiva: focaliz├íveis v├úo `getVlrNew ÔåÆ bot├Áes ÔåÆ getNumes ÔåÆ getEmps ÔåÆ getDopes ÔåÆ getVlrAnt ÔåÆ btnCarregar ÔåÆ cmbMotivos` ÔÇö **N├║mero antes de Empresa**, n├úo a ordem visual que os literais sugerem. Transcrever o literal seria fiel ao arquivo e infiel ├á tela. A tabela medida est├í no coment├írio do m├®todo; a sequ├¬ncia s├│ pode ser aplicada num passe ascendente ap├│s *todos* os `AddObject`, logo pertence ao passo que fecha o conjunto de controles (`AplicarOrdemTabulacao()`), n├úo a esta metade.
+
+**3. Dois achados para a Fase 6, j├í medidos:** `getVlrAnt` tem `When ÔåÆ .F.` no legado, o que no Framework Fortyus impede **foco**, n├úo s├│ edi├º├úo ÔÇö o idioma can├┤nico ├® `ReadOnly = .T.` **+ `TabStop = .F.`** (s├│ o `ReadOnly` deixa o campo no ciclo do Tab). E `getVlrNew` traz `MaxLength = 3` com `InputMask "999,999,999.99"`, incoer├¬ncia do pr├│prio SCX que precisa de decis├úo expl├¡cita ao criar o controle.

@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All methods are properly defined, public (callable via BINDEVENT), and the file compiles cleanly in VFP9. FASE 6 is complete.
+
+## Summary
+
+I completed FASE 6/8 for `FormSigMlMlm.prg`:
+
+**Remaining fields (last 50% of Page2 "Dados")**: Idade, Anivers├írio, ├Ültima Compra, Nome/Raz├úo/Contato/C├┤njuge selector, Endere├ºo utilizado, Endere├ºos Iguais (hidden, faithful to legacy), the orphaned duplicate "Profiss├úo :" label (clipped off-screen, matching a legacy SCX quirk per rule #30), and the full Movimenta├º├úo panel (dopes/datas/valores, tipo-de-movimenta├º├úo grid with a checkbox column per rule #18, SelTudo/Apaga/Limpa buttons).
+
+**All 7 lookups** identified in `comportamento.json`/`analise.json` (EstadoÔåÆSigCdUfs, CadastroÔåÆSigCdGcr, ClassificaI/FÔåÆSigCdClc, RegiaoI/FÔåÆSigCdReg, SituacaoÔåÆSigCdCst) ÔÇö implemented via `LostFocus` (not `KeyPress`, per the lookup-in-keypress lesson) with reentrancy guards, exact-match-first + Pattern A picker fallback (LIKE-prefix + show-all, `CREATEOBJECT("FormBuscaAuxiliar")` without args + `DefinirCursor`/`Mostrar()`), following the canonical pattern from memory rather than the older Pattern-B template in the phase prompt. The Classifica├º├úo lookups transcribe the legacy's `grupos = Cadastro.Value` filter.
+
+**cnt_4c_BotoesAcao** now has Confirmar/Cancelar buttons wired to `BtnSalvarClick`/`BtnCancelarClick` (to be implemented in a later phase, consistent with how the CRUD buttons were already wired ahead of their handlers).
+
+Verified: file compiles clean in VFP9, and passes `VerificarFormBuscaAuxiliar.ps1` and `VerificarLookupEmKeyPress.ps1` with zero findings.
+
+Table/column names (`SigCdClc` wasn't in the first schema grep ÔÇö it's `SIGCDCLC`, case-insensitive) were all cross-checked against `docs/schema.sql` directly rather than trusted from the dump.

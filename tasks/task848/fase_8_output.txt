@@ -1,0 +1,42 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 8/8 executada. `FormSigIdIsv.prg` finalizado (1769 ÔåÆ 2161 linhas).
+
+## O que foi entregue
+
+**6 m├®todos novos, todos com call site real** (nenhum ├│rf├úo, nenhum stub):
+
+| M├®todo | Escopo | Origem no legado |
+|---|---|---|
+| `FormParaBO()` | PROTECTED (herdado de FormBase) | bloco `_Dataei = Thisform.GetDataei.Value ...` do `Processar.Click` (dump 1355-1368) ÔÇö os **17 campos** de filtro |
+| `BOParaForm()` | PROTECTED (herdado) | caminho inverso, usado pelo estado inicial |
+| `LimparCampos()` | PROTECTED (herdado) | defaults do `Init` legado (1055-1062): Grupo `''`, `GetPrevisao = Date()+PrevProds`, Usu├írio `''`, guard `gcTpInstalas` |
+| `AplicarRegrasDependencia()` | PUBLIC | os **4 `PROCEDURE When`** do SCX (Conta s├│ com Grupo; Descri├º├úo s├│ com Grupo e Conta vazia) |
+| `HabilitarCampos(par_lHabilitar)` | PUBLIC | trava/destrava a tela durante a gera├º├úo em lote |
+| `AjustarBotoesPorModo()` | PUBLIC | estado de Processar/Encerrar por `this_cModoAtual` |
+
+**Refatora├º├Áes de consolida├º├úo:**
+- `ExecutarProcessamento` passou a ler o crit├®rio das properties do BO em vez de reler os controles ÔÇö **fonte ├║nica** (antes havia dois lugares por onde o crit├®rio podia divergir).
+- `BtnProcessarClick` virou o funil: valida ÔåÆ `FormParaBO()` ÔåÆ trava ÔåÆ processa ÔåÆ destrava. O par trava/destrava ficou no **chamador** porque `ExecutarProcessamento` tem `RETURN` antecipado em cada falha de conex├úo e deixaria os campos desabilitados para sempre (regra #40).
+- `CarregarDadosIniciais` roteia os defaults do legado por `LimparCampos()` ÔåÆ `BOParaForm()`, em vez de escrever nos controles direto.
+
+**Decis├Áes de escopo** (documentadas no cabe├ºalho): n├úo criei `BtnSalvarClick`, `BtnCancelarClick`, `BtnBuscarClick` nem `CarregarLista`. O SCX tem exatamente dois CommandButton (`\<Processar` e `Encerrar`, cujo Click ├® `ThisForm.Release`, j├í em `BtnEncerrarClick`) e nenhuma grade ÔÇö cri├í-los seria inventar bot├úo/lista inexistente ou entregar m├®todo vazio.
+
+Usei `.ReadOnly` (n├úo `.Enabled`) para reproduzir o `When`: o `When` do legado n├úo acinzenta nada, e `AplicarRegrasDependencia` roda de dentro do KeyPress do pr├│prio campo que vai ser bloqueado ÔÇö `.Enabled = .F.` no controle focado for├ºaria o VFP a mover o foco no meio do handler.
+
+## Verifica├º├úo
+
+- **Compila├º├úo**: `COMPILE` de form e BO no VFP9 ÔÇö `FXP=SIM ERR=NAO` nos dois, sem `.err`.
+- **Completude** (`Test-CompletudeCodigo` do orquestrador): OK nos dois arquivos, nenhum TODO/stub/procedure vazia.
+- **ASCII-only**: zero caractere acentuado literal no `.prg`.
+- **Gate Fase 8** (corpo real do `case 8`, recortado por ├óncora): `VALIDADO = True`, `FALTANTES = (nenhum)` ÔÇö ramo *fluxo-├║nico*.
+- `.fxp` apagados para n├úo deixar c├│digo compilado velho rodando depois.
+
+## Ressalva que vale registrar
+
+O gate da Fase 8 **n├úo d├í sinal nenhum nesta task**. Medi: o ramo *fluxo-├║nico* ├® escolhido (porque o token `AddCursor` do `Init` legado liga `temListaLegadoF8`) e ele dispensa os quatro nomes exigidos. Rodando o gate contra o form **anterior ├á Fase 8**, com `FormParaBO`/`BOParaForm` removidos at├® dos coment├írios, o veredito continua `FASE 8 VALIDADA`. Ou seja: a aprova├º├úo do gate n├úo ├® evid├¬ncia de que esta fase foi feita ÔÇö a evid├¬ncia ├® a compila├º├úo limpa e o c├│digo em si. (De passagem: o cabe├ºalho que a Fase 7 deixou j├í citava `FormParaBO()`/`BOParaForm()` em coment├írio, o que satisfazia o `-notmatch` por substring; reescrevi o texto para os nomes n├úo aparecerem ├á toa.)
+
+Harness salvo em `automation\VerificarGateFase8Task848.ps1` e o script de compila├º├úo em `automation\CompilarF8SigIdIsv848.prg`, com a evid├¬ncia em `automation\_f8isv848_compile.txt`.

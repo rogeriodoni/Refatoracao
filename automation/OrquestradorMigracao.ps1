@@ -7306,7 +7306,35 @@ function Test-LegadoTokenGradeProprioForm {
     # ele a funcao passaria a esconder a grade do PROPRIO form.
     if ([string]::IsNullOrWhiteSpace($TextoDump)) { return $false }
 
-    $rxToken = '(?i)(pColuna|\bGrade\b|\bgrd)'
+    # O token tem de estar USADO COMO OBJETO: ou e' a chamada pColuna(, ou e'
+    # 'Grade'/'grdXxx' SEGUIDO DE MEMBRO ('.'), que e' como toda referencia a
+    # grade aparece no dump - .grdAcesso.Column3, grd_lancamento.Refresh,
+    # Grade.RecordSource, .pfSqlTabela(1).pColuna(...).
+    #
+    # Sem essa exigencia o token cru casava TEXTO que nao e' referencia a
+    # objeto nenhum, e tres familias de falso positivo apareceram nos dumps:
+    #   (a) a palavra dentro de STRING ou de COMENTARIO - SIGPARAM tem
+    #       Caption = "Descritivo D/C p/ Grade da CC Individual :", SIGRECSM
+    #       tem ToolTipText "...conforme a grade", SIGREIFX tem um comentario
+    #       "se tiver configurado grade de embalagens";
+    #   (b) CAMPO de alias cujo nome comeca por 'grd' - SIGPARAM le e grava
+    #       SigParam.grdrcons (grupo/conta de receita de conserto), que o
+    #       \bgrd casava. Nao da para distinguir pelo FORMATO do nome: 'grd'
+    #       seguido de minuscula e o padrao normal das grades de verdade
+    #       (grdcompo, grditens, grdcons - medido nos dumps), entao o que
+    #       distingue e' o USO: campo de alias nao recebe '.membro';
+    #   (c) METODO cujo nome comeca por 'GrD' - SIGPRIBL chama
+    #       ThisForm.GrDetalhe(...) 60 vezes.
+    #
+    # Igual a excecao do form estrangeiro abaixo, este e' um REMOVEDOR DE
+    # FALSO POSITIVO puro: so pode devolver $false onde o teste antigo
+    # devolvia $true. MEDIDO nos 861 dumps de tasks\ (2026-12-10): 507 -> 491,
+    # 16 divergencias, TODAS True -> False e nenhuma com perda de evidencia
+    # real - 12 delas (SIGPRPRO, SIGCDDCC, SigOpChi, SIGOPPRM, sigopser,
+    # SigOpSit) tem 'BaseClass: grid' no dump, isto e', a clausula 1 do teste
+    # estrito continua provando a lista sozinha; as outras 4 sao os falsos
+    # positivos (a), (b) e (c) acima.
+    $rxToken = '(?i)(pColuna|\b(Grade|grd[A-Za-z0-9_]*)\s*\.)'
 
     # Token ausente: identico ao teste antigo.
     if ($TextoDump -notmatch $rxToken) { return $false }

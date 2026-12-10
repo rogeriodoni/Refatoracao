@@ -1,0 +1,28 @@
+CK00 inicio
+CK01 config ok
+CK02 set procedure ok
+CK03 VARTYPE(loForm)=O
+CK04 BtnBuscar=.T. BtnEncerrar=.T. BtnSalvar=.T. BtnCancelar=.T. FormParaBO=.T. BOParaForm=.T. Ajustar=.T. ExecutarBusca=.T.
+CK05 protected? CarregarLista=.F. AlternarPagina=.F. Ajustar=.F. BtnIncluir=.F. BtnCancelar=.F. BtnSalvar=.F. BtnBuscar=.F.  (esperado tudo .F.)
+CK06 BO protected? Buscar=.F. Excluir=.F. ExisteChave=.F. ValidarDados=.F. LimparDados=.F. CarregarPorCodigo=.F.  (esperado tudo .F.)
+CK07 modo=[LISTA] ActivePage=1 ColumnCount=6 RecordSource=[cursor_4c_Dados] CRUD=.T..T..T..T..T. Confirmar=.F.
+CK08 Headers=[Emp][Tipo][Série][Descrição][Operação de Retorno][Operação de Entrada] W=31/220
+CK09 INCLUIR modo=[INCLUIR] page=2 RO Emps/Tipos/Series=.F..F..F. RO Descs/Prox/OpR/OpE=.F..F..F..F. CRUD=.F..F. Confirmar=.T.  (esperado RO=FFF FFFF, CRUD=FF, Confirmar=T)
+CK10 ValidarPreAcao(vazio)=.F.  (esperado .F.)
+CK11 ValidarPreAcao(oper iguais)=.F.  (esperado .F.)
+CK12 ValidarPreAcao(valido)=.T.  (esperado .T.)
+CK13 BO Emps=[001] Tipos=[RPS] Series=[1] Descs=[SERIE DE TESTE] OperRets=[RETORNO] OperEnts=[ENTRADA] ProxRps=7
+CK14 chave=[001RPS  1    ] LEN=13  (esperado 13)
+CK15a BO.ValidarDados(cheio)=.T.  (esperado .T.)
+CK15b BO.ValidarDados(sem OperEnts)=.F. msg=[A operação de entrada (serviço tomado) deve ser informada...]  (esperado .F.)
+CK16 pos-LimparDados Emps=[] Descs=[] ProxRps=0
+CK17 BUSCAR modo=[BUSCAR] page=2 RO Emps/Tipos/Series=.F..F..F. RO Descs/Prox=.T..T. Confirmar=.T.  (esperado chave FFF, dados TT, Confirmar T)
+CK18a RECCOUNT=3
+CK18b ExecutarBusca=.T. RECNO=3 descs=[TERCEIRA] modo=[LISTA] page=1  (esperado TERCEIRA, modo LISTA, page 1)
+CK19 BtnSalvarClick(BUSCAR)=.T. descs=[QUARTA]  (esperado QUARTA)
+CK20a antes do Cancelar CRUD=.F..F..F..F..F.
+CK20b depois do Cancelar modo=[LISTA] page=1 CRUD=.T..T..T..T..T. Confirmar=.F.  (esperado CRUD=TTTTT, Confirmar=F)
+CK21 CarregarLista=.T. ColumnCount=6 RecordSource=[cursor_4c_Dados] CtrlSrc1=[cursor_4c_Dados.Emps] W=31/220 Cap1=[Emp]
+CK22 BtnEncerrarClick ok
+CK98 dialogos=[[09/12/2026 06:10:38] Atenção: A empresa precisa ser informada...  [09/12/2026 06:10:38] Atenção: A operação de entrada (serviço tomado) não pode ser igual a operação de retorno (serviço prestado)...  [09/12/2026 06:10:38] SigIdIsrBO.ExisteChave: Erro ao verificar série de RPS: | Connection handle is invalid.  [09/12/2026 06:10:38] SigIdIsrBO.ExisteChave: Erro ao verificar série de RPS: | Connection handle is invalid.  ]
+CK99 fim

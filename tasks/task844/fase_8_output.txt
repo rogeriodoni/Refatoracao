@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All wired correctly, no duplicates.
+
+## Summary
+
+Phase 8 for `FormSIGFITBB` turned out to be already implemented ÔÇö the file (written in a prior pass, with its header mislabeled "FASE 7/8") already contained every required deliverable: `BtnBuscarClick`, `BtnEncerrarClick`, `BtnSalvarClick`, `BtnCancelarClick`, complete `FormParaBO`/`BOParaForm` (all 4 editable fields: `imps`/`ordems`/`tipos`/`aliqs`), `HabilitarCampos`, `LimparCampos`, `CarregarLista`, and `AjustarBotoesPorModo` ÔÇö all fully functional, no stubs/TODOs, and compliant with the TRY/CATCH, PUBLIC-method, and BINDEVENT rules.
+
+What was genuinely missing and what I did:
+- **Menu integration** (never done): added `DEFINE BAR 207 OF popCadastros`, the matching `ON SELECTION`, and a new `AbrirFormSIGFITBB()` procedure in `menu.prg`, copied exactly from the `AbrirFormSIGFIRLG` template (GarantirClasse before CREATEOBJECT, Show() outside TRY).
+- Corrected the file header comment in `FormSIGFITBB.prg` to accurately say "FASE 8/8" and document the menu wiring.
+- Confirmed no stale `.fxp` files exist and that `indice_classes.txt` is older than the new .prg files, so it will self-regenerate on next run (per the documented sob-demanda loading mechanism) and pick up `FormSIGFITBB`/`SIGFITBBBO`.
+
+The migration of SIGFITBB is now complete and accessible via Cadastros menu.

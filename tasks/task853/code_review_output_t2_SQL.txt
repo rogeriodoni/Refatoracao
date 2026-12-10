@@ -1,0 +1,26 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Analisei os 3 problemas apontados e nenhum deles ├® um defeito real ÔÇö s├úo falsos positivos do checker autom├ítico. N├úo fiz altera├º├Áes nos arquivos pelos motivos abaixo (alterar o c├│digo "corrigindo" isso quebraria funcionalidade correta):
+
+**1 e 2. [GRID-SQL] 'cods'/'descs' n├úo aparecem no SELECT de cursor_4c_Dados**
+Falso positivo por **cegueira entre arquivos**: o checker s├│ olhou o `FormSigLcNv4.prg`, onde o grid s├│ faz o bind (`ControlSource`), mas quem popula `cursor_4c_Dados` ├® `SigLcNv4BO.Buscar()` (outro arquivo), cujo SQL ├®:
+```
+SELECT cidchaves, cods, descs FROM SigLcNv4 ...
+```
+`cods` e `descs` est├úo l├í. Confirmei tamb├®m que n├úo h├í nenhum `CREATE CURSOR cursor_4c_Dados` placeholder no form com colunas reduzidas ÔÇö o grid ├® ligado direto ao cursor real do SQLEXEC.
+
+**3. [SQL-FILTRO-INVENTADO] coluna 'CURSOR_4C_NIVE' no WHERE**
+Tamb├®m falso positivo, e revelador: "CURSOR_4C_NIVE" ├® o nome da tabela `cursor_4c_Niveis` truncado em 14 caracteres ÔÇö o checker confundiu o **nome da tabela** de um comando `UPDATE` com uma coluna do `WHERE`:
+```foxpro
+UPDATE cursor_4c_Niveis SET Marcas = 1 WHERE cods = m.loc_cCods   (SigLcNv4BO.prg:262)
+```
+A condi├º├úo real do WHERE ├® `cods = m.loc_cCods`, que ├® exatamente a transcri├º├úo fiel do legado:
+```
+Update CrSigLcNv3 set Marcas = CrAux.Marcas Where Cods = CrAux.Cods
+```
+(`m.loc_cCods` ├® a vari├ível local que guarda `CrAux.Cods` dentro do SCAN). N├úo h├í filtro inventado ÔÇö ├® o padr├úo WHERE original (`CODS`) citado na pr├│pria refer├¬ncia do pass.
+
+Nenhuma corre├º├úo foi aplicada porque n├úo h├í nada para corrigir sem introduzir regress├úo (regra geral do projeto de verificar a premissa antes de aplicar achado autom├ítico ÔÇö v├írios casos semelhantes de falso positivo em SQL-FILTRO-INVENTADO j├í catalogados na mem├│ria do pipeline).

@@ -1,0 +1,227 @@
+{
+  "resumo": {
+    "totalMetodos": 12,
+    "metodosComSQL": 5,
+    "metodosComValidacao": 9,
+    "totalQueries": 2,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fDtoSQL", "fwBuscaExt", "fAcessoContas", "fwBuscaInt"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGATCRT",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "IF !EMPTY(ThisForm.getDtInicial.value) .and. !EMPTY(ThisForm.getDtFinal.value)\n\tReport Form SigAtCrt Preview\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "!EMPTY",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT",
+      "evento": "Procedure",
+      "linhas": 402,
+      "codigoOriginal": "* Variáveis de Cabeçalho e Detalhe\nPrivate cEmpresa, cTitulo, cSubTit, cFiltros\n\n* Variáveis Auxiliares\nPrivate lcCliente, lcTecnico, lcClassifica, lcDtInicial, lcDtFinal\nPrivate lcAtendimento, lcServico, lcInterno, lcSintetico\nPrivate csCond, csGrupo, vDetalhe, vCabeca, vTipo, vGira, vSoma\nPrivate vTot1, vTot2, vTot3, vTot4, vTot5,iTipo\n\nIf Empty(ThisForm.getDtInicial.value) .OR. EMPTY(ThisForm.getDtFinal.value)\n\tMESSAGEBOX(\"Data inicial e final devem ser informadas\",64)\n\tThisForm.getDtInicial.... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "EMPTY,CursorQuery,SqlExecute",
+        "controlesReferenciados": "optSintetico,OptOrdem",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGATCRT",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=DoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT",
+      "evento": "Init",
+      "linhas": 29,
+      "codigoOriginal": "Private vData\n\nWITH Thisform\n\t.poDatamgr = CreateObject('fSqlConector')\n\n\tIf Not .poDatamgr.pnIdconn>0\n\t\tMessagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),goSistema.TituloSistema)\n\t\tReturn(.f.)\n\tEndif\n\n\tWith .poDatamgr\n\t\t.AddCursor('SigCdPam','Pk_IdChave','crSigCdPam','cIdChave',.f.,[Select GrPadClis From SigCdPam])\n\t\t.Requery('crSigCdPam')\n\t\tSELECT crSigCdPam\n\t\tGO top\n\tEndWith\nEndwith\t\n\n=DoDefault()\nThisForm.lacpdf = .t.\n\nvData = '01/' + Padl(Alltrim(str(month(gomon... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "value = Ctod,value   = Ctod",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "IF !EMPTY(ThisForm.getDtInicial.value) .and. !EMPTY(ThisForm.getDtFinal.value)\n\tReport Form SigAtCrt To Printer Prompt Noconsole\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "!EMPTY",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "Report Form SigAtCrt To Printer NoConsole\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT.getTecnico",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "If !IsEmpty(This.Value)\n\txBrox = CreateObject('fwBuscaExt',Thisform.poDatamgr.pnIdconn,'SigCdUsu','crSigCdUsu','Usuarios',This.Value,'Seleção',.t.,'Usuarios')\n\n\tIf  Not xBrox.plAchouRegistro\n\t\txBrox.mAddColuna('Usuarios','','Usuários',.t.)\n\t\txBrox.Show()\n\tEndIf \n\tIf Lastkey() = 27\n\t\tThis.value = ''\n\t\tThis.Refresh\n\tElse\n\t\tSet Near off\n\t\tThis.value = crSigCdUsu.Usuarios\n\t\tThis.refresh\n\tEndif\t\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT.getCliente",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "Select crSigCdPam\ngoto top\nlcGrupo = crSigCdPam.grpadclis\n\nIf !IsEmpty(This.Value)\n\tfAcessoContas( Usuar, lcGrupo, 'C', This.Value, This, This.Parent.getNomCli, .t.)\nEndif\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT.getNomCli",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(IsEmpty(This.Parent.getCliente.value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT.getNomCli",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "Select crSigCdPam\ngoto top\nlcGrupo = crSigCdPam.grpadclis\n\nIf !IsEmpty(This.Value)\n\tfAcessoContas( Usuar, lcGrupo, 'D', This.Value, This.Parent.getCliente, This,.t.)\nEndif\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT.getClass",
+      "evento": "Valid",
+      "linhas": 17,
+      "codigoOriginal": "If !IsEmpty(This.Value)\n\tThisForm.podatamgr.CursorQuery('SigCdSCl','crSigCdSCl', 'Codigos', This.Value)\n\tSELECT crSigCdSCl\n   \tIf EOF()\n*!*\t\t\tThisForm.podatamgr.SqlExecute([Select Codigos, Descs Distinct From SigCdSCl],\"csSigCdSCl\")\n\t\tThisForm.podatamgr.SqlExecute([Select Codigos, Descs From SigCdSCl Group By Descs,Codigos],\"crSigCdSCl\")\n\t\txBrow = CreateObject('fwBuscaInt','crSigCdSCl','Codigos',This.Value,'Seleção',.t.)\n\t\txBrow.mAddColuna('Codigos', '', 'Códigos', .t.)\n\t\txBrow.mAddColuna('Descs... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaInt",
+        "metodosFormChamados": "CursorQuery,SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCRT.OptOrdem",
+      "evento": "Valid",
+      "linhas": 7,
+      "codigoOriginal": "If (This.Value = 6)\n\tThisForm.optsintetico.Value = 1\nEndIf\nThisForm.optsintetico.Option1.Enabled = (This.Value <> 6)\nThisForm.optsintetico.Option2.Enabled = (This.Value <> 6)\nThisForm.optsintetico.Enabled = (This.Value <> 6)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Enabled =",
+        "controlesReferenciados": "optsintetico,Option1,Option2",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGATCRT.Init",
+      "queryOriginal": "\t\t.AddCursor('SigCdPam','Pk_IdChave','crSigCdPam','cIdChave',.f.,[Select GrPadClis From SigCdPam])",
+      "tabelas": "SigCdPam",
+      "colunas": "GrPadClis",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGATCRT.getClass.Valid",
+      "queryOriginal": "\t\tThisForm.podatamgr.SqlExecute([Select Codigos, Descs From SigCdSCl Group By Descs,Codigos],\"crSigCdSCl\")",
+      "tabelas": "SigCdSCl",
+      "colunas": "Codigos,Descs",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdPam", "SigCdSCl"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

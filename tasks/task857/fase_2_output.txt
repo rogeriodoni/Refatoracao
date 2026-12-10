@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All 86 NOT NULL columns are covered, no duplicates, and columns/values are 1:1 aligned (91 each). The BO is complete for Fase 2.
+
+**Summary of what was done:**
+
+Completed `C:\4c\projeto\app\classes\SigMdMllBO.prg` (Fase 2/8 ÔÇö BO CRUD methods) for the `SigMlItn` mailing-header entity:
+
+- **`CarregarDoCursor()`** ÔÇö maps all 12 declared BO properties from the cursor using `TratarNulo`/`ConverterParaLogico`.
+- **`Inserir()`** ÔÇö full `INSERT INTO SigMlItn` covering all 86 `NOT NULL` columns in the table (per CLAUDE.md regra #22), not just the 12 columns exposed in the UI. The legacy form does `SELECT *` via `AddCursor` and persists the whole row, so the other ~74 criteria columns (which belong to an unrelated automatic-selection feature, not this manual-selection form) get the same blank defaults the legacy `APPEND BLANK` produced. `cidchaves` (NOT NULL, not the PK) gets `EscaparSQL(fUniqueIds())` per the Fortyus-key convention, never an empty string.
+- **`Atualizar()`** ÔÇö UPDATEs only the columns this form actually manages (`descs`, `ativos`, `usualts`, `datalts`, `ults`, `dtents`, `unificas`, `espelhos`, `nregis`), matching the legacy's `Replace UsuAlts/DatAlts/NRegis` behavior; `codigos`/`usuins`/`datins` stay insert-only.
+- **`ObterChavePrimaria()`** ÔÇö returns `codigos` (PROTECTED, matches BusinessBase).
+- `RegistrarAuditoria("INSERT"/"UPDATE")` is called from both methods (inherited from BusinessBase, not overridden).
+
+One correction made along the way: `Inserir()`/`Atualizar()` are declared **without** `PROTECTED`, deviating from the stale `CorBO.prg` example ÔÇö CLAUDE.md regra #51 and `BusinessBase.prg`'s own contract explicitly require these PUBLIC (operational forms may call them directly; protecting them caused Erro199's 48-site bug class).
+
+I also caught and fixed a column/value misalignment (missing a value for `vends`) during a self-check, then verified programmatically that all 91 INSERT columns/values pair up 1:1 and all 86 NOT NULL columns are present with no duplicates.

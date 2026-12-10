@@ -1,0 +1,1318 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigAtAop.SCX
+* Data/Hora: 08/12/2026 15:15:27
+* Total de registros: 26
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGATAOP
+  Parent: (raiz)
+  Class: frmcadastro
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label5
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: label
+  BaseClass: label
+
+Objeto: Label4
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: label
+  BaseClass: label
+
+Objeto: Label3
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: label
+  BaseClass: label
+
+Objeto: Label2
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: label
+  BaseClass: label
+
+Objeto: Label1
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: label
+  BaseClass: label
+
+Objeto: Grid1
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: grid
+  BaseClass: grid
+
+Objeto: Header1
+  Parent: SIGATAOP.PAGINA.DADOS.Grid1.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGATAOP.PAGINA.DADOS.Grid1.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGATAOP.PAGINA.DADOS.Grid1.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Check1
+  Parent: SIGATAOP.PAGINA.DADOS.Grid1.Column2
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: Header1
+  Parent: SIGATAOP.PAGINA.DADOS.Grid1.Column3
+  Class: header
+  BaseClass: header
+
+Objeto: Check1
+  Parent: SIGATAOP.PAGINA.DADOS.Grid1.Column3
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: Commandgroup1
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: commandgroup
+  BaseClass: commandgroup
+
+Objeto: GetCodDp
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: GetDesDp
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Optiongroup1
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: optiongroup
+  BaseClass: optiongroup
+
+Objeto: Optiongroup2
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: optiongroup
+  BaseClass: optiongroup
+
+Objeto: get_CodServ
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_DescServ
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_ISS
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_CondPag
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_VlServ
+  Parent: SIGATAOP.PAGINA.DADOS
+  Class: textbox
+  BaseClass: textbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 0
+  Height = 0
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP
+------------------------------------------------------------
+  DataSession = 2
+  DoCreate = .T.
+  Name = "SIGATAOP"
+  PAGINA.ErasePage = .T.
+  PAGINA.LISTA.cntSombra.lblSombra.Name = "lblSombra"
+  PAGINA.LISTA.cntSombra.lblTitulo.Name = "lblTitulo"
+  PAGINA.LISTA.cntSombra.Name = "cntSombra"
+  PAGINA.LISTA.GRADE.FontName = "Tahoma"
+  PAGINA.LISTA.GRADE.ForeColor = 90,90,90
+  PAGINA.LISTA.GRADE.Name = "GRADE"
+  PAGINA.LISTA.GRUPO_OP.AutoSize = .F.
+  PAGINA.LISTA.GRUPO_OP.INSERIR.Top = 5
+  PAGINA.LISTA.GRUPO_OP.INSERIR.Left = 5
+  PAGINA.LISTA.GRUPO_OP.INSERIR.Name = "INSERIR"
+  PAGINA.LISTA.GRUPO_OP.CONSULTAR.Top = 5
+  PAGINA.LISTA.GRUPO_OP.CONSULTAR.Left = 80
+  PAGINA.LISTA.GRUPO_OP.CONSULTAR.Name = "CONSULTAR"
+  PAGINA.LISTA.GRUPO_OP.ALTERAR.Top = 5
+  PAGINA.LISTA.GRUPO_OP.ALTERAR.Left = 156
+  PAGINA.LISTA.GRUPO_OP.ALTERAR.Name = "ALTERAR"
+  PAGINA.LISTA.GRUPO_OP.EXCLUIR.Top = 5
+  PAGINA.LISTA.GRUPO_OP.EXCLUIR.Left = 232
+  PAGINA.LISTA.GRUPO_OP.EXCLUIR.Name = "EXCLUIR"
+  PAGINA.LISTA.GRUPO_OP.PROCURAR.Top = 5
+  PAGINA.LISTA.GRUPO_OP.PROCURAR.Left = 308
+  PAGINA.LISTA.GRUPO_OP.PROCURAR.Name = "PROCURAR"
+  PAGINA.LISTA.GRUPO_OP.Left = 339
+  PAGINA.LISTA.GRUPO_OP.Top = -1
+  PAGINA.LISTA.GRUPO_OP.Name = "GRUPO_OP"
+  PAGINA.LISTA.GRUPO_SAIDA.SAIR.Top = 5
+  PAGINA.LISTA.GRUPO_SAIDA.SAIR.Left = 5
+  PAGINA.LISTA.GRUPO_SAIDA.SAIR.Name = "SAIR"
+  PAGINA.LISTA.GRUPO_SAIDA.Left = 718
+  PAGINA.LISTA.GRUPO_SAIDA.Top = -1
+  PAGINA.LISTA.GRUPO_SAIDA.Name = "GRUPO_SAIDA"
+  PAGINA.LISTA.cntFiltros.Top = 49
+  PAGINA.LISTA.cntFiltros.Left = 155
+  PAGINA.LISTA.cntFiltros.Name = "cntFiltros"
+  PAGINA.LISTA.Name = "LISTA"
+  PAGINA.DADOS.GRUPO_SALVA.SALVA.Top = 5
+  PAGINA.DADOS.GRUPO_SALVA.SALVA.Left = 5
+  PAGINA.DADOS.GRUPO_SALVA.SALVA.Name = "SALVA"
+  PAGINA.DADOS.GRUPO_SALVA.CANCELAR.Top = 5
+  PAGINA.DADOS.GRUPO_SALVA.CANCELAR.Left = 80
+  PAGINA.DADOS.GRUPO_SALVA.CANCELAR.Name = "CANCELAR"
+  PAGINA.DADOS.GRUPO_SALVA.Left = 615
+  PAGINA.DADOS.GRUPO_SALVA.Top = 17
+  PAGINA.DADOS.GRUPO_SALVA.ZOrderSet = 1
+  PAGINA.DADOS.GRUPO_SALVA.Name = "GRUPO_SALVA"
+  PAGINA.DADOS.Name = "DADOS"
+  PAGINA.Name = "PAGINA"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Label5
+------------------------------------------------------------
+  AutoSize = .T.
+  Comment = ""
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Valor Serviço :"
+  Height = 15
+  Left = 142
+  Top = 459
+  Width = 71
+  TabIndex = 14
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "Label5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Label4
+------------------------------------------------------------
+  AutoSize = .T.
+  Comment = ""
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Cond Pagto : "
+  Height = 15
+  Left = 437
+  Top = 457
+  Width = 68
+  TabIndex = 16
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "Label4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  Comment = ""
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "% ISS :"
+  Height = 15
+  Left = 337
+  Top = 457
+  Width = 39
+  TabIndex = 15
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  Comment = ""
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Cód. Serviço :"
+  Height = 15
+  Left = 143
+  Top = 431
+  Width = 70
+  TabIndex = 10
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  Comment = ""
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Departamento :"
+  Height = 15
+  Left = 135
+  Top = 182
+  Width = 78
+  TabIndex = 3
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Grid1
+------------------------------------------------------------
+  ColumnCount = 3
+  Comment = ""
+  FontName = "Tahoma"
+  DeleteMark = .F.
+  HeaderHeight = 19
+  Height = 214
+  Left = 208
+  Panel = 1
+  ScrollBars = 2
+  TabIndex = 4
+  Top = 205
+  Width = 245
+  ForeColor = 0,0,0
+  GridLineColor = 238,238,238
+  ZOrderSet = 5
+  Name = "Grid1"
+  Column1.FontName = "Tahoma"
+  Column1.Width = 173
+  Column1.ForeColor = 0,0,0
+  Column1.Name = "Column1"
+  Column2.FontName = "Tahoma"
+  Column2.Width = 18
+  Column2.Sparse = .F.
+  Column2.ForeColor = 0,0,0
+  Column2.Name = "Column2"
+  Column3.FontName = "Tahoma"
+  Column3.Width = 20
+  Column3.Sparse = .F.
+  Column3.ForeColor = 0,0,0
+  Column3.Name = "Column3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Grid1.Column1.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Operaçoes"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Grid1.Column1.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  BorderStyle = 0
+  Margin = 0
+  MaxLength = 20
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Grid1.Column2.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "G"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Grid1.Column2.Check1
+------------------------------------------------------------
+  Top = 37
+  Left = 1
+  Height = 17
+  Width = 60
+  FontName = "Tahoma"
+  Alignment = 0
+  Caption = ""
+  ForeColor = 0,0,0
+  Name = "Check1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Grid1.Column3.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "OS"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Grid1.Column3.Check1
+------------------------------------------------------------
+  Top = 32
+  Left = 5
+  Height = 17
+  Width = 60
+  FontName = "Tahoma"
+  Alignment = 0
+  Caption = ""
+  ForeColor = 0,0,0
+  Name = "Check1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Commandgroup1
+------------------------------------------------------------
+  AutoSize = .T.
+  ButtonCount = 2
+  Comment = ""
+  BackStyle = 0
+  Value = 1
+  Height = 50
+  Left = 467
+  SpecialEffect = 1
+  Top = 366
+  Width = 90
+  TabIndex = 7
+  BorderColor = 90,90,90
+  ZOrderSet = 6
+  Name = "Commandgroup1"
+  Command1.Top = 5
+  Command1.Left = 5
+  Command1.Height = 40
+  Command1.Width = 40
+  Command1.FontName = "Verdana"
+  Command1.FontSize = 7
+  Command1.WordWrap = .T.
+  Command1.Picture = ..\vbmp\wznew.bmp
+  Command1.Caption = ""
+  Command1.TabIndex = 1
+  Command1.ToolTipText = "Inserir"
+  Command1.ForeColor = 36,84,155
+  Command1.BackColor = 255,255,255
+  Command1.Themes = .F.
+  Command1.Name = "Command1"
+  Command2.Top = 5
+  Command2.Left = 45
+  Command2.Height = 40
+  Command2.Width = 40
+  Command2.FontName = "Verdana"
+  Command2.FontSize = 7
+  Command2.WordWrap = .T.
+  Command2.Picture = ..\vbmp\wzdelete.bmp
+  Command2.Caption = ""
+  Command2.TabIndex = 2
+  Command2.ToolTipText = "Excluir"
+  Command2.ForeColor = 36,84,155
+  Command2.BackColor = 255,255,255
+  Command2.Themes = .F.
+  Command2.Name = "Command2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.GetCodDp
+------------------------------------------------------------
+  Height = 25
+  Left = 227
+  MaxLength = 10
+  TabIndex = 1
+  Top = 175
+  Width = 100
+  Name = "GetCodDp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.GetDesDp
+------------------------------------------------------------
+  Height = 25
+  Left = 330
+  MaxLength = 40
+  TabIndex = 2
+  Top = 175
+  Width = 280
+  Name = "GetDesDp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Optiongroup1
+------------------------------------------------------------
+  ButtonCount = 3
+  BackStyle = 0
+  Value = 1
+  ControlSource = "crSigCdSOp.nOptBxas"
+  Height = 64
+  Left = 466
+  SpecialEffect = 1
+  Top = 205
+  Width = 136
+  TabIndex = 5
+  BorderColor = 90,90,90
+  Name = "Optiongroup1"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Baixado"
+  Option1.Value = 1
+  Option1.Height = 15
+  Option1.Left = 5
+  Option1.Top = 5
+  Option1.Width = 56
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Não Baixado"
+  Option2.Height = 15
+  Option2.Left = 5
+  Option2.Top = 24
+  Option2.Width = 78
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Todos"
+  Option3.Height = 15
+  Option3.Left = 5
+  Option3.Top = 43
+  Option3.Width = 47
+  Option3.AutoSize = .T.
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.Optiongroup2
+------------------------------------------------------------
+  ButtonCount = 3
+  BackStyle = 0
+  Value = 1
+  ControlSource = "crSigCdSOp.nOptPagos"
+  Height = 64
+  Left = 466
+  SpecialEffect = 1
+  Top = 268
+  Width = 136
+  TabIndex = 6
+  BorderColor = 90,90,90
+  Name = "Optiongroup2"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Pago"
+  Option1.Value = 1
+  Option1.Height = 17
+  Option1.Left = 5
+  Option1.Top = 5
+  Option1.Width = 61
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Não Pago"
+  Option2.Height = 15
+  Option2.Left = 5
+  Option2.Top = 24
+  Option2.Width = 64
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Todos"
+  Option3.Height = 17
+  Option3.Left = 5
+  Option3.Top = 43
+  Option3.Width = 61
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.get_CodServ
+------------------------------------------------------------
+  ControlSource = "crSigCdSOp.cCodServs"
+  Format = "K"
+  Height = 25
+  Left = 222
+  MaxLength = 14
+  TabIndex = 8
+  Top = 424
+  Width = 108
+  Name = "get_CodServ"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.get_DescServ
+------------------------------------------------------------
+  ControlSource = "crSigCdSOp.cDescServ"
+  Format = "K"
+  Height = 25
+  Left = 331
+  MaxLength = 40
+  TabIndex = 9
+  Top = 424
+  Width = 298
+  Name = "get_DescServ"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.get_ISS
+------------------------------------------------------------
+  ControlSource = "crSigCdSOp.nAliIss"
+  Format = "K"
+  Height = 25
+  InputMask = "99.99"
+  Left = 384
+  MaxLength = 5
+  TabIndex = 12
+  Top = 453
+  Width = 50
+  Name = "get_ISS"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.get_CondPag
+------------------------------------------------------------
+  ControlSource = "crSigCdSOp.fPags"
+  Format = "K"
+  Height = 25
+  Left = 513
+  MaxLength = 12
+  TabIndex = 13
+  Top = 453
+  Width = 95
+  Name = "get_CondPag"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATAOP.PAGINA.DADOS.get_VlServ
+------------------------------------------------------------
+  ControlSource = "crSigCdSOp.nVlServs"
+  Format = "K"
+  Height = 25
+  InputMask = "9,999,999.99"
+  Left = 222
+  MaxLength = 12
+  TabIndex = 11
+  Top = 453
+  Width = 110
+  Name = "get_VlServ"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Verdana, 0, 7, 5, 12, 10, 19, 2, 0
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGATAOP
+* Classe: frmcadastro (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LParameters lcAcesso
+
+Private lcCodigo
+lcCodigo = ''
+
+lcQuery = [Select a.*, IsNull(b.dPros,'') as cDescServ From SigCdSOp a ] + ;
+		  [left join SigCdPro b on b.cPros = a.cCodServs ] + ;
+		  [Where Codigos = ?lcCodigo]
+
+Thisform.plAcInserir = .F.
+
+With ThisForm
+	.LockScreen = .T.
+	.poDatamgr = CreateObject('fSqlConector')
+	If (.poDataMgr.pnIdconn > 0)
+	
+		With .poDatamgr
+			.AddCursor('SigCdDpt','codigos','crSigCdDpt','',ThisForm.pagina.lista.grade)
+			.pfSqlTabela(1).pColuna('codigos',	   '', '', 'Código',	   080, .T.)
+			.pfSqlTabela(1).pColuna('Descricaos', '', '', 'Departamento', 290, .T.)
+			.AddCursor('SigCdSOp','cIdChaves','crSigCdSOp','',.f.,lcQuery)
+		EndWith
+
+		lcQuery = [Select a.Cpros, a.Dpros From SigCdPro a, SigCdGrp b ]+;
+				  [Where a.Cgrus = b.Cgrus And b.Servicos = 1 ]
+		If( ThisForm.poDataMgr.SQLExecute(lcQuery,[crSigCdPro]) < 1 )
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigCdPro)')
+			Return(.F.)	
+		EndIf
+		Select crSigCdPro
+		Index on cPros Tag cPros
+		Index on dPros Tag dPros
+
+		=DoDefault()
+
+		.LockScreen = .F.
+	Else
+		.LockScreen = .F.
+		=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE msv_procurar
+------------------------------------------------------------
+PROCEDURE msv_procurar
+Select crSigCdDpt
+Locate for Codigos = ThisForm.Pagina.Dados.GetCodDp.Value
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE PAGINA.LISTA.GRUPO_OP.Click
+------------------------------------------------------------
+PROCEDURE PAGINA.LISTA.GRUPO_OP.Click
+LParameters lnOpcao
+
+If Type( 'lnOpcao' ) = 'N'
+	This.Value = lnOpcao
+Endif
+
+If !dodefault( lnOpcao )
+	Thisform.mAtivapagina1
+	Return
+Endif
+
+lcCodigo = crSigCdDpt.Codigos
+
+ThisForm.Pagina.Dados.Grid1.RecordSource = ''
+
+ThisForm.poDataMgr.Requery('crSigCdSOp')
+Go Top
+Thisform.Pagina.Dados.Refresh 
+
+ThisForm.Pagina.Dados.Grid1.RecordSource = 'crSigCdSOp'
+ThisForm.Pagina.Dados.Grid1.Column1.ControlSource = 'crSigCdSOp.Dopes'
+ThisForm.Pagina.Dados.Grid1.Column2.ControlSource = 'crSigCdSOp.GerOpers'
+ThisForm.Pagina.Dados.Grid1.Column3.ControlSource = 'crSigCdSOp.GerOpServs'
+
+ThisForm.Pagina.Dados.GetCodDp.Value = crSigCdDpt.Codigos
+ThisForm.Pagina.Dados.GetDesDp.Value = crSigCdDpt.Descricaos
+
+DO Case 
+
+	Case InList(ThisForm.pcEscolha,'ALTERAR')
+		ThisForm.PAGINA.DADOS.Commandgroup1.COMMAND1.SetFocus
+		ThisForm.PAGINA.DADOS.Grid1.ReadOnly = .F.
+	
+	Case InList(ThisForm.pcEscolha,'EXCLUIR','CONSULTAR','PROCURAR')
+		ThisForm.PAGINA.DADOS.GRUPO_SALVA.SALVA.SetFocus
+		ThisForm.PAGINA.DADOS.Grid1.ReadOnly = .T.
+		
+EndCase
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE PAGINA.DADOS.GRUPO_SALVA.SALVA.Click
+------------------------------------------------------------
+PROCEDURE PAGINA.DADOS.GRUPO_SALVA.SALVA.Click
+DO Case
+
+	Case InList(Thisform.pcEscolha,'ALTERAR')
+		ThisForm.poDatamgr.UpDate('crSigCdSOp')
+		ThisForm.poDatamgr.Commit
+	
+	Case InList(Thisform.pcEscolha,'EXCLUIR')
+		If MessageBox('Confirma Exclução ?',36,'') = 7
+			Return
+		Endif
+		Select crSigCdSOp
+		Delete All
+		ThisForm.poDatamgr.UpDate('crSigCdSOp')
+		ThisForm.poDatamgr.Commit
+	
+	Otherwise 
+		DoDefault()
+		
+EndCase
+
+thisform.mAtivapagina1
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE PAGINA.DADOS.GRUPO_SALVA.CANCELAR.Click
+------------------------------------------------------------
+PROCEDURE PAGINA.DADOS.GRUPO_SALVA.CANCELAR.Click
+=DoDefault()
+If ThisForm.plCancelar
+	ThisForm.mAtivapagina1
+Endif
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.Grid1
+* Classe: grid (Base: grid)
+* Registro: 9
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE AfterRowColChange
+------------------------------------------------------------
+PROCEDURE AfterRowColChange
+LPARAMETERS nColIndex
+
+With ThisForm.Pagina.Dados
+	.Optiongroup1.Refresh
+	.Optiongroup2.Refresh
+	.get_CodServ.Refresh
+	.get_DescServ.Refresh
+	.get_VlServ.Refresh
+	.get_ISS.Refresh
+	.get_CondPag.Refresh      
+EndWith	
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(ThisForm.pcEscolha='ALTERAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.Grid1.Column1.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local bLimpa
+
+bLimpa = .F.
+If ! Empty(This.Value)
+	m.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdOpe','crSigCdOpe','Dopes',This.Value,'Operação',.T.)
+	If !(m.loLista.plAchouRegistro)
+		bLimpa = .T.
+		m.loLista.mAddColuna('Dopes','','Código')
+		m.loLista.Show()
+	EndIf
+	If LastKey() <> 27 
+		This.Value = Evaluate('crSigCdOpe.Dopes')
+	Else		
+		If( bLimpa )
+			This.Value = ''
+		Endif			
+	EndIf
+EndIf
+This.Refresh
+Return(.T.)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.Grid1.Column2.Check1
+* Classe: checkbox (Base: checkbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+NoDefault
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE KeyPress
+------------------------------------------------------------
+PROCEDURE KeyPress
+LParameters nKeyCode, nShiftAltCtrl
+
+Local GerOpers
+
+If InList(nKeyCode, 13, 32)
+	m.GerOpers = Iif(crSigCdSOp.GerOpers=0, 1, 0)
+
+	Select crSigCdSOp
+	Gather Memvar Fields GerOpers
+	ThisForm.Pagina.Dados.grid1.Refresh 
+
+	NoDefault
+EndIf
+* Fim ********************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE MouseDown
+------------------------------------------------------------
+PROCEDURE MouseDown
+LParameters nButton, nShift, nXCoord, nYCoord
+
+Local GerOpers
+
+m.GerOpers = Iif(crSigCdSOp.GerOpers=0, 1, 0)
+
+Select crSigCdSOp
+Gather Memvar Fields GerOpers
+ThisForm.Pagina.Dados.grid1.Refresh 
+
+NoDefault
+* Fim ********************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE MouseUp
+------------------------------------------------------------
+PROCEDURE MouseUp
+LParameters nButton, nShift, nXCoord, nYCoord
+
+NoDefault
+* Fim ********************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.Grid1.Column3.Check1
+* Classe: checkbox (Base: checkbox)
+* Registro: 15
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+NoDefault
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE KeyPress
+------------------------------------------------------------
+PROCEDURE KeyPress
+LParameters nKeyCode, nShiftAltCtrl
+
+Local GerOpServs
+
+If InList(nKeyCode, 13, 32)
+	m.GerOpServs = Iif(crSigCdSOp.GerOpServs=0, 1, 0)
+
+	Select crSigCdSOp
+	Gather Memvar Fields GerOpServs
+	ThisForm.Pagina.Dados.grid1.Refresh 
+
+	NoDefault
+EndIf
+* Fim ********************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE MouseDown
+------------------------------------------------------------
+PROCEDURE MouseDown
+LParameters nButton, nShift, nXCoord, nYCoord
+
+Local GerOpServs
+
+m.GerOpServs = Iif(crSigCdSOp.GerOpServs=0, 1, 0)
+
+Select crSigCdSOp
+Gather Memvar Fields GerOpServs
+ThisForm.Pagina.Dados.grid1.Refresh 
+
+NoDefault
+* Fim ********************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE MouseUp
+------------------------------------------------------------
+PROCEDURE MouseUp
+LPARAMETERS nButton, nShift, nXCoord, nYCoord
+
+NoDefault
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.Commandgroup1
+* Classe: commandgroup (Base: commandgroup)
+* Registro: 16
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Command1.Click
+------------------------------------------------------------
+PROCEDURE Command1.Click
+Select crSigCdSOp
+Locate for Dopes = Space(20)
+If Eof()
+	Insert into crSigCdSOp (Codigos, cIdChaves) Values(ThisForm.PaGINA.DaDOS.GetCodDp.Value,fUniqueIds())
+	Go bott
+EndIf 
+This.Parent.Parent.Grid1.Column1.text1.SetFocus
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Command1.When
+------------------------------------------------------------
+PROCEDURE Command1.When
+Return(ThisForm.pcEscolha='ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Command2.Click
+------------------------------------------------------------
+PROCEDURE Command2.Click
+Select crSigCdSOp
+Delete
+Go Top
+ThisForm.PAGINA.DADOS.Grid1.Refresh
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Command2.When
+------------------------------------------------------------
+PROCEDURE Command2.When
+Return(ThisForm.pcEscolha='ALTERAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.GetCodDp
+* Classe: textbox (Base: textbox)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdDpt', ;
+						   'crListaRemota', 'Codigos', This.Value, 'Seleção', .t.)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('Codigos',    '', 'Código')
+		loLista.mAddColuna('Descricaos', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	This.Value                 = crListaRemota.Codigos
+	This.Parent.GetDesDp.Value = crListaRemota.Descricaos
+		
+	Use In crListaRemota
+	
+Else
+	This.Parent.GetDesDp.Value = ''
+EndIf
+
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(ThisForm.pcEscolha='PROCURAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.GetDesDp
+* Classe: textbox (Base: textbox)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdDpt', ;
+						   'crListaRemota', 'Descricaos', This.Value, 'Seleção', .t.)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('Descricaos', '', 'Descrição')
+		loLista.mAddColuna('Codigos',    '', 'Código')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.GetCodDp.Value = crListaRemota.Codigos
+	This.Parent.GetDesDp.Value = crListaRemota.Descricaos
+
+	Use In crListaRemota
+
+EndIf
+
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(ThisForm.pcEscolha='PROCURAR' And Empty(This.Parent.GetCodDp.Value))
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.Optiongroup1
+* Classe: optiongroup (Base: optiongroup)
+* Registro: 19
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.Optiongroup2
+* Classe: optiongroup (Base: optiongroup)
+* Registro: 20
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(InList(ThisForm.pcEscolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.get_CodServ
+* Classe: textbox (Base: textbox)
+* Registro: 21
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	If Not Seek(This.Value,'crSigCdPro','cPros')
+		loLista = CreateObject('fwBuscaSel', 'crSigCdPro', 'CPros', This.Value, 'Serviços')
+		loLista.AddColuna('CPros', '', 'Código')
+		loLista.AddColuna('DPros', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	This.Value = crSigCdPro.cPros
+	This.Parent.get_DescServ.Value = crSigCdPro.dPros 
+Else
+	This.Value = ''
+	This.Parent.get_DescServ.Value = '' 
+EndIf
+This.Refresh 
+This.Parent.get_DescServ.Refresh  
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.get_DescServ
+* Classe: textbox (Base: textbox)
+* Registro: 22
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	If Not Seek(This.Value,'crSigCdPro','dPros')
+		loLista = CreateObject('fwBuscaSel', 'crSigCdPro', 'DPros', This.Value, 'Serviços')
+		loLista.AddColuna('DPros', '', 'Descrição')
+		loLista.AddColuna('CPros', '', 'Código')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.get_CodServ.Value   = crSigCdPro.CPros 
+	This.Value = crSigCdPro.DPros
+Else
+	This.Parent.get_CodServ.Value = '' 
+	This.Value = ''
+EndIf
+This.Parent.get_CodServ.Refresh  
+This.Refresh 
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and (crSigCdSOp.GerOpServs = 1) and ;
+		Empty(This.Parent.get_CodServ.Value)  )
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.get_ISS
+* Classe: textbox (Base: textbox)
+* Registro: 23
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.get_CondPag
+* Classe: textbox (Base: textbox)
+* Registro: 24
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigOpFp', ;
+						   'crListaRemota', 'fPags', This.Value, 'Seleção', .t.)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('fPags',    '', 'Cond Pagto')
+		loLista.Show()
+	EndIf
+	
+	This.Value = crListaRemota.fPags
+	Use In crListaRemota	
+EndIf
+
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATAOP.PAGINA.DADOS.get_VlServ
+* Classe: textbox (Base: textbox)
+* Registro: 25
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return( InList(ThisForm.pcEscolha,'INSERIR','ALTERAR') and crSigCdSOp.GerOpServs = 1 )
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 34
+================================================================================

@@ -1,0 +1,24 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Summary
+
+Phase 8/8 of the `FormSigMdMll` migration (task857) is complete. The form was already ~90% done from phases 1ÔÇô7 (a sophisticated "Sele├º├úo Manual de Mailing" screen, not a plain CRUD form); I finished the remaining pieces:
+
+**`FormSigMdMll.prg`:**
+- `BtnBuscarClick()` ÔÇö opens Page2 in "BUSCAR" mode (legado `btnBuscar.Click`), sets grid order, swaps Confirmar's caption to "Ok"
+- `BtnEncerrarClick()` ÔÇö canonical close
+- `BtnSalvarClick()` ÔÇö dispatches by mode (BUSCAR just closes; EXCLUIR calls `Excluir()`; INCLUIR/ALTERAR calls `FormParaBO()`+`Salvar()`; VISUALIZAR just closes)
+- `BtnCancelarClick()` ÔÇö calls `CancelarEdicao()` (fixes a latent bug: without this, Alterar after a cancelled Incluir would fail) and returns to the list
+- `FormParaBO()`/`BOParaForm()` ÔÇö completed (maps `txt_4c_Descricao` Ôåö `this_cDescricao`; other BO fields are set programmatically, not via textbox)
+- `HabilitarCampos()`/`LimparCampos()` ÔÇö added
+- Wired the previously-unbound `cmd_4c_Confirmar`/`cmd_4c_Cancelar` BINDEVENTs
+- `AlternarPagina(1)` now resets the Confirmar caption and clears search fields in the funnel (CLAUDE.md #40 pattern)
+
+**`SigMdMllBO.prg`:** added `ExecutarExclusao()` (was missing ÔÇö `Excluir()` would have always failed), deleting `SigMlCab` children before `SigMlItn`, mirroring the legacy `Salva.Click` cascade.
+
+**`menu.prg`:** added the missing menu entry (`BAR 215 OF popCadastros` + `AbrirFormSigMdMll()`), since no earlier phase had wired it in.
+
+Verified: PROCEDURE/ENDPROC, TRY/ENDTRY, WITH/ENDWITH, IF/ENDIF, DO CASE/ENDCASE all balanced in both files; no stub/TODO markers; all helper calls (`MostrarErro`, `EscaparSQL`, `ValidarCPF`, etc.) resolve to real definitions; menu.prg normalized back to consistent CRLF.

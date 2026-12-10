@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 6 is complete and verified.
+
+## What was wrong
+
+The previous attempt added the fields and the Confirmar/Cancelar buttons correctly, but left the file with **zero `BINDEVENT`** ÔÇö so the Phase 6 gate (`OrquestradorMigracao.ps1:11919`, CRUD paginated branch requires `ConfigurarPaginaDados` **and** `BINDEVENT`) failed, and more importantly the buttons it created were wired to nothing.
+
+## What I changed in `FormSigLcNv1.prg`
+
+- **Wired the two buttons this phase owns** ÔÇö `BINDEVENT(cmd_4c_Confirmar, "Click", THIS, "BtnSalvarClick")` and the same for `cmd_4c_Cancelar`. The binds go **with** their handlers, not ahead of them: VFP validates the delegate *at bind time*, so a bind pointing at a Phase 7/8 method would abort `InicializarForm` and the screen would never open.
+- **Handlers, fully implemented**: `BtnSalvarClick` (legacy `Grupo_Salva.Salva.Click`) and `BtnCancelarClick` (legacy `Cancelar.Click`).
+- **`ExecutarProcurar()`** ÔÇö transcribed from `PROCEDURE msv_procurar`. `getCods` has `plprocurar = .T.`, so this form's Buscar is *search-by-example*, not a picker; Confirmar runs the `LocateCursor`. It returns to the list *before* positioning, because `AlternarPagina(1)` reloads the grid with `GO TOP` and would discard a prior seek. Not found restores the previous record and shows **no** alert ÔÇö the legacy doesn't alert.
+- **Support funnels**: `FormParaBO`, `BOParaForm`, `LimparCampos`, `HabilitarCampos` (reproduces `getCods.When = InList(pcEscolha,[INSERIR],[PROCURAR])`), `AjustarBotoesPorModo`, `PosicionarPrimeiroCampo` (the `Do Case` of `SetFocus` from `Grupo_op.Click`).
+- `AlternarPagina` now calls `AjustarBotoesPorModo()` in the return funnel (rule #40).
+
+**No lookup was added** ÔÇö the dump has no `fwBuscaExt/Sel/Int`, `sigacess()`, `mAddColuna` or `Acesso*()`; both fields are free text in `SigLcNv1`. Inventing a picker would violate Pilar 1.
+
+## Verification (measured, not assumed)
+
+VFP9 smoke-tested first (it *does* execute in this session), then:
+
+| Check | Result |
+|---|---|
+| Compile form + BO | `FXP=SIM ERR=NAO` both; negative control **did** produce `.err` |
+| `CREATEOBJECT("FormSigLcNv1")` | `VARTYPE=O` |
+| Delegates exist / not PROTECTED | `.T.` / `protected=.F.` both |
+| Binds actually registered | ConfirmarÔåÆ`CLICK`ÔåÆ`BTNSALVARCLICK`; CancelarÔåÆ`CLICK`ÔåÆ`BTNCANCELARCLICK` |
+| `MaxLength` vs schema | 2 / 20 ÔÇö matches `cods char(2)`, `descs char(20)` |
+| Header band both pages (#11) | `BackColor=6579300` = RGB(100,100,100), `Height=80` |
+| `HabilitarCampos` matrix | INCLUIR `T/T`, ALTERAR `F/T`, VISUALIZAR `F/F`, BUSCAR `T/F` ÔÇö matches the legacy `When` |
+| Completeness validator regexes | 0 problems |
+
+Two notes: the hang I hit while probing was my own `AEVENTS(a,o,0)` ÔÇö it takes **2** args (my memory already recorded this, and the event name is column 3, not 2); the form was never at fault. And I deleted the `.fxp`/`.err` afterwards, since `COMPILE` may not rewrite an existing `.fxp` and Phase 7 will edit the `.prg`. The reusable probe is at `automation/probes/ProbeTask850.prg`.

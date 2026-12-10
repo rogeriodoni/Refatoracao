@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Created `FormSigAtAcs.prg` (Fase 3/8 ÔÇö Estrutura Base) in `projeto\app\forms\operacionais\`:
+
+- `DEFINE CLASS FormSigAtAcs AS FormBase`, dimens├Áes 1000├ù600 (per `analise.json`), `DataSession = 2` fiel ao legado, `this_cTituloForm = "Acompanhamento do Sac"`.
+- `Init()` ÔåÆ s├│ `DODEFAULT()`.
+- `InicializarForm()` cria `SigAtAcsBO`, aplica `Picture = new_background.jpg`, chama `ConfigurarPageFrame()` + `TornarControlesVisiveis()`.
+- Como este form **n├úo tem PageFrame** no legado (tudo ├® filho direto de `SIGATACS` ÔÇö Grid, filtros, OptionGroup, Commandgroup), segui o padr├úo j├í estabelecido em forms OPERACIONAIS de tela ├║nica (ex.: `Formsigprsen.prg`): `ConfigurarPageFrame()` delega para `ConfigurarPaginaLista()`/`ConfigurarPaginaDados()` s├│ por homogeneidade com o pipeline, sem criar um PageFrame real.
+- `ConfigurarPaginaLista()` chama `ConfigurarCabecalho()`, que monta a faixa escura usando os nomes **exatos do `mapeamento.json`** j├í gerado (`cnt_4c_Sombra`, `lbl_4c_LblSombra`, `lbl_4c_LblTitulo`), j├í que isso difere do nome can├┤nico `cnt_4c_Cabecalho` usado em outros forms.
+- `ConfigurarPaginaDados()` fica vazio (nada para conectar ainda ÔÇö grid/filtros/bot├Áes entram nas Fases 4-6).
+- `Destroy()` fecha os 7 cursores pr├│prios do BO (`cursor_4c_Dados`, `cursor_4c_Apuracao`, etc.) e termina com `DODEFAULT()` (regra #29).
+- Nada chama m├®todo ainda n├úo definido (regra #13), e n├úo toquei em `config.prg`/`menu.prg` ÔÇö a Fase 3 ├® s├│ a estrutura do Form.
+
+Pr├│ximo: Fase 4 adiciona o Grid (`grd_4c_Dados`) e o `CommandGroup` (Excel/Consulta/Encerrar).

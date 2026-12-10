@@ -1,0 +1,20 @@
+SMOKE_OK
+DEPS_OK
+VARTYPE(loForm)=O
+INICIAL Leitura=[] CdGr=[] Enc.RECCOUNT=1 Dados.RECCOUNT=0 RecordSource=[cursor_4c_Dados]
+ESCOPO CarregarLista prot=.F. BtnCancelarClick prot=.F. HabilitarCampos prot=.F. FormParaBO prot=.T. BOParaForm prot=.T.
+CarregarLista(vazio)=.T. Dados.RECCOUNT=0 ColumnCount=5
+FormParaBO()=.T.
+  BO Leitura=[011234567890] CdGr=[1110] DsGr=[GRUPO TESTE] Cd=[22] Ds=[CONTA TESTE]
+BOParaForm()=.T.
+  TELA CdGr=[9999] DsGr=[VINDO DO BO]
+WHEN(leitura cheia, cods cheios) CdGr=.T. DsGr=.F. Cd=.T. Ds=.F.
+WHEN(leitura cheia, cods vazios) DsGr=.T. Ds=.T.
+ANTES Cancelar Dados.RECCOUNT=2
+DEPOIS Cancelar Dados.RECCOUNT=0 Leitura=[] CdGr=[1110] Cd=[22] BO.Leitura=[]
+DEPOIS LimparCampos Leitura=[] CdGr=[] DsGr=[] Cd=[] Ds=[] Enc.RECCOUNT=1 Dados.RECCOUNT=0 BO.CdGr=[]
+BtnOkClickExec(grade vazia)=.F.
+Release OK
+ERROS-INIT=[[09/12/2026 11:36:40 AM] SigIdVfnBO.BuscarOperacoes: Conexão com o banco de dados indisponível.
+[09/12/2026 11:36:40 AM] Atenção: Nenhuma Etiqueta conferida para gravar!!!
+]

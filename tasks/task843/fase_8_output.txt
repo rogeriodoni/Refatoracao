@@ -1,0 +1,19 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All three menu integration pieces are in place. Phase 8 is complete.
+
+**Summary of changes:**
+
+1. **`FormSIGFIRLG.prg`** ÔÇö added the four missing Click handlers that `ConfigurarPaginaDados()`/`ConfigurarPaginaLista()` already `BINDEVENT`-bound but never defined (would have failed silently per the BINDEVENT-requires-existing-PUBLIC-method rule):
+   - `BtnBuscarClick()` ÔÇö transcribes the legacy `Grupo_op.Procurar` + `msv_procurar` flow: since the dump shows only `Get_ordem` flagged `plprocurar = .T.`, this enters a `"BUSCAR"` mode, clears the fields, disables everything except the Ordem field, and navigates to Page2.
+   - `BtnSalvarClick()` ÔÇö dispatches on mode: in `"BUSCAR"` it filters `cursor_4c_Dados` by the typed Ordem and re-binds the grid (mirroring `CarregarLista()`'s column/header block, per the project's established re-bind convention); in `"INCLUIR"/"ALTERAR"` it does the normal `FormParaBO()` + `Salvar()` with no `ELSE` on success (CLAUDE.md rule #20 ÔÇö the BO already reports failures).
+   - `BtnCancelarClick()` and `BtnEncerrarClick()` ÔÇö standard canonical patterns (`AlternarPagina(1)` / `THIS.Release()`).
+
+2. **`SIGFIRLGBO.prg`** ÔÇö changed `Buscar()`'s filter construction from a hardcoded `imps LIKE` clause to accepting a raw WHERE fragment (matching the established convention in `BlqBO.prg`), so it can be reused for the Ordem-based search above without breaking the existing `Buscar("")` call in `CarregarLista()`.
+
+3. **`menu.prg`** ÔÇö added `DEFINE BAR 206 OF popCadastros` ("Relat├│rio Gerencial"), its `ON SELECTION`, and the `AbrirFormSIGFIRLG()` procedure following the canonical template (GarantirClasse before CREATEOBJECT, Show() outside the TRY per rule #29).
+
+All brace/block counts (PROCEDURE/ENDPROC, TRY/ENDTRY) balance in both `.prg` files. `FormParaBO`, `BOParaForm`, `HabilitarCampos`, `LimparCampos`, `CarregarLista`, and `AjustarBotoesPorModo` were already complete from earlier phases and needed no changes.

@@ -1,0 +1,261 @@
+﻿{
+    "taskId":  "task860",
+    "arquivoOriginal":  "",
+    "tipoArquivo":  "SCX",
+    "comentario_tipoArquivo":  "SCX=Form, FRX=Report, VCX=ClassLib",
+    "status":  "COMPLETED",
+    "statusComentario":  "PENDING | IN_PROGRESS | COMPLETED | FAILED | BLOCKED",
+    "criadoEm":  "2026-12-10T02:55:17",
+    "atualizadoEm":  "2026-12-10T04:54:46",
+    "etapas":  {
+                   "01_moverArquivos":  {
+                                            "status":  "COMPLETED",
+                                            "inicio":  "2026-12-10T02:55:17",
+                                            "fim":  "2026-12-10T02:55:17",
+                                            "tentativas":  1,
+                                            "erro":  null,
+                                            "sctFile":  "C:\\4c\\tasks\\task860\\SigMlMlm.sct",
+                                            "baseName":  "SigMlMlm",
+                                            "scxFile":  "C:\\4c\\tasks\\task860\\SigMlMlm.scx"
+                                        },
+                   "02_extractCode":  {
+                                          "status":  "COMPLETED",
+                                          "inicio":  "2026-12-10T02:55:17",
+                                          "fim":  "2026-12-10T02:55:17",
+                                          "tentativas":  1,
+                                          "arquivoGerado":  "SIGCDCOR_codigo_fonte.txt",
+                                          "erro":  null,
+                                          "baseNameNormalizado":  "SigMlMlm",
+                                          "txtFile":  "C:\\4c\\tasks\\task860\\SigMlMlm_form_codigo_fonte.txt"
+                                      },
+                   "02b_analisarTarefa":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-10T02:55:17",
+                                              "fim":  "2026-12-10T02:55:18",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  "analise.json",
+                                              "erro":  null,
+                                              "comentario":  "NOVO - Analise inteligente do codigo fonte",
+                                              "analiseFile":  "C:\\4c\\tasks\\task860\\analise.json"
+                                          },
+                   "03_gerarMetaPrompt":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-10T02:55:19",
+                                              "fim":  "2026-12-10T02:55:27",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  "meta_prompt.md",
+                                              "erro":  null,
+                                              "formType":  "CRUD",
+                                              "phaseBFile":  "C:\\4c\\tasks\\task860\\meta_prompt_phaseB.md",
+                                              "metaPromptFile":  "C:\\4c\\tasks\\task860\\meta_prompt.md",
+                                              "boClass":  "SigMlMlmBO",
+                                              "formClass":  "FormSigMlMlm",
+                                              "phaseAFile":  "C:\\4c\\tasks\\task860\\meta_prompt_phaseA.md"
+                                          },
+                   "04_gerarMapeamento":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-10T02:55:27",
+                                              "fim":  "2026-12-10T02:55:27",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  "mapeamento.json",
+                                              "erro":  null,
+                                              "jsonFile":  "C:\\4c\\tasks\\task860\\mapeamento.json"
+                                          },
+                   "04b_gerarEsqueletos":  {
+                                               "status":  "COMPLETED",
+                                               "inicio":  "2026-12-10T02:55:27",
+                                               "fim":  "2026-12-10T02:55:28",
+                                               "tentativas":  1,
+                                               "arquivosGerados":  [
+
+                                                                   ],
+                                               "erro":  null,
+                                               "comentario":  "NOVO - Geracao de codigo base ~70% completo",
+                                               "esqueletosDir":  "C:\\4c\\tasks\\task860\\esqueletos",
+                                               "arquivos":  [
+                                                                "FormSigMlMlm_esqueleto.prg",
+                                                                "SigMlMlmBO_esqueleto.prg"
+                                                            ]
+                                           },
+                   "05_migracao":  {
+                                       "status":  "COMPLETED",
+                                       "inicio":  "2026-12-10T02:55:28",
+                                       "fim":  "2026-12-10T03:56:29",
+                                       "tentativas":  1,
+                                       "maxTentativas":  3,
+                                       "arquivosGerados":  [
+
+                                                           ],
+                                       "comentario":  "FormXXX.prg, XXXBO.prg",
+                                       "erro":  null,
+                                       "boExists":  true,
+                                       "boFile":  "C:\\4c\\projeto\\app\\classes\\SigMlMlmBO.prg",
+                                       "formExists":  true,
+                                       "tamanhoKB":  131.64,
+                                       "formFile":  "C:\\4c\\projeto\\app\\forms\\cadastros\\FormSigMlMlm.prg",
+                                       "complexidade":  "COMPLEXO",
+                                       "linhas":  5032
+                                   },
+                   "05b_corrigirAutomatico":  {
+                                                  "status":  "COMPLETED",
+                                                  "inicio":  "2026-12-10T03:56:29",
+                                                  "fim":  "2026-12-10T03:58:12",
+                                                  "tentativas":  1,
+                                                  "correcoesAplicadas":  0,
+                                                  "erro":  null,
+                                                  "comentario":  "NOVO - Correcao automatica de anti-padroes",
+                                                  "boFile":  "C:\\4c\\projeto\\app\\classes\\SigMlMlmBO.prg",
+                                                  "propriedadesInexistentes":  0,
+                                                  "buscaAuxiliarSemHandle":  0,
+                                                  "formFile":  "C:\\4c\\projeto\\app\\forms\\cadastros\\FormSigMlMlm.prg"
+                                              },
+                   "05c_validarCompilacao":  {
+                                                 "status":  "COMPLETED",
+                                                 "inicio":  "2026-12-10T03:58:13",
+                                                 "fim":  "2026-12-10T03:58:14",
+                                                 "tentativas":  1,
+                                                 "errosCompilacao":  [
+
+                                                                     ],
+                                                 "erro":  null,
+                                                 "comentario":  "NOVO - Valida compilacao dos .prg antes de testar",
+                                                 "arquivosValidados":  2,
+                                                 "sucesso":  true
+                                             },
+                   "06_testForm":  {
+                                       "status":  "COMPLETED",
+                                       "inicio":  "2026-12-10T04:04:41",
+                                       "fim":  "2026-12-10T04:49:11",
+                                       "tentativas":  1,
+                                       "maxTentativas":  5,
+                                       "errosEncontrados":  [
+
+                                                            ],
+                                       "autoSkipped":  true,
+                                       "erro":  "Teste de formulario falhou com exit code 1.",
+                                       "tentativasUsadas":  10,
+                                       "timedOut":  false
+                                   },
+                   "06b_testeAutomatico":  {
+                                               "status":  "COMPLETED",
+                                               "inicio":  "2026-12-10T04:49:11",
+                                               "fim":  "2026-12-10T04:54:44",
+                                               "tentativas":  1,
+                                               "erro":  null,
+                                               "comentario":  "NOVO - Testes CRUD automaticos",
+                                               "threshold":  100,
+                                               "falhou":  0,
+                                               "passou":  9,
+                                               "total":  9,
+                                               "percentual":  100,
+                                               "tentativasUsadas":  2,
+                                               "resultFile":  "C:\\4c\\tasks\\task860\\teste_resultado.json"
+                                           },
+                   "07_validarUI":  {
+                                        "status":  "COMPLETED",
+                                        "inicio":  "2026-12-10T04:54:45",
+                                        "fim":  "2026-12-10T04:54:46",
+                                        "tentativas":  1,
+                                        "maxTentativas":  5,
+                                        "problemas":  {
+                                                          "erros":  0,
+                                                          "avisos":  0,
+                                                          "diferencas":  0,
+                                                          "total":  0
+                                                      },
+                                        "limiteProblemas":  10,
+                                        "autoSkipped":  true,
+                                        "erro":  "ValidarUIFidelity nao gerou relatorio HTML"
+                                    },
+                   "08_gerarTestManual":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-10T04:54:46",
+                                              "fim":  "2026-12-10T04:54:46",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  null,
+                                              "erro":  null,
+                                              "testManualFile":  "C:\\4c\\SolicitacaoTesteManual\\task860_SigMlMlm.md"
+                                          },
+                   "02c_analisarComportamento":  {
+                                                     "inicio":  "2026-12-10T02:55:18",
+                                                     "tentativas":  1,
+                                                     "erro":  null,
+                                                     "fim":  "2026-12-10T02:55:18",
+                                                     "comportamentoFile":  "C:\\4c\\tasks\\task860\\comportamento.json",
+                                                     "status":  "COMPLETED"
+                                                 },
+                   "02d_extrairLayout":  {
+                                             "inicio":  "2026-12-10T02:55:18",
+                                             "status":  "COMPLETED",
+                                             "tentativas":  1,
+                                             "erro":  null,
+                                             "fim":  "2026-12-10T02:55:19"
+                                         },
+                   "05b2_atualizarMapeamento":  {
+                                                    "inicio":  "2026-12-10T03:58:12",
+                                                    "status":  "COMPLETED",
+                                                    "tentativas":  1,
+                                                    "erro":  null,
+                                                    "fim":  "2026-12-10T03:58:13",
+                                                    "destFile":  "C:\\4c\\projeto\\app\\utils\\mapeamentos\\FormSigMlMlm_mapeamento.json",
+                                                    "formFile":  "C:\\4c\\projeto\\app\\forms\\cadastros\\FormSigMlMlm.prg",
+                                                    "mapeamentoFile":  "C:\\4c\\tasks\\task860\\mapeamento.json"
+                                                },
+                   "05d_validarCompletude":  {
+                                                 "inicio":  "2026-12-10T03:58:14",
+                                                 "status":  "COMPLETED",
+                                                 "tentativas":  1,
+                                                 "erro":  null,
+                                                 "fim":  "2026-12-10T03:58:14",
+                                                 "sucesso":  true,
+                                                 "arquivosComProblema":  0
+                                             },
+                   "05e_codeReview":  {
+                                          "inicio":  "2026-12-10T03:58:14",
+                                          "status":  "COMPLETED",
+                                          "erro":  null,
+                                          "fim":  "2026-12-10T04:04:24",
+                                          "passes":  1,
+                                          "problemas":  "[CONTAINER-VISIVEL] TornarControlesVisiveis() NAO filtra containers ocultos: CNT_4C_CABECALHO. Estes containers tem Visible=.F. mas serao forcados a Visible=.T. pelo metodo recursivo.; [BUSCA-CURSOR] CREATEOBJECT(\u0027FormBuscaAuxiliar\u0027) sem parametros mas NAO define this_cCursorDestino. No Modo 2 (sem params), DEVE definir this_cCursorDestino com o cursor local pre-existente ANTES de chamar Show().; [GRID-HEADER] Header Caption \u0027Código\u0027 no codigo migrado NAO foi encontrado no fonte legado. Headers legado encontrados: , Descrs. Verificar se o caption foi inventado ou abreviado pelo Claude - deve ser IDENTICO ao legado.; [GRID-HEADER] Header Caption \u0027Descrição\u0027 no codigo migrado NAO foi encontrado no fonte legado. Headers legado encontrados: , Descrs. Verificar se o caption foi inventado ou abreviado pelo Claude - deve ser IDENTICO ao legado.; [GRID-HEADER] Header Caption \u0027Usuário\u0027 no codigo migrado NAO foi encontrado no fonte legado. Headers legado encontrados: , Descrs. Verificar se o caption foi inventado ou abreviado pelo Claude - deve ser IDENTICO ao legado.; [GRID-HEADER] Header Caption \u0027Data Entrada\u0027 no codigo migrado NAO foi encontrado no fonte legado. Headers legado encontrados: , Descrs. Verificar se o caption foi inventado ou abreviado pelo Claude - deve ser IDENTICO ao legado.; [GRID-HEADER] Header Caption \u0027Nº Registros\u0027 no codigo migrado NAO foi encontrado no fonte legado. Headers legado encontrados: , Descrs. Verificar se o caption foi inventado ou abreviado pelo Claude - deve ser IDENTICO ao legado.; [GRID-HEADER] Header Caption \u0027Descrição\u0027 no codigo migrado NAO foi encontrado no fonte legado. Headers legado encontrados: , Descrs. Verificar se o caption foi inventado ou abreviado pelo Claude - deve ser IDENTICO ao legado.; [LAYOUT-POSITION] Controle \u0027Vendedor\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=125 vs migrado \u0027txt_4c_Vendedor\u0027 Top=215 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Cidade\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=449 vs migrado \u0027lbl_4c_Cidade\u0027 Top=542 (diff=93px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Cidade\u0027 (parent: SIGMLMLM.Pagina.Dados): Left original=159 vs migrado \u0027lbl_4c_Cidade\u0027 Left=95 (diff=64px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Empresa\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=75 vs migrado \u0027txt_4c_Empresa\u0027 Top=165 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027RazaoSocial\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=299 vs migrado \u0027chk_4c_RazaoSocial\u0027 Top=393 (diff=94px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Profissao\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=175 vs migrado \u0027lbl_4c_ProfissaoOrfao\u0027 Top=689 (diff=514px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Profissao\u0027 (parent: SIGMLMLM.Pagina.Dados): Left original=159 vs migrado \u0027lbl_4c_ProfissaoOrfao\u0027 Left=74 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027CodEmpresa\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=75 vs migrado \u0027txt_4c_CodEmpresa\u0027 Top=165 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Nome\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=274 vs migrado \u0027lbl_4c_Nomes\u0027 Top=368 (diff=94px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Nome\u0027 (parent: SIGMLMLM.Pagina.Dados): Left original=159 vs migrado \u0027lbl_4c_Nomes\u0027 Left=96 (diff=63px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027CepI\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=374 vs migrado \u0027txt_4c_CepI\u0027 Top=464 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027CepF\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=374 vs migrado \u0027txt_4c_CepF\u0027 Top=464 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Cadastro\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=100 vs migrado \u0027txt_4c_Cadastro\u0027 Top=190 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Classificai\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=150 vs migrado \u0027txt_4c_ClassificaI\u0027 Top=240 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027RegiaoI\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=399 vs migrado \u0027txt_4c_RegiaoI\u0027 Top=489 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027regiaoF\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=399 vs migrado \u0027txt_4c_RegiaoF\u0027 Top=489 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027SelTudo\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=175 vs migrado \u0027cmd_4c_SelTudo\u0027 Top=265 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Limpa\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=15 vs migrado \u0027cmd_4c_LimpaDados\u0027 Top=105 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Apaga\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=219 vs migrado \u0027cmd_4c_Apaga\u0027 Top=309 (diff=90px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Conjuge\u0027 (parent: SIGMLMLM.Pagina.Dados): Top original=324 vs migrado \u0027chk_4c_Conjuge\u0027 Top=418 (diff=94px, tolerancia=30px)",
+                                          "tentativas":  2,
+                                          "problemasRestantes":  28
+                                      },
+                   "05f_validarSQLSchema":  {
+                                                "inicio":  "2026-12-10T04:04:24",
+                                                "tentativas":  1,
+                                                "erro":  null,
+                                                "fim":  "2026-12-10T04:04:41",
+                                                "status":  "PASSED",
+                                                "boFile":  "C:\\4c\\projeto\\app\\classes\\SigMlMlmBO.prg",
+                                                "formFile":  "C:\\4c\\projeto\\app\\forms\\cadastros\\FormSigMlMlm.prg"
+                                            },
+                   "06c_validarLayout":  {
+                                             "inicio":  "2026-12-10T04:54:44",
+                                             "status":  "COMPLETED",
+                                             "tentativas":  1,
+                                             "erro":  null,
+                                             "fim":  "2026-12-10T04:54:45",
+                                             "thresholdPx":  5,
+                                             "unmatched":  77,
+                                             "errors":  78,
+                                             "matched":  30,
+                                             "warnings":  34,
+                                             "reportFile":  "C:\\4c\\tasks\\task860\\layout_vs_prg_report.json"
+                                         }
+               },
+    "metricas":  {
+                     "tempoTotalSegundos":  0,
+                     "tempoExtracao":  0,
+                     "tempoAnalise":  0,
+                     "tempoEsqueletos":  0,
+                     "tempoMigracao":  0,
+                     "tempoCorrecao":  0,
+                     "tempoCompilacao":  0,
+                     "tempoTesteAuto":  0,
+                     "tempoValidacao":  0,
+                     "linhasCodigoOriginal":  0,
+                     "linhasCodigoGerado":  0,
+                     "correcoesAutomaticas":  0,
+                     "testesAutomaticos":  0
+                 }
+}

@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo: n├úo ├® um bug de c├│digo
+
+Este erro **n├úo ├® causado por `FormSigAtAcs.prg` nem `SigAtAcsBO.prg`**. O log mostra a falha na **ETAPA 1B** ("Conectando ao banco de dados...") ÔÇö um pr├®-flight gen├®rico do harness que roda **antes de qualquer `CREATEOBJECT`** do form/BO sendo testado. O erro 1526 (DBNETLIB, "SQL Server inexistente ou acesso negado") ├® sempre de infraestrutura/rede, nunca de `.prg`.
+
+Confirmei isso de duas formas:
+1. **`Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`** devolveu `TcpTestSucceeded = False` ÔÇö a porta est├í inacess├¡vel desta m├íquina agora.
+2. **Revis├úo independente completa** dos dois arquivos contra o checklist do CLAUDE.md (RETURN sempre fora de TRY/CATCH, os 5 handlers BINDEVENT todos PUBLIC, `ObterChavePrimaria`/`FormParaBO`/`BOParaForm` PROTECTED chamados s├│ internamente via `THIS.`, CATCH nunca silencioso, `EscaparSQL`/`FormatarDataSQL` sem aspas extras, guard `USED()` antes de `USE IN`, ordem `ColumnCount`ÔåÆ`RecordSource`ÔåÆ`ControlSource` da regra #41) ÔÇö **nenhum defeito encontrado**.
+
+Isso ├® a 3┬¬ ocorr├¬ncia consecutiva nesta mesma task834, e reproduz um padr├úo j├í documentado em mem├│ria desde 2026-11-05 (50+ confirma├º├Áes em 15+ tasks anteriores): o SQL Server fica intermitente para esta m├íquina do pipeline, e editar `.prg` correto s├│ para "satisfazer" o gate seria dano, n├úo corre├º├úo.
+
+**N├úo alterei os arquivos** ÔÇö est├úo corretos. Recomendo:
+- Dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade nesta task, em vez de consumir as 7 tentativas autom├íticas restantes contra uma falha de rede que o retry n├úo vai resolver sozinho; ou
+- Investigar a rota de rede at├® `192.168.200.10:1433` a partir desta m├íquina do pipeline.
+
+Registrei esta ocorr├¬ncia na mem├│ria do projeto para manter o hist├│rico consistente.

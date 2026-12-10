@@ -1,0 +1,29 @@
+A: inicio
+B: config.prg OK
+C: deps carregadas
+(1) CREATEOBJECT -> VARTYPE=O Caption=[Muda Empresa de Destino]
+(2) escopo dos handlers (Protected deve ser .F.):
+    BtnProcessarClick existe=.T. protected=.F.
+    BtnCancelarClick existe=.T. protected=.F.
+    BtnCarregarClick existe=.T. protected=.F.
+    ValidarPreAcao existe=.T. protected=.F.
+(3) BINDEVENT por objeto (AEVENTS com o objeto):
+    Buttons(2): 1 bind(s) [CLICK -> 0]
+    cmd_4c_BtnCarregar: 1 bind(s) [CLICK -> 0]
+    Buttons(2).Click -> handler rodou? SIM
+    cmd_4c_BtnCarregar.Click -> handler rodou? SIM
+(3b) Dopes=[] Emps=[] Numes=0 (sem banco, Dopes vazia eh o esperado)
+(4) ValidarPreAcao tela vazia = .F. (esperado .F.)
+(5) BtnProcessarClick rodou; this_lProcessando = .F. (esperado .F.)
+(6) BtnCarregarClick rodou sem estourar
+(7) ValidarPreAcao preenchida = .T. (esperado .T.)
+    BtnCarregarClick preenchido rodou; EmpAnt=[]
+(8) Buttons(1).Click (Cancelar) -> VARTYPE do form depois = X (X/U/L = liberado)
+
+DIALOGOS: [09/12/2026 19:49:55] Dados Incompletos: A Empresa Não Foi Informada!!!
+[09/12/2026 19:49:55] Dados Incompletos: A Empresa Não Foi Informada!!!
+[09/12/2026 19:49:55] Dados Incompletos: A Empresa Não Foi Informada!!!
+[09/12/2026 19:49:55] Dados Incompletos: A Empresa Não Foi Informada!!!
+[09/12/2026 19:49:55] Atenção: Sem conexão com o banco de dados - não foi possível localizar a movimentação.
+
+Z: fim

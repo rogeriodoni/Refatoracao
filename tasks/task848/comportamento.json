@@ -1,0 +1,348 @@
+{
+  "resumo": {
+    "totalMetodos": 20,
+    "metodosComSQL": 3,
+    "metodosComValidacao": 15,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fChecaAcesso", "fAcessoMovmto", "fConfigGeral", "fAcessoContab", "fAcessoContas", "fwBuscaSel", "fwBuscaExt", "fDtoSQL"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGIDISV",
+      "evento": "Init",
+      "linhas": 105,
+      "codigoOriginal": "LParameters _PedEnCom, lcNomeFrm1, pGerTipo\n\nThisForm.Encomenda = _PedEnCom\nthisform.GerPorTp = pGerTipo\n\nWith ThisForm\n\tlcNomeFrm1 = Iif(Type('lcNomeFrm1')=='C' And Not Empty(lcNomeFrm1),lcNomeFrm1,.Name)\n\t.Name = lcNomeFrm1\n\n\tIf pGerTipo\n\t\tThisForm.Container1.Enabled = .t.\n\t\tThisForm.Caption = 'Gerar Industrialização de Serviço por Tipo'\n\tEndif\n\t\t\n\t.cntSombra.lblSombra.Caption = .Caption\n\t.cntSombra.lblTitulo.Caption = .Caption\n\n\t\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso,fAcessoMovmto",
+        "metodosFormChamados": "SqlExecute,Encomenda And Pesos = 1) Or,GerPorTp And Reccount,CursorQuery,Value = Space,Value = Date,Visible =",
+        "controlesReferenciados": "Get_TpGOp,opTrfCps,Get_Grupo,Get_Usuario",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIDISV",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=fConfigGeral()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.PodataMgr.Release\nDoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Conta.Get_grupo",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoContab( Usuar, 'C', This.Value, This ,'',Thisform.conta.get_conta.value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Conta.Get_conta",
+      "evento": "Valid",
+      "linhas": 5,
+      "codigoOriginal": "If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'C', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )\n\tMessagebox( 'Acesso Negado...', 32, '' )\n\tThis.Parent.Get_Conta.Value = ''\n\tThis.Parent.Get_dConta.Value = ''\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta,Get_dConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Conta.Get_conta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return !IsEmpty( This.Parent.Get_Grupo.Value )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Conta.Get_dconta",
+      "evento": "Valid",
+      "linhas": 5,
+      "codigoOriginal": "If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )\n\tMessagebox( 'Acesso Negado...', 32, '' )\n\tThis.Parent.Get_Conta.Value = ''\n\tThis.Parent.Get_dConta.Value = ''\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta,Get_dConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Conta.Get_dconta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return !IsEmpty( This.Parent.Get_Grupo.Value ) And IsEmpty( This.Parent.Get_Conta.Value )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Responsavel.Get_grupo",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoContab( Usuar, 'C', This.Value, This ,'',Thisform.responsavel.get_conta.value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Responsavel.Get_conta",
+      "evento": "Valid",
+      "linhas": 6,
+      "codigoOriginal": "If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'C', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )\n\tMessagebox( 'Acesso Negado...', 48, '' )\n\tThis.Parent.Get_Conta.Value = ''\n\tThis.Parent.Get_dConta.Value = ''\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta,Get_dConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Responsavel.Get_conta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return !IsEmpty( This.Parent.Get_Grupo.Value )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Responsavel.Get_dconta",
+      "evento": "Valid",
+      "linhas": 6,
+      "codigoOriginal": "If !fAcessoContas( Usuar, This.Parent.Get_Grupo.Value, 'D', This.Value, This.Parent.Get_Conta, This.Parent.Get_dConta )\n\tMessagebox( 'Acesso Negado...', 48, '' )\n\tThis.Parent.Get_Conta.Value = ''\n\tThis.Parent.Get_dConta.Value = ''\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta,Get_dConta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Responsavel.Get_dconta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return !IsEmpty( This.Parent.Get_Grupo.Value ) And IsEmpty( This.Parent.Get_Conta.Value )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Grupo,Get_Conta",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Operação.Get_Operação",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If !IsEmpty( This.Value ) And !Seek( This.Value, 'TmpOper', 'Dopes' )\n\tloBrowse = CreateObject( 'fwbuscasel', 'TmpOper', 'Dopes', This.Value, 'Cadastro de Operações' )\n\tloBrowse.AddColuna( 'Dopes', '', 'Operação', .t., 'Dopes' )\n\tloBrowse.AddColuna( 'NDopes', '99', 'Cód' )\n\tloBrowse.Show\n\tThis.Value = Iif( Lastkey() == 27, '', TmpOper.Dopes )\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Operação.Get_Operaçãoi",
+      "evento": "Valid",
+      "linhas": 5,
+      "codigoOriginal": "If !IsEmpty( This.Value ) And IsEmpty( This.Parent.Get_Operaçãof.Value )\n\tThis.Parent.Get_Operaçãof.Value = This.Value\n\tThis.Parent.Get_Operaçãof.Refresh\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Operaçãof",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Usuario.Get_Usuario",
+      "evento": "Valid",
+      "linhas": 12,
+      "codigoOriginal": "If !Empty(This.Value)\n\tm.loLista = CreateObject('fwbuscaext',ThisForm.poDataMgr.pnIdConn,'SigCdUsu','CrUsuarios','usuarios',This.Value,'Usuários',.T.,.f.,[Not cAtivos='N'])\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('usuarios','XXXXXXXXXX','Código')\n\t\tm.loLista.Show()\n\tEndIf\n\tThis.Value = Evaluate('CrUsuarios.usuarios')\n\tThis.Refresh\nEndIf\nReturn(.T.)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Cnt_Op.GetNop",
+      "evento": "Valid",
+      "linhas": 11,
+      "codigoOriginal": "If This.Value > 0\n\tlcSql = [Select Numps From SigOpPic Where Numps = ]+Str(This.Value)\n\tIf (ThisForm.poDataMgr.SqlExecute(lcSql, 'TmpOpi') < 1)\n\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpOpi)')\n\t\tReturn 0\n\tEndIf\n\tIf Reccount('TmpOpi') > 0\n\t\tMessageBox('Número de Op já existe. Favor Corrigir!!!',0+48,'')\n\t\tReturn 0\n\tEndif\nEndif",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Cancelar",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.Release\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Processar",
+      "evento": "Click",
+      "linhas": 312,
+      "codigoOriginal": "If IsEmpty( Thisform.GetPrevisão.Value )\n\tMessagebox( 'Data de Previsão deve ser preenchida!', 32, 'Aviso' )\n\tThisform.GetPrevisão.SetFocus\n\tReturn\nEndif\nIf CrSigCdPam.GlobAutos = 2 And Thisform.Cnt_Op.GetNop.Value = 0\n\t=Messagebox('O Número da OS é Manual e Deve Ser Preenchido!', 32, 'Aviso')\n\tThisform.Cnt_Op.GetNop.SetFocus\n\tReturn 0\nEndif\n*** Tiago - 17/04/2012 - Vianna - Checa acesso do usuário dos tipos de produção\nIf Thisform.GerPorTp And Empty(Thisform.Container1.Get_TpGOp.Value)\n\t=Messag... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "GerPorTp And Empty,SqlExecute",
+        "controlesReferenciados": "Get_TpGOp,Get_Operação,Get_Operaçãoi,Get_Operaçãof,Get_Grupo,Get_Conta,Get_Usuario",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISV.Container1.Get_TpGOp",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If Not Empty(This.Value) And Not Seek(This.Value, 'crTmpTpGop', 'Codigos')\n\tloBrowse = CreateObject('fwbuscasel', 'CrTmpTpGop', 'Codigos', This.Value, 'Tipos de Geracao de O.S.')\n\tloBrowse.AddColuna('Codigos', 'XXXXXXXXXX', 'Codigo', .t., 'Codigos')\n\tloBrowse.AddColuna('Descs', ' ', 'Descricao')\n\tloBrowse.Show\n\tThis.Value = CrTmpTpGop.Codigos\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGIDISV.Cnt_Op.GetNop.Valid",
+      "queryOriginal": "\tlcSql = [Select Numps From SigOpPic Where Numps = ]+Str(This.Value) \tIf (ThisForm.poDataMgr.SqlExecute(lcSql, 'TmpOpi') < 1)",
+      "tabelas": "SigOpPic",
+      "colunas": "Numps,Value,SqlExecutelcSql,TmpOpi",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigOpPic"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

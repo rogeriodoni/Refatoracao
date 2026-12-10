@@ -1,0 +1,25 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7/8 conclu├¡da em `projeto\app\forms\operacionais\FormSigCOMM.prg` (807 ÔåÆ 1158 linhas).
+
+**O que a fase entregou.** Os quatro `Btn<Verbo>Click` da barra CRUD do `frmcadastro` n├úo existem nesta tela: o legado herda de `form` PURO, n├úo tem `Grupo_Op` e tem **um ├║nico** CommandButton no SCX inteiro (`btnSair`), cujo evento j├í saiu na Fase 6. Invent├í-los violaria o PILAR 1; cri├í-los vazios violaria a regra de completude. No lugar disso portei os **tr├¬s m├®todos do form legado que ainda n├úo tinham equivalente** ÔÇö com isso os 12 m├®todos/eventos do dump est├úo todos migrados:
+
+| Legado | Migrado |
+|---|---|
+| `PROCEDURE resultado` + `Load`/`Unload` (trap `On Key Label F11 pcCommand.Resultado`) | `Resultado()` + `ArmarAtalhoF11()` / `DesarmarAtalhoF11()`, par `PUSH KEY CLEAR`/`POP KEY` balanceado pela property `this_lAtalhoArmado`; `pcCommand` ÔåÆ `go_4c_JanelaComando` |
+| `PROCEDURE Resize` | `Resize()` |
+| `PROCEDURE erro` | `TratarErroComando()` ÔÇö o `CATCH` do `ValidarComando` passou a delegar a ele |
+
+**Dois desvios deliberados, ambos documentados no c├│digo:**
+
+- `WAIT WINDOW` do `resultado` ganha `TIMEOUT 1` em `gb_4c_ModoTeste`/`gb_4c_ValidandoUI` ÔÇö sem isso ele travaria o pipeline n├úo supervisionado (regra #6); o fluxo (os tr├¬s `Visible` ida e volta) ├® id├¬ntico.
+- O `Resize` legado ├® **defeito herdado do SCX** (regras #28/#30). Medido contra o pr├│prio dump: `.Height - 125` d├í lista terminando em 556 num form de 474 ÔÇö 82px abaixo da borda, **j├í no tamanho de projeto**; e `btnSair.Top = lstCommand.Top + Height + 5` joga um bot├úo de 75px para fora com qualquer altura de lista que caiba. O reflow horizontal (metade direita) foi transcrito literal; os termos verticais e o bot├úo v├¬m corrigidos (`- 213`, que preserva a margem de 6px do SCX, e ancoragem `Top = 3` + borda direita).
+
+**Verifica├º├Áes executadas:**
+- `COMPILE` no VFP9: limpo, sem `.err`.
+- `Test-CompletudeCodigo` (o mesmo do `05d_validarCompletude`): `[OK] - nenhum TODO/stub/procedure vazia`.
+- Gate da Fase 7 reproduzido isolado (`automation\VerificarGateFase7Task841.ps1`): **PASSA** por `legadoSemCrud = .T.` + 1 handler para o 1 bot├úo do legado. Detectei e corrigi um falso-passe: meu coment├írio de cabe├ºalho citava os quatro nomes por extenso e o gate faz grep no arquivo inteiro ÔÇö reescrevi como `Btn<Verbo>Click` e registrei o porqu├¬ ali.
+- Probe em runtime (`automation\probef7sigcomm841.prg`): form instancia; os 5 m├®todos existem e s├úo PUBLIC; F11 armado como `go_4c_JanelaComando.Resultado()` e idempotente no 2┬║ arme; `Resultado` devolve os tr├¬s `Visible`; a 1000x700 a lista fecha em 694/990 e o bot├úo em 1000/78 (nada recortado); a 400x200 os pisos impedem `Height` negativo; comando inv├ílido passa pelo `TratarErroComando` (di├ílogo capturado com a mensagem do legado), limpa o campo e grava 1 linha no hist├│rico; ap├│s `Release`, `ON KEY F11` vazio e a global liberada.

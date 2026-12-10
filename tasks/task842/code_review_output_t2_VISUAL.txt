@@ -1,0 +1,23 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Resultado: nenhuma altera├º├úo aplicada
+
+Os 4 achados LAYOUT-POSITION reportados neste pass s├úo **falso positivo conhecido** do comparador (`comparadorui_naoconta_offset_pageframe` ÔÇö 5┬¬ reincid├¬ncia, mesmo form da 4┬¬ em 2026-12-04).
+
+A tela `FormSigCoPcp` usa `pgf_4c_Paginas.Top = 80` (linha 403) e o pr├│prio cabe├ºalho do m├®todo (linhas 431-434) documenta: "Tops = Top do SCX - 80". Conferindo os 4 valores apontados:
+
+| Label | Original (SCX) | Migrado | 80 subtra├¡do? |
+|---|---|---|---|
+| Label1 | 100 | 20 | 100-80=20 Ô£ô |
+| Label2 | 126 | 46 | 126-80=46 Ô£ô |
+| Label3 | 99 | 19 | 99-80=19 Ô£ô |
+| Label4 | 153 | 73 | 153-80=73 Ô£ô |
+
+Todos os 4 Top migrados j├í est├úo corretos ÔÇö o detector compara o Top absoluto do SCX contra o Top do migrado sem somar/subtrair o offset do PageFrame container, gerando "diferen├ºa" onde na verdade h├í a compensa├º├úo aritm├®tica correta e documentada. Corrigir isso deslocaria as labels para fora de posi├º├úo e violaria o PILAR 1 (fidelidade visual).
+
+Os demais itens do checklist (alinhamento de bot├Áes, t├¡tulo propagado, checkbox, FontName) n├úo se aplicam ÔÇö nenhum foi listado como problema detectado, e inspecionando o c├│digo: t├¡tulo j├í propaga corretamente para `lbl_4c_Sombra`/`lbl_4c_Titulo` (linhas 208-209), n├úo h├í inconsist├¬ncia de alinhamento de bot├Áes no grupo, e `Comic Sans MS` n├úo est├í entre os problemas reportados.
+
+Atualizei a mem├│ria com a 5┬¬ reincid├¬ncia confirmada para refor├ºar o padr├úo para futuras revis├Áes.

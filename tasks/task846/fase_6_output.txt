@@ -1,0 +1,40 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 6/8 executada. `FormSigIdIsp.prg` passou de 742 ÔåÆ 1405 linhas.
+
+## O que foi adicionado
+
+**Campos restantes (Page2)** ÔÇö transcritos do dump com compensa├º├úo +29 do `PageFrame.Top=-29` e `TabIndex` do SCX:
+
+| Objeto legado | Migrado | Top/Left/W/H | Format / InputMask |
+|---|---|---|---|
+| Say5 "Coeficiente : " | `lbl_4c_Label5` | 273/148/66/15 | ÔÇö |
+| Get_Coefs | `txt_4c_Coefs` | 271/217/70/23 | `"RK"` / `"999.9999"`, Alignment 3, Value 0 |
+| Say2 "Coef. Retrabalho : " | `lbl_4c_Label2` | 300/119/96/15 | ÔÇö |
+| Get_CoefR | `txt_4c_CoefR` | 297/217/70/23 | `"RK"` / `"999.9999"` |
+| Say8 "Grupo Financeiro : " | `lbl_4c_Label8` | 325/121/94/15 | ÔÇö |
+| Get_Grufins | `txt_4c_Grufins` | 322/217/80/23 | `"K"` |
+| Get_Desc_GruFin | `txt_4c_Desc_GruFin` | 322/299/150/23 | `"K"` |
+
+**`cnt_4c_BotoesAcao`**: `cmd_4c_Confirmar` (Left 5, `cadastro_salvar_60.jpg`) e `cmd_4c_Cancelar` (Left 80), ligados a `BtnSalvarClick`/`BtnCancelarClick` (Fase 8 define os handlers).
+
+**4 lookups, nos DOIS sentidos** (8 pontos de entrada), tabela/coluna tiradas do legado e conferidas no `schema.sql` (UTF-16, `Get-Content -Raw`): Grupo e Grupo Financeiro ÔåÆ `fAcessoContab` em SigCdGcr (codigos/descrs); Conta ÔåÆ `fAcessoContas` em SigCdCli (iclis/rclis), com o `"Acesso Negado !!"` + limpeza do par exatamente como o legado; Moeda ÔåÆ `FormBuscaAuxiliar` em SigCdMoe (cmoes/dmoes), `gnConnHandle` como 1┬║ argumento e `Show()` s├│ quando o match exato n├úo resolveu.
+
+Cada fam├¡lia usa `"LostFocus"` (regra #47 ÔÇö o legado valida no `Valid`), `KeyPress` s├│ como atalho **F4 = -3**, e guarda de reentr├óncia `this_lEmLookup` no padr├úo wrapper fino + `<X>Exec()`, imune a `RETURN` antecipado.
+
+## Corre├º├Áes em entregas anteriores que o lookup exigia
+
+Os `Get_Desc_*` estavam `ReadOnly = .T.` / `TabStop = .F.` / fundo cinza ÔÇö mas **cada um tem `Valid` pr├│prio no legado** fazendo o lookup rec├¡proco (digita a descri├º├úo, resolve o c├│digo). Ficaram edit├íveis, com `MaxLength` da coluna real (40/50/15) e o `When` do legado reproduzido em `AtualizarEstadoDescricoes()` (descri├º├úo s├│ aceita digita├º├úo com o c├│digo vazio, e s├│ em INCLUIR/ALTERAR/BUSCAR ÔÇö Desc_Moe sem BUSCAR, como no dump). Tamb├®m: `Format = "K"` nos campos da Fase 5, `Label1.FontBold = .T.`, `Say4.Width` 50ÔåÆ45 (n├úo invadir o campo em Left 217) e `TornarControlesVisiveis(loc_oPg2)` ao fim de `ConfigurarPaginaDados`, que faltava.
+
+Corrigi ainda `tasks/task846/mapeamento.json`, que apontava `pgf_4c_1`/`Page_4c_2` em vez de `pgf_4c_Paginas`/`Page2` ÔÇö era a armadilha do Problema 3 do FORMCOR (ValidarUIFidelity reportaria todos os objetos como ausentes).
+
+## Verifica├º├úo
+
+- `COMPILE` no VFP9: `FXP=SIM ERR=NAO` (`.fxp` e scripts tempor├írios removidos depois).
+- Auditores com **0 achados** para este form: `VerificarLookupEmKeyPress`, `VerificarFormBuscaAuxiliar`, `VerificarAcessoContas`, `VerificarFuncoesNaoDefinidas`, `VerificarPropriedadesInexistentes`, `VerificarFormatInputMask -Form FormSigIdIsp` (ALTA=0 MEDIA=0 BAIXA=0).
+- Checks do `Test-CompletudeCodigo` replicados sobre o arquivo: TODO=0, LATER=0, STUBMSG=0, procedures vazias=0. Sem nomes de m├®todo duplicados.
+
+**Ponto de aten├º├úo para a Fase 7/8**: o form faz `BINDEVENT` de 8 handlers ainda inexistentes (`BtnIncluirClick`, `BtnAlterarClick`, `BtnVisualizarClick`, `BtnExcluirClick`, `BtnBuscarClick`, `BtnEncerrarClick` da Fase 4, mais `BtnSalvarClick`/`BtnCancelarClick` que acabei de ligar). Enquanto n├úo forem definidos, o `Init` n├úo completa ÔÇö resolve-se ao fim da Fase 8. N├úo os implementei aqui porque s├úo escopo expl├¡cito das fases 7 e 8 e definir agora produziria `PROCEDURE` duplicada. A Fase 8 deve chamar `AtualizarEstadoDescricoes()` no fim de `HabilitarCampos`/`LimparCampos`/`BOParaForm`.

@@ -1,0 +1,545 @@
+{
+  "resumo": {
+    "totalMetodos": 31,
+    "metodosComSQL": 9,
+    "metodosComValidacao": 16,
+    "totalQueries": 4,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fDtoSQL", "fAcessoEmpresa", "fChecaAcesso", "fAcessoContas", "fAcessoContab", "fwBuscaSel", "fVerificaPasta", "File", "Form SigCdPgr With Left", "Form SigCdLch with .t.", "Left"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGCNTIT",
+      "evento": "Procedure",
+      "linhas": 133,
+      "codigoOriginal": "* Atualiza grade de títulos\nThisform.Draw\n\nldDataIni = fDtoSQL(Thisform.Dt_inicial.Value)\nldDataFim = fDtoSQL(Thisform.Dt_final.Value, '23:59:59')\nlcUsuario = Thisform.txtUsuario.Value\nlcResp\t  = Thisform.txtusuresp.Value\n*lcDptOrig = ThisForm.txtDptOrig.Value\nlcDptResp = Thisform.txtDptResp.Value\nlcTipos   = Space(01)\nlcSgrupo  = Thisform.getGrupo.Value\nlcSConta  = Thisform.getConta.Value\nlcEmps \t  = Thisform.multemps\n\nThisform.grdTitulos.RecordSource = []\n*ThisForm.podatamgr.Requery('crTitulos... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT",
+      "evento": "Procedure",
+      "linhas": 19,
+      "codigoOriginal": "* Captura a lista de empresas que o usuário tem acesso e as adiciona na variável MultEmps\n\nlcQuery = [Select Cemps From SigCdEmp Where Ativas = 1]\nIf (ThisForm.poDataMgr.SqlExecute(lcQuery, [LocalEmp]) < 1)\n\t=MessageBox([Favor Reinicializar o Processo!!!], 16, [Falha na Conexão (LocalEmp)])\n\tReturn .f.\nEndif\n\nlcCemp = []\nSelect LocalEmp\nScan\n\tllOk = fAcessoEmpresa(Usuar,'C',LocalEmp.Cemps,'','',ThisForm.PodataMgr,.t.)\n\tIf llOk\n\t\tlcCemp = lcCemp + Iif(!Empty(lcCemp),[,'],[']) + LocalEmp.Cemps + [... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCNTIT",
+      "evento": "Init",
+      "linhas": 119,
+      "codigoOriginal": "Private ldDataIni, ldDataFim, lcUsuario, lcResp, lcEmps, lcDptOrig, lcDptResp, lcSgrupo, lcSConta\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\nThisform.podatamgr = Createobject('fSqlConector', Thisform.Name)\n\nIf (Thisform.podatamgr.pnIdconn > 0)\n\t=DoDefault()\nElse\n\t=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')\n\tReturn .F.\nEndif\n\npData = Thisform.podatamgr.GetDatetime()\nThisf... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "podatamgr = Createobject,GetDatetime,Value = Ttod,Value   = Ttod,SqlExecute",
+        "controlesReferenciados": "get_class3",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCNTIT",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "Thisform.podatamgr.Release\nDoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos",
+      "evento": "Procedure",
+      "linhas": 110,
+      "codigoOriginal": "Lparameters nColIndex\n\nllAceMov = fChecaAcesso( 'SIGCNTIT','MOVIMENTO')\n\nIf llAceMov\n\t_MAnexa = .F.\n\tlcEmpr = crTitulos.Emps\n\tlcDope = crTitulos.Dopes\n\tlnNume = crTitulos.Numes\n\tlcDopc = crTitulos.Dopcs\n\tlnNumc = crTitulos.Numcs\n\tlnVoper= crTitulos.VOpers\n\tlnOper = crTitulos.Nopers\n\tlcEmpo = Left( crTitulos.VOpers, 3 )\n\tlcvope = Val(Padl( Alltrim( Substr( crTitulos.VOpers, 4 ) ), 7 ))\n\tlcJob = crTitulos.Jobs\n\n\tlcQuery = [Select NDopes, RealPrevs ] + ;\n\t\t[From SigOpOpe ] + ;\n\t\t[Where Dopes = '] +... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colEmp.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO emps in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colTitulo.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO Titulos in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colEmissor.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO Emissor in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colVencto.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO vencimento in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colVlOrig.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO VlOrig in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colVlPagar.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO VlPagar in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colMoeda.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO Moeda in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colTitBanc.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO TitBanco in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colDias.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO dias in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colUsuario.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO conferente in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.grdTitulos.colDopcs.Header1",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "IF USED('crTitulos')\n\tWITH ThisForm.GrdTitulos\n\t\tSET ORDER TO operacao in crTitulos\n\t\t.Refresh\n\tENDWITH\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.getDConta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getConta.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.getDConta",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "Grupo = ThisForm.getGrupo.Value\nlcDigClass = ThisForm.Get_class3.Value \nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'D', This.Value, ThisForm.getConta, ThisForm.getDConta,,,,.t.,,,,,lcDigClass)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.getConta.Value = ''\n\t\tThisForm.getConta.Refresh\n\tEndIf\nElse\n\tThisForm.getConta.Value = ''\n\tThisForm.getConta.Refresh\nEndIf\n* Fim ************************************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_class3",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.getConta",
+      "evento": "Valid",
+      "linhas": 15,
+      "codigoOriginal": "Grupo = ThisForm.getGrupo.Value\nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'C', This.Value, ThisForm.getConta, ThisForm.getDConta)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.getDConta.Value = ''\n\t\tThisForm.getDConta.Refresh\n\tEndIf\nElse\n\tThisForm.getDConta.Value = ''\n\tThisForm.getDConta.Refresh\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.getGrupo",
+      "evento": "Valid",
+      "linhas": 5,
+      "codigoOriginal": "If Not Empty(This.Value)\n\t=fAcessoContab(Usuar, 'C', This.Value, ThisForm.getGrupo, '')\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.Dt_final",
+      "evento": "LostFocus",
+      "linhas": 2,
+      "codigoOriginal": "*ThisForm.atualizagrade\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.txtUsuario",
+      "evento": "Valid",
+      "linhas": 20,
+      "codigoOriginal": "local xbrow\nIf !Empty(this.value)\n\tSelect Distinct usuarios ;\n\t  From crSigCdUsu ;\n\t  Into Cursor Selecao\n\t\n\tselect Selecao\n\tIndex On usuarios Tag Usuarios\n\tset near on\n\tIf !Seek(UPPER(this.value))\n\t\txBrow=CreateObject('fwbuscasel','Selecao','Usuarios',this.value,'Seleção')\n\t\txBrowCol=xBrow.AddColuna('Usuarios','','Usuario',.t.,'Usuarios')\n\t\txBrow.Show\t\t\n\tEndIf\n\tset near off\n\tthis.value = evaluate('usuarios')\n\tthis.refresh\nEndIf\n\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.txtUsuResp",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "local xbrow\nIf !Empty(this.value)\n\tSelect Distinct resp ;\n\t  From crSigCdVca ;\n\t  Into Cursor Selecao\n\t\n\tselect Selecao\n\tIndex On resp Tag resp\n\tset near on\n\tIf !Seek(this.value)\n\t\txBrow=CreateObject('fwbuscasel','Selecao','resp',this.value,'Seleção')\n\t\txBrowCol=xBrow.AddColuna('resp','','resp',.t.,'resp')\n\t\txBrow.Show\t\t\n\tEndIf\n\tset near off\n\tthis.value = evaluate('resp')\n\tthis.refresh\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.txtEmissor",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "*!*local xbrow\n*!*If !Empty(this.value)\n*!*\tSelect Distinct Deptos ;\n*!*\t  From crSigCdUsu ;\n*!*\t  Into Cursor Selecao\n*!*\t\n*!*\tselect Selecao\n*!*\tIndex On Deptos Tag Deptos\n*!*\tset near on\n*!*\tIf !Seek(this.value)\n*!*\t\txBrow=CreateObject('fwbuscasel','Selecao','Deptos',this.value,'Seleção')\n*!*\t\txBrowCol=xBrow.AddColuna('Deptos','','Departamento',.t.,'Deptos')\n*!*\t\txBrow.Show\t\t\n*!*\tEndIf\n*!*\tset near off\n*!*\tthis.value = evaluate('Deptos')\n*!*\tthis.refresh\n*!*EndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.txtDptResp",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "local xbrow\nIf !Empty(this.value)\n\tSelect Distinct Deptos ;\n\t  From crSigCdUsu ;\n\t  Into Cursor Selecao\n\t\n\tselect Selecao\n\tIndex On Deptos Tag Deptos\n\tset near on\n\tIf !Seek(this.value)\n\t\txBrow=CreateObject('fwbuscasel','Selecao','Deptos',this.value,'Seleção')\n\t\txBrowCol=xBrow.AddColuna('Deptos','','Departamento',.t.,'Deptos')\n\t\txBrow.Show\t\t\n\tEndIf\n\tset near off\n\tthis.value = evaluate('Deptos')\n\tthis.refresh\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.Get_class3",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "RETURN .F.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.CmdProcessar",
+      "evento": "Click",
+      "linhas": 6,
+      "codigoOriginal": "If Empty(ThisForm.Dt_inicial.Value) Or Empty(ThisForm.Dt_final.Value)\n\tMessageBox([Favor informar o Vencimento.],0+64,[Atenção])\n\tReturn .F.\nEndIf \n\nThisform.atualizagrade",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value) Or Empty",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.btnExcel",
+      "evento": "Click",
+      "linhas": 27,
+      "codigoOriginal": "Local lcExl, lcErr, llErr\n\nllErr = .f.\nlcErr = On([Error])\nOn Error llErr = .t.\n\nlcExl = PutFile([Nome da Planilha], [], [XLS;TXT])\n\nIf fVerificaPasta(lcExl, 2)\n\tIf (Lower(Alltrim(JustExt(lcExl))) = [xls])\n\t\tCopy To (lcExl) Type Xl5\n\tElse \n\t\tCopy To (lcExl) Delimited With '' With Character ';'\n\tEndIf \n\n\tIf File(lcExl)\n\t\t=MessageBox([Planilha Gerada Com Sucesso], 0+48+32, [Geração de Planilha])\n\tEndIf\nElse\n\tllErr = .t.\nEndIf\n\nIf llErr\n\t=MessageBox([Falha na Geração da Planilha. Verifique o Diretó... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fVerificaPasta,File",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.CmdMovimento",
+      "evento": "Click",
+      "linhas": 78,
+      "codigoOriginal": "Local lcEmpr, lcDope, lnNume, lnNumc, lnVoper, lnOper, lcEmpo, lcVope\nLocal laCampo1(3,2), laCampo2(2,2), laCampo3(1,2)\nPrivate lcDopc\n\nIf This.Enabled &&And Not (crTitulos.Tipo = [P])\n\n\t_MAnexa = .f.\n\tlcEmpr = crTitulos.Emps\n\tlcDope = crTitulos.Dopes\n\tlnNume = crTitulos.Numes\n\tlcDopc = crTitulos.Dopcs\n\tlnNumc = crTitulos.Numcs\n\tlnVoper= crTitulos.VOpers\n\tlnOper = crTitulos.Nopers\n\tlcEmpo = Left( crTitulos.VOpers, 3 ) \n\tlcvope = Val(Padl( Alltrim( Substr( crTitulos.Vopers, 4 ) ), 7 ))\n\n\tlaCampo1... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso,Form SigCdPgr With Left,Form SigCdLch with .t., Left",
+        "metodosFormChamados": "SqlExecute,ChkRegister",
+        "controlesReferenciados": "ChkRegister('SigCdPgr',ChkRegister('SigMvCab',ChkRegister('SigCqChm',ChkRegister('SigPrCtb',ChkRegister('SigCdNec'",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.iDoc",
+      "evento": "Click",
+      "linhas": 3,
+      "codigoOriginal": "If !Empty(crTitulos.Emps) And !Empty(crTitulos.Dopcs) And !Empty(crTitulos.Numcs)\n\tDo Form SigReIdt With Thisform,crTitulos.Emps, crTitulos.Dopcs, crTitulos.Titulos, crTitulos.Numcs\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCNTIT.SAIDA",
+      "evento": "Click",
+      "linhas": 8,
+      "codigoOriginal": "Local lcFrm\n\nWith ThisForm\n\t.Release\n\tlcFrm = .Name\n\tRelease &lcFrm.\nEndWith\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGCNTIT.Procedure",
+      "queryOriginal": "lcQuery = [Select Cemps From SigCdEmp Where Ativas = 1]",
+      "tabelas": "SigCdEmp",
+      "colunas": "Cemps,Ativas",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGCNTIT.txtUsuario.Valid",
+      "queryOriginal": "\tSelect Distinct usuarios ; \t  From crSigCdUsu ; \t  Into Cursor Selecao",
+      "tabelas": "crSigCdUsu",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGCNTIT.txtUsuResp.Valid",
+      "queryOriginal": "\tSelect Distinct resp ; \t  From crSigCdVca ; \t  Into Cursor Selecao",
+      "tabelas": "crSigCdVca",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGCNTIT.txtDptResp.Valid",
+      "queryOriginal": "\tSelect Distinct Deptos ; \t  From crSigCdUsu ; \t  Into Cursor Selecao",
+      "tabelas": "crSigCdUsu",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdEmp", "crSigCdUsu", "crSigCdVca"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All blocks balance. FormSigLcNv1.prg (Fase 3/8) was created at `C:\4c\projeto\app\forms\cadastros\FormSigLcNv1.prg`:
+
+- `DEFINE CLASS FormSigLcNv1 AS FormBase` with visual properties copied exactly from the SCX (Width=1000, Height=600, Caption "Cadastro de Base de Localiza├º├úo")
+- `Init()` ÔåÆ only `RETURN DODEFAULT()`
+- `InicializarForm()` ÔåÆ creates `SigLcNv1BO`, calls `ConfigurarPageFrame()`, sets `ActivePage=1`/`this_cModoAtual="LISTA"` (no `CarregarLista()` yet ÔÇö no grid exists until Fase 4)
+- `ConfigurarPageFrame()` ÔåÆ PageFrame with `Top=-29`, `Tabs=.F.`, Page1="Lista", Page2="Dados"
+- `ConfigurarPaginaLista()` ÔåÆ `cnt_4c_Cabecalho` (+labels) and empty `cnt_4c_Botoes` container (canonical Left=542/Width=390, no buttons yet)
+- `ConfigurarPaginaDados()` ÔåÆ same cabe├ºalho (regra #11, duas p├íginas) and empty `cnt_4c_BotoesAcao` container (canonical Top=33/Left=842)
+- `TornarControlesVisiveis()` helper (recursive, Pages+Controls)
+- `Destroy()` ÔåÆ releases the BO reference, calls `DODEFAULT()`
+
+Grid/CRUD buttons, data fields, lookups and events were deliberately left out per the Fase 3 scope ÔÇö those come in Fases 4-8. Block structure (PROCEDURE/ENDPROC, WITH/ENDWITH, TRY/ENDTRY, FOR/ENDFOR, DEFINE CLASS/ENDDEFINE) is balanced.

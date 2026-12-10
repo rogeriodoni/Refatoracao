@@ -1,0 +1,44 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da.
+
+## O que foi entregue
+
+**`projeto/app/forms/operacionais/FormSigIdVfn.prg`** (1422 ÔåÆ 1726 linhas)
+
+O SCX legado `SIGIDVFN` herda de `form` puro e tem **exatamente dois** CommandButton ÔÇö `Ok` e `Sair`. N├úo existe barra CRUD (zero `frmcadastro`, zero `Grupo_Op`, zero `pcEscolha` no dump), ent├úo os "eventos principais" desta tela s├úo esses dois, n├úo `BtnIncluir/Alterar/Visualizar/ExcluirClick` ÔÇö cri├í-los seria inventar superf├¡cie que o legado n├úo tem. `BtnEncerrarClick` j├í existia da Fase 4; foi adicionado:
+
+- `BtnOkClick` / `BtnOkClickExec` ÔÇö transcri├º├úo do `Ok.Click` legado (187 linhas), com guarda de reentr├óncia no wrapper (o corpo tem sa├¡das antecipadas, regra #37), `MsgConfirma` l├│gico (regra #7) e **nenhum `RETURN` dentro do `TRY`** (regra #1 ÔÇö os `Return 0` viraram encadeamento de `IF loc_lSegue`).
+- `ValidarEtiquetasConferencia` ÔÇö o `Scan` de valida├º├úo ("j├í est├í no Estoque Informado" / "j├í foi Movimentada") + o `Replace` que marca o destino.
+- `BINDEVENT(cmd_4c_Ok, "Click", ...)`.
+
+**`projeto/app/classes/SigIdVfnBO.prg`** (446 ÔåÆ 1372 linhas) ÔÇö a grava├º├úo em `SigMvCab`/`SigMvItn`/`SigMvHst` + `UPDATE SigOpEtq`, que n├úo tinha onde morar no form.
+
+## Tr├¬s decis├Áes que vale registrar
+
+1. **Compara├º├úo de chave posicional com `==` e `PADR`.** No legado os TextBox vinham preenchidos a partir do cursor (`char(10)` padded); aqui os lookups gravam com `ALLTRIM`, e form com `DataSession = 2` nasce com `SET EXACT OFF` ÔÇö um `=` cru mediria 20 caracteres contra 6 e **liberaria** etiqueta que o legado recusa.
+
+2. **Guarda de "nada a gravar" (acr├®scimo ao legado).** Com a grade sem nenhuma linha de `QtdeLido <> 0` o legado montava um `xCabec` vazio, n├úo gravava nada e **fechava a tela** ÔÇö o usu├írio sa├¡a convencido de ter gravado. Regra do projeto (Erro148) prevalece.
+
+3. **`fRecalculaP`/`fRecalculaC` ficam AUSENTES.** As duas fun├º├Áes n├úo existem no acervo (nem `.prg`, nem Framework, nem p-code). Regra #27: fun├º├úo que devolve valor de c├ílculo fica ausente e vis├¡vel ÔÇö stub devolvendo zero gravaria custo m├®dio errado em sil├¬ncio. Mesmo tratamento de `SigOpBcbBO`/`SigPrGlpBO`/`dmoBO`. Est├í documentado no cabe├ºalho do m├®todo.
+
+## Verifica├º├úo
+
+| Prova | Resultado |
+|---|---|
+| Compila├º├úo VFP9 (`.fxp` gerado, zero `.err`) | OK |
+| `TestFormWrapper FormSigIdVfn` (banco real) | **SUCESSO** ÔÇö form instancia e exibe |
+| Dry-run da grava├º├úo (3 itens em 2 grupos) | 2 `SigMvCab`, 3 `SigMvItn`, 6 `SigMvHst`, 3 `UPDATE`, 1 `SAVE TRANSACTION`/`COMMIT`/`THROW`, 0 `<<` residual, linha com `QtdeLido = 0` fora, `RECNO` da grade preservado |
+| Colunas ├ù valores em cada INSERT | 114/114, 101/101, 38/38, 38/38 |
+| Cobertura `NOT NULL` sem `DEFAULT` (regra #22) | 111/100/36 ÔÇö completa |
+| **Lote compilado no SQL Server real com `SET NOEXEC ON`** | nomes de tabela e coluna v├ílidos; **zero escrita** (`SigMvCab WHERE dopes='TRANSFENC'` = 0) |
+| Controle negativo do NOEXEC (coluna `usuarsZZ`) | falhou como esperado ÔÇö a valida├º├úo acima ├® real |
+| `ValidadorSQLSchema`, `VerificarFuncoesNaoDefinidas`, `VerificarMetodoProtegidoChamadoDeFora`, `VerificarPropriedadesInexistentes`, `VerificarColunaEmpresaSQL`, `VerificarLookupEmKeyPress` | todos limpos para estes arquivos |
+| Marcadores de incompletude / literais acentuados / `RETURN` em `TRY` | nenhum |
+
+Duas coisas que fiz al├®m do roteiro, e por qu├¬: **(a)** o banco `192.168.200.10:1433` est├í alcan├º├ível nesta sess├úo (incomum ÔÇö veja a mem├│ria do pipeline), ent├úo extra├¡ quatro costuras `PROTECTED` em `GravarConferencia` (`ProximoNumeroMovimento`, `NovaChaveHistorico`, `ProximoSequencialHistorico`, `NovaChaveUnica`, `ExecutarLote`) para poder exercitar a montagem do lote inteiro **sem** escrever em produ├º├úo ÔÇö c├│digo que grava em tr├¬s tabelas n├úo deveria chegar ├á Fase 8 sem nenhuma prova. **(b)** O `TEXT ... ENDTEXT` do VFP n├úo emite quebra de linha no fim do ├║ltimo trecho; acrescentei `CHR(13)+CHR(10)` expl├¡cito entre os peda├ºos do lote.
+
+**Falso positivo a ignorar:** `automation\VerificarInsertNotNull.ps1` acusa os 4 INSERTs como incompletos porque o parser dele n├úo expande `<<loc_cColsCab>>`. ├ë pr├®-existente e id├¬ntico em `SigOpBcbBO` e `SIGMDETQBO` (53 BOs na lista). O gate bloqueante da etapa 05f (`ValidadorSQLSchema`) passa, e a cobertura real foi provada expandindo as macros e pelo `NOEXEC` no servidor. N├úo toquei no auditor ÔÇö ampli├í-lo desmascararia achados nos outros 52 BOs, o que ├® trabalho de outra tarefa.

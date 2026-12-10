@@ -1,0 +1,1185 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigIdVfn.SCX
+* Data/Hora: 09/12/2026 09:35:42
+* Total de registros: 30
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGIDVFN
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: cntSombra
+  Parent: SIGIDVFN
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGIDVFN.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGIDVFN.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: Shape3
+  Parent: SIGIDVFN
+  Class: shape
+  BaseClass: shape
+
+Objeto: lbl_estoque
+  Parent: SIGIDVFN
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Ds_Estoque
+  Parent: SIGIDVFN
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_Cd_Estoque
+  Parent: SIGIDVFN
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Say1
+  Parent: SIGIDVFN
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Ds_GrEstoque
+  Parent: SIGIDVFN
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_Cd_GrEstoque
+  Parent: SIGIDVFN
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Shape1
+  Parent: SIGIDVFN
+  Class: shape
+  BaseClass: shape
+
+Objeto: Grade
+  Parent: SIGIDVFN
+  Class: grid
+  BaseClass: grid
+
+Objeto: Header1
+  Parent: SIGIDVFN.Grade.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIDVFN.Grade.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGIDVFN.Grade.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIDVFN.Grade.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGIDVFN.Grade.Column3
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIDVFN.Grade.Column3
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGIDVFN.Grade.Column4
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIDVFN.Grade.Column4
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGIDVFN.Grade.Column5
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIDVFN.Grade.Column5
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label1
+  Parent: SIGIDVFN
+  Class: label
+  BaseClass: label
+
+Objeto: Get_Leitura
+  Parent: SIGIDVFN
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Sair
+  Parent: SIGIDVFN
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Ok
+  Parent: SIGIDVFN
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 98
+  Left = 31
+  Width = 410
+  Height = 110
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 463
+  Width = 690
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  Caption = "Conferência de Encerramento"
+  ControlBox = .F.
+  Closable = .F.
+  MaxButton = .F.
+  MinButton = .F.
+  ClipControls = .F.
+  TitleBar = 0
+  ContinuousScroll = .F.
+  Name = "SIGIDVFN"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 18
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 17
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Shape3
+------------------------------------------------------------
+  Top = 14
+  Left = 497
+  Height = 22
+  Width = 19
+  BackStyle = 0
+  BorderStyle = 0
+  BorderColor = 136,189,188
+  Name = "Shape3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.lbl_estoque
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Estoque :"
+  Left = 148
+  Top = 163
+  Width = 48
+  TabIndex = 10
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "lbl_estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Get_Ds_Estoque
+------------------------------------------------------------
+  FontName = "Courier New"
+  Format = "K"
+  Height = 25
+  Left = 289
+  MaxLength = 40
+  TabIndex = 5
+  Top = 158
+  Width = 241
+  ZOrderSet = 3
+  Name = "Get_Ds_Estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Get_Cd_Estoque
+------------------------------------------------------------
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Courier New"
+  FontSize = 9
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  Format = "K"
+  Height = 25
+  InputMask = ""
+  Left = 208
+  MaxLength = 10
+  SpecialEffect = 0
+  TabIndex = 4
+  ToolTipText = ""
+  Top = 158
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 4
+  Name = "Get_Cd_Estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Grupo Estoque :"
+  Left = 116
+  Top = 136
+  Width = 80
+  TabIndex = 9
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Get_Ds_GrEstoque
+------------------------------------------------------------
+  FontName = "Courier New"
+  Format = "K"
+  Height = 25
+  Left = 289
+  MaxLength = 20
+  TabIndex = 3
+  Top = 132
+  Width = 150
+  ZOrderSet = 3
+  Name = "Get_Ds_GrEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Get_Cd_GrEstoque
+------------------------------------------------------------
+  FontName = "Courier New"
+  Format = "K"
+  Height = 25
+  Left = 208
+  MaxLength = 10
+  TabIndex = 2
+  Top = 132
+  Width = 80
+  ZOrderSet = 4
+  Name = "Get_Cd_GrEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Shape1
+------------------------------------------------------------
+  Top = 196
+  Left = 93
+  Height = 2
+  Width = 502
+  SpecialEffect = 0
+  BackColor = 136,189,188
+  BorderColor = 136,189,188
+  Name = "Shape1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade
+------------------------------------------------------------
+  ColumnCount = 5
+  FontName = "Tahoma"
+  FontSize = 8
+  AllowHeaderSizing = .F.
+  AllowRowSizing = .F.
+  DeleteMark = .F.
+  Height = 242
+  Left = 91
+  Panel = 1
+  ReadOnly = .T.
+  RecordSource = "TmpBaixa"
+  RowHeight = 17
+  ScrollBars = 2
+  TabIndex = 6
+  Top = 202
+  Width = 507
+  GridLineColor = 238,238,238
+  Name = "Grade"
+  Column1.FontName = "Tahoma"
+  Column1.FontSize = 8
+  Column1.ControlSource = "CodBarra"
+  Column1.Width = 75
+  Column1.Movable = .F.
+  Column1.Resizable = .F.
+  Column1.ReadOnly = .T.
+  Column1.Visible = .T.
+  Column1.DynamicForeColor = "Iif( TmpBaixa.QtdeLido#0, Rgb( 0,0,255 ), Rgb( 0,0,0 ) )"
+  Column1.Name = "Column1"
+  Column2.FontName = "Tahoma"
+  Column2.FontSize = 8
+  Column2.ControlSource = "CPros"
+  Column2.Width = 108
+  Column2.Movable = .F.
+  Column2.Resizable = .F.
+  Column2.ReadOnly = .T.
+  Column2.Visible = .T.
+  Column2.DynamicForeColor = "Iif( TmpBaixa.QtdeLido#0, Rgb( 0,0,255 ), Rgb( 0,0,0 ) )"
+  Column2.Name = "Column2"
+  Column3.FontName = "Tahoma"
+  Column3.FontSize = 8
+  Column3.ControlSource = "Dopes"
+  Column3.Width = 154
+  Column3.Movable = .F.
+  Column3.Resizable = .F.
+  Column3.ReadOnly = .T.
+  Column3.Visible = .T.
+  Column3.DynamicForeColor = "Iif( TmpBaixa.QtdeLido#0, Rgb( 0,0,255 ), Rgb( 0,0,0 ) )"
+  Column3.Name = "Column3"
+  Column4.FontName = "Tahoma"
+  Column4.FontSize = 8
+  Column4.ControlSource = "Numes"
+  Column4.Width = 61
+  Column4.Movable = .F.
+  Column4.Resizable = .F.
+  Column4.ReadOnly = .T.
+  Column4.Visible = .T.
+  Column4.DynamicForeColor = "Iif( TmpBaixa.QtdeLido#0, Rgb( 0,0,255 ), Rgb( 0,0,0 ) )"
+  Column4.Name = "Column4"
+  Column5.FontName = "Tahoma"
+  Column5.FontSize = 8
+  Column5.ControlSource = "QtdeLido"
+  Column5.Width = 75
+  Column5.Movable = .F.
+  Column5.Resizable = .F.
+  Column5.ReadOnly = .T.
+  Column5.Visible = .T.
+  Column5.DynamicForeColor = "Iif( TmpBaixa.QtdeLido#0, Rgb( 0,0,255 ), Rgb( 0,0,0 ) )"
+  Column5.Name = "Column5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column1.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Cód. Barra"
+  ForeColor = 36,84,155
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column1.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column2.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Produto"
+  ForeColor = 36,84,155
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column2.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column3.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Operação"
+  ForeColor = 36,84,155
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column3.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column4.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Número"
+  ForeColor = 36,84,155
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column4.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column5.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Qtde."
+  ForeColor = 36,84,155
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Grade.Column5.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  Visible = .T.
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Operação :"
+  Height = 15
+  Left = 140
+  Top = 111
+  Width = 56
+  TabIndex = 11
+  ForeColor = 90,90,90
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Get_Leitura
+------------------------------------------------------------
+  Alignment = 3
+  Height = 23
+  InputMask = "999999999999"
+  Left = 208
+  MaxLength = 12
+  TabIndex = 1
+  Top = 108
+  Width = 99
+  Name = "Get_Leitura"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Sair
+------------------------------------------------------------
+  Top = 3
+  Left = 613
+  Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Cancel = .T.
+  Caption = "Encerrar"
+  TabIndex = 8
+  Name = "Sair"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDVFN.Ok
+------------------------------------------------------------
+  Top = 3
+  Left = 538
+  Picture = ..\framework\imagens\cadastro_salvar_60.jpg
+  Caption = "Ok"
+  TabIndex = 7
+  Name = "Ok"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Courier New, 0, 9, 7, 15, 12, 9, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGIDVFN
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE carregabars
+------------------------------------------------------------
+PROCEDURE carregabars
+Select TmpBaixa
+Zap
+
+Select TmpEnc
+Go Top
+_Chave = _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps, 6)
+
+ThisForm.poDataMgr.CursorQuery('SigOpEtq', 'crSigOpEtq', 'EmpDopNums', _Chave)
+Select crSigOpEtq
+Scan
+	_QtEti = crSigOpEtq.Qtds
+	If (_QtEti <> 0)
+		Insert Into TmpBaixa (CodBarra, CPros, Dopes, Numes, Qtde, Nops, QtdeLido, GrupoOs, ContaOs) ;
+					  Values (crSigOpEtq.CBars, crSigOpEtq.Cpros, crSigOpEtq.DopeOs, crSigOpEtq.NumeOs, ;
+					  		  _QtEti, crSigOpEtq.Nops, _QtEti, CrSigOpEtq.Grupos, CrSigOpEtq.Contas)
+	EndIf
+EndScan
+
+Select TmpBaixa
+Go Top
+If Eof()
+	=Messagebox('Nenhuma Etiqueta Selecionada Nesta Operação!!!', 32, '')
+Else
+	ThisForm.Ok.Enabled = .t.
+EndIf
+Return
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+=DoDefault()
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+
+Create Cursor TmpEnc (Dopps c(20), Numps n(10))
+Index On Dopps + Str(Numps, 10) Tag TmpEnc
+Set Order To 
+Append Blank
+
+Create Cursor TmpBaixa (CodBarra n(8), CPros c(14), Dopes c(20), Numes n(6), Qtde n(12,3), ;
+						QtdeLido n(12,3), Nops n(10), Grupods c(10), Contads c(10), ;
+						GrupoOs c(10), ContaOs c(10))
+Index On Grupods + Contads Tag GruConta
+Index On CodBarra Tag CodBarra
+
+=DoDefault()
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Private pIds
+
+ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
+ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
+
+
+pIds = Replicate(Chr(254), 20)
+
+lcQryEest = [Select * From SigMvCab Where cIdChaves = ?pIds]
+
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		With .poDataMgr
+			.AddCursor('SigMvCab',  'cIdChaves', 'crSigMvCab')
+			.AddCursor('SigMvItn', 'cIdChaves', 'crSigMvItn')
+			.AddCursor('SigMvHst',   'cIdChaves', 'crSigMvHst')
+		EndWith
+
+		ThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam')
+
+		ThisForm.poDataMgr.CursorQuery('SigCdPac', 'crSigCdPac')
+
+		ThisForm.poDataMgr.CursorQuery('SigCdOpd', 'crSigCdOpd')
+		Select crSigCdOpd
+		Index On Dopps Tag Dopps
+		Index On NDopps Tag NDopps
+
+		Thisform.SigKey = CrSigCdPac.SigKeys
+
+		with ThisForm.Grade
+			.RecordSource = 'TmpBaixa'
+			.Column1.ControlSource = 'TmpBaixa.CodBarra'
+			.Column2.ControlSource = 'TmpBaixa.Cpros'
+			.Column3.ControlSource = 'TmpBaixa.Dopes'
+			.Column4.ControlSource = 'TmpBaixa.Numes'
+			.Column5.ControlSource = 'TmpBaixa.QtdeLido'
+			.Refresh
+		EndWith
+
+		If Empty(crSigCdPam.TransfEncs)
+			MessageBox('Operação de Transferencia de Produção Não Configurada!!!',0+48,'')
+			Return
+		Endif
+
+		=DoDefault()
+		
+		ThisForm.Get_Leitura.Value = ''
+		ThisForm.Get_leitura.SetFocus
+	Else
+		=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDVFN.Get_Ds_Estoque
+* Classe: textbox (Base: textbox)
+* Registro: 9
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(Empty(ThisForm.Get_Cd_Estoque.Value) And Not Empty(Thisform.Get_leitura.Value))
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.Get_Cd_GrEstoque.Value
+If !Empty(This.Value)
+	If !fAcessoContas(Usuar,grupo,'D',This.Value,ThisForm.Get_Cd_Estoque,ThisForm.Get_Ds_Estoque)
+		MessageBox('Acesso Negado !!',48,'')
+		This.Value = ''
+		This.Refresh
+		ThisForm.Get_Cd_Estoque.Value = ''
+		ThisForm.Get_Cd_Estoque.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.Get_Cd_Estoque.Value = ''
+	ThisForm.Get_Cd_Estoque.Refresh
+	Return(.T.)
+EndIf
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDVFN.Get_Cd_Estoque
+* Classe: textbox (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return ( Not Empty(Thisform.Get_leitura.Value))
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.Get_Cd_GrEstoque.Value
+If !Empty(This.Value)
+	If !fAcessoContas(Usuar,Grupo,'C',This.Value,ThisForm.Get_Cd_Estoque,ThisForm.Get_Ds_Estoque)
+		MessageBox('Acesso Negado !!',48,'')
+		This.Value = ''
+		This.Refresh
+		ThisForm.Get_Ds_Estoque.Value = ''
+		ThisForm.Get_Ds_Estoque.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.Get_Ds_Estoque.Value = ''
+	ThisForm.Get_Ds_Estoque.Refresh
+	Return(.T.)
+EndIf
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDVFN.Get_Ds_GrEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(Empty(ThisForm.Get_CD_GrEstoque.Value) And Not Empty(Thisform.Get_leitura.Value))
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !Empty(This.Value)
+	fAcessoContab(Usuar,'D',This.Value,ThisForm.Get_Cd_GrEstoque,ThisForm.Get_Ds_GrEstoque)
+Else
+	ThisForm.Get_Cd_GrEstoque.Value = ''
+	ThisForm.Get_Cd_GrEstoque.Refresh
+EndIf
+Return(.T.)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDVFN.Get_Cd_GrEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return ( Not Empty(Thisform.Get_leitura.Value))
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !Empty(This.Value)
+	fAcessoContab(Usuar,'C',This.Value,ThisForm.Get_Cd_GrEstoque,ThisForm.Get_Ds_GrEstoque)
+Else
+	ThisForm.Get_Ds_GrEstoque.Value = ''
+	ThisForm.Get_Ds_GrEstoque.Refresh
+EndIf
+Return(.T.)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDVFN.Get_Leitura
+* Classe: textbox (Base: textbox)
+* Registro: 27
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	_Oper = Left(Alltrim(This.Value), 2) 
+	Select crSigCdOpd
+	If IsDigit(Left(_Oper, 1)) And IsDigit(Right(_Oper, 1)) And Len(Alltrim(This.Value)) = 12
+		Set Order To NDopps
+		_Chave = _Oper
+		_Numes = Val(Right(Alltrim(This.Value), 10))
+	Else
+		=Messagebox('Operação Inválida!!!', 32, '')
+		Return 0
+	EndIf
+	If Not Seek(_Chave) Or (crSigCdOpd.Etiqs <> 1)
+		=Messagebox('Operação Inválida!!!', 32, '')
+		Return 0
+	EndIf
+
+	If (_Numes <> 0)
+		Select TmpEnc
+		Zap
+		Append Blank
+		Replace Dopps With crSigCdOpd.Dopps, ;
+				Numps With _Numes In TmpEnc
+
+		=ThisForm.CarregaBars()
+	EndIf
+EndIf
+Return .t.
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+Select TmpBaixa
+Go Top
+ThisForm.Grade.Refresh
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDVFN.Sair
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 28
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.Release
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDVFN.Ok
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 29
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Private pDat, pBar
+
+If Empty(ThisForm.Get_Cd_Estoque.Value) Or Empty(Thisform.Get_Cd_GrEstoque.Value)
+	MessageBox('Grupo / conta de Estoque não pode estar em branco!!!',0+16,'')
+	ThisForm.Get_Cd_GrEstoque.SetFocus
+	Return 0
+EndIf
+
+If Messagebox('Confirma a Conferência das Etiquetas?', 4+32+256, '') = 7
+	ThisForm.Get_Leitura.SetFocus
+	Return 0
+EndIf
+
+_lcGrupo = ThisForm.Get_Cd_GrEstoque.Value
+_lcConta = ThisForm.Get_Cd_Estoque.Value
+
+Select TmpEnc
+lcEDN = _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps,10)
+lcNota = Transform(TmpEnc.Numps,"@L 999999")
+
+lcSql = [Select GrupoDs, ContaDs From SigCdNec Where EmpDnPs = ']+lcEDN+[']
+=ThisForm.Podatamgr.Sqlexecute(lcSql,'TmpNens')
+
+llRetorno = .t.
+Select TmpBaixa
+Scan
+	If ( GrupoOs + ContaOs = _lcGrupo + _lcConta )
+		MessageBox('A Etiqueta '+Str(TmpBaixa.CodBarra)+' já está no Estoque Informado!!!',0+16,'')
+		llRetorno = .f.
+		Exit
+	EndIf
+	If ( Grupoos + Contaos <> TmpNens.GrupoDs + TmpNens.ContaDs)
+		MessageBox('A Etiqueta '+Str(TmpBaixa.CodBarra)+' já foi Movimentada!!!',0+16,'')
+		llRetorno = .f.
+		Exit
+	EndIf
+	Replace GrupoDs With _lcGrupo,;
+			ContaDs With _lcConta In TmpBaixa
+EndScan
+If Not llRetorno
+	Select TmpBaixa
+	Zap
+	Thisform.Get_Leitura.Value = ''
+	ThisForm.Get_Leitura.SetFocus
+	Return 0
+EndIf
+
+Zap In crSigMvCab
+Zap In crSigMvItn
+Zap In crSigMvHst
+
+Create Cursor xGrava (Grupo c(10), Conta c(10), CPros c(14), Qtds n(12,3))
+Index On Grupo + Conta Tag GruConta
+
+Select xGrava
+Select Distinct Grupods, Contads ;
+  From TmpBaixa ;
+ Where QtdeLido <> 0 ;
+  Into Cursor xCabec
+
+_Dope = crSigCdPam.TransfEncs
+ThisForm.Podatamgr.CursorQuery([SigCdOpe],[crSigCdOpe],[Dopes],_Dope,[Estoqs, Origems, EstOrigs, EstDests, Destinos])
+
+Select xCabec
+Scan
+	_Nume = fGerUniqueKey(Alltrim(_Dope)+_Empr)
+
+	Insert Into crSigMvCab (Emps, Dopes, Numes, MascNum, Datas, Datars, Usuars, Grupoos, Contaos, ;
+						   Grupods, Contads, EmpDopNums, cIdchaves, DtAlts, EmpGopNums, Notas) ;
+				   Values (_Empr, _Dope, _Nume, Alltrim(fGerMascara(_Nume)), Datetime(), Datetime(), ;
+				   		   Usuar, TmpNens.GrupoDs, TmpNens.ContaDs, xCabec.Grupods, ;
+				   		   xCabec.Contads, _Empr + _Dope + Str(_Nume, 6), fUniqueIds(), Datetime(), ;
+				   		   _Empr + Space(20) + Str(0, 6), lcNota )
+
+	lnItem = 0
+	Select TmpBaixa
+	Set Order to GruConta
+	Seek xCabec.Grupods + xCabec.Contads
+	Scan While Grupods + Contads = xCabec.Grupods + xCabec.Contads for QtdeLido <> 0
+		lnItem = lnItem + 1
+		ThisForm.poDataMgr.CursorQuery('SigCdPro', 'crSigCdPro', 'CPros', TmpBaixa.CPros, 'DPros, CUnis')
+		ThisForm.poDataMgr.CursorQuery('SigOpEtq', 'crSigOpEtq', 'CBars', TmpBaixa.CodBarra, 'CodCors, CodTams')
+
+		Insert Into crSigMvItn (CItens, Emps, Dopes, Numes, CPros, Qtds, Cunis, DPros, Opers, ;
+								CodBarras, EmpDopNums, cIdChaves, DtAlts) ;
+						Values (lnItem, _Empr, _Dope, _Nume, TmpBaixa.CPros, TmpBaixa.QtdeLido, ;
+								crSigCdPro.Cunis, crSigCdPro.Dpros, 'S', TmpBaixa.CodBarra, ;
+								_Empr + _Dope + Str(_Nume,6), fUniqueIds(), Datetime())
+
+		_OpChave = [S]
+		If crSigCdOpe.Estoqs = 1 and crSigCdOpe.Origems = 1 and InList(crSigCdOpe.EstOrigs,1,2) And ;
+				crSigCdOpe.destinos = 1 and InList(crSigCdOpe.EstDests,1,2)
+			_OpChave = [K]
+		Endif			
+
+		pCidC = Dtos(Date()) + _OpChave + Transform(fGerUniqueKey(Dtos(Date())), '@L 999999') + ThisForm.Sigkey 
+		pSeq  = fGerUniqueKey('HISTBAR')
+
+		Insert Into crSigMvHst (Usuars, Datas, Datars, Emps, Empos, Dopes, Numes, Cpros, Qtds, Opers, Grupos, Estos, ;
+							  CodBarras, CodCors, CodTams, cIdChaves, EmpDopNums, EmpGruEsts, OriDopNums, Seqs) ;
+					  Values (Usuar, Datetime(), Datetime(), _Empr, _Empr, _Dope, _Nume, TmpBaixa.CPros, ;
+					  		  TmpBaixa.QtdeLido, 'S', CrSigMvCab.GrupoOs, CrSigMvCab.ContaOs, ;
+					  		  TmpBaixa.CodBarra, crSigOpEtq.CodCors, crSigOpEtq.CodTams, pCidC, ;
+					  		  _Empr + _Dope + Str(_Nume, 6), _Empr + CrSigMvCab.GrupoOs + CrSigMvCab.ContaOs, ;
+					  		  _Empr + _Dope + Str(_Nume, 6), pSeq)
+
+		=fRecalculaP(crSigMvHst.Emps, crSigMvHst.Grupos, crSigMvHst.Estos, crSigMvHst.Cpros, crSigMvHst.Datas, crSigMvHst.CodCors, crSigMvHst.CodTams, ThisForm.poDataMgr)
+		=fRecalculaC(crSigMvHst.Emps, crSigMvHst.CPros, crSigMvHst.Datas, ThisForm.poDataMgr)
+
+		_OpChave = [E]
+		If crSigCdOpe.Estoqs = 1 and crSigCdOpe.Origems = 1 and InList(crSigCdOpe.EstOrigs,1,2) And ;
+				crSigCdOpe.destinos = 1 and InList(crSigCdOpe.EstDests,1,2)
+			_OpChave = [H]
+		Endif			
+		pCidC = Dtos(Date()) + _OpChave + Transform(fGerUniqueKey(Dtos(Date())), '@L 999999') + ThisForm.Sigkey 
+		pSeq  = fGerUniqueKey('HISTBAR')
+
+		Insert Into crSigMvHst (Usuars, Datas, Datars, Emps, Empos, Dopes, Numes, Cpros, Qtds, Opers, Grupos, Estos, ;
+							  CodBarras, CodCors, CodTams, CidChaves, EmpDopNums, EmpGruEsts, OriDopNums, Seqs) ;
+					  Values (Usuar, Datetime(), Datetime(), _Empr, _Empr, _Dope, _Nume, TmpBaixa.CPros, ;
+					  		  TmpBaixa.QtdeLido, 'E',  xCabec.Grupods, xCabec.Contads, TmpBaixa.CodBarra, ;
+					  		  crSigOpEtq.CodCors, crSigOpEtq.CodTams, pCidC, _Empr + _Dope + Str(_Nume, 6), ;
+					  		  _Empr + xCabec.Grupods + xCabec.Contads, _Empr + _Dope + Str(_Nume, 6), pSeq)
+
+		=fRecalculaP(crSigMvHst.Emps, crSigMvHst.Grupos, crSigMvHst.Estos, crSigMvHst.Cpros, crSigMvHst.Datas, crSigMvHst.CodCors, crSigMvHst.CodTams, ThisForm.poDataMgr)
+		=fRecalculaC(crSigMvHst.Emps, crSigMvHst.CPros, crSigMvHst.Datas, ThisForm.poDataMgr)
+
+		pDat = Datetime()
+		pBar = TmpBaixa.CodBarra
+
+		lcQuery = [Update SigOpEtq ] + ;
+					 [Set Grupos = '] + xCabec.Grupods + [', ] + ;
+					 	 [Contas = '] + xCabec.Contads + [', ] + ;
+					 	 [DtMovs = ?pDat ] + ;
+				   [Where CBars = ?pBar]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crSigOpEtq') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigOpEtq)')
+			Return 0
+		EndIf
+	EndScan
+EndScan
+
+Select Min(Datas) as Datas From CrSigMvCab Into Cursor TmpGdm
+
+llTaOk = .t.
+If Not ThisForm.poDataMgr.Update('crSigMvCab')
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Update - crSigMvCab)')
+	llTaOk = .f.
+EndIf
+
+If llTaOk
+	If Not ThisForm.poDataMgr.Update('crSigMvItn')
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Update - crSigMvItn)')
+		llTaOk = .f.
+	EndIf
+EndIf
+
+If llTaOk
+	If Not ThisForm.poDataMgr.Update('crSigMvHst')
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Update - crSigMvHst)')
+		llTaOk = .f.
+	EndIf
+EndIf
+
+If llTaOk And Not fRecalculaP(.t., ThisForm.poDataMgr)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (SigOpClP)')
+	llTaOk = .f.
+EndIf
+If llTaOk And Not fRecalculaC(.t., .f., .f., ThisForm.poDataMgr)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (SigOpClC)')
+	llTaOk = .f.
+Endif
+
+If llTaOk
+	If (ThisForm.poDataMgr.Commit() < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Commit)')
+		llTaOk = .f.
+	EndIf
+EndIf
+If Not llTaOk
+	ThisForm.Podatamgr.Rollback()
+	Return 0
+Endif
+
+ThisForm.Release
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGIDVFN
+RESERVED3 (ClassInfo): parentform
+podatamgr
+sigkey
+*carregabars 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 16
+================================================================================

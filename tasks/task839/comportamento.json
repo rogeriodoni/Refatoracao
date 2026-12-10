@@ -1,0 +1,140 @@
+{
+  "resumo": {
+    "totalMetodos": 7,
+    "metodosComSQL": 1,
+    "metodosComValidacao": 3,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGCFMQF",
+      "evento": "Init",
+      "linhas": 22,
+      "codigoOriginal": "=fConfigGeral()\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\tIf (.poDataMgr.pnIdconn > 0)\n        lcQryMaqF = [Select * From SigCfMqf]\n\t\tWith .poDataMgr\n\t\t\t.AddCursor('SigCfMqf', 'codigos', 'csSigCfMqf', '', ThisForm.Pagina.Lista.Grade, lcQryMaqF)\n\t\t\t.pfSqlTabela(1).pColuna('Codigos', '', '', 'Códigos', 80, .T.)\n\t\t\t.pfSqlTabela(1).pColuna('Tubos', '', '', 'Tubos', 80, .F.)\n\t\tEndWith\n\n\t\t=DoDefault()\n        Go Top\n\t\tThisForm.Pagina.Lista.Grade.Column1.SetFocus\n\tElse\n\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCFMQF",
+      "evento": "Procedure",
+      "linhas": 7,
+      "codigoOriginal": "If .Not. Empty(ThisForm.Pagina.Dados.Get_Cod.Value)\n\tThisForm.poDataMgr.LocateCursor('csSigCfMqf','Codigos',ThisForm.Pagina.Dados.Get_Cod.Value)\n\tThisForm.Pagina.Lista.Grade.Column1.SetFocus\nEndIf\n\n=DoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "LocateCursor",
+        "controlesReferenciados": "Get_Cod",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCFMQF",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n=DoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCFMQF",
+      "evento": "Click",
+      "linhas": 16,
+      "codigoOriginal": "LParameters opcao\n\nIf !dodefault( opcao )\n\tThisForm.mAtivapagina1\n\tReturn\nEndif\n\nDo Case\n\tCase Inlist( ThisForm.pcEscolha, 'INSERIR', 'PROCURAR' )\n\t\tThisForm.Pagina.Dados.Get_Cod.SetFocus\n\tCase ThisForm.pcEscolha = 'ALTERAR'\n\t\tThisForm.Pagina.Dados.Get_Tubo.SetFocus\nOther\n\tThisForm.Pagina.Dados.Grupo_Salva.Salva.SetFocus\nEndcase\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Cod,Get_Tubo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCFMQF",
+      "evento": "Click",
+      "linhas": 24,
+      "codigoOriginal": "If ThisForm.pcEscolha = 'INSERIR'\n\tIf IsEmpty( ThisForm.Pagina.Dados.Get_Cod.Value )\n\t\tMessagebox( 'Codigo não pode ficar em branco!', 48, '' )\n\t\tThisForm.Pagina.Dados.Get_Cod.SetFocus\n\t\tReturn\n\tEndif\n\tIf ThisForm.poDataMgr.ChkRegister('SigCfMqf','codigos',ThisForm.Pagina.Dados.Get_Cod.Value)\n\t\tMessageBox( 'Máquina de Fundição já Cadastrada !', 48, '' )\n\t\tThisForm.Pagina.Dados.Get_Cod.SetFocus\n\t\tReturn\n\tEndif\nEndif\nIf ThisForm.pcEscolha = 'INSERIR' or ThisForm.pcEscolha = 'ALTERAR'\n  If Empty(Th... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "ChkRegister",
+        "controlesReferenciados": "Get_Cod,ChkRegister('SigCfMqf',Get_Tubo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCFMQF",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "=DoDefault()\nIf ThisForm.plCancelar\n\tThisForm.mAtivapagina1\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCFMQF.Pagina.Dados.get_Cod",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "RETURN(!Inlist( ThisForm.pcEscolha, 'ALTERAR', 'CONSULTAR', 'EXCLUIR' ))\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGCFMQF.Init",
+      "queryOriginal": "lcQryMaqF = [Select * From SigCfMqf]",
+      "tabelas": "SigCfMqf",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCfMqf"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

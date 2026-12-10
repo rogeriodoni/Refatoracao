@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Revisei `FormSigMdMll.prg` e `SigMdMllBO.prg` linha a linha contra o checklist do CLAUDE.md e **n├úo encontrei defeito de c├│digo**. O log mostra o erro ocorrendo na **ETAPA 1B** do `TestFormWrapper` ÔÇö a pr├®-conex├úo gen├®rica do harness (`SQLSTRINGCONNECT`), que roda **antes** de qualquer `CREATEOBJECT` do form/BO sendo testado. Ou seja, o form nem chegou a ser instanciado.
+
+Confirmei com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`: `TcpTestSucceeded = False`. Isso ├® exatamente o mesmo padr├úo registrado em mem├│ria desde 2026-11-05 ÔÇö o SQL Server fica intermitentemente inalcan├º├ível desta m├íquina de pipeline, e esse erro 1526/DBNETLIB j├í foi investigado dezenas de vezes em outras tasks (FormSigOp*, FormSigAtAcs, FormSigLcPesI, FormSigmdemp etc.), sempre com o mesmo resultado: c├│digo correto, falha de rede/infraestrutura.
+
+**N├úo editei os arquivos** ÔÇö n├úo h├í nada incorreto neles, e alterar c├│digo correto s├│ para "satisfazer" esse gate seria dano, n├úo corre├º├úo (regra j├í estabelecida nas tentativas anteriores desta mesma task857).
+
+Pontos conferidos no c├│digo (sem achado):
+- RETURN sempre fora de TRY/CATCH em todos os m├®todos do form e do BO
+- Todos os handlers BINDEVENT declarados PUBLIC
+- `ObterChavePrimaria` PROTECTED no BO, chamado s├│ internamente (regra #51)
+- CATCH nunca silencioso (sempre MostrarErro/MsgErro/MsgAviso)
+- EscaparSQL/FormatarDataSQL/FormatarNumeroSQL sem aspas extras
+- Guard `USED()` antes de `USE IN` em todos os cursores
+- Ordem can├┤nica `ColumnCount ÔåÆ RecordSource ÔåÆ ControlSource ÔåÆ Width ÔåÆ Header1.Caption`
+- `FormBuscaAuxiliar` chamado com `gnConnHandle` correto e guarda `this_lSelecionou` antes de atribuir valor
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para esse erro de conectividade (1526), ou pausar o retry autom├ítico desta task ÔÇö nenhuma tentativa adicional vai convergir contra uma falha de rede. Registrei esta ocorr├¬ncia na mem├│ria do projeto para rastreabilidade.

@@ -1,0 +1,230 @@
+{
+  "resumo": {
+    "totalMetodos": 13,
+    "metodosComSQL": 1,
+    "metodosComValidacao": 9,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fDtoSQL", "fwBuscaExt"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGCOPCP",
+      "evento": "Procedure",
+      "linhas": 6,
+      "codigoOriginal": "DataI = ThisForm.Get_Datai.Value\nDataF = ThisForm.Get_Dataf.Value\n\nReport Form SigCoPcp Preview NoConsole\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Datai,Get_Dataf",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP",
+      "evento": "Procedure",
+      "linhas": 106,
+      "codigoOriginal": "Private pDtI, pDtF\n\nDataI = ThisForm.Get_Datai.Value\nDataF = ThisForm.Get_Dataf.Value\n_Ouro = ThisForm.Get_Mat.Value\nNume  = 0\nCMoe  = ThisForm.getCmoeda.Value\n\nCreate Cursor csCabecalho (Cs_datai d, Cs_dataf d, Cs_media n(7,2), Cs_Mat c(10), cs_Moeda c(3))\nSet Step On \npDtI = fDtoSQL(DataI)\npDtF = fDtoSQL(DataF, '23:59:59')\n\nlcQuery = [Select Cmoes, Sum(Valos) as Total, Sum(1) as Dias ] + ;\n\t\t\t[From SigCdCot ] + ;\n\t\t   [Where CMoes = '] + CMoe + [' And ] + ;\n\t\t   \t\t [Datas BetWeen ?pDtI And ?pD... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Get_Datai,Get_Dataf,Get_Mat",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP",
+      "evento": "Init",
+      "linhas": 19,
+      "codigoOriginal": "LParameters _Acesso\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam', .f., .f., 'Ouros')\n\n\t\tThisForm.Get_Mat.Value   = crSigCdPam.Ouros\n\t\tThisForm.getCmoeda.Value = 'AU '\n\n\t\t=DoDefault()\n\tElse\n\t\t=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')\n\t\tReturn .f.\n\tEndIf\nEndWith\n* Fim **********************************************************... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "Get_Mat",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCOPCP",
+      "evento": "Procedure",
+      "linhas": 6,
+      "codigoOriginal": "DataI = ThisForm.Get_Datai.Value\nDataF = ThisForm.Get_Dataf.Value\n\nReport Form SigCoPcp To Print Prompt NoConsole\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Datai,Get_Dataf",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "DataI = ThisForm.Get_Datai.Value\nDataF = ThisForm.Get_Dataf.Value\n\nReport Form SigCoPcp To Print NoConsole\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Datai,Get_Dataf",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP",
+      "evento": "Click",
+      "linhas": 16,
+      "codigoOriginal": "If (This.value <> 4)\n\tIf Empty(ThisForm.Get_Datai.Value)\n\t\t=MessageBox('Data inicial é obrigatória!', 16, 'Aviso')\n\t\tThisForm.get_datai.SetFocus()\n\t\tReturn .f.\n\tElse\n\t\tIf (ThisForm.Get_Dataf.Value < ThisForm.Get_Datai.Value)\n\t\t\t=MessageBox('Data final é obrigatória!', 16, 'Aviso')\n\t\t\tThisForm.get_dataf.SetFocus()\n\t\t\tReturn .f.\n\t\tEndIf\n\tEndIf\nEndIf\n\n=DoDefault()\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SetFocus",
+        "controlesReferenciados": "Get_Datai,Get_Dataf",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGCOPCP.Get_Mat",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisForm.Get_Mat.Value  = crListaRemota.CPros\n\tThisForm.Get_DMat.Value = crListaRemota.DPros\n\tUse In crListaRemota\nElse\n\tThisForm.Get_Mat.Value  = ''\n\tThisForm.Get_D... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Mat,Get_DMat",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP.Get_DMat",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.Get_Mat.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Mat",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP.Get_DMat",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'DPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisForm.Get_Mat.Value  = crListaRemota.CPros\n\tThisForm.Get_DMat.Value = crListaRemota.DPros\n\tUse In crListaRemota\nElse\n\tThisForm.Get_Mat.Value  = ''\n\tThisForm.Get_D... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_Mat,Get_DMat",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP.getDmoeda",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getCmoeda.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP.getDmoeda",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;\n\t\t\t\t\t\t   'crListaRemota', 'DMoes', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DMoes', '', 'Descrição')\n\t\tloLista.mAddColuna('CMoes', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisform.getCmoeda.Value = crListaRemota.CMoes\n\tThisform.getDmoeda.Value = crListaRemota.DMoes\n\tUse In crListaRemota\nElse\n\tThisform.getCmoeda.Value = ''\n\tThisform.ge... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOPCP.getCmoeda",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;\n\t\t\t\t\t\t   'crListaRemota', 'CMoes', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CMoes', '', 'Código')\n\t\tloLista.mAddColuna('DMoes', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisform.getCmoeda.Value = crListaRemota.CMoes\n\tThisform.getDmoeda.Value = crListaRemota.DMoes\n\tUse In crListaRemota\nElse\n\tThisform.getCmoeda.Value = ''\n\tThisform.ge... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

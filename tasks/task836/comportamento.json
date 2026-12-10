@@ -1,0 +1,586 @@
+{
+  "resumo": {
+    "totalMetodos": 34,
+    "metodosComSQL": 13,
+    "metodosComValidacao": 14,
+    "totalQueries": 3,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fCarregaGrade", "For IsNull", "fwBuscaExt", "for Empty"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Init",
+      "linhas": 70,
+      "codigoOriginal": "LPARAMETERS _acesso\n\nWITH Thisform\n\t.poDatamgr = CreateObject('fSqlConector',ThisForm.Name)\n\n\tIf Not .poDatamgr.pnIdconn>0\n\t\tMessagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),goSistema.TituloSistema)\n\t\tReturn(.f.)\n\tEndif\n\n\tlcClasse = []\n\tlcQryDep = [Select a.*, b.Descricaos From SigCdSDp a ] + ;\n\t\t\t\t\t[Inner Join SigCdDpt b on a.CodDep = b.Codigos ] + ;\n\t\t\t\t\t[Where a.Codigos = ?lcClasse Order By b.Descricaos]\n\n\tWith .poDatamgr\n\t\t.AddCursor('SigCdPam','GrPadClis','crSi... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fCarregaGrade",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "ChkBlos,ChkDess'",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Procedure",
+      "linhas": 25,
+      "codigoOriginal": "Local m.lnErro1\n\nm.lnErro1 = ThisForm.poDatamgr.pnIdConn\n\nWith ThisForm\n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = Iif(.poDataMgr.UpDate('crSigCdSDp'),1,-1)\n\tEndIf \n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = Iif(.poDataMgr.UpDate('crSigCdSCl'),1,-1)\n\tEndIf \n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = .poDataMgr.Commit()\n\tEndIf \n\tIf Not m.lnErro1>0 \n\t\t.poDataMgr.RollBack()\n\tEndIf \nEndWith \nIf Not m.lnErro1>0 \n\t= MessageBox('Erro na Gravação dos Dados do Cadastro de Operações.',48)\nELSE\n\tSELECT crSigCdSCl\n\tLOCATE FOR CODIGOS = ThisFo... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_codigo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Procedure",
+      "linhas": 22,
+      "codigoOriginal": "Local m.lnErro1\n\nm.lnErro1 = ThisForm.poDatamgr.pnIdConn\n\nWith ThisForm\n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = Iif(.poDataMgr.UpDate('crSigCdSDp'),1,-1)\n\tEndIf \n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = Iif(.poDataMgr.UpDate('crSigCdSCl'),1,-1)\n\tEndIf \n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = .poDataMgr.Commit()\n\tEndIf \n\tIf Not m.lnErro1>0 \n\t\t.poDataMgr.RollBack()\n\tEndIf \nEndWith \nIf Not m.lnErro1>0 \n\t= MessageBox('Erro na Gravação dos Dados do Cadastro de Operações.',48)\nEndIf \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Procedure",
+      "linhas": 22,
+      "codigoOriginal": "Local m.lnErro1\n\nm.lnErro1 = ThisForm.poDatamgr.pnIdConn\n\nWith ThisForm\n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = Iif(.poDataMgr.UpDate('crSigCdSDp'),1,-1)\n\tEndIf \n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = Iif(.poDataMgr.UpDate('crSigCdSCl'),1,-1)\n\tEndIf \n\tIf m.lnErro1>0 \n\t\tm.lnErro1 = .poDataMgr.Commit()\n\tEndIf \n\tIf Not m.lnErro1>0 \n\t\t.poDataMgr.RollBack()\n\tEndIf \nEndWith \nIf Not m.lnErro1>0 \n\t= MessageBox('Erro na Gravação dos Dados do Cadastro de Operações.',48)\nEndIf \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "SELECT crClas\nSET ORDER TO Codigos\nSET NEAR ON\nSEEK ALLTRIM(ThisForm.Pagina.Dados.Get_codigo.Value)\nSET NEAR OFF",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_codigo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Click",
+      "linhas": 63,
+      "codigoOriginal": "LPARAMETERS opcao\n\nSelect crClas\n\nIf !DoDefault( opcao )\n\tThisForm.mAtivapagina1\n\tReturn\nEndif\n\nIf Inlist(ThiSform.pcEscolha,'INSERIR','PROCURAR')\n\tSelect crClas\n\tAppend Blank\nEndif\n\nSelect crSigCdSCl\nSet order to codigos\nset key to crClas.codigos\nThis.parent.parent.Dados.optAuto.Value = crSigCdSCl.autos \n \nThisform.Pagina.Dados.Refresh\n\nReplace Utilizas With '' For IsNull(Utilizas)\nReplace texto    With '' For IsNull(texto)\n\nGo Top\n\nSelect crClas\nlnReg = Recno()\nReplace Utilizas With Nvl(crSigC... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "For IsNull",
+        "metodosFormChamados": "Requery",
+        "controlesReferenciados": "optAuto,get_codigo,get_desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Click",
+      "linhas": 117,
+      "codigoOriginal": "Select crSigCdSDp\nSet Filter To \n\nIf Inlist(Thisform.pcEscolha,'INSERIR','ALTERAR')\n\tIf IsEmpty(thisform.pagina.dados.get_codigo.value)\n\t\tMessagebox('Código de Classificação Inválido !!',0+48,'')\n\t\tthisform.pagina.dados.get_codigo.setfocus\n\t\treturn\n\tENDIF\n\t\t\n\tlnRecNo1 = RecNo('crClas')\n\tSelect crClas\n\tCount To lnNreg1;\n\t\tFor crClas.codigos == upper(Thisform.Pagina.Dados.get_codigo.Value)\n\tGoTo lnRecNo1 In crClas\n\tif lnNreg1 > 1\n\t\tMessagebox('Código de Classificação já cadastrado!!',0+48,'')\n\t\tth... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute,SetFocus",
+        "controlesReferenciados": "get_codigo,optAuto,option2,Get_Desc,Get_prazo,Optiongroup1,ChkBlos",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Click",
+      "linhas": 46,
+      "codigoOriginal": "=DoDefault()\nIf ThisForm.plCancelar\n\tIf Thisform.pcEscolha = 'INSERIR'\n\t\tThisform.cRecNo = 0\n\tEndIf\n\tWith Thisform.Pagina.Dados.Gradei\n\t\t.RecordSource = ''\n\t\t.Column1.controlsource = ''\n\t\t.Column2.controlsource = ''\n\t\t.Column3.controlsource = ''\n\t\t.refresh\n\tENDWITH\n\tThisForm.POdatamgr.Requery('crSigCdSCl')\n\tSELECT crSigCdSCl\n\tINDEX ON Codigos TAG Codigos\n\tINDEX ON codigos+csubclas TO codsub\n\tSET ORDER TO Codigos\n\tWith Thisform.Pagina.Dados.Gradei\n\t\t.RecordSource = 'crSigCdSCl'\n\t\t.Column1.control... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Requery",
+        "controlesReferenciados": "ChkDess',ChkBlos",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Activate",
+      "linhas": 14,
+      "codigoOriginal": "DODEFAULT()\n\nif Inlist( ThisForm.pcEscolha, 'CONSULTAR', 'EXCLUIR' )  \t\t \n\tThis.Optiongroup1.Enabled= .F.\n\tThis.Optiongroup2.Enabled= .F.\n\tThis.Optiongroup3.Enabled= .F.\n\tThis.optAuto.Enabled= .F.\nELSE\n\tThis.Optiongroup1.Enabled= .T.\n\tThis.Optiongroup2.Enabled= .T.\n\tThis.Optiongroup3.Enabled= .T.\n\tThis.optAuto.Enabled= .T.\t\nendif \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Optiongroup1,Optiongroup2,Optiongroup3,optAuto",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA",
+      "evento": "Procedure",
+      "linhas": 8,
+      "codigoOriginal": "LPARAMETERS cName, cClass\nWith Thisform.Pagina.Dados.Gradei\n\t.RecordSource = 'crSigCdSCl'\n\t.Column1.controlsource = 'crSigCdSCl.cSubClas'\n\t.Column2.controlsource = 'crSigCdSCl.nChkDess'\n\t.Column3.controlsource = 'crSigCdSCl.autos1'\n\t.refresh\nEndWith",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "ChkDess'",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.get_codigo",
+      "evento": "Valid",
+      "linhas": 12,
+      "codigoOriginal": "If Thisform.pcEscolha = 'INSERIR'\n\tlnRecNo1 = RecNo('crClas')\n\tSelect crClas\n\tCount To lnNreg1;\n\t\tFor crClas.codigos == upper(Thisform.Pagina.Dados.get_codigo.Value)\n\tGoTo lnRecNo1 In crClas\n\tif lnNreg1 > 1\n\t\tMessagebox('Código de Classificação já cadastrado!!',0+48,'')\n\t\tthis.value = ''\n\t\treturn 0\n\tEndif\nEndif",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_codigo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.get_codigo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'PROCURAR' ) and IsEmpty(this.value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.get_desc",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Memo_utiliza",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Gradei",
+      "evento": "Procedure",
+      "linhas": 28,
+      "codigoOriginal": "LPARAMETERS nColIndex\n\nThis.Parent.MemoTexto.Value = Iif(!IsNull(crSigCdSCl.Texto),crSigCdSCl.Texto,'')\nTHis.Parent.Check1.Refresh\nTHis.Parent.Check2.Refresh\nTHis.Parent.Check3.Refresh\nThis.Parent.Optiongroup2.Refresh\nThis.Parent.Optiongroup3.Refresh\n\nWith Thisform.Pagina.Dados.Grid1\n\t.RecordSource = ''\nENDWITH\n\nSelect crSigCdSDp\nSet Filter To cSubClas = crSigCdSCl.cSubClas\n\nGo Top\n\nWith Thisform.Pagina.Dados.Grid1\n\t.RecordSource = 'crSigCdSDp'\n\t.Column1.controlsource = 'crSigCdSDp.Descricaos'\n\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Optiongroup2,Optiongroup3",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Gradei",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Gradei.Column1.Text1",
+      "evento": "LostFocus",
+      "linhas": 5,
+      "codigoOriginal": "if lastkey()=9\n\tkeyboard \"{CTRL+TAB}\"\t\nendif\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Gradei.Column2.Text1",
+      "evento": "Valid",
+      "linhas": 6,
+      "codigoOriginal": "If ! InList(This.Value,0,1,2,3)\n\tMessageBox('Prioridade deve estar entre 0 e 3 !!!', 16,'')\n\tReturn(.f.)\nEndIf \n\t\n\t",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.MemoTexto",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.get_prazo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Check1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Check2",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Check3",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' ))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Grid1.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 15,
+      "codigoOriginal": "Local llRetorno,loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn,'SigCdDpt','crSigCdDpt', 'Descricaos', This.Value, 'Seleção',.t.)\n\tIf Not loLista.plAchouRegistro \n\t\tloLista.mAddColuna('Descricaos', '', 'Depto',.t.)\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = Iif(LastKey()==27,SPACE(40),crSigCdDpt.Descricaos)\n\tSelect crSigCdSDp\n\tReplace CodDep With crSigCdDpt.Codigos\nEndIf\n\nReturn(.T.)",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Inserir",
+      "evento": "Click",
+      "linhas": 17,
+      "codigoOriginal": "select crSigCdScl\nset order to codsub\nSeek ( crClas.codigos + space(50) )\nIf Eof()\n\tSet Order to\n\tInsert into crSigCdScl (codigos,descs,utilizas,prazos,nChkBlos,nChkPrios,CidChaves,autos,autos1) ;\n\t\tValues (crClas.codigos,crClas.descs,crClas.utilizas,crClas.prazos,crClas.nChkBlos,2,fUniqueIds(),0,0)\nendif\nSelect crSigCdSCl\nSet order to codigos\nset key to crClas.codigos\nIf !eof()\n\tskip\nENDIF\nthisform.pagina.dados.gradei.refresh\nThisform.Pagina.Dados.Gradei.setfocus\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "ChkBlos,ChkPrios",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Inserir",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Inlist(Thisform.pcEscolha,'INSERIR','ALTERAR') and !IsEmpty(Thisform.Pagina.Dados.get_codigo.value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_codigo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Delete",
+      "evento": "Click",
+      "linhas": 12,
+      "codigoOriginal": "select crSigCdSdp\nDelete For cSubClas = crSigCdScl.cSubClas\n\nselect crSigCdScl\nDELETE\nIF ! EOF()\n\tSKIP\nELSE\n\tSKIP -1\nEndif\nThisForm.Pagina.Dados.Gradei.Refresh\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Delete",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Inlist(Thisform.pcEscolha,'INSERIR','ALTERAR') and !IsEmpty(Thisform.Pagina.Dados.get_codigo.value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_codigo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Command1",
+      "evento": "Click",
+      "linhas": 11,
+      "codigoOriginal": "select crSigCdSdp\nLocate for Empty(codDep)\n\nIf Eof()\n\tInsert into crSigCdSdp (codigos, cSubClas, CidChaves) ;\n\t\tValues (crClas.codigos, crSigCdSCl.cSubClas, fUniqueIds())\nEndIf\n\nthisform.pagina.dados.grid1.refresh\nThisform.Pagina.Dados.Grid1.setfocus\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "for Empty",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Command1",
+      "evento": "When",
+      "linhas": 3,
+      "codigoOriginal": "Return(Inlist(Thisform.pcEscolha,'INSERIR','ALTERAR') and;\n\t   !IsEmpty(Thisform.Pagina.Dados.get_codigo.value) And ;\n\t   !Empty(crSigCdSCl.cSubClas))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_codigo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Command2",
+      "evento": "Click",
+      "linhas": 11,
+      "codigoOriginal": "select crSigCdSdp\nDelete\n\nIF ! EOF()\n\tSKIP\nELSE\n\tSKIP -1\nEndIf\n\nThisForm.Pagina.Dados.Grid1.Refresh\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.Command2",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Inlist(Thisform.pcEscolha,'INSERIR','ALTERAR') and !IsEmpty(Thisform.Pagina.Dados.get_codigo.value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_codigo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.OptAuto",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Replace crSigCdSCl.autos with 1",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATCLA.Pagina.Dados.OptAuto",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Replace crSigCdSCl.autos with 0",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGATCLA.Init",
+      "queryOriginal": "\tlcQryDep = [Select a.*, b.Descricaos From SigCdSDp a ] + ; \t\t\t\t\t[Inner Join SigCdDpt b on a.CodDep = b.Codigos ] + ; \t\t\t\t\t[Where a.Codigos = ?lcClasse Order By b.Descricaos]",
+      "tabelas": "SigCdSDp,SigCdDpt",
+      "colunas": "Descricaos",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGATCLA.Pagina.Dados.Inserir.Click",
+      "queryOriginal": "\tInsert into crSigCdScl (codigos,descs,utilizas,prazos,nChkBlos,nChkPrios,CidChaves,autos,autos1) ; \t\tValues (crClas.codigos,crClas.descs,crClas.utilizas,crClas.prazos,crClas.nChkBlos,2,fUniqueIds(),0,0)",
+      "tabelas": "crSigCdScl",
+      "colunas": "codigos,descs,utilizas,prazos,nChkBlos,nChkPrios,CidChaves,autos,autos1",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGATCLA.Pagina.Dados.Command1.Click",
+      "queryOriginal": "\tInsert into crSigCdSdp (codigos, cSubClas, CidChaves) ; \t\tValues (crClas.codigos, crSigCdSCl.cSubClas, fUniqueIds())",
+      "tabelas": "crSigCdSdp",
+      "colunas": "codigos,cSubClas,CidChaves",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdSDp", "SigCdDpt", "crSigCdScl", "crSigCdSdp"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

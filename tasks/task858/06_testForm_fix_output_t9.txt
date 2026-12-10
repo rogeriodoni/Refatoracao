@@ -1,0 +1,24 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Esta ├® a 9┬¬ tentativa (de 10) e os arquivos `FormSIGMDVLR.prg`/`SIGMDVLRBO.prg` chegaram **id├¬nticos** ├ás 8 tentativas anteriores. Fiz mais uma revis├úo independente completa (incluindo, nesta rodada, confirmar que todos os helpers chamados ÔÇö `FormatarNumeroSQL`, `FormatarDataSQL`, `EscaparSQL`, `TratarNulo`, `ConverterParaLogico`, `CapturarErroSQL`, `fUniqueIds`, `NVL`ÔÇö existem em `utils\functions.prg` com assinatura compat├¡vel) e n├úo encontrei nenhum defeito novo. Todo o checklist do CLAUDE.md (RETURN fora de TRY/CATCH, handlers PUBLIC, m├®todos PROTECTED nunca chamados de fora, PADR na chave posicional, guardas de lookup, contrato do FormBuscaAuxiliar etc.) continua batendo.
+
+O erro real n├úo est├í no c├│digo: a etapa falha na **ETAPA 1B** (pr├®-flight de conex├úo SQL), **antes** de qualquer `CREATEOBJECT` do form/BO ser executado:
+
+```
+ERRO - Falha na conexao SQL:
+       Codigo: 1526
+       Mensagem: ... SQL Server inexistente ou acesso negado.
+```
+
+Confirmei agora com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`:
+```
+PingSucceeded    : False
+TcpTestSucceeded : False
+```
+
+Essa ├® a mesma falha de rede registrada em mem├│ria desde 2026-11-05 (tasks 856, 857 e agora 858), sempre com a mesma assinatura. Nenhuma edi├º├úo de `.prg` pode corrigir isso ÔÇö editar os arquivos "para satisfazer o gate" seria dano, n├úo corre├º├úo (regra j├í registrada em mem├│ria do projeto).
+
+**N├úo fiz nenhuma altera├º├úo nos arquivos.** Resta apenas 1 das 10 tentativas autom├íticas. Recomendo fortemente que voc├¬ intervenha agora: d├¬ uma exce├º├úo ao gate `06_testForm` para o erro 1526/conectividade, ou pause o retry autom├ítico at├® a m├íquina conseguir alcan├ºar 192.168.200.10:1433 ÔÇö a ├║ltima tentativa sozinha n├úo vai resolver uma falha de rede.

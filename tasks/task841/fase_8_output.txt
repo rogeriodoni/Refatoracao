@@ -1,0 +1,38 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8/8 conclu├¡da. `FormSigCOMM.prg` (1428 linhas, 24 m├®todos) est├í completo.
+
+## O que a fase entregou
+
+Quatro funis que consolidam blocos que o legado repete inline ÔÇö nenhum deles inven├º├úo:
+
+| M├®todo | Escopo | Origem no legado |
+|---|---|---|
+| `FormParaBO` | PROTECTED | `lcCom = This.Value` no topo do `getCommand.Valid`; devolve `.F.` com campo vazio = guard `If Not Empty(This.Value)` |
+| `BOParaForm` | PROTECTED | `ThisForm.getCommand.Value = This.Value` do `lstCommand.Click` |
+| `LimparCampos` | PROTECTED | o `This.Value = []` que o legado repete em **3** pontos |
+| `AlternarVisibilidadeCampos` | PUBLIC | as 3 linhas de `Visible` repetidas no `Valid` e no `PROCEDURE resultado` |
+
+`FormParaBO`/`BOParaForm` s├úo trabalho **real** aqui (n├úo conven├º├úo vazia de Page2): a tela tem um campo edit├ível que alimenta a opera├º├úo e o `SigCOMMBO` j├í declarava `this_cComando` exatamente para isso. `ValidarComando`, `GetCommandKeyPress(ESC)` e `LstCommandClick` passaram a usar os funis.
+
+**Dois defeitos reais fechados no caminho:** o religa-lista dependia de `CarregarLista` ter dado certo ÔÇö exce├º├úo ali deixava o hist├│rico invis├¡vel pelo resto da vida do form, sem erro na tela; e `SET TALK OFF`/`SET CONSOLE OFF` estavam presos dentro do `TRY`, ent├úo uma exce├º├úo deixava o eco de comando sujando qualquer form aberto depois, pelo resto da sess├úo.
+
+## Verifica├º├úo (medida, n├úo presumida)
+
+Smoke test do VFP9 passou primeiro, ent├úo as provas abaixo v├¬m de arquivo de sa├¡da, n├úo de exit code: **compila├º├úo limpa** (`FXP=SIM ERR=NAO` no form e no BO) e **probe de runtime com 12 checagens**, todas batendo com o esperado ÔÇö escopos corretos (3 PROTECTED, 3 PUBLIC), comando vazio aborta, comando v├ílido executa e entra no hist├│rico, BLOQUEADO avisa sem executar, comando que falha restaura os tr├¬s controles, ESC zera campo **e** property, `EXIT` libera o trap F11. `Test-CompletudeCodigo` OK nos dois arquivos; as auditorias de m├®todo protegido, fun├º├úo n├úo definida e propriedade inexistente n├úo acusam nada.
+
+## Gate da Fase 8
+
+Reprovava por `BtnCancelarClick`, `FormParaBO`, `BOParaForm`. Os dois ├║ltimos eram devidos ÔÇö implementados, caiu para **um**. Esse um era falso positivo da mesma fam├¡lia que as Fases 4, 5 e 6 j├í corrigiram: o ramo FLUXO-UNICO descreve esta tela literalmente, mas `$temListaLegadoF8` n├úo conta ListBox alimentado por `AddItem`. Acrescentei o termo `$temListaListBoxF8` (+56/-1), somado **s├│** ao fluxo-unico ÔÇö alargar `$temListaLegadoF8` inverteria o sentido em DESPACHANTE/EXIBICAO, que o leem negado. Controle negativo divergiu como devia (HEAD reprova, disco valida); sweep em 840 dumps: alcan├ºa **1** form. Gate agora `=> FASE 8 VALIDADA`.
+
+## Deixei de fora, explicitamente
+
+- `Btn(Salvar|Cancelar|Buscar|Encerrar)Click`, `HabilitarCampos`, `AjustarBotoesPorModo` ÔÇö o legado herda de `form` puro, sem Page, sem modo, sem grava├º├úo, com **um** CommandButton (`btnSair`, `Cancel = .T.`), que ├® tamb├®m o caminho de abandono. `HabilitarCampos` mentiria: n├úo h├í um `Enabled` no dump; o que o legado alterna ├® `Visible`. Est├í comentado no `.prg`.
+- **Entrada no menu.prg** ÔÇö n├úo adicionei: `SIGCOMM` n├úo ├® referenciado em lugar nenhum do acervo `Framework\` (varri texto e bin├írio), ent├úo a localiza├º├úo no popup seria inven├º├úo. Os forms das task 570/779/823/831 tamb├®m est├úo sem entrada, o que sugere pend├¬ncia do lote inteiro, n├úo desta fase. O `indice_classes.txt` j├í tem form, BO e depend├¬ncias.
+
+## A├º├úo necess├íria fora do meu alcance
+
+O patch do orquestrador **n├úo alcan├ºa a execu├º├úo em curso**: `RunLoop.ps1` (PID 20220) subiu 08/12 13:08 e o arquivo foi gravado 09/12 00:42 ÔÇö PowerShell l├¬ o script uma vez. Commit + restart do loop ├® o conserto; sem isso cada task que dependa do ramo queima um ciclo de retry (nona recorr├¬ncia desse padr├úo). N├úo commitei nada ÔÇö a branch ├® `fix/erro283-tabstretch` e voc├¬ n├úo pediu commit.

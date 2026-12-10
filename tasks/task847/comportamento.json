@@ -1,0 +1,300 @@
+{
+  "resumo": {
+    "totalMetodos": 17,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 4,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fAcessoEmpresa", "fAcessoMovmto"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGIDISR",
+      "evento": "Init",
+      "linhas": 24,
+      "codigoOriginal": "LParameters lcAcesso\n\nWith ThisForm\n\t.LockScreen = .T.\n\t.poDatamgr = CreateObject('fSqlConector',ThisForm.Name)\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDatamgr\n\t\t\tlcQuery = [Select * from SigCdSrp]\n\t\t\t.AddCursor('SigCdSrp','EmpTipoSer','crSigCdSrp','',ThisForm.pagina.lista.grade,lcQuery)\n\t\t\t.pfSqlTabela(1).pColuna('Emps','',''\t\t,'Emp'\t,031,.T.)\n\t\t\t.pfSqlTabela(1).pColuna('Tipos'  ,'','',\t'Tipo'\t,45,.T.)\n\t\t\t.pfSqlTabela(1).pColuna('Series','',''\t,'Série'\t,45,.T.)\t\t\t\t\t\t\n\t\t\t.pfSqlTabela(1).pColuna(... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIDISR",
+      "evento": "Procedure",
+      "linhas": 27,
+      "codigoOriginal": "Local laCampos(1,2), iTam\n\niTam = 1\nWith ThisForm.Pagina.Dados\n\tIf !Empty(.getEmps.Value)\n\t\tlaCampos(iTam,1) = 'Emps'\n\t\tlaCampos(iTam,2) = .getEmps.Value\n\t\tiTam = iTam + 1\n\tEndIf\n\tIf !Empty(.getTipos.Value)\n\t\tIf( iTam > 1 ) \n\t\t\tDimension laCampos(iTam,2)\n\t\tEndif\t\t\t\n\t\tlaCampos(iTam,1) = 'Tipos'\n\t\tlaCampos(iTam,2) = .getTipos.Value\n\t\tiTam = iTam + 1\n\tEndIf\n\tIf !Empty(.getSeries.Value)\n\t\tIf( iTam > 1 ) \n\t\t\tDimension laCampos(iTam,2)\n\t\tEndif\t\t\t\n\t\tlaCampos(iTam,1) = 'Series'\n\t\tlaCampos(iTam,2) = .get... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "LocateCursor",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR",
+      "evento": "Click",
+      "linhas": 38,
+      "codigoOriginal": "Lparameters lnOpcao\n\nlnOpcao = Iif(Type(\"lnOpcao\")=='N',lnOpcao,This.Value)\n\nIf !dodefault( lnOpcao )\n\tThisForm.mAtivapagina1\n\tReturn\nEndif\n\nThisForm.Pagina.Dados.getDEmps.Value = ''\nIf InList(ThisForm.pcEscolha, 'ALTERAR', 'CONSULTAR', 'EXCLUIR')\n\tThisForm.poDataMgr.CursorQuery('SigCdEmp', 'crSigCdEmp', 'Cemps', crSigCdSrp.Emps)\n\tThisForm.Pagina.Dados.getDEmps.Value = crSigCdEmp.Razas\nEndIf\n\nThisForm.Pagina.Dados.getProxRps.Value = 0\nIf (ThisForm.pcEscolha <> 'INSERIR') and (ThisForm.pcEscolha ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery,pcEscolha <> 'INSERIR') and,Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR",
+      "evento": "Click",
+      "linhas": 65,
+      "codigoOriginal": "*Faz Validacao dos Campos, nas Seguinte Operacoes\nIf InList(ThisForm.pcEscolha,'INSERIR','ALTERAR')\n\tIf Empty(crSigCdSrp.Emps)\n\t\tMessagebox( 'A empresa precisa ser informada...', 48, '' )\n\t\tThisForm.Pagina.Dados.GetEmps.SetFocus\n\t\tReturn\n\tEndIf\n\tIf Empty(crSigCdSrp.Tipos)\n\t\tMessagebox( 'O tipo da RPS precisa ser informado...', 48, '' )\n\t\tThisForm.Pagina.Dados.getTipos.SetFocus\n\t\tReturn\n\tEndIf\n\tIf Empty(crSigCdSrp.Series)\n\t\tMessagebox( 'A série da RPS percisa ser informada...', 48, '' )\n\t\tThisFor... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery,SqlExecute",
+        "controlesReferenciados": "ChkRegister('SigCdSrp'",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR",
+      "evento": "Click",
+      "linhas": 8,
+      "codigoOriginal": "= DoDefault()\nIf ThisForm.plCancelar\n\tThisForm.LockScreen = .t.\n\tThisForm.mAtivapagina1\n\tThisForm.LockScreen = .f.\nEndIf \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getTipos",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'PROCURAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getSeries",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'PROCURAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getProxRps",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getDescs",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR'))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getEmps",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.Pagina.Dados.getEmps, ThisForm.Pagina.Dados.getDEmps)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getEmps",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(InList(ThisForm.pcescolha,'INSERIR','PROCURAR')) ",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getDEmps",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.Pagina.Dados.getEmps, ThisForm.Pagina.Dados.getDEmps)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getDEmps",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.Pagina.Dados.getEmps.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getOperRets",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoMovmto(Usuar, This.Value, This)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoMovmto",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getOperRets",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getOperEnts",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoMovmto(Usuar, This.Value, This)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoMovmto",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDISR.pagina.dados.getOperEnts",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGIDISR.Init",
+      "queryOriginal": "\t\t\tlcQuery = [Select * from SigCdSrp]",
+      "tabelas": "SigCdSrp",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdSrp"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

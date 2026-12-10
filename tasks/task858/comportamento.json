@@ -1,0 +1,198 @@
+{
+  "resumo": {
+    "totalMetodos": 11,
+    "metodosComSQL": 1,
+    "metodosComValidacao": 4,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fGravarLog", "fUniqueIds", "fAcessoEmpresa", "fAcessoMovmto"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGMDSTS",
+      "evento": "Init",
+      "linhas": 28,
+      "codigoOriginal": "ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\nWith ThisForm\n\t.poDataMgr = CreateObject([fSqlConector], .Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDataMgr\n\t\t\t.Addcursor('SigMdVlr', 'CidChaves',  'CrSigMdVlr', '', '')\n\t\tEndWith \n\t\t=DoDefault()\n\t\t\n\t\t.getEmps.Value = []\n\t\t.getDopes.Value = []\n\t\t.getNumes.Value = 0\n\t\t.getVlrAnt.Value = 0\n\t\t.getVlrNew.Value = 0\n\t\t.cmbMotivos.Value = [ORÇAMENTO]\n\t\t\n\t\t.poDataMgr.CursorQuery([SigCdPam... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGMDSTS",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "=fConfigGeral()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=DoDefault()\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.cntBotoes",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Release",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.cntBotoes",
+      "evento": "Click",
+      "linhas": 106,
+      "codigoOriginal": "Local llOk\n\nlcEmps   = ThisForm.getEmps.Value \nlcDopes  = ThisForm.getDopes.Value\nlnNumes  = ThisForm.getNumes.Value\nlnVlrAnt = ThisForm.getVlrAnt.Value\nlnVlrNew = ThisForm.getVlrNew.Value\nlcMotivo = ThisForm.cmbMotivos.Value \n\nllOk = .T.\n_pData \t= Datetime()\n\nIf Empty(ThisForm.getEmps.Value)\n\t=MessageBox('A Empresa Não Foi Informada!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getEmps.SetFocus\n\tReturn 0\nEndIf\n\nIf Empty(ThisForm.getDopes.Value)\n\t=MessageBox('A Operação Não Foi Informada!!!', 0+48,... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fGravarLog,fUniqueIds",
+        "metodosFormChamados": "Value, 3) + Padr,SqlExecute,Update,Commit,Rollback",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.getNumes",
+      "evento": "InteractiveChange",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.getVlrAnt.Value = 0\nThisForm.getVlrNew.Value = 0",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.getEmps",
+      "evento": "InteractiveChange",
+      "linhas": 3,
+      "codigoOriginal": "ThisForm.getNumes.Value = 0\nThisForm.getVlrAnt.Value = 0\nThisForm.getVlrNew.Value = 0",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.getEmps",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, This)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.getDopes",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoMovmto(Usuar, This.Value, This)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoMovmto",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.btnCarregar",
+      "evento": "Click",
+      "linhas": 33,
+      "codigoOriginal": "If Empty(ThisForm.getEmps.Value)\n\t=MessageBox('A Empresa Não Foi Informada!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getEmps.SetFocus\n\tReturn 0\nEndIf\n\nIf Empty(ThisForm.getDopes.Value)\n\t=MessageBox('A Operação Não Foi Informada!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getDopes.SetFocus\n\tReturn 0\nEndIf\n\nIf Empty(ThisForm.getNumes.Value)\n\t=MessageBox('O Código Não Foi Informado!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getNumes.SetFocus\n\tReturn 0\nEndIf\n\nlcEdn = Padr(ThisForm.getEmps.Value, 3) ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value, 3) + Padr,CursorQuery,SetFocus",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSTS.getVlrAnt",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .F.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

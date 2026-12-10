@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All three guards are wired correctly with the properties declared and used consistently.
+
+## Summary
+
+I verified all 15 findings against the actual code (not just the excerpts) and the project's documented false-positive history before touching anything:
+
+**Fixed (genuine issues):**
+- 3x `LOSTFOCUS-SEM-GUARDIA` (`ValidarGrupoLostFocus`, `ValidarContaLostFocus`, `ValidarDContaLostFocus`) ÔÇö added `this_cUltimoValidar*LostFocusValidado` cache properties and an early-return guard so the picker doesn't reopen when the field loses focus without the value actually changing.
+- `GRID-WITH` in `VincularGrade` ÔÇö moved `.RecordSource`/`.ColumnCount` outside the `WITH loc_oGrid` block that accesses `.ColumnN`, as a zero-risk defensive restructure.
+
+**Left unchanged (confirmed false positives via direct code inspection + `MEMORY.md`):**
+- `CONTAINER-VISIVEL` on `CNT_4C_SOMBRA` ÔÇö it's the always-visible header banner, never hidden; matches the documented `container_visivel_cabecalho_falso_positivo` pattern.
+- All 3 `MADDCOLUNA-PARAMS` ÔÇö every call in the file has exactly 3 arguments (the string concatenations just look like extra commas to a naive parser).
+- All 4 `METODO-INEXISTENTE` ÔÇö `ObterPeriodoFiltros`, `ExisteValorDistinto`, `AbrirListaDistinta`, `ObterCampoConta` are all defined as `PROTECTED FUNCTION` (the checker apparently only recognizes `PROCEDURE`), matching the documented FP pattern.
+- All 3 `LAYOUT-POSITION` ÔÇö comparator confusion from legacy name collisions (`Label3` exists twice in the legacy SCX, under different parents) and a `Label1`/`Label10` substring mismatch; the actual migrated controls already match their correct legacy counterparts exactly. Renaming would have risked breaking `AplicarOrdemTabulacao()` for no real fix.
+
+No visual properties, business logic, or lookups were altered beyond the two targeted fixes above.

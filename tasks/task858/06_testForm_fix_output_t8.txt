@@ -1,0 +1,21 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Esta ├® a tentativa 8/10 da task858 (FormSIGMDVLR), e o erro **n├úo ├® defeito de c├│digo**: ├® o mesmo erro 1526 (DBNETLIB, "SQL Server inexistente ou acesso negado") ocorrendo na ETAPA 1B, **antes** de qualquer `CREATEOBJECT` do form/BO ÔÇö ou seja, antes de qualquer linha migrada rodar.
+
+Verifiquei agora:
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded = False / PingSucceeded = False
+```
+Confirma a mesma falha de rede documentada em mem├│ria desde 2026-11-05, j├í revisada 7 vezes anteriores nesta mesma task com os mesmos dois arquivos (id├¬nticos), sem nenhum defeito de c├│digo encontrado. Revisei de novo a estrutura RETURN/TRY/CATCH do form ÔÇö mesmo padr├úo correto das revis├Áes 1-7 (RETURN com valor sempre ap├│s ENDTRY, guard clauses sempre antes do TRY).
+
+**N├úo editei os arquivos** ÔÇö fazer isso s├│ para "satisfazer" o gate seria dano, n├úo corre├º├úo (regra do projeto), j├í que o erro ├® de infraestrutura/rede, n├úo de `.prg`.
+
+Restam s├│ **2 das 10 tentativas**. Recomendo fortemente uma destas a├º├Áes, j├í feitas em casos id├¬nticos anteriores (task856, task857):
+1. Dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou
+2. Pausar o retry autom├ítico e investigar a conectividade com `192.168.200.10:1433` nesta m├íquina do pipeline.
+
+Nenhuma edi├º├úo de c├│digo vai resolver isso ÔÇö as 2 tentativas restantes v├úo repetir o mesmo resultado se a rede continuar inacess├¡vel.
