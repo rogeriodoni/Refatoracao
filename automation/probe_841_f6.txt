@@ -1,0 +1,61 @@
+=== 1. COMPILE ===
+BO    FXP=SIM ERR=NAO
+FORM  FXP=SIM ERR=NAO
+
+=== 2. CREATEOBJECT ===
+VARTYPE(form) = O
+BaseClass = [Form]  Caption = [Janela de Comando]
+W x H     = 712x474
+BO        = O
+
+=== 3. CONTROLES ===
+cnt_4c_Sombra      = SIM
+obj_4c_GetCommand  = SIM  Visible=.T.  VARTYPE(.Value)=C
+lbl_4c_LblCommand  = SIM  Visible=.T.
+obj_4c_LstCommand  = SIM  Visible=.T.  RowSourceType=0
+cmd_4c_BtnSair     = SIM  Visible=.T.
+
+=== 4. BINDEVENT (AEVENTS por objeto de ORIGEM) ===
+obj_4c_GetCommand : 1 binding(s)
+  evento=KEYPRESS  metodo=GETCOMMANDKEYPRESS
+obj_4c_LstCommand : 3 binding(s)
+  evento=CLICK  metodo=LSTCOMMANDCLICK
+  evento=DBLCLICK  metodo=LSTCOMMANDDBLCLICK
+  evento=KEYPRESS  metodo=LSTCOMMANDKEYPRESS
+cmd_4c_BtnSair    : 1 binding(s)
+  evento=CLICK  metodo=BTNSAIRCLICK
+escopo PROTECTED (tem de ser .F. em todos):
+  GetCommandKeyPress  = .F.
+  ValidarComando      = .F.
+  LstCommandClick     = .F.
+  LstCommandDblClick  = .F.
+  LstCommandKeyPress  = .F.
+  BtnSairClick        = .F.
+  CarregarLista       = .F.
+escopo PROTECTED no BO (metodos que o form chama de fora):
+  ClassificarComando         = .F.
+  ObterMensagemBloqueio      = .F.
+  ObterTituloMensagem        = .F.
+  MontarMensagemErroExecucao = .F.
+  RegistrarComandoExecutado  = .F.
+
+=== 5. HANDLERS ===
+5a ESC  -> Value = [] (esperado vazio)
+5b ClassificarComando:
+   [QUIT]            -> ENCERRA
+   [CLOSE ALL EXTRA] -> BLOQUEADO
+   [CLEAR]           -> LIMPARTELA
+   [? 1+1]           -> EXECUTAR
+5c BLOQUEADO -> Value = []  linhas na lista = 0 (esperado 0: bloqueado nao entra no historico)
+5d CarregarLista -> ListCount = 2  ListIndex = 2  Visible = .T.
+   sem argumento -> ListCount = 2 (esperado 2: nao acrescenta linha)
+5e Click(item 1) -> Value = [? 1+1]
+5f KeyPress(13) -> Value = [? DATE()]
+   DblClick     -> Value = [? DATE()]
+5g BtnSairClick -> VARTYPE(form) = X
+
+=== DIALOGOS SUPRIMIDOS (modo teste) ===
+[09/12/2026 00:13:47] Atenção!!!: Não é Possível Executar Este Comando Através Deste Sistema!!!
+
+
+FIM

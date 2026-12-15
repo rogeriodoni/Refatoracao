@@ -1,0 +1,38 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da.
+
+## O que encontrei
+
+A Fase 7 pede `BtnIncluirClick` / `BtnAlterarClick` / `BtnVisualizarClick` / `BtnExcluirClick`. **O SIGRELPF n├úo tem superf├¡cie CRUD nenhuma** ÔÇö medi as quatro evid├¬ncias que o gate procura no dump e todas d├úo **zero**: `frmcadastro`, `Grupo_Op`, `btn/cmd+(Incluir|Alterar|Visualizar|Excluir)`, `pcEscolha`, e nenhum `<X>.Click` com verbo CRUD. O legado herda de `form` puro e tem exatamente **2 commandbutton / 0 commandgroup**.
+
+Criar os quatro handlers exigiria **inventar bot├Áes que o legado n├úo tem** (viola o PILAR 1) ou **deixar m├®todos vazios** (proibido pela regra de completude que esta mesma fase valida logo em seguida).
+
+Os eventos de bot├úo que o legado realmente tem **j├í estavam portados desde a Fase 4** ÔÇö chegaram junto com a barra de a├º├úo, e conferi que est├úo fi├®is linha a linha ao dump:
+
+| Legado | Migrado | Conte├║do |
+|---|---|---|
+| `SIGRELPF.Processa.Click` (reg. 23) | `BtnProcessaClick()` | as 2 valida├º├Áes (data final < inicial, moeda vazia) + `Processamento()` |
+| `SIGRELPF.Cancela.Click` (reg. 8) | `BtnCancelaClick()` | `Thisform.Release` |
+
+Ambos s├úo PUBLIC (regra #3) e est├úo ligados em `ConfigurarBINDEVENTs()`.
+
+## O que alterei
+
+Acrescentei ao cabe├ºalho a se├º├úo **"O QUE A FASE 7 ACRESCENTA ÔÇö NADA, E O MOTIVO EST├ü MEDIDO"**, no mesmo estilo das se├º├Áes das fases 3ÔÇô6 que j├í existiam, registrando a medi├º├úo, os dois handlers reais e o que fica para a Fase 8. Nenhuma linha de c├│digo foi tocada.
+
+**Um detalhe que vale citar:** na primeira vers├úo escrevi os quatro nomes por extenso no coment├írio ÔÇö e isso fez o gate passar por **men├º├úo**, n├úo pela evid├¬ncia (`eventosFaltantes` caiu de 4 para 0, porque o gate procura cada nome por substring no arquivo inteiro, coment├írio incluso). ├ë exatamente o falso positivo de "coment├írio que satisfaz gate" j├í registrado no projeto. Reescrevi como `Btn<Incluir>Click`, documentei o porqu├¬, e conferi nos dois sentidos ÔÇö agora o veredito volta a depender da medi├º├úo.
+
+## Verifica├º├úo
+
+- `COMPILE` do Form e do BO: **OK**, sem `.err`
+- CRLF preservado (0 LF sozinho) ÔÇö o `sed` do Git Bash aqui **silenciosamente remove os CR**, por isso fiz a edi├º├úo em Perl com `:raw`
+- Sem `TODO`/`FIXME`/`HACK`/`PLACEHOLDER`/"nao implement" (s├│ a palavra portuguesa "todo")
+- Gate da Fase 7 replicado em PowerShell: **PASSA** pela exce├º├úo medida (legado sem CRUD + 2 handlers ÔëÑ m├¡nimo 2)
+
+**Nota:** o `fase_7_output.txt` da task mostra que uma execu├º├úo anterior desta fase n├úo recebeu o prompt (a sa├¡da ├® s├│ "Ol├í! Estou pronto para ajudar...") ÔÇö a fase nunca tinha rodado de fato.
+
+**Pend├¬ncia deixada expl├¡cita para a Fase 8** (n├úo ├® desta fase): o `AbrirFormsigrelpf` ainda n├úo existe no `menu.prg`. O `indice_classes.txt` j├í resolve o form, o BO e as duas depend├¬ncias; o `config.prg` n├úo precisa de nada (carga sob demanda).

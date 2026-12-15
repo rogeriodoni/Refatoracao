@@ -1,0 +1,32 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5/8 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\FormSIGMDVND.prg` (606 ÔåÆ 1080 linhas).
+
+## O que entrou
+
+**`ConfigurarMolduras()`** ÔÇö as 4 Shapes (`shp_4c_Shape1/3/4/2`), transcritas literalmente do dump na ordem dos registros do SCX.
+
+**`ConfigurarCampos()`** ÔÇö os 10 controles de dados restantes:
+- Labels: `lbl_4c_Say1` ("Movimenta├º├úo :"), `lbl_4c_Label1` ("Antigo"), `lbl_4c_Label2` ("Novo"), `lbl_4c_Label3` e `lbl_4c_Label5` ("Vendedor :")
+- TextBox: `txt_4c_Dopes` (K!/20), `txt_4c_Emps` (K!/3), `txt_4c_Numes` (Value=0 num├®rico, InputMask 999999, Alignment 3), `txt_4c_VndAnt` (ReadOnly+TabStop=.F. Ôëí `When ÔåÆ .F.` do legado), `txt_4c_VndNew`
+
+**`AplicarOrdemTabulacao()`** ÔÇö TabIndex em passe ├║nico ascendente ap├│s todos os `AddObject`.
+
+**`ConfigurarLayout()`** reordenado para a ordem dos registros do SCX (= z-order do legado): cabe├ºalho ÔåÆ molduras ÔåÆ CommandGroup ÔåÆ labels/campos ÔåÆ `btnCarregar` por ├║ltimo. Isso era necess├írio: `btnCarregar` (92,385,34x24) fica **dentro** do ret├óngulo de `Shape1` (89,24,399x31), e criar a moldura depois do bot├úo a poria por cima dele.
+
+Entreguei os 10 controles de uma vez em vez de "a primeira metade" ÔÇö a tela tem 17 controles no total e partir a lista deixaria labels sem o campo que rotulam, o que impede conferir sobreposi├º├úo (regras #23/#28) e fecharia a fase com a tela incompleta.
+
+## Medido no VFP9, n├úo deduzido
+
+Os TabIndex literais do dump t├¬m duplicatas (`getEmps`/`Label5`=10, `getDopes`/`getVndAnt`=12). Simulei o load do SCX (`automation/medir_tabindex_859.prg`) para obter a ordem **efetiva** depois do clamp/reordena├º├úo do VFP9, e confirmei que o passe ascendente na ordem de cria├º├úo do migrado reproduz os 13 valores exatamente (`medir_tabindex_859b.prg`). Tamb├®m confirmado: `Shape` n├úo tem `TabIndex` (da├¡ 13 ├¡ndices para 17 controles), `AutoSize=.T.` ├® no-op em Label por `AddObject` (fica em 100x17), e os Width literais do dump cabem o texto (53/55, 43/45, 32/34 px).
+
+## Verifica├º├úo
+
+Instanciei o form de verdade (`DO config.prg` + `ConfigurarAmbiente()` + `GarantirClasse`): `VARTYPE = O`, 17 controles, 718x195, geometria de cada um id├¬ntica ao dump, TabIndex batendo com os valores medidos, `ForeColor = 5921370` (= RGB(90,90,90)) nos labels, t├¡tulo ecoado do Caption. Auditorias limpas: propriedades inexistentes (OK), fun├º├Áes ├│rf├ús (OK), Format/InputMask (`ALTA=0 MEDIA=0 BAIXA=0` para este form).
+
+**Uma decis├úo que divergi do dump, e por qu├¬:** `txt_4c_VndAnt`/`txt_4c_VndNew` s├úo `textbox` plain no legado e n├úo declaram `MaxLength`; pus `MaxLength = 10` nos dois, pela coluna `SigMvCab.vends char(10)` (confirmada no schema). O legado s├│ escreve ali valores lidos de `SigCdCli.iclis char(10)`, ent├úo o limite n├úo bloqueia nada alcan├º├ível pelo usu├írio e evita o truncamento no UPDATE. Est├í documentado em coment├írio no pr├│prio arquivo ÔÇö se preferir fidelidade estrita ao dump, ├® uma linha a remover em cada um.
+
+Nenhum evento foi ligado (BINDEVENT/Valid/InteractiveChange e os Click ficam para as Fases 6-8, conforme o plano registrado no arquivo).

@@ -1,0 +1,387 @@
+{
+  "resumo": {
+    "totalMetodos": 22,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 14,
+    "totalQueries": 2,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fwBuscaExt", "fAcessoContas", "fAcessoContab", "fAcessoEmpresa"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGRELCL",
+      "evento": "Procedure",
+      "linhas": 8,
+      "codigoOriginal": "Report Form SigReLcl Preview NoConsole\n\nUse in TmpCli\nUse in TmpCli2\nUse in TmpLimite\nIf Used(\"TmpChq\")\n\tUse in TmpChq\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n=DoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL",
+      "evento": "Procedure",
+      "linhas": 178,
+      "codigoOriginal": "Public lcRelacao\nPrivate CondSit\n\nlcContaVen = ThisForm.Get_Cd_Estoque.Value\nlnOrdem1   = Str(Thisform.Cmb_Ordem1.Value,1)\nlnOrdem2   = Str(ThisForm.Cmb_Ordem2.Value,1)\nlcCidade   = AllTrim(ThisForm.Get_Cidade.Value)\nlcEstado   = AllTrim(ThisForm.Get_Estado.Value)\nlcTabela   = AllTrim(ThisForm.Get_Tabela.Value)\nlcRelacao  = Str(ThisForm.optRelacao.Value,1)\nlcSitua    = Subs(ThisForm.Cmb_Situa.ListItem(ThisForm.Cmb_Situa.Value),1,3)\nlcSituaID  = Str(ThisForm.optSitua.Value,1)\nlcSaldo    = Str(Thi... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "ListItem,GetDriver,SqlExecute,PodataMgr)) / fBuscarCotacao",
+        "controlesReferenciados": "Get_Cd_Estoque,Cmb_Ordem1,Cmb_Ordem2,Get_Cidade,Get_Estado,Get_Tabela,optRelacao,Cmb_Situa,optSitua,get_Empresa,get_Cd_GrEstoque,Get_Seg,get_Dpais,optStatus",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "Report Form SigReLcl To Printer NoConsole \n\nDoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL",
+      "evento": "Init",
+      "linhas": 34,
+      "codigoOriginal": "=DoDefault()\n\nThisForm.poDataMgr = CreateObject('fSqlConector','SigReLcl')\n\n\nlnQueryOk = ThisForm.poDataMgr.SqLExecute([Select cemps,razas From SigCdEmp Where cemps = ']+_Empr+[' ],'CrSigCdEmp')\nIf lnQueryOk < 1\n\tMessageBox('Favor reinicializar o processo.',16,'Falha na Conexão')\n\tReturn(.F.)\nEndIf\n\nlnQueryOk = ThisForm.poDataMgr.SqlExecute([Select moecents,chqlcreds,grpadvens From SigCdPam ],'CrSigCdPam')\nIf lnQueryOk < 1\n\tMessageBox('Favor reinicializar o processo.',16,'Falha na Conexão')\n\tRet... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "poDataMgr = CreateObject,SqLExecute,AddItem,Enabled = IIf",
+        "controlesReferenciados": "Cmb_Situa,optSitua,Option1,Option2",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL",
+      "evento": "Procedure",
+      "linhas": 8,
+      "codigoOriginal": "Report Form SigReLcl to Print Prompt NoConsole\n\nUse in TmpCli\nUse in TmpCli2\nUse in TmpLimite\nIf Used(\"TmpChq\")\n\tUse in TmpChq\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Report Form SigReLcl to Printer NoConsole\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.Get_Tabela",
+      "evento": "Valid",
+      "linhas": 28,
+      "codigoOriginal": "Local lCod,lFan,xObj\n\nIf IsEmpty(This.Value)\n\tThis.Parent.get_DTabela.Value = Space(30)\n\tThis.Parent.get_DTabela.Refresh\n\tReturn(.T.)\nEndIf\n\nm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigOpTdz','CrTabd','codigos',This.Value,'Tabela',.T.)\nIf .Not.m.loLista.plAchouRegistro\n\tm.loLista.mAddColuna('codigos','XXXXXXXXXX','Código')\n\tm.loLista.mAddColuna('descrs','XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX','Descrição')\n\tm.loLista.Show()\nEndIf\n\nIf LastKey() <> 27 And Used('CrTabd')\n\tThisForm... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value  = Evaluate,Value = Evaluate,Value  = Space,Value = Space",
+        "controlesReferenciados": "get_DTabela,OpTdz',Get_Tabela",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_ds_estoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(IsEmpty(ThisForm.get_cd_estoque.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_ds_estoque",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "Grupo = CrSigCdPam.grpadvens\nIf !IsEmpty(This.Value)\n\tIf !fAcessoContas(Usuar,Grupo,'D',This.Value,ThisForm.get_cd_estoque,ThisForm.get_ds_estoque)\n\t\tMessageBox('Acesso Negado !!',0+48,'')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.get_cd_estoque.Value = ''\n\t\tThisForm.get_cd_estoque.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.get_cd_estoque.Value = ''\n\tThisForm.get_cd_estoque.Refresh\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_estoque,get_ds_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_cd_estoque",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "Grupo = CrSigCdPam.grpadvens\nIf !IsEmpty(This.Value)\n\tIf !fAcessoContas(Usuar,Grupo,'C',This.Value,ThisForm.get_cd_estoque,ThisForm.get_ds_estoque)\n\t\tMessageBox('Acesso Negado !!',0+48,'')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.get_ds_estoque.Value = ''\n\t\tThisForm.get_ds_estoque.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.get_ds_estoque.Value = ''\n\tThisForm.get_ds_estoque.Refresh\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_estoque,get_ds_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.Get_Cidade",
+      "evento": "Valid",
+      "linhas": 15,
+      "codigoOriginal": "If !Empty(this.Value)\n\tlcFiltro = [Descs Like '] + Alltrim(this.Value) + [%']\n\tm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdMun','crSigCdMun','','','Município',.T.,,lcFiltro)\n\tIf .Not.m.loLista.plAchouRegistro\n\t\tm.loLista.mAddColuna('codigos','','Código')\n\t\tm.loLista.mAddColuna('descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\n\tIf LastKey() <> 27\n\t\tThis.Value  = Evaluate('crSigCdMun.Descs')\n\tElse\n\t\tThis.Value = ''\n\tEndif\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.Get_Estado",
+      "evento": "Valid",
+      "linhas": 25,
+      "codigoOriginal": "Local lCod,lFan,xObj\n\nIf IsEmpty(This.Value)\n\tThis.Parent.get_DEstado.Value = Space(40)\n\tThis.Parent.get_DEstado.Refresh\n\tReturn(.T.)\nEndIf\n\nm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdUfs','CrUFs','estados',This.Value,'Estados',.T.)\nIf .Not.m.loLista.plAchouRegistro\n\tm.loLista.mAddColuna('estados','XX','UF')\n\tm.loLista.mAddColuna('descrs','XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX','Descrição')\n\tm.loLista.Show()\nEndIf\n\nIf LastKey() <> 27 And Used('CrUFs')\n\tThisForm.Ge... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value  = Evaluate,Value = Evaluate,Value  = Space,Value = Space",
+        "controlesReferenciados": "get_DEstado,Get_Estado",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.Cmb_Situa",
+      "evento": "InteractiveChange",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.optSitua.Option1.Enabled = IIf(IsEmpty(Subs(ThisForm.Cmb_Situa.ListItem(ThisForm.Cmb_Situa.Value),1,3)),.F.,.T.)\nThisForm.optSitua.Option2.Enabled = IIf(IsEmpty(Subs(ThisForm.Cmb_Situa.ListItem(ThisForm.Cmb_Situa.Value),1,3)),.F.,.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Enabled = IIf",
+        "controlesReferenciados": "optSitua,Option1,Cmb_Situa,Option2",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.Op_Saldo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(ThisForm.optRelacao.Value = 1)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "optRelacao",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_Ds_GrEstoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.get_cd_grestoque.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_grestoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_Ds_GrEstoque",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(this.Value)\n\t=fAcessoContab(Usuar, 'D', This.Value, ThisForm.get_Cd_GrEstoque, ThisForm.get_Ds_GrEstoque)\nElse\n\tThisForm.get_Cd_GrEstoque.Value = ''\n\tThisForm.get_Cd_GrEstoque.refresh\nEndIf\n\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Cd_GrEstoque,get_Ds_GrEstoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_Cd_GrEstoque",
+      "evento": "Valid",
+      "linhas": 9,
+      "codigoOriginal": "If Not Empty(this.Value)\n\t=fAcessoContab(Usuar, 'C', This.Value, ThisForm.get_Cd_GrEstoque, ThisForm.get_Ds_GrEstoque)\nElse\n\tThisForm.get_Ds_GrEstoque.Value = ''\n\tThisForm.get_Ds_GrEstoque.refresh\nEndIf\n\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Cd_GrEstoque,get_Ds_GrEstoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_empresa_desc",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.get_empresa.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_empresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_empresa_desc",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.get_Empresa, ThisForm.get_Empresa_Desc)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Empresa,get_Empresa_Desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.Get_Seg",
+      "evento": "Valid",
+      "linhas": 18,
+      "codigoOriginal": "Local loLista\n\nIf Not IsEmpty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdSct', ;\n\t\t\t\t\t\t   'crListaRemota', 'Codigos', This.Value, 'Seleção', .T.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Codigos', '', 'Código')\n\t\tloLista.mAddColuna('Descs', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = crListaRemota.Codigos\n\tUse In crListaRemota\nElse\n\tThis.Value = ''\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELCL.get_empresa",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.get_Empresa, ThisForm.get_Empresa_Desc)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Empresa,get_Empresa_Desc",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGRELCL.Init",
+      "queryOriginal": "lnQueryOk = ThisForm.poDataMgr.SqLExecute([Select cemps,razas From SigCdEmp Where cemps = ']+_Empr+[' ],'CrSigCdEmp') If lnQueryOk < 1",
+      "tabelas": "SigCdEmp",
+      "colunas": "cemps,razas,lnQueryOk",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGRELCL.Init",
+      "queryOriginal": "lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select moecents,chqlcreds,grpadvens From SigCdPam ],'CrSigCdPam')",
+      "tabelas": "SigCdPam",
+      "colunas": "moecents,chqlcreds,grpadvens",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdEmp", "SigCdPam"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

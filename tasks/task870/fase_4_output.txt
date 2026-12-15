@@ -1,0 +1,42 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4/8 conclu├¡da em `projeto\app\forms\operacionais\Formsigrelpf.prg`.
+
+## O que foi entregue
+
+Esta tela **n├úo tem grade nem bot├Áes CRUD ÔÇö e n├úo pode passar a ter**. Medido na ├írvore de objetos do dump: 32 objetos, sendo 1 form + 1 dataenvironment + 2 container + 12 label + 12 textbox + 1 optiongroup + 1 shape + 2 commandbutton. **Zero** `BaseClass: grid`, **zero** `pageframe`, **zero** `listbox`, zero `AddCursor` ligando grade, zero `RecordSource`. Gerar `ConfigurarPaginaLista()`/`AlternarPagina()` + os 6 bot├Áes Incluir/Visualizar/Alterar/Excluir/Buscar/Encerrar inventaria estrutura que o legado n├úo tem (PILAR 1) ou viraria m├®todo vazio s├│ para casar com o gate ÔÇö o stub disfar├ºado que a regra de completude pro├¡be. O gate da Fase 4 cobre exatamente isso pelo ramo **CAPTURA** (sem lista pelo teste estrito + campos edit├íveis + sem API de n├│s).
+
+O que a fase realmente tinha a acrescentar s├úo os **dois bot├Áes de a├º├úo do dump**, a ├║nica superf├¡cie de comando da tela:
+
+- **`ConfigurarBotoes()`** ÔÇö `cmd_4c_Processa` (Left 647) e `cmd_4c_Cancela` (Left 723), ambos Top 3 / 75x75, transcritos do dump; fonte/cores/`MousePointer`/`WordWrap` v├¬m da classe `fwbtng` do framework. S├úo `CommandButton` **soltos** na Form, como no legado (o `Parent` dos dois no dump ├® `SIGRELPF`) ÔÇö por isso o `Left` ├® absoluto e **n├úo** se aplica aqui o can├┤nico `cnt_4c_Saida`/Left=5 do CRUD. Criados depois da faixa e da moldura, antes do painel Aguarde.
+- **`ConfigurarBINDEVENTs()`** ÔÇö liga o `Click` dos dois.
+- **`BtnProcessaClick()`** ÔÇö as duas guardas do legado na ordem original, com o `SetFocus` no campo recusado.
+- **`BtnCancelaClick()`** ÔÇö `THIS.Release()`.
+- **`Processamento()`** ÔÇö o bloco de leitura dos 13 filtros do legado, transferido campo a campo para as properties do BO, com `MostrarAguarde()` nas duas pontas e o `Processar()` do BO no meio.
+
+**Desvio deliberado em 1 propriedade**: `Themes = .T.` em vez do `.F.` da classe `fwbtng` ÔÇö em `CommandButton` solto com `.Picture`, `Themes = .F.` n├úo renderiza o ├¡cone (Pattern #99, que reescreveria o arquivo se ficasse `.F.`).
+
+## Verifica├º├úo
+
+| Prova | Resultado |
+|---|---|
+| `COMPILE` no VFP9 | `.fxp` gerado, 0 erros, sem `.err` |
+| Instancia├º├úo headless | `VARTYPE=O`, `ControlCount=5`, Aguarde oculto, t├¡tulo propagado |
+| Geometria dos bot├Áes | Processa 647/3/75x75 `[\<Processar]`; Cancela 723/3 `[Encerrar]` `Cancel=.T.` |
+| ├ìcones (`.Picture` + `.DisabledPicture`) | os 4 arquivos existem ÔÇö regra #25 |
+| `AEVENTS` | 1 binding em cada bot├úo, delegates corretos |
+| Escopo dos handlers | os 3 PUBLIC (`PEMSTATUS(...,2) = .F.`) ÔÇö regra #3/#51 |
+| Encerrar fim a fim | ap├│s `BtnCancelaClick()` o form some (`VARTYPE` OÔåÆX) |
+| `VerificarPropriedadesInexistentes` | OK, nenhuma atribui├º├úo inv├ílida |
+| `RETURN` em TRY / `PUBLIC` em classe / `MESSAGEBOX` / acentos literais / `.Self` | zero ocorr├¬ncias |
+| CorretorAutomatico (c├│pia em path `\forms\`) | **zero mudan├ºas no c├│digo da Fase 4** |
+| Line endings | 985 CRLF, 0 bare LF (o Edit normaliza ÔÇö foi restaurado) |
+
+## Pend├¬ncias que deixei fora, e por qu├¬
+
+1. **`Do Form SigLstPf With Thisform`** (├║ltima linha do `processamento` legado) ÔÇö **n├úo escrita**. `SigLstPf` n├úo existe no acervo migrado (conferido em `projeto\app\forms\` e `Forms_origem\`); chamar form inexistente estoura em runtime, e um aviso no lugar seria stub. Consequ├¬ncia real: com a apura├º├úo conclu├¡da o resultado fica em `cursor_4c_Dados` e **nada aparece na tela** at├® a listagem ser migrada. Deixei documentado no c├│digo como pend├¬ncia expl├¡cita das Fases 7-8 (que ├® onde o roteiro do pr├│prio form j├í a coloca).
+2. **`Processamento()` l├¬ os 12 TextBox + o OptionGroup das Fases 5-6** ÔÇö os nomes vieram de `mapeamento.json` (contrato que `ValidarUIFidelity` e as fases seguintes seguem). O c├│digo ├® o final e completo; s├│ n├úo roda antes de a Fase 5 criar os controles. Seguro: o form ainda n├úo est├í em `menu.prg` nem em `config.prg` (integra├º├úo ├® Fase 8), logo ├® inalcan├º├ível.
+3. **Dois WARNINGs do corretor**, ambos pr├®-existentes/de outra fase: Pattern #168 cobra `fundo_cad_1003.jpg`, mas o SCX declara `new_background.jpg` (falso positivo ÔÇö ├® o fundo do CRUD); Pattern #216 cobra 12 `Format` do dump, que s├úo dos TextBox da Fase 5-6.

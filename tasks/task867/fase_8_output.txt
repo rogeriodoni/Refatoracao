@@ -1,0 +1,38 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8/8 conclu├¡da. `FormSIGRELCL.prg` (2900 linhas) est├í completo.
+
+## O que foi feito
+
+**Renomea├º├úo do handler do Buttons(4)**: `BtnCancelarClick` ÔåÆ **`BtnEncerrarClick`** (`THIS.Release()`, legado `PROCEDURE Release`), incluindo o `BINDEVENT`. Isso libera o nome `BtnCancelarClick` para seu papel can├┤nico em relat├│rio ÔÇö nome usado por 103 dos 112 forms REPORT do projeto.
+
+**Contrato de m├®todos do pipeline** (conven├º├úo nascida do `frmcadastro`), mapeado para o equivalente real de um `frmrelatorio`, igual a `FormSigReAac`/`FormSigCoPcp`. Nenhum cria controle novo, nenhum ├® ligado por `BINDEVENT`:
+
+| M├®todo | Mapeamento |
+|---|---|
+| `BtnBuscarClick` | ÔåÆ `BtnVisualizarClick` (sa├¡da na tela) |
+| `BtnSalvarClick` | ÔåÆ `BtnImprimirClick` (confirmar = gerar sa├¡da) |
+| `BtnCancelarClick` | `LimparCampos` + foco no 1┬║ campo, **sem fechar** |
+| `FormParaBO` | delega a `FormParaRelatorio` (fonte ├║nica dos 20 filtros) |
+| `BOParaForm` | rep├Áe os **20** filtros do BO nos controles |
+| `HabilitarCampos` | `ReadOnly` nos TextBox, `Enabled` nos ComboBox/OptionGroup |
+| `LimparCampos` | defaults **exatos do SCX** + regras de `When` do legado |
+| `CarregarLista` | `.T.` ÔÇö `frmrelatorio` n├úo tem grade de registros |
+| `AjustarBotoesPorModo` | rep├Áe `Enabled = .T.` nos 4 bot├Áes, por `ButtonCount` |
+
+`InicializarForm` passou a fechar com `LimparCampos()` + `AjustarBotoesPorModo()`, para o estado inicial e o do Cancelar terem uma fonte s├│. `IndiceValido()` normaliza ├¡ndice 1-based de ComboBox/OptionGroup nas duas dire├º├Áes (regra #45).
+
+## Um defeito encontrado e corrigido durante a verifica├º├úo
+
+Minha primeira vers├úo do `HabilitarCampos` usava `ReadOnly` nos ComboBox. O probe mostrou que n├úo pegava. Medido no VFP9 (`ProbeComboReadOnly.prg`): **`ComboBox.ReadOnly` ├® descartado EM SIL├èNCIO quando `Style = 2`** ÔÇö volta a `.F.` em qualquer ordem, inclusive atribuindo antes do `Style`; com `Style = 0` funciona. Os 3 ComboBox deste form s├úo `Style = 2` (transcrito do SCX), ent├úo passaram a usar `Enabled`, com a medi├º├úo registrada em coment├írio.
+
+## Verifica├º├úo
+
+- **Compila├º├úo**: `SEM ERROS`.
+- **Instancia├º├úo real** (`ProbeTask867F8.prg`): form abre (`VARTYPE=O`); `Buttons(4)` delega a `BTNENCERRARCLICK`; defaults iniciais = SCX (`Ordem1=1 Ordem2=5 Relacao=1 Situa=1 OptSitua=1 Saldo=2 Status=1`) com Igual/Diferente j├í desabilitado pela regra de `When`; ida-e-volta FormÔåÆBOÔåÆForm devolveu os 20 filtros id├¬nticos; `HabilitarCampos(.F./.T.)` bloqueia e libera de fato, e ao liberar reaplica o `When` (Imprime Saldo ficou desabilitado porque Rela├º├úo=Simplificada ÔÇö n├úo um `.T.` cego); `BtnCancelarClick` limpou sem fechar.
+- **Validadores**: `05d_validarCompletude` OK (Form e BO), `VerificarFuncoesNaoDefinidas` OK, `VerificarPropriedadesInexistentes` OK, `VerificarMetodoProtegidoChamadoDeFora` OK, `VerificarLookupEmKeyPress` e `VerificarFormBuscaAuxiliar` n├úo acusam este form (os achados s├úo de outros forms, pr├®-existentes).
+
+Dois pontos que valem registro: `LimparCampos` sai como PROTECTED porque `FormBase` a declara assim (regra #51) ÔÇö ├® a norma do projeto e s├│ ├® chamada por `THIS.`; os tr├¬s m├®todos que o harness chama de fora (`CarregarLista`, `AjustarBotoesPorModo`, `BtnCancelarClick`) est├úo PUBLIC, confirmado por `PEMSTATUS(...,2) = .F.`. E perdi duas execu├º├Áes para `.FXP` velho (regra #29): o arquivo em disco ├® `probetask867f8.FXP` ÔÇö min├║sculo com extens├úo mai├║scula ÔÇö e meu `rm` com a grafia do `.prg` n├úo casava.

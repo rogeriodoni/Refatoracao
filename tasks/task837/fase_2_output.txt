@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 2 complete. Summary:
+
+**What I did**: The generic phase template said "add CRUD methods" (Inserir/Atualizar/CarregarDoCursor), but the task's own context explicitly flags `SigAtCrt` as a REPORT form (`frmrelatorio`) whose BO must inherit `RelatorioBase` and must **not** implement CRUD ÔÇö so I followed that context instead of the boilerplate.
+
+- Completed `C:\4c\projeto\app\classes\SigAtCrtBO.prg` with:
+  - `PrepararDados()` ÔÇö full port of the legacy `processamento` method (402 lines): builds `dbCabecalho`/`dbCabeca`/`dbRelatorio` cursors, all 6 ordering modes (Por Cliente / Cliente+Classifica├º├úo / Atendente+Classifica├º├úo / Classifica├º├úo / Atendente / Classifica├º├úo+Sub-Classifica├º├úo) ├ù Sint├®tico/Anal├¡tico, using `go_4c_Sistema.cCodEmpresa`, `EscaparSQL`/`FormatarDataSQL`, and `CHR()` for accents.
+  - `Visualizar()` / `Imprimir()` / `ImprimirSilencioso()` using the project's current `THIS.ReportFormIsolado()` helper (ported from legacy `visualizacao`/`impressao`/`documento`).
+  - `ObterMensagemErro()`, `ObterChavePrimaria()`, `Destroy()` (releasing all working cursors).
+- Verified column names (`SigCdSOs`, `SigCdSOI`, `SigCdCli`, `SigCdEmp`) against the canonical `docs/schema.sql` (UTF-16, read via PowerShell per the known gotcha).
+- Confirmed the FRX's expected cursor/field names (`dbCabecalho.Titulo/SubTit/Filtros`, `dbCabeca.Cabeca`, `Detalhe`/`Tipo`) by grepping the legacy `.frt` text, and copied `SigAtCrt.frx`/`.frt` into `projeto\app\reports\`.
+- Compiled the BO standalone with VFP9 (`COMPILE`) ÔÇö clean, no `.err` file.
+
+Next up would be Phase 3 (creating `FormSigAtCrt.prg`).

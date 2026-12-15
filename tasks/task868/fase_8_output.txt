@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da. `C:\4c\projeto\app\forms\relatorios\FormSigReLcq.prg` est├í completo (1.293 linhas, 25 m├®todos).
+
+## O que foi acrescentado
+
+Como o form ├® **REPORT** (`frmrelatorio`), os nomes can├┤nicos de CRUD que o pipeline cobra foram mapeados no equivalente que esta tela de fato tem ÔÇö padr├úo dos 103 forms de relat├│rio do projeto (`FormSigReAac` como refer├¬ncia), sem inventar bot├úo/campo/grade que o legado n├úo possui:
+
+| M├®todo | O que faz aqui |
+|---|---|
+| `BtnBuscarClick` | delega a `BtnVisualizarClick` (preview) |
+| `BtnSalvarClick` | delega a `BtnImprimirClick` (materializar o relat├│rio) |
+| `BtnCancelarClick` | devolve os filtros ao padr├úo do legado + foco no 1┬║ campo; **n├úo** fecha a tela |
+| `LimparCampos` | `cmbOrdem.ListIndex = 1` e os dois CheckBox em 0 ÔÇö transcrito do `Init` do SCX |
+| `HabilitarCampos(par_lHabilitar)` | chaveia filtros e Buttons(1..3); `Buttons(4)` (Encerrar/ESC) fica fora, ├® a ├║nica sa├¡da |
+| `CarregarLista` | repinta a p├ígina de filtros (n├úo h├í grade) |
+| `AjustarBotoesPorModo` | estado dos 4 bot├Áes do `btnReport` |
+| `FormParaBO` / `BOParaForm` | ida e volta dos FILTROS entre tela e BO |
+
+Mais dois ajustes no que j├í existia: `InicializarForm` passou a aplicar os defaults via `LimparCampos` (fonte ├║nica, em vez de repetir os valores) e `FormParaRelatorio` passou a zerar `this_cMensagemErro` ÔÇö o BO s├│ a preenche, nunca a limpa, ent├úo sem isso a mensagem de uma falha antiga reaparecia numa a├º├úo seguinte.
+
+## Verifica├º├úo (medida, n├úo presumida)
+
+- **Compila├º├úo**: `FXP=SIM ERR=NAO`, com o `.fxp` apagado antes (regra #29).
+- **Gate da Fase 8**: rodei o corpo real do `case 8` do orquestrador isolado ÔÇö passou de `FALTANTES = BtnCancelarClick | FormParaBO | BOParaForm | CarregarLista | BtnSalvarClick` para `VALIDADO = True / FALTANTES = (nenhum)`.
+- **Completude** (`Test-CompletudeCodigo`): sem TODO/stub/procedure vazia, no form e no BO.
+- **Runtime headless** (`automation\vfp_helpers\test_fase8_sigrelcq.prg`, **0 falhas**): o form instancia; os 11 m├®todos existem; `FormParaBO`/`BOParaForm`/`LimparCampos` **recusam** chamada externa (PROTECTED herdado do FormBase ÔÇö regra #51); `HabilitarCampos()` **sem argumento** deixa a tela habilitada (default via `PCOUNT`, n├úo `VARTYPE`); `HabilitarCampos(.F.)` preserva o Encerrar; `BtnCancelarClick` reseta 2/1/1 ÔåÆ 1/0/0 sem fechar; `FormParaBO` entrega `"Empresa/Vencimento"` e as duas properties como **L├│gicas**; `BOParaForm` reacha o item pelo texto e devolve os CheckBox **Num├®ricos**, caindo no item 1 com ordem desconhecida; `BtnBuscar/BtnSalvar` chegam ao BO. Os ├║nicos di├ílogos suprimidos foram os dois esperados ÔÇö nenhum erro engolido por CATCH.
+- 0 bytes n├úo-ASCII (acentos s├│ por `CHR()`), nenhum `RETURN` dentro de `TRY`, nenhum `CATCH` mudo, CRLF restaurado (CR=LF=1293).
+
+## Um ponto fora do escopo que deixei registrado
+
+N├úo acrescentei item no `popRelatorios` do `menu.prg`: este di├ílogo ├® **filho** da tela de Lote de Cheques (o `Init` legado recebe `loForm1`), n├úo uma entrada de menu ÔÇö criar uma inventaria caminho de navega├º├úo que o legado n├úo tem (PILAR 1). O `indice_classes.txt` j├í registra `FormSigReLcq` + `SigReLcqBO` com o fecho de depend├¬ncias, ent├úo `GarantirClasse("FormSigReLcq")` funciona assim que o chamador for ligado. **Nenhum form do projeto instancia este ainda** ÔÇö o contrato com o chamador est├í no cabe├ºalho do arquivo, e lig├í-lo ao `Formlch` ├® trabalho de outra task.

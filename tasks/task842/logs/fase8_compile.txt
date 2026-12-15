@@ -1,0 +1,38 @@
+SMOKE_OK
+FORM_FXP=SIM
+FORM_ERR=NAO
+BO_FXP=SIM
+BO_ERR=NAO
+NEG_ERR=SIM
+--- NEG.ERR (controle negativo) ---
+PUBLIC PROCEDURE Foo()
+Error in line 2: Syntax error.
+ENDPROC
+Error in line 3: Nesting error.
+
+FIM_OK
+=== PROBE: instanciacao + metodos da Fase 8 ===
+SMOKE_OK
+CONFIG_OK
+LOAD_OK
+CREATE=O
+PAGINA=O BOTOES=4 MAT=[] MOE=[AU] PADRAO_MAT=[] PADRAO_MOE=[AU]
+CARREGARLISTA=.T.
+AJUSTARBOTOES=OK B1=.T. B4=.T.
+HAB_F: DATAI=.T. MAT=.T. DMOE=.T. | HAB_T: DATAI=.F. MAT=.F. DMOE=.F.
+POS_CANCELAR: DATAI=[  /  /    ] DATAF=[  /  /    ] MAT=[] DMAT=[] CMOE=[AU] DMOE=[]
+DEFAULT_PRESERVADO: MAT=[] CMOE=[AU]
+ESCOPO: BtnBuscarClick(ex=.T.,prot=.F.) BtnSalvarClick(ex=.T.,prot=.F.) BtnCancelarClick(ex=.T.,prot=.F.) FormParaBO(ex=.T.,prot=.T.) BOParaForm(ex=.T.,prot=.T.) HabilitarCampos(ex=.T.,prot=.F.) LimparCampos(ex=.T.,prot=.T.) CarregarLista(ex=.T.,prot=.F.) AjustarBotoesPorModo(ex=.T.,prot=.F.)
+NENHUM MsgErro/MsgAviso disparado
+FIM_OK
+=== PROBE: default do legado preservado apos FormParaRelatorio ===
+SMOKE_OK
+LOAD_OK
+ESTADO_INICIAL: MAT=[OURO18] CMOE=[AU]
+POS_VISUALIZAR: BO_MAT=[DIGITADO] BO_MOE=[BRL] PADRAO_MAT=[OURO18] PADRAO_MOE=[AU]
+POS_CANCELAR: MAT=[OURO18] CMOE=[AU] DATAI=[  /  /    ] | VEREDITO=OK
+--- Msg* capturados ---
+[09/12/2026 02:05:11 AM] PrepararDados: Connection handle is invalid.
+[09/12/2026 02:05:11 AM] Erro: Connection handle is invalid.
+
+FIM_OK

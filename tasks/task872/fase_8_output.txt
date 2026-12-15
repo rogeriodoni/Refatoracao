@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8/8 conclu├¡da. `C:\4c\projeto\app\forms\relatorios\FormSIGREMCD.prg` (2253 linhas) est├í completo.
+
+## O que foi adicionado
+
+**(a) Estado da tela ÔÇö o que o `Init` legado faz al├®m de desenhar**
+
+| M├®todo | Origem no legado |
+|---|---|
+| `AtualizarEstadoOpcaoSNT()` | `.Op_SNT.Visible = llChecar` / `.lbl_SNA.Visible = llChecar` + o `Iif(Op_SNT.Visible, Op_SNT.Value, 3)` do `processamento` ÔÇö quando o grupo fica oculto o Value volta a 3, que ├® o valor que o legado assume |
+| `AplicarTitulosOpcaoSNT()` | bloco `With ThisForm.Op_Snt / .optionN.Caption = Iif(Not Empty(LocalParac.TitOpcÔÇª), ÔÇª)` |
+| `MarcarTodosGrupos()` / `RepintarGradeGrupos()` | corpo ├║nico do `Select crGrdGccr / Replace All Marca With n / Go Top / Refresh` ÔÇö `MarcarDispClick`/`DesmarcarDispClick` passaram a delegar |
+| `AplicarGruposSelecionados()` | inverso de `ObterGruposSelecionados` |
+| `LimparCampos()` | os seis defaults do Init (`Space(03)/Space(40)/Space(10)/Space(40)/Date()/Date()`) + `optSelecao=3`, `Op_SNT=3`, `chkUnificar=1` do SCX + grade com **todos marcados** (`Select 1 as Marca`) |
+
+**(b) Contrato CRUD do pipeline**, com corpo real: `FormParaBO`ÔåÆ`FormParaRelatorio`, `BOParaForm` (rep├Áe os filtros do BO, com clamp 1..3 dos OptionGroup), `CarregarLista` (reacesso CONTABIL + legendas + grade), `AjustarBotoesPorModo`, `HabilitarCampos`, `BtnBuscarClick`ÔåÆVisualizar, `BtnSalvarClick`ÔåÆImprimir, `BtnCancelarClick`ÔåÆrep├Áe filtros.
+
+## Verifica├º├úo (VFP9, nesta m├íquina)
+
+- **Compila limpo** (form + BO, `.fxp` apagado antes).
+- **Escopo medido** com `PEMSTATUS(...,2)`: `CarregarLista`/`AjustarBotoesPorModo`/`BtnCancelarClick`/`HabilitarCampos`/`BtnBuscarClick`/`BtnSalvarClick` s├úo **PUBLIC** (o harness chama de fora ÔÇö regra #3); `LimparCampos`/`FormParaBO`/`BOParaForm` ficaram PROTECTED expl├¡cito, igual ├á base (regra #51).
+- **Comportamento executado** em probe headless: marcar/desmarcar todos; `AplicarGruposSelecionados("1,3")` marca `1` e **n├úo** marca `11` (cerca por v├¡rgula); round-trip ObterÔåÆAplicar exato; lista vazia **n├úo** apaga a marca├º├úo default; `BOParaForm` com valor 0/9 cai em 3; `BtnCancelarClick` devolve empresa em branco, Sele├º├úo=3, Unificar=1, data=hoje.
+- Auditorias: completude (`Test-CompletudeCodigo`) OK nos dois arquivos; `VerificarPropriedadesInexistentes`, `VerificarMetodoProtegidoChamadoDeFora` e `VerificarFuncoesNaoDefinidas` sem achados.
+
+## Um defeito real encontrado e corrigido no caminho
+
+`HabilitarCampos()` chamado **sem argumento** congelava o painel em vez de liberar: par├ómetro l├│gico omitido chega como `.F.`, indistingu├¡vel de `HabilitarCampos(.F.)`, ent├úo o `IIF(VARTYPE(par_lHabilitar) = "L", ÔÇª, .T.)` nunca ca├¡a no default. Trocado por `PCOUNT()`; medido antes (`ReadOnly=T`) e depois (`ReadOnly=F`).
+
+## Diverg├¬ncias deliberadas, documentadas no c├│digo
+
+- Os 4 bot├Áes do `btnReport` ficam **sempre habilitados** ÔÇö o legado n├úo desabilita bot├úo, valida no Click (`ValidarPreAcao`). Desabilit├í-los por estado de filtro inventaria comportamento e ainda apagaria o ├¡cone (`Enabled=.F.` n├úo desenha `.Picture`).
+- `HabilitarCampos` existe como ponto ├║nico de retorno ao estado utiliz├ível (usado pelo `BtnCancelarClick`); o painel do legado nunca ├® congelado.

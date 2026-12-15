@@ -1,0 +1,19 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+WITH/ENDWITH balance checks out too. The file is complete and internally consistent.
+
+## Summary
+
+FormSIGFITBB.prg (Fase 7/8) is done. The 4 CRUD click handlers required by this phase (`BtnIncluirClick`, `BtnAlterarClick`, `BtnVisualizarClick`, `BtnExcluirClick`) were already present from an earlier pass, but they called supporting methods that didn't exist yet (`FormParaBO`, `BOParaForm`, `HabilitarCampos`, `LimparCampos`, `AjustarBotoesPorModo`) and the `cnt_4c_BotoesAcao` container on Page2 had no Confirmar/Cancelar buttons ÔÇö so clicking any CRUD button would have thrown "Property X is not found" at runtime. I added:
+
+- Confirmar/Cancelar buttons in `cnt_4c_BotoesAcao` (canonical layout, mirrors FormCor)
+- `BtnSalvarClick`/`BtnCancelarClick`, wired to those buttons
+- `FormParaBO`/`BOParaForm` mapping the 4 fields (imps/ordems/tipos/aliqs)
+- `HabilitarCampos`/`LimparCampos`/`AjustarBotoesPorModo`
+- Special handling in `BtnSalvarClick` for the legado's "busca por exemplo" mode (`BUSCAR`), which calls the already-written `ExecutarBuscaExemplo()` instead of a normal Save
+- Closed `cursor_4c_Dados` in `Destroy()` for cleanup consistency with other forms
+
+Verified structural balance (24 PROCEDURE/24 ENDPROC, 30 WITH/30 ENDWITH). Next would be Fase 8 (final completeness pass).

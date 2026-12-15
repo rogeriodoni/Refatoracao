@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da. `C:\4c\projeto\app\forms\operacionais\FormSIGMDVND.prg` atualizado (1797 ÔåÆ 2202 linhas, 101 KB).
+
+## O que foi entregue
+
+**N├úo existem `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick`**: o SCX herda de `form` gen├®rico (n├úo de `frmcadastro`) ÔÇö zero `frmcadastro`, zero `Grupo_Op`, zero `pcEscolha`, zero `*.Incluir.Click` no dump. Os bot├Áes reais s├úo **tr├¬s**: `btnConfirmar` ("Processar"), `btnSair` ("Cancelar") e `btnCarregar` ("..."). Inventar a barra CRUD violaria o PILAR 1; criar 4 m├®todos vazios violaria a regra de completude. Portei os eventos dos bot├Áes que o legado tem:
+
+| Membro | Origem no legado |
+|---|---|
+| `BtnCarregarClick()` | `btnCarregar.Click` ÔÇö localiza o movimento e joga `SigMvCab.vends` em `txt_4c_VndAnt` |
+| `BtnProcessarClick()` | `btnConfirmar.Click` ÔÇö valida├º├Áes + confirma├º├úo + log + UPDATE + auditoria + commit/rollback (via `BO.Atualizar`) + mensagens e reset |
+| `BtnCancelarClick()` | `btnSair.Click` ÔåÆ `THIS.Release()` (ESC cai aqui por `Cancel = .T.`) |
+| `ValidarCamposObrigatorios()` | funil com as 3 valida├º├Áes que o legado repete id├¬nticas nos dois bot├Áes |
+| `ObterNumeroInformado()` | `getNumes` como num├®rico, tolerando Caractere (erro 11) |
+| `AvisarMovimentoNaoLocalizado()` | mensagem do legado + detalhe t├®cnico do BO quando a falha n├úo foi "n├úo localizada" |
+| `LimparCampos()` | reset dos 5 campos + guardas de lookup + estado do BO |
+| `ConfigurarEventos()` | + os 3 `BINDEVENT` de `"Click"` (`Buttons(1)`/`Buttons(2)` do grupo, nunca o grupo) |
+
+## Verificado no VFP9 (n├úo s├│ compilado)
+
+Compila limpo (sem `.err`) e o probe `automation\Probe859F7.prg` instancia o form e exercita tudo: os 3 handlers s├úo PUBLIC (`PEMSTATUS(...,2) = .F.`), os 3 binds resolveram (1 cada), tela vazia produz as 3 "Dados Incompletos" sem exce├º├úo, campos preenchidos n├úo disparam SQL, chave posicional sai com **29 chars** com o padding preservado (`[001MALOTE                   3]`), e `LimparCampos` zera os 5 campos (`Numes` volta a 0 **num├®rico**), as guardas e o estado do BO.
+
+O probe pegou um defeito real: eu havia comentado `LimparCampos` como PUBLIC, mas ela ├® o ponto de extens├úo **PROTECTED** da `FormBase` ÔÇö e PROTECTED na base vale para a subclasse (regra #51). Chamada de fora estourava `Property LIMPARCAMPOS is not found`. Declarei explicitamente `PROTECTED` e corrigi o coment├írio; as chamadas internas dos handlers n├úo sofrem a restri├º├úo.
+
+## Duas coisas para voc├¬ decidir
+
+1. **Diverg├¬ncia deliberada que introduzi** em `BtnProcessarClick`: o legado dispara o UPDATE **sem conferir se a chave existe**, e um UPDATE que afeta zero linha devolve sucesso ÔÇö quem clicasse em Processar sem usar o "..." veria *"Grava├º├úo Realizada."* sem nada gravado. Localizo a movimenta├º├úo antes, com a mesma consulta e a mesma mensagem do pr├│prio bot├úo "..." do legado. Isso tamb├®m garante que o `Anterior(...)` do log seja o vendedor realmente gravado. Est├í documentado no cabe├ºalho e no m├®todo; se preferir fidelidade literal, reverto.
+
+2. **O que N├âO inventei**: o legado n├úo exige vendedor novo preenchido ÔÇö gravar vazio **limpa** o vendedor do movimento (`vends` ├® `char(10) NOT NULL`, string vazia ├® v├ílida). Mantive as 3 guardas do legado e nada mais.
+
+**Limita├º├úo do teste**: o caminho de grava├º├úo de fato (`BuscarMovimento` ÔåÆ `Atualizar` ÔåÆ commit) n├úo foi exercido contra banco ÔÇö o SQL Server 192.168.200.10 n├úo ├® alcan├º├ível desta m├íquina, ent├úo `ConexaoAtiva()` barra antes do `SQLEXEC`. O que provei headless foi a estrutura, os binds, as guardas e a chave; o UPDATE em si precisa de um teste com conex├úo real.

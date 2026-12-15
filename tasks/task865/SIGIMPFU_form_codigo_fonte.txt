@@ -1,0 +1,535 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SIGIMPFU.SCX
+* Data/Hora: 14/12/2026 15:21:11
+* Total de registros: 15
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGIMPFU
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: grdCli
+  Parent: SIGIMPFU
+  Class: fwgrade
+  BaseClass: grid
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Header1
+  Parent: SIGIMPFU.grdCli.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIMPFU.grdCli.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGIMPFU.grdCli.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIMPFU.grdCli.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: cntSombra
+  Parent: SIGIMPFU
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGIMPFU.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGIMPFU.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: cntBotoes
+  Parent: SIGIMPFU
+  Class: commandgroup
+  BaseClass: commandgroup
+
+Objeto: apaga
+  Parent: SIGIMPFU
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: SelTudo
+  Parent: SIGIMPFU
+  Class: commandbutton
+  BaseClass: commandbutton
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 220
+  Left = 1
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU
+------------------------------------------------------------
+  Height = 500
+  Width = 800
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  BorderStyle = 2
+  Caption = "Etiqueta de funcionários"
+  ControlBox = .F.
+  MaxButton = .F.
+  MinButton = .F.
+  TitleBar = 0
+  podatamgr = .F.
+  Name = "SIGIMPFU"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.grdCli
+------------------------------------------------------------
+  ColumnCount = 2
+  Height = 311
+  Left = 144
+  Panel = 1
+  TabIndex = 13
+  Top = 136
+  Width = 473
+  ZOrderSet = 0
+  Name = "grdCli"
+  Column1.Width = 80
+  Column1.Name = "Column1"
+  Column2.Width = 360
+  Column2.Name = "Column2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.grdCli.Column1.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Código"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.grdCli.Column1.Text1
+------------------------------------------------------------
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.grdCli.Column2.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Nome"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.grdCli.Column2.Text1
+------------------------------------------------------------
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 18
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 17
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.cntBotoes
+------------------------------------------------------------
+  AutoSize = .T.
+  ButtonCount = 2
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 0
+  Height = 85
+  Left = 641
+  SpecialEffect = 1
+  Top = -2
+  Width = 161
+  TabIndex = 6
+  BorderColor = 136,189,188
+  Themes = .F.
+  Name = "cntBotoes"
+  Command1.Top = 5
+  Command1.Left = 81
+  Command1.Height = 75
+  Command1.Width = 75
+  Command1.FontBold = .T.
+  Command1.FontItalic = .T.
+  Command1.FontName = "Comic Sans MS"
+  Command1.FontSize = 8
+  Command1.WordWrap = .T.
+  Command1.Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Command1.Cancel = .T.
+  Command1.Caption = "Encerrar"
+  Command1.MousePointer = 15
+  Command1.TabIndex = 4
+  Command1.ToolTipText = "[Esc] Sair da Tela"
+  Command1.SpecialEffect = 0
+  Command1.ForeColor = 90,90,90
+  Command1.BackColor = 255,255,255
+  Command1.Themes = .F.
+  Command1.Name = "btnSair"
+  Command2.Top = 5
+  Command2.Left = 5
+  Command2.Height = 75
+  Command2.Width = 75
+  Command2.FontBold = .T.
+  Command2.FontItalic = .T.
+  Command2.FontName = "Comic Sans MS"
+  Command2.FontSize = 8
+  Command2.WordWrap = .T.
+  Command2.Picture = ..\framework\imagens\geral_impressora_60.jpg
+  Command2.Caption = "\<Imprimir"
+  Command2.MousePointer = 15
+  Command2.TabIndex = 2
+  Command2.ToolTipText = "Imprimir"
+  Command2.ForeColor = 90,90,90
+  Command2.BackColor = 255,255,255
+  Command2.Themes = .F.
+  Command2.Name = "btnImprime"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.apaga
+------------------------------------------------------------
+  Top = 288
+  Left = 620
+  Height = 45
+  Width = 45
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Verdana"
+  FontSize = 8
+  Picture = ..\framework\imagens\cadastro_excluir_26.jpg
+  Caption = ""
+  TabIndex = 30
+  TabStop = .F.
+  ToolTipText = "Excluir"
+  ForeColor = 36,84,155
+  BackColor = 255,255,255
+  Themes = .F.
+  Name = "apaga"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIMPFU.SelTudo
+------------------------------------------------------------
+  Top = 244
+  Left = 620
+  Height = 45
+  Width = 45
+  FontName = "Verdana"
+  FontSize = 8
+  Picture = ..\framework\imagens\cadastro_inserir_26.jpg
+  Caption = ""
+  TabIndex = 29
+  TabStop = .F.
+  ToolTipText = "Inserir"
+  ForeColor = 36,84,155
+  BackColor = 255,255,255
+  Themes = .F.
+  Name = "SelTudo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGIMPFU
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+With ThisForm
+	.poDatamgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDatamgr.pnIdconn < 0)
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .F.
+	EndIf
+
+EndWith
+
+thisform.grdCli.RecordSource = []
+Create Cursor crConta(Iclis c(10), Rclis c(50), IdConta c(10))	
+Select crConta
+Append Blank
+thisform.grdCli.RecordSource = [crConta]
+thisform.grdCli.column1.ControlSource = [crConta.Iclis]
+thisform.grdCli.column2.ControlSource = [crConta.Rclis]	
+thisform.grdCli.column1.SetFocus()
+
+ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
+ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMPFU.grdCli.Column1.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 6
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ''
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'C', This.Value, ThisForm.grdCli.column1.text1, ThisForm.grdCli.column2.text1)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		This.Refresh
+		ThisForm.grdCli.column2.text1.Value = ''
+		Return .f.
+	Endif
+	replace Iclis With ThisForm.grdCli.column1.text1.Value
+	replace Rclis With ThisForm.grdCli.column2.text1.Value
+	
+	lcQuery = [Select iclis, IdConta from SigCdCli where Iclis = '] + this.Value + [']	
+	thisform.podatamgr.SqlExecute(lcQuery,[TmpCli])
+	replace IdConta with fAltBar2de5(ALLTRIM(TmpCli.iclis)) in crConta
+Else
+	ThisForm.grdCli.column2.text1.Value = ''
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMPFU.grdCli.Column2.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 8
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ''
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'D', This.Value, ThisForm.grdCli.column1.text1, ThisForm.grdCli.column2.text1)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		ThisForm.grdCli.column1.text1.Value = ''
+		Return .f.
+	Endif
+	replace Iclis With ThisForm.grdCli.column1.text1.Value
+	replace Rclis With ThisForm.grdCli.column2.text1.Value
+	
+	lcQuery = [Select iclis, IdConta from SigCdCli where Iclis = '] + ThisForm.grdCli.column1.text1.Value + [']	
+	thisform.podatamgr.SqlExecute(lcQuery,[TmpCli])
+	replace IdConta with fAltBar2de5(ALLTRIM(TmpCli.iclis)) in crConta
+Else
+	ThisForm.grdCli.column1.text1.Value = ''
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMPFU.cntBotoes
+* Classe: commandgroup (Base: commandgroup)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE btnSair.Click
+------------------------------------------------------------
+PROCEDURE btnSair.Click
+Thisform.Release()
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE btnImprime.Click
+------------------------------------------------------------
+PROCEDURE btnImprime.Click
+Select crConta
+Go top
+Count for !Empty(iclis) to lnTotConta
+If lnTotConta = 0
+	MessageBox('Nenhuma conta informada.',48,'Aviso')
+	Return .f.
+EndIf 
+Label Form SigImpFu To Printer Prompt NoConsole
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMPFU.apaga
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Select crConta
+If Eof() Or Bof()
+	Return
+Endif
+
+Select crConta
+Delete
+Thisform.GrdCli.Refresh()
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIMPFU.SelTudo
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Select crConta
+Locate For Iclis = ' '
+If Eof()
+	Append Blank
+Endif
+
+Thisform.GrdCli.Column1.SetFocus()
+
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGIMPFU
+RESERVED3 (ClassInfo): podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 8
+================================================================================

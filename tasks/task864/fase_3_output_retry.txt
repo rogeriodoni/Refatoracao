@@ -1,0 +1,27 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 3 conclu├¡da. `C:\4c\projeto\app\forms\operacionais\FormSigIdRpr.prg` criado (386 linhas, 19 KB, CRLF).
+
+## Decis├úo de layout: FLAT, sem PageFrame
+
+O prompt gen├®rico pedia "PageFrame com Page1/Page2 + cnt_4c_Cabecalho/cnt_4c_Botoes/cnt_4c_BotoesAcao", mas o dump do `SIGIDRPR.SCX` prova que o legado **n├úo tem PageFrame nem containers de bot├úo**: raiz ├® `form` gen├®rico e todos os controles penduram direto na Form, com `cntSombra` como ├║nico Container da ├írvore. Criar PageFrame/containers que o legado n├úo declara violaria o PILAR 1 e a regra "NUNCA inventar". Simulei o gate da Fase 3 do orquestrador em PowerShell: passa pelo **ramo flat** (`raizFormGenerico=True`, `legadoSemPageFrame=True`, sem `AddObject("pgf_4c_`, com `InicializarForm` e `AddObject("cnt_4c_`).
+
+## O que foi entregue
+
+- **Propriedades visuais transcritas do SCX**: 514x342 (n├úo os 1000x600 gen├®ricos do `analise.json`), `BorderStyle=2`, `AutoCenter`, `ControlBox=.F.`, `Closable=.F.`, `TitleBar=0`, `ClipControls=.F.`, `ContinuousScroll=.F.`, `DataSession=2`, Caption com `CHR()`. `MaxButton`/`MinButton` **n├úo** foram inventados (o SCX n├úo os declara); `WindowType=1`/`ShowWindow=1` s├úo o can├┤nico do projeto, n├úo o `0` impl├¡cito do baseclass ÔÇö transcrev├¬-lo mataria a tela aberta pelo menu.
+- **`InicializarForm`**: rep├Áe `SET DELETED ON`/`SET EXACT ON` (sess├úo privada nasce com os dois OFF), fundo `new_background.jpg`, instancia o `SigIdRprBO`, monta o cabe├ºalho, cria o cursor da grade (`Create Cursor TmpEnc` + `Append Blank` do Load legado) e faz as cargas remotas do Init legado ÔÇö essas puladas em `gb_4c_ValidandoUI`/`gb_4c_ModoTeste`.
+- **`ConfigurarCabecalho`** como PRIMEIRO `AddObject`, porque os dois bot├Áes do legado ficam em `Top=3`, dentro da faixa (regra #11) ÔÇö a Fase 4 os cria depois e eles desenham por cima.
+- **`TornarControlesVisiveis`** e **`Destroy`** (com `DODEFAULT()` como ├║ltima linha).
+
+Larguras do cabe├ºalho: o SCX declara container 800 e labels 769, **mais largos que o form (514)** ÔÇö artefato do Form Designer. Usei `THIS.Width` e `THIS.Width - 20`; copiar o literal cortaria o t├¡tulo, j├í que filho fora da ├írea do pai ├® recortado sem erro.
+
+## Verifica├º├úo
+
+Compilou limpo (`FXP=SIM ERR=NAO`) e, mais importante, **instanciei headless** (`automation\ProbeF3SigIdRpr864.prg`, sem `ConfigurarAmbiente()` que trava nesta m├íquina): `VARTYPE=O`, `this_cMensagemErro` vazio, nenhum di├ílogo suprimido, 514x342, `DataSessionId=2`, Picture resolvido, cabe├ºalho com `BackColor=6579300` (=RGB 100,100,100) e 2 labels vis├¡veis nos Tops 18/17, cursor da grade com 1 registro em branco na sess├úo privada, `DELETED=ON EXACT=ON DATE=BRITISH`, e `Release()` sem erro. Tamb├®m rodei os tr├¬s regexes do validador de completude (TODO/pend├¬ncia/stub-MsgAviso): zero achados, nenhuma procedure vazia.
+
+Ajuste que fiz depois da primeira verifica├º├úo: o coment├írio de cabe├ºalho citava os nomes `ConfigurarPageFrame`/`ConfigurarPaginaLista`/`ConfigurarPaginaDados` ao explicar a aus├¬ncia deles, e isso fazia o ramo *paginado* do gate casar por acidente (e poluiria a detec├º├úo da Fase 4). Reescrevi em prosa; agora s├│ o ramo flat casa.
+
+Pendente para as pr├│ximas fases (roteiro j├í documentado no cabe├ºalho do arquivo, com as coordenadas do dump): `grd_4c_Dados` + `cmd_4c_Processar`/`cmd_4c_Sair` (Fase 4), `txt_4c_Data`/`lbl_4c_Label2` (Fase 5), lookup das c├®lulas sobre `SigCdOpd` (Fase 6) e Processar/Encerrar (Fases 7-8).

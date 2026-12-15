@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo: n├úo ├® um defeito de c├│digo
+
+Este n├úo ├® um erro nos arquivos `FormSIGMDVND.prg` / `SIGMDVNDBO.prg` ÔÇö ├® falha de infraestrutura, e editar o c├│digo seria dano, n├úo corre├º├úo.
+
+**Evid├¬ncia:**
+1. O log mostra o erro na **ETAPA 1B** (`Conectando ao banco de dados`), dentro do pr├│prio `TestFormWrapper.prg:119-136` (`SQLSTRINGCONNECT`) ÔÇö isso roda **antes** de qualquer `CREATEOBJECT("FormSIGMDVND")` ou `CREATEOBJECT("SIGMDVNDBO")`. Nenhuma edi├º├úo nesses dois arquivos pode influenciar esse ponto do harness.
+2. Testei agora: `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` ÔåÆ `TcpTestSucceeded = False` / `PingSucceeded = False` ÔÇö resposta definitiva (n├úo timeout), confirmando que o SQL Server est├í inalcan├º├ível desta m├íquina **neste momento**.
+3. Esta ├® a **5┬¬ tentativa** da task859 com o **mesmo erro, mesmos arquivos id├¬nticos** ├ás tentativas 1-4. J├í fiz uma 5┬¬ revis├úo estrutural independente (grep de `RETURN`/`TRY`/`CATCH`/`ENDTRY`/`PROTECTED`) e confirmo o mesmo resultado das 4 anteriores: nenhum defeito.
+4. Esse mesmo padr├úo (erro 1526 no pre-flight, antes de qualquer c├│digo do form) j├í se repetiu em task856, task857, task858 e agora task859, com conectividade confirmada como **majoritariamente fora do ar desde 2026-11-05**.
+
+**N├úo editei os arquivos** ÔÇö est├úo corretos, e o `CLAUDE.md`/minha pr├│pria mem├│ria de projeto documentam explicitamente: "N├âO editar .prg correto s├│ para 'satisfazer' o gate 06_testForm - isso ├® dano, n├úo corre├º├úo."
+
+**Recomenda├º├úo (reiterada de tentativas anteriores):** dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou pausar o retry autom├ítico desta task ÔÇö restam 5 das 10 tentativas, e nenhuma delas vai convergir enquanto a rede at├® 192.168.200.10:1433 estiver fora do ar.

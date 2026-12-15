@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 6 entregue e verificada em runtime.
+
+## O que a fase tinha para entregar
+
+O SCX legado tem **um ├║nico lookup**: `CreateObject('fwBuscaSel','TmpOpp','Dopps', This.Value, 'Cadastro de Opera├º├Áes')` no `Valid` de `GradeEncerra.Column1.Text1`. Varri o dump por `fwbuscaext`, `fwBuscaSel`, `sigacess(`, `CreateObject(`, `PROCEDURE Valid` e `PROCEDURE KeyPress` ÔÇö n├úo h├í outro. Os "├║ltimos 50% dos campos" e o `cnt_4c_BotoesAcao` (Salvar/Cancelar) **n├úo existem nesta tela**: o SCX tem exatamente nove objetos, todos j├í criados nas Fases 3ÔÇô5, e n├úo ├® CRUD. Invent├í-los violaria o PILAR 1.
+
+## FormSigReLec.prg (1307 ÔåÆ 2179 linhas)
+
+Lookup e valida├º├úo de c├®lula implementados **sem nenhum TODO/stub**:
+
+- `InstalarCelulasGrade()` ÔÇö `TextBoxOperacaoLec_4c` nas duas colunas com `AddObject` + `CurrentControl` + `Sparse=.F.` + `ReadOnly` depois do grid (regra #18); idempotente, chamado pelo `VincularGrade` em todo rev├¡nculo; `.Value` s├│ na cria├º├úo (reatribuir grava no cursor).
+- `ValidarCelulaGrade` / `ValidarCelulaOperacao` / `ValidarCelulaNumero` ÔÇö os dois `Valid` do legado, transcritos linha a linha. V├úo na c├®lula, **n├úo** em `AfterRowColChange` (regra #46).
+- `AbrirLookupOperacao` (wrapper com guarda de reentr├óncia, flag liberada fora do corpo) + `AbrirLookupOperacaoExec` (Pattern A, cursor pr├®-populado, **coluna ├║nica** `dopps` ÔÇö `DefinirCursor` registraria duas e `SigCdOpd` n├úo tem descri├º├úo).
+- `GarantirLinhaEmBranco`, `CarregarListaOperacoes`, `CarregarCursoresReferencia`, classe `TextBoxOperacaoLec_4c` (F4=115 testado; sem teste de tecla o picker abriria a cada caractere ÔÇö regra #47).
+
+## Al├®m do escopo do arquivo: SigReLecBO.prg
+
+O lookup n├úo funciona sem camada de dados, e SQL em Form violaria o PILAR 3 ÔÇö a Fase 2 havia entregue s├│ o `Init`. Acrescentei 11 m├®todos (`ConsultarRegistro`, `MontarEmpDNps`, `CarregarParametros`, `InterpretarValorDigitado`, `CarregarOperacao`, `OperacaoValidaParaEtiqueta`, `CarregarListaBuscaOperacao`, `CarregarNecessidade`, `OperacaoJaDigitada`, `GravarOperacaoNaGrade`, `LimparOperacaoDaGrade`) e a property `this_lBuscaPorNumero`. Est├í declarado no cabe├ºalho do Form.
+
+## Dois defeitos que o probe exp├┤s e eu corrigi
+
+1. **Mensagem indeterminada no ramo "Opera├º├úo Inv├ílida"**: com o registro apenas n├úo encontrado, `ConsultarRegistro` n├úo grava mensagem, e o di├ílogo sairia **em branco** (ou com o texto da tentativa anterior). O BO agora zera a mensagem no in├¡cio e p├Áe o texto do legado quando n├úo h├í falha de SQL; falha real de conex├úo prevalece, para n├úo esconder problema de infraestrutura.
+2. **Depend├¬ncia de short-circuit em OR**: `!achou OR !OperacaoValidaParaEtiqueta()` ÔÇö medido, o VFP9 curto-circuitou, mas o CLAUDE.md afirma o contr├írio, ent├úo n├úo d├í para depender disso. Virou `IF` aninhado.
+
+## Verifica├º├úo
+
+- **Compila├º├úo**: BO e Form geram `.fxp`, nenhum `.err`.
+- **Runtime** (`automation\ProbeF6SigReLec869.prg`): form instancia; escopo correto nos 10 m├®todos do Form e 8 do BO (`PEMSTATUS` atributo 2); `CurrentControl`/`Sparse`/`ReadOnly`/`Format="!"`/`MaxLength=20`/`Width 142/65` conforme o dump; `CarregarDados` 2├ù n├úo duplica `AddObject` nem perde largura/caption; c├®lula vazia ÔåÆ `.T.`; sem banco com `_Numes=0` ÔåÆ `.F.` com o digitado **preservado**; c├│digo de 12 posi├º├Áes ÔåÆ recusa sem abrir browse (chave `12`, n├║mero `7`); guarda de reentr├óncia liga e **volta** a `.F.`; duplicata detectada s├│ quando ├® outra linha, com RECNO reposto; `Dopps` gravado com 20 posi├º├Áes. O script termina dentro do timeout ÔÇö prova de que o picker modal n├úo abriu indevidamente.
+- **Auditorias**: fun├º├Áes ├│rf├ús OK; m├®todo PROTECTED chamado de fora OK; lookup-em-KeyPress ERRO=0 (os 38 avisos s├úo pr├®-existentes em outros forms); `TABLEREVERT` sem buffering sem pend├¬ncia nestes arquivos; `FormBuscaAuxiliar` sem achado aqui.
+- **Schema** (lido com `Get-Content -Raw`, UTF-16): todas as colunas usadas existem; `emps(3)+dopps(20)+STR(numps,10)=33` bate com `SigCdNec.empdnps char(33)`.
+
+Uma ressalva: o `ValidadorSQLSchema` reportou "PASSOU", mas com **zero statements encontrados** ÔÇö ele n├úo enxerga SQL montado por concatena├º├úo em `ConsultarRegistro`. Esse "passou" ├® vazio; a confer├¬ncia que vale ├® a do schema acima, que fiz ├á parte. Falta para as Fases 7ÔÇô8 o `Click` dos tr├¬s bot├Áes (o `imprime(lnSaida)` com o `REPORT FORM`).

@@ -1,0 +1,30 @@
+INICIO
+form VARTYPE=O
+--- escopo (esperado .F. = PUBLIC) ---
+form.AjustarBotoesPorModo PROTECTED=.F.
+form.ValidarCodigoLostFocus PROTECTED=.F.
+form.CarregarLista PROTECTED=.F.
+form.AlternarPagina PROTECTED=.F.
+form.BtnIncluirClick PROTECTED=.F.
+form.BtnCancelarClick PROTECTED=.F.
+bo.ContarPorCodigo PROTECTED=.F.
+bo.ContarOutrosAutomaticos PROTECTED=.F.
+form.PosicionarFocoInicial existe=.T.
+form.ReporPonteiroSubClasses existe=.T.
+--- botoes apos Init (lista vazia) ---
+Incluir=.T. Visualizar=.F. Alterar=.F. Excluir=.F. Buscar=.T.
+--- apos BtnIncluirClick ---
+modo=INCLUIR ActivePage=2
+opt_4c_Automatico.Value=2 (legado: 2 no INSERIR)
+cursor SubClasses USED=.T. RECCOUNT=0
+--- validacao codigo vazio: ver arquivo de avisos ---
+--- validacao sem sub-classificacao: ver arquivo de avisos ---
+RECNO antes do BtnSalvarClick=1
+RECNO depois (reposto?)=1
+--- uma so autos1=1: deve passar da validacao 5 ---
+--- apos BtnCancelarClick ---
+modo=LISTA ActivePage=1
+Incluir=.T. Buscar=.T.
+ValidarCodigoLostFocus em modo LISTA: OK (sem excecao)
+Release OK
+FIM

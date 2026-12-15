@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da. Entreguei a parte vi├ível e deixei expl├¡cito o que n├úo cabe neste legado.
+
+## O que foi entregue
+
+`projeto\app\forms\operacionais\FormSigLcPesI.prg` (167 ÔåÆ 306 linhas):
+
+- **`ConfigurarShellSaida()`** ÔÇö `cnt_4c_Saida` + `cmd_4c_Encerrar`, chamado do `InicializarForm`
+- **`BtnEncerrarClick()`** ÔÇö PUBLIC (regra #3), `THIS.Release()`
+- Cabe├ºalho atualizado: se├º├úo "ESCOPO DA FASE 8" + corre├º├úo de 3 afirma├º├Áes que minha pr├│pria mudan├ºa tornou obsoletas
+
+**Geometria:** usei `cnt.Left = 280`, **n├úo** o can├┤nico 917. Com 917 (+90 = 1007) num form de `Width = 375` o bot├úo ficaria inteiramente fora da tela ÔÇö ├® o defeito do Erro141/FormSigPrCfn. Verificado: direita 360 Ôëñ 375, base 235 Ôëñ 250.
+
+**Verificado no VFP9** (n├úo s├│ inspe├º├úo): compila sem `.err`; instancia (`VARTYPE="O"`); bot├úo vis├¡vel com `.Picture` existente em disco (regra #25); `Click()` ÔåÆ form liberado, provando que o BINDEVENT despacha. Zero acentos literais, CRLF preservado, `.fxp` removido.
+
+## O que N├âO entreguei, e por qu├¬
+
+Os outros nove m├®todos pedidos (`CarregarLista`, `FormParaBO`, `BOParaForm`, `HabilitarCampos`, `LimparCampos`, `AjustarBotoesPorModo`, `BtnSalvar/Cancelar/BuscarClick`) pressup├Áem grade, campos e os cinco bot├Áes CRUD. **Nada disso existe** ÔÇö e as Fases 4 a 7 n├úo geraram c├│digo algum (os prompts n├úo chegaram ao CLI; os `fase_[4-7]_output.txt` cont├¬m s├│ "qual tarefa?"). Escrev├¬-los seria inventar tela (PILAR 1) ou produzir os stubs disfar├ºados que o pr├│prio prompt pro├¡be.
+
+O Encerrar ├® a exce├º├úo leg├¡tima: a regra #10 o define pelo can├┤nico do sistema novo **com preced├¬ncia expl├¡cita sobre o PILAR 1** ÔÇö e com `TitleBar = 0` era a ├║nica sa├¡da real da tela al├®m de Alt+F4.
+
+## A decis├úo pendente ÔÇö agora com evid├¬ncia contra a op├º├úo (a)
+
+Uma rodada anterior da Fase 8 travou pedindo sua escolha entre (a) wrapper fino e (b) encerrar sem superf├¡cie. Como o prompt foi reemitido, tratei isso como decis├úo de prosseguir e levantei a evid├¬ncia em vez de bloquear de novo:
+
+1. `grep SigLcPesI` em `Framework/` e `projeto/` devolve **s├│** arquivos gerados pela task855. `sigmen.prg` n├úo est├í no repo ÔÇö a cita├º├úo `Do Form SigLcPes With .t.` no cabe├ºalho do `SigLcPesIBO.prg` **n├úo est├í verificada**; foi escrita por uma fase anterior sem fonte.
+2. `menu.prg` **n├úo tem** `AbrirFormSigLcPesI`. A tela ├® hoje **inalcan├º├ível**.
+3. `FormSigLcPes.Init()` **n├úo recebe par├ómetro** e n├úo tem no├º├úo de `PulaCheckOS`.
+
+Ent├úo **(a) n├úo ├® "s├│ wiring" ÔÇö ├® desenvolvimento novo sem fonte legada**. A evid├¬ncia sustenta **(b)**: o SCX ├® um form em branco abandonado (confirmei lendo o bin├írio direto, n├úo s├│ o dump). Pend├¬ncia correlata: o `SigLcPesIBO` duplica a persist├¬ncia do `SigLcPesBO` sobre as mesmas `SigCdPsc`/`SigCdPsi` ÔÇö se (b) vencer, sai junto.
+
+N├úo commitei (o arquivo est├í como `??` ÔÇö novo, n├úo rastreado). Atualizei a nota de mem├│ria da task855 com esses achados.

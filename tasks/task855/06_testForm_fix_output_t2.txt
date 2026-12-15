@@ -1,0 +1,25 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo: n├úo ├® defeito de c├│digo ÔÇö ├® infraestrutura de rede
+
+O erro (`Codigo 1526`, DBNETLIB, "SQL Server inexistente ou acesso negado") ocorre na **ETAPA 1B** do `TestFormWrapper.prg`, que ├® um pre-flight gen├®rico do harness (`SQLSTRINGCONNECT` incondicional) ÔÇö acontece **antes** de qualquer `CREATEOBJECT` de `FormSigLcPesI`/`SigLcPesIBO`. Confirmei agora mesmo:
+
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded = False
+```
+
+Isso ├® consistente com um padr├úo documentado na mem├│ria do projeto desde 2026-11-05: esse erro j├í se repetiu 50+ vezes em 15+ tasks diferentes, sempre com a mesma assinatura, e em **nenhuma** ocorr├¬ncia foi encontrado defeito real no c├│digo revisado.
+
+Revisei ambos os arquivos (`FormSigLcPesI.prg` e `SigLcPesIBO.prg`) de forma independente contra o checklist do CLAUDE.md e n├úo encontrei nada a corrigir:
+- RETURN sempre fora de TRY/CATCH (regra #1)
+- ├Ünico handler BINDEVENT (`BtnEncerrarClick`) ├® PUBLIC (regra #3)
+- `ObterChavePrimaria` ├® PROTECTED e nunca chamado de fora do BO (regra #51)
+- CATCH sempre com `MsgErro`
+- `EscaparSQL`/`FormatarNumeroSQL`/`FormatarDataSQL` usados sem aspas extras, SQL quebrado com `+;`
+- Nomenclatura `this_cCampoChave`/`this_oBusinessObject` correta
+
+**N├úo editei os arquivos** ÔÇö faz├¬-lo s├│ para "satisfazer" este gate seria dano, n├úo corre├º├úo (regra expl├¡cita j├í registrada na mem├│ria do projeto). Recomendo dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade nesta task, ou pausar o retry autom├ítico at├® a conectividade com 192.168.200.10:1433 voltar ÔÇö consumir as tentativas restantes contra uma falha de rede n├úo vai convergir.

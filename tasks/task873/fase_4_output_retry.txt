@@ -1,0 +1,32 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 conclu├¡da e validada.
+
+## Diagn├│stico da reprova├º├úo anterior
+
+O log `05_migracao_fase4.log` n├úo diz o que faltou, ent├úo rodei o gate standalone (corpo do `case 4` recortado por ├óncora + as 105 fun├º├Áes do orquestrador, dot-source do scriptblock). Causa: sendo REPORT **com** filtros pr├│prios no dump, o ├║nico ramo alcan├º├ível ├® `temLayoutPaginado`, que exige `ConfigurarPaginaLista` **e** `AlternarPagina`. A passagem anterior entregou os 21 controles de filtro corretamente, mas **n├úo criou `AlternarPagina`** ÔÇö da├¡ a reprova├º├úo.
+
+## O que fiz
+
+**1. `AlternarPagina(par_nPagina)`** ÔÇö PUBLIC (regra #3: `TesteAutomatico.prg` chama de fora da classe). L├¬ o limite de `PageCount` em runtime em vez de fixar 2, e pedido fora de faixa cai na Page1 em vez de estourar *Invalid subscript reference*. Segue os 108 de 115 forms REPORT do projeto; n├úo inventei Page de Dados que o legado n├úo tem (`PageCount = 1`).
+
+**2. `TabIndex` dos 21 controles**, transcrito do dump (Empresa 1 ÔåÆ Dempresa 2 ÔåÆ datas 3/4 ÔåÆ Fornecedor 5/6 ÔåÆ Grupo 7/8 ÔåÆ Conta 9/10 ÔåÆ OptionGroups 11/12 ÔåÆ labels 13-21). O SCX declara `TabIndex` em todos e a ordem relativa se preserva porque os 21 ficam no mesmo pai (Page1) ÔÇö PILAR 1, ordem de tabula├º├úo id├¬ntica.
+
+**3. Removi `THIS.Visible = .T.` do `InicializarForm`** ÔÇö defeito herdado da Fase 3. `InicializarForm` roda dentro do `CREATEOBJECT`, antes do `Show()`; exibir ali torna `WindowType` read-only e o `TestFormWrapper` da Fase 6 falha com *"Property WINDOWTYPE is read-only"*. ├ë exatamente o caso da task842 (`FormSigCoPcp`, mesma forma REPORT `WindowType=1`/`ShowWindow=1`/`DataSession=2`), cujo conserto foi remover a linha; `Formsigreinr` e `FormCor` tamb├®m n├úo a t├¬m.
+
+## Verifica├º├úo
+
+- **Compila├º├úo VFP9**: `.fxp` apagado antes e recriado (15.057 bytes), **sem `.err`**.
+- **Gate Fase 4 standalone**: `VALIDADO=True / FALTANTES=(nenhum)`.
+- **Controle negativo** (obrigat├│rio, sen├úo o harness ├® cego): contra a c├│pia pr├®-fix sem nenhuma men├º├úo a `AlternarPagina` ÔåÆ `VALIDADO=False` com a mensagem exata da reprova├º├úo original. Os dois veredictos divergem, ent├úo o harness distingue de fato. *(Na primeira tentativa o negativo passou: o gate faz match de substring simples, e o bloco de coment├írio j├í o satisfazia ÔÇö mem├│ria `comentario_citando_nome_satisfaz_gate`.)*
+- `VerificarPropriedadesInexistentes.ps1`: **OK, nenhuma atribui├º├úo a propriedade inexistente** (`TabIndex` ├® v├ílida em Label/TextBox/OptionGroup).
+- Zero bytes n├úo-ASCII (regra #4 ÔÇö acentos via `CHR()`), zero CR (arquivo era LF e continua LF), nenhum `RETURN` dentro de TRY, nenhum `.Self`/`Controls("nome")`/`Page.Width`.
+- Fidelidade conferida contra o dump: captions, `Left`/`Top`/`Width`/`Height` dos OptionGroups, `Opcao_Saldo.Value = 2` + `Enabled = .F.`. Os `Option1.Value = 0`/`Option2.Value = 1` do dump corretamente **n├úo** foram transcritos nos bot├Áes (valor vai no grupo ÔÇö sen├úo todos os r├ídios aparecem marcados).
+
+## Dois pontos para voc├¬ decidir
+
+- **`THIS.Visible = .T.` em `InicializarForm` existe em 84 dos 115 forms REPORT.** Corrigi s├│ este, que ├® o que estou entregando ÔÇö n├úo varri os outros 83, que s├úo backlog de um detector novo que nunca rodou retroativamente (a meta-li├º├úo da regra #48). Se quiser o sweep, ├® um pedido separado.
+- O `fase_4_output.txt` anterior (2.570 bytes) ├® quase todo aviso de regra de permiss├úo com wildcard no `.claude/settings.local.json` ÔÇö vale limpar essas 5 entradas, porque elas est├úo consumindo o output das fases.

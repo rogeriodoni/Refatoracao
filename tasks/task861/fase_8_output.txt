@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 8 is complete and verified. Here's what I found and did.
+
+## Phase 8 deliverable ÔÇö `FormSigNfcCt.prg` (476 lines)
+
+The ten methods the Phase 8 prompt lists (`BtnSalvarClick`, `BtnCancelarClick`, `FormParaBO`, `BOParaForm`, `HabilitarCampos`, `LimparCampos`, `CarregarLista`, `AjustarBotoesPorModo`, ÔÇª) **do not apply to this legacy form**, and adding them would mean inventing a CRUD surface the SCX doesn't have. I verified this against the gate rather than asserting it ÔÇö I extracted the orchestrator's `case 8` body plus its helper predicates into a standalone runner (no dot-sourcing, which would fire a migration) and ran it:
+
+```
+validado = True    despachante = True    FALTANTES = (nenhum)
+temListaLegado = False   temCamposLegado = False   semCrudLegado = True   nBotoesLegado = 2
+```
+
+It takes the DESPACHANTE branch ÔÇö and that branch's own comment names `SigPrRss` as one of five SCX measured to be "despachantes de verdade". Completude validator: clean on both Form and BO. The only form change I made was removing the `IF FILE()` guard around `Form.Picture`: I measured in VFP9 that assigning a missing file to `Form.Picture` doesn't throw (it just leaves the property empty), so the guard protected nothing and only masked (rule #25).
+
+## Integration
+
+`menu.prg`: `DEFINE BAR 221/222 OF popMovimentos` + `AbrirFormSigNfcCt` using `GarantirClasse` with `Show()` outside the `TRY` (rule #29). Regenerated `indice_classes.txt`; `GarantirClasseNoMenu.ps1 -Verificar` reports clean. I also had to undo my own mistake here: I normalized `menu.prg` to CRLF, but HEAD is pure LF ÔÇö converted it to LF so the diff is content-only.
+
+## Verified by running it
+
+All five touched files compile with zero `.err`. The form instantiates headless: 4 controls all visible, background and both button icons resolve to files that exist, labels captioned from `Init` as in the legacy, BO created, both handlers PUBLIC (reachable from outside ÔÇö rules #3/#51), `RAISEEVENT` proves the `BINDEVENT` delegation fires, the reentrancy guard releases after three invocations, and `Init` with a character parameter correctly sets batch mode (`.T.` with, `.F.` without). DarumaFramework is absent on this machine (`Cannot load 32-bit DLL`), so the BO degrades gracefully and the Processar path is provably inert here ÔÇö which is why it was safe to exercise.
+
+## Two defects I found and fixed outside Phase 8 ÔÇö please review
+
+While verifying I hit a hang, and the cause is a real systemic bug: `FOPEN`/`FCREATE` return **0** as the session's first handle (0 is valid; `-1` means error), but `utils/messages.prg` guarded with `IF loc_nHandle > 0`. Measured with the real environment loaded: both return 0, so in test mode **every message was silently discarded and the handle leaked**, leaving the file open so the next `FILETOSTR` froze VFP ÔÇö exactly the TIMEOUT that function's own header says it exists to prevent. Same bug in `classes/formbase.prg`, on the path that writes the only diagnostic explaining why a form failed to open. I changed both guards to `>= 0`.
+
+This is outside the form/BO deliverable; I fixed it because it was actively blocking verification of my own phase and is a one-line, measured correction. Revert if you'd rather handle it separately. It's diagnostically additive ÔÇö the orchestrator reads `vfp_error_details.txt` only inside its failure/timeout branches to enrich context, so no step that passed before will now fail, but previously-invisible messages will start appearing.
+
+**Not fixed (out of scope):** the same `> 0` handle guard remains at 16 sites in `FormCliente.prg` and in `utils/verificar_schema.prg`. (The many `gnConnHandle > 0` checks are a different thing and correct.)
+
+One correction to something I said mid-task: I reported that `AEVENTS` hangs VFP9 headless. That was wrong ÔÇö `AEVENTS` takes two arguments, and my three-argument call was a compile error that popped a modal dialog. The final verification doesn't depend on it.

@@ -1,0 +1,4 @@
+SET SAFETY OFF
+SET RESOURCE OFF
+STRTOFILE("VIVO", "C:\4c\tasks\task861\logs\smoke_f2.txt")
+QUIT

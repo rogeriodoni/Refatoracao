@@ -1,0 +1,731 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigCoPcp.SCX
+* Data/Hora: 09/12/2026 01:04:59
+* Total de registros: 14
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGCOPCP
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Datai
+  Parent: SIGCOPCP
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label4
+  Parent: SIGCOPCP
+  Class: label
+  BaseClass: label
+
+Objeto: Label2
+  Parent: SIGCOPCP
+  Class: label
+  BaseClass: label
+
+Objeto: Label1
+  Parent: SIGCOPCP
+  Class: label
+  BaseClass: label
+
+Objeto: Label3
+  Parent: SIGCOPCP
+  Class: label
+  BaseClass: label
+
+Objeto: Get_Dataf
+  Parent: SIGCOPCP
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_Mat
+  Parent: SIGCOPCP
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_DMat
+  Parent: SIGCOPCP
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getDmoeda
+  Parent: SIGCOPCP
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getCmoeda
+  Parent: SIGCOPCP
+  Class: textbox
+  BaseClass: textbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 65
+  Left = 17
+  Width = 357
+  Height = 94
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP
+------------------------------------------------------------
+  DataSession = 1
+  BorderStyle = 2
+  Height = 193
+  Width = 768
+  DoCreate = .T.
+  Caption = "Controle de produção"
+  Name = "SIGCOPCP"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Top = -1
+  cntSombra.Left = 0
+  cntSombra.ZOrderSet = 0
+  cntSombra.Name = "cntSombra"
+  btnReport.AutoSize = .T.
+  btnReport.Visualiza.Top = 5
+  btnReport.Visualiza.Left = 5
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 5
+  btnReport.Imprime.Left = 70
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 5
+  btnReport.DocExcel.Left = 135
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.Sair.Top = 5
+  btnReport.Sair.Left = 200
+  btnReport.Sair.Name = "Sair"
+  btnReport.Height = 80
+  btnReport.Left = 500
+  btnReport.Top = 0
+  btnReport.Width = 270
+  btnReport.TabIndex = 7
+  btnReport.ZOrderSet = 12
+  btnReport.Name = "btnReport"
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Get_Datai
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = {}
+  Format = "K"
+  Height = 25
+  InputMask = ""
+  Left = 124
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 1
+  ToolTipText = ""
+  Top = 96
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 2
+  Name = "Get_Datai"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Label4
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Moeda :"
+  Height = 15
+  Left = 78
+  Top = 153
+  Width = 41
+  TabIndex = 9
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "Label4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Material :"
+  Height = 15
+  Left = 72
+  Top = 126
+  Width = 47
+  TabIndex = 10
+  ForeColor = 90,90,90
+  ZOrderSet = 4
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = " até "
+  Height = 15
+  Left = 207
+  Top = 100
+  Width = 24
+  TabIndex = 11
+  ForeColor = 90,90,90
+  ZOrderSet = 5
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Período :"
+  Height = 15
+  Left = 74
+  Top = 99
+  Width = 45
+  TabIndex = 8
+  ForeColor = 90,90,90
+  ZOrderSet = 6
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Get_Dataf
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = {}
+  Format = "K"
+  Height = 25
+  InputMask = ""
+  Left = 234
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 2
+  ToolTipText = ""
+  Top = 96
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 7
+  Name = "Get_Dataf"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Get_Mat
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 23
+  Left = 124
+  MaxLength = 14
+  SpecialEffect = 1
+  TabIndex = 3
+  Top = 123
+  Width = 108
+  ZOrderSet = 8
+  Name = "Get_Mat"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.Get_DMat
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 23
+  Left = 234
+  MaxLength = 40
+  SpecialEffect = 1
+  TabIndex = 4
+  Top = 123
+  Width = 232
+  ZOrderSet = 9
+  Name = "Get_DMat"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.getDmoeda
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Format = "K!"
+  Height = 25
+  Left = 157
+  MaxLength = 15
+  SpecialEffect = 1
+  TabIndex = 6
+  Top = 148
+  Width = 115
+  ZOrderSet = 10
+  Name = "getDmoeda"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGCOPCP.getCmoeda
+------------------------------------------------------------
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  Format = "K!"
+  Height = 25
+  InputMask = ""
+  Left = 124
+  MaxLength = 3
+  SpecialEffect = 1
+  TabIndex = 5
+  ToolTipText = ""
+  Top = 148
+  Width = 31
+  ForeColor = 0,0,0
+  ZOrderSet = 11
+  Name = "getCmoeda"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGCOPCP
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+DataI = ThisForm.Get_Datai.Value
+DataF = ThisForm.Get_Dataf.Value
+
+Report Form SigCoPcp Preview NoConsole
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Private pDtI, pDtF
+
+DataI = ThisForm.Get_Datai.Value
+DataF = ThisForm.Get_Dataf.Value
+_Ouro = ThisForm.Get_Mat.Value
+Nume  = 0
+CMoe  = ThisForm.getCmoeda.Value
+
+Create Cursor csCabecalho (Cs_datai d, Cs_dataf d, Cs_media n(7,2), Cs_Mat c(10), cs_Moeda c(3))
+Set Step On 
+pDtI = fDtoSQL(DataI)
+pDtF = fDtoSQL(DataF, '23:59:59')
+
+lcQuery = [Select Cmoes, Sum(Valos) as Total, Sum(1) as Dias ] + ;
+			[From SigCdCot ] + ;
+		   [Where CMoes = '] + CMoe + [' And ] + ;
+		   		 [Datas BetWeen ?pDtI And ?pDtF ] + ;
+		   [Group by Cmoes]
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'CotMedia') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (CotMedia)')
+	Return 0
+EndIf
+Select CotMedia
+Go Top
+Media = Iif(Reccount()=0, 0, CotMedia.Total / CotMedia.Dias * .75)
+
+lcQuery = [Select p.Grupos, p.Contas, c.RClis, c.Grupos, f.Descs, b.Saldos, ] + ;
+				 [b.Entradas, b.Saidas, b.Freals, a.PesoSais, e.Valors, f.Limites, ] + ;
+				 [e.Pfalhas, f.Fmaxs, f.Moedas, f.Ganhos, f.Valors as Valorsf ] + ;
+			[From SigCdFcx p, SigCdFes a, SigOpCfe b, SigCdCli c, SigOpOpt e, SigIdPcp f ] + ;
+		   [Where p.Emps = '] + _Empr + [' And ] + ;
+		   		 [p.Datas BetWeen ?pDtI And ?pDtF And ] + ;
+		   		 [p.Codigos = a.Codigos And ] + ;
+		   		 [a.Codigos = b.Codigos And ] + ;
+		   		 [a.Cpros = b.Cpros And ] + ;
+		   		 [a.TpOps = e.Cods And ] + ;
+		   		 [e.CtrlPds = 'S' And ] + ;
+		   		 [a.Cpros = '] + _Ouro + [' And ] + ;
+		   		 [(c.TpCps = f.Tipos And p.Grupos = f.Grupos) And ] + ;
+		   		 [p.Contas = c.IClis ] + ;
+		   [Order By p.Grupos, p.Contas, c.RClis, c.Grupos, f.Descs, b.Saldos, ] + ;
+		   		 [b.Entradas, b.Saidas, b.Freals, a.PesoSais, e.Valors, f.Limites, ] + ;
+		   		 [e.Pfalhas, f.Fmaxs, f.Moedas, f.Ganhos, f.Valors]
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'TmpDados') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpDados)')
+	Return 0
+EndIf
+
+lcQuery = [Select p.Grupos, p.Contas, sum(b.Saldos) as Saldos, sum(b.Entradas) as Entradas, ]+;
+			[sum(b.Saidas) as Saidas, sum(b.Freals) as Freals ] + ;
+		  [From SigCdFcx p, SigOpCfe b ] + ;
+		   [Where p.Emps = '] + _Empr + [' And ] + ;
+		   		 [p.Datas BetWeen ?pDtI And ?pDtF And ] + ;
+		   		 [p.Codigos = b.Codigos And ] + ;
+		   		 [b.Cpros = '] + _Ouro + [' ] + ;
+		   [Group By p.Grupos, p.Contas]
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'TmpFeres') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpFeres)')
+	Return 0
+EndIf
+
+Select Grupos, Contas as Cods, RClis as Nomes, Grupos as Fases, Descs as Tipos, ;
+	   Limites, Fmaxs, Moedas, Ganhos, Valorsf as Valors, ;
+	   Sum(PesoSais * Iif(Valors = 0 Or  Limites > 0, 1, 0)) as TpRzs, ;
+	   Sum(PesoSais * Iif(Valors > 0 And Limites = 0, 1, 0)) as TpRz2s, ;
+	   Sum(PesoSais * Iif(Valors > 0 And Limites = 0, 1, 0) * Valors) as VTpRz2s, ;
+	   Sum(PesoSais * Iif(Valors > 0 And Limites = 0, 1, 0) * Iif(Pfalhas > 0, Pfalhas, Fmaxs)/100) as FTpRz2s ;
+  From TmpDados ;
+ Group By 1,2,3,4,5,6,7,8,9,10;
+ Into Cursor Plani01
+
+Select a.Grupos, a.Cods, a.Nomes, a.Fases, a.Tipos, (b.Saldos + b.Entradas) as Tents, b.Saidas as TSais, ;
+	a.TpRzs, a.TpRz2s, a.VTpRz2s, b.FReals, a.Limites, a.FMaxs, ;
+	Iif(a.TpRzs + a.TpRz2s > 0, (b.FReals / (a.TpRzs + a.TpRz2s) * 100), 0000.00) as PFalha, a.Moedas, a.Ganhos, ;
+	   (b.FReals - (a.FTpRz2s + (a.TpRzs) * a.FMaxs / 100)) * -1 as CRedeB, a.Valors ;
+  From Plani01 a, TmpFeres b Where a.Grupos + a.Cods = b.Grupos + b.Contas ;
+  Into Cursor Plani02
+
+Select Grupos, Cods, Nomes, Fases, Tipos, Tents, TSais, TpRz2s, ;
+	  (TpRzs + TpRz2s) as SaldoPs, PFalha, FReals, Moedas as Moeda, ;
+	  (((TpRzs - Limites) * Valors) + (VTpRz2s)) as Valors, ;
+	  Round(CredeB * Media * Iif(CredeB > 0, Iif(Ganhos, 1, 0), 1), 2) as Credito, ;
+	  Round(CredeB * Iif(CredeB > 0, Iif(Ganhos, 1, 0), 1), 2) as CredDeb ;
+ From Plani02 ;
+ Into Cursor Plani03
+
+Select Right(Alltrim(Cods), 6) as Cods, Nomes, Fases, Tipos, Tents, TSais, ;
+	   TpRz2s, SaldoPs, CredDeb as CreDeb, PFalha, FReals, Moeda, ;
+	  (Valors * Iif(VAlors < 0, 0, 1) + Credito) as Valors ;
+  From Plani03 ;
+ Order By 4, 2 ;
+  Into Cursor TmpImp
+
+Select csCabecalho
+Append Blank
+Replace Cs_datai With DataI, ;
+		Cs_Dataf With DataF, ;
+		Cs_media With Media, ;
+		Cs_Mat   With _Ouro, ;
+		Cs_Moeda With cMoe
+
+Select TmpImp
+Go Top
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LParameters _Acesso
+
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		ThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam', .f., .f., 'Ouros')
+
+		ThisForm.Get_Mat.Value   = crSigCdPam.Ouros
+		ThisForm.getCmoeda.Value = 'AU '
+
+		=DoDefault()
+	Else
+		=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+DataI = ThisForm.Get_Datai.Value
+DataF = ThisForm.Get_Dataf.Value
+
+Report Form SigCoPcp To Print Prompt NoConsole
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE documento
+------------------------------------------------------------
+PROCEDURE documento
+DataI = ThisForm.Get_Datai.Value
+DataF = ThisForm.Get_Dataf.Value
+
+Report Form SigCoPcp To Print NoConsole
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE btnReport.Click
+------------------------------------------------------------
+PROCEDURE btnReport.Click
+If (This.value <> 4)
+	If Empty(ThisForm.Get_Datai.Value)
+		=MessageBox('Data inicial é obrigatória!', 16, 'Aviso')
+		ThisForm.get_datai.SetFocus()
+		Return .f.
+	Else
+		If (ThisForm.Get_Dataf.Value < ThisForm.Get_Datai.Value)
+			=MessageBox('Data final é obrigatória!', 16, 'Aviso')
+			ThisForm.get_dataf.SetFocus()
+			Return .f.
+		EndIf
+	EndIf
+EndIf
+
+=DoDefault()
+* Fim **************************************************************************************
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCOPCP.Get_Mat
+* Classe: textbox (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;
+						   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('CPros', '', 'Código')
+		loLista.mAddColuna('DPros', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	ThisForm.Get_Mat.Value  = crListaRemota.CPros
+	ThisForm.Get_DMat.Value = crListaRemota.DPros
+	Use In crListaRemota
+Else
+	ThisForm.Get_Mat.Value  = ''
+	ThisForm.Get_DMat.Value = ''
+EndIf
+ThisForm.Get_Mat.Refresh
+ThisForm.Get_DMat.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCOPCP.Get_DMat
+* Classe: textbox (Base: textbox)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.Get_Mat.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;
+						   'crListaRemota', 'DPros', This.Value, 'Seleção', 500)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('DPros', '', 'Descrição')
+		loLista.mAddColuna('CPros', '', 'Código')
+		loLista.Show()
+	EndIf
+	
+	ThisForm.Get_Mat.Value  = crListaRemota.CPros
+	ThisForm.Get_DMat.Value = crListaRemota.DPros
+	Use In crListaRemota
+Else
+	ThisForm.Get_Mat.Value  = ''
+	ThisForm.Get_DMat.Value = ''
+EndIf
+ThisForm.Get_Mat.Refresh
+ThisForm.Get_DMat.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCOPCP.getDmoeda
+* Classe: textbox (Base: textbox)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.getCmoeda.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;
+						   'crListaRemota', 'DMoes', This.Value, 'Seleção', .t.)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('DMoes', '', 'Descrição')
+		loLista.mAddColuna('CMoes', '', 'Código')
+		loLista.Show()
+	EndIf
+	
+	Thisform.getCmoeda.Value = crListaRemota.CMoes
+	Thisform.getDmoeda.Value = crListaRemota.DMoes
+	Use In crListaRemota
+Else
+	Thisform.getCmoeda.Value = ''
+	Thisform.getDmoeda.Value = ''
+EndIf
+Thisform.getCmoeda.Refresh
+Thisform.getDmoeda.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGCOPCP.getCmoeda
+* Classe: textbox (Base: textbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;
+						   'crListaRemota', 'CMoes', This.Value, 'Seleção', .t.)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('CMoes', '', 'Código')
+		loLista.mAddColuna('DMoes', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	Thisform.getCmoeda.Value = crListaRemota.CMoes
+	Thisform.getDmoeda.Value = crListaRemota.DMoes
+	Use In crListaRemota
+Else
+	Thisform.getCmoeda.Value = ''
+	Thisform.getDmoeda.Value = ''
+EndIf
+Thisform.getCmoeda.Refresh
+Thisform.getDmoeda.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGCOPCP
+RESERVED3 (ClassInfo): podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 13
+================================================================================

@@ -1,0 +1,261 @@
+﻿{
+    "taskId":  "task872",
+    "arquivoOriginal":  "",
+    "tipoArquivo":  "SCX",
+    "comentario_tipoArquivo":  "SCX=Form, FRX=Report, VCX=ClassLib",
+    "status":  "COMPLETED",
+    "statusComentario":  "PENDING | IN_PROGRESS | COMPLETED | FAILED | BLOCKED",
+    "criadoEm":  "2026-12-15T04:07:34",
+    "atualizadoEm":  "2026-12-15T06:53:00",
+    "etapas":  {
+                   "01_moverArquivos":  {
+                                            "status":  "COMPLETED",
+                                            "inicio":  "2026-12-15T04:07:34",
+                                            "fim":  "2026-12-15T04:07:34",
+                                            "tentativas":  1,
+                                            "erro":  null,
+                                            "sctFile":  "C:\\4c\\tasks\\task872\\SIGREMCD.sct",
+                                            "baseName":  "SIGREMCD",
+                                            "scxFile":  "C:\\4c\\tasks\\task872\\SIGREMCD.scx"
+                                        },
+                   "02_extractCode":  {
+                                          "status":  "COMPLETED",
+                                          "inicio":  "2026-12-15T04:07:34",
+                                          "fim":  "2026-12-15T04:07:34",
+                                          "tentativas":  1,
+                                          "arquivoGerado":  "SIGCDCOR_codigo_fonte.txt",
+                                          "erro":  null,
+                                          "baseNameNormalizado":  "SIGREMCD",
+                                          "txtFile":  "C:\\4c\\tasks\\task872\\SIGREMCD_form_codigo_fonte.txt"
+                                      },
+                   "02b_analisarTarefa":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-15T04:07:34",
+                                              "fim":  "2026-12-15T04:07:34",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  "analise.json",
+                                              "erro":  null,
+                                              "comentario":  "NOVO - Analise inteligente do codigo fonte",
+                                              "analiseFile":  "C:\\4c\\tasks\\task872\\analise.json"
+                                          },
+                   "03_gerarMetaPrompt":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-15T04:07:35",
+                                              "fim":  "2026-12-15T04:07:35",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  "meta_prompt.md",
+                                              "erro":  null,
+                                              "formType":  "REPORT",
+                                              "phaseBFile":  "C:\\4c\\tasks\\task872\\meta_prompt_phaseB.md",
+                                              "metaPromptFile":  "C:\\4c\\tasks\\task872\\meta_prompt.md",
+                                              "boClass":  "SIGREMCDBO",
+                                              "formClass":  "FormSIGREMCD",
+                                              "phaseAFile":  "C:\\4c\\tasks\\task872\\meta_prompt_phaseA.md"
+                                          },
+                   "04_gerarMapeamento":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-15T04:07:35",
+                                              "fim":  "2026-12-15T04:07:36",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  "mapeamento.json",
+                                              "erro":  null,
+                                              "jsonFile":  "C:\\4c\\tasks\\task872\\mapeamento.json"
+                                          },
+                   "04b_gerarEsqueletos":  {
+                                               "status":  "COMPLETED",
+                                               "inicio":  "2026-12-15T04:07:36",
+                                               "fim":  "2026-12-15T04:07:36",
+                                               "tentativas":  1,
+                                               "arquivosGerados":  [
+
+                                                                   ],
+                                               "erro":  null,
+                                               "comentario":  "NOVO - Geracao de codigo base ~70% completo",
+                                               "esqueletosDir":  "C:\\4c\\tasks\\task872\\esqueletos",
+                                               "arquivos":  [
+                                                                "FormSIGREMCD_esqueleto.prg",
+                                                                "SIGREMCDBO_esqueleto.prg"
+                                                            ]
+                                           },
+                   "05_migracao":  {
+                                       "status":  "COMPLETED",
+                                       "inicio":  "2026-12-15T04:07:36",
+                                       "fim":  "2026-12-15T05:55:27",
+                                       "tentativas":  1,
+                                       "maxTentativas":  3,
+                                       "arquivosGerados":  [
+
+                                                           ],
+                                       "comentario":  "FormXXX.prg, XXXBO.prg",
+                                       "erro":  null,
+                                       "boExists":  true,
+                                       "boFile":  "C:\\4c\\projeto\\app\\classes\\SIGREMCDBO.prg",
+                                       "formExists":  true,
+                                       "tamanhoKB":  30.82,
+                                       "formFile":  "C:\\4c\\projeto\\app\\forms\\relatorios\\FormSIGREMCD.prg",
+                                       "complexidade":  "COMPLEXO",
+                                       "linhas":  1155
+                                   },
+                   "05b_corrigirAutomatico":  {
+                                                  "status":  "COMPLETED",
+                                                  "inicio":  "2026-12-15T05:55:27",
+                                                  "fim":  "2026-12-15T05:56:41",
+                                                  "tentativas":  1,
+                                                  "correcoesAplicadas":  0,
+                                                  "erro":  null,
+                                                  "comentario":  "NOVO - Correcao automatica de anti-padroes",
+                                                  "boFile":  "C:\\4c\\projeto\\app\\classes\\SIGREMCDBO.prg",
+                                                  "propriedadesInexistentes":  0,
+                                                  "buscaAuxiliarSemHandle":  0,
+                                                  "formFile":  "C:\\4c\\projeto\\app\\forms\\relatorios\\FormSIGREMCD.prg"
+                                              },
+                   "05c_validarCompilacao":  {
+                                                 "status":  "COMPLETED",
+                                                 "inicio":  "2026-12-15T05:56:41",
+                                                 "fim":  "2026-12-15T05:56:42",
+                                                 "tentativas":  1,
+                                                 "errosCompilacao":  [
+
+                                                                     ],
+                                                 "erro":  null,
+                                                 "comentario":  "NOVO - Valida compilacao dos .prg antes de testar",
+                                                 "arquivosValidados":  2,
+                                                 "sucesso":  true
+                                             },
+                   "06_testForm":  {
+                                       "status":  "COMPLETED",
+                                       "inicio":  "2026-12-15T06:09:31",
+                                       "fim":  "2026-12-15T06:50:28",
+                                       "tentativas":  1,
+                                       "maxTentativas":  5,
+                                       "errosEncontrados":  [
+
+                                                            ],
+                                       "autoSkipped":  true,
+                                       "erro":  "Teste de formulario falhou com exit code 1.",
+                                       "tentativasUsadas":  10,
+                                       "timedOut":  false
+                                   },
+                   "06b_testeAutomatico":  {
+                                               "status":  "COMPLETED",
+                                               "inicio":  "2026-12-15T06:50:28",
+                                               "fim":  "2026-12-15T06:52:59",
+                                               "tentativas":  1,
+                                               "erro":  null,
+                                               "comentario":  "NOVO - Testes CRUD automaticos",
+                                               "threshold":  100,
+                                               "falhou":  0,
+                                               "passou":  9,
+                                               "total":  9,
+                                               "percentual":  100,
+                                               "tentativasUsadas":  2,
+                                               "resultFile":  "C:\\4c\\tasks\\task872\\teste_resultado.json"
+                                           },
+                   "07_validarUI":  {
+                                        "status":  "COMPLETED",
+                                        "inicio":  "2026-12-15T06:52:59",
+                                        "fim":  "2026-12-15T06:53:00",
+                                        "tentativas":  1,
+                                        "maxTentativas":  5,
+                                        "problemas":  {
+                                                          "erros":  0,
+                                                          "avisos":  0,
+                                                          "diferencas":  0,
+                                                          "total":  0
+                                                      },
+                                        "limiteProblemas":  10,
+                                        "autoSkipped":  true,
+                                        "erro":  "ValidarUIFidelity nao gerou relatorio HTML"
+                                    },
+                   "08_gerarTestManual":  {
+                                              "status":  "COMPLETED",
+                                              "inicio":  "2026-12-15T06:53:00",
+                                              "fim":  "2026-12-15T06:53:00",
+                                              "tentativas":  1,
+                                              "arquivoGerado":  null,
+                                              "erro":  null,
+                                              "testManualFile":  "C:\\4c\\SolicitacaoTesteManual\\task872_SIGREMCD.md"
+                                          },
+                   "02c_analisarComportamento":  {
+                                                     "inicio":  "2026-12-15T04:07:34",
+                                                     "tentativas":  1,
+                                                     "erro":  null,
+                                                     "fim":  "2026-12-15T04:07:35",
+                                                     "comportamentoFile":  "C:\\4c\\tasks\\task872\\comportamento.json",
+                                                     "status":  "COMPLETED"
+                                                 },
+                   "02d_extrairLayout":  {
+                                             "inicio":  "2026-12-15T04:07:35",
+                                             "status":  "COMPLETED",
+                                             "tentativas":  1,
+                                             "erro":  null,
+                                             "fim":  "2026-12-15T04:07:35"
+                                         },
+                   "05b2_atualizarMapeamento":  {
+                                                    "inicio":  "2026-12-15T05:56:41",
+                                                    "status":  "COMPLETED",
+                                                    "tentativas":  1,
+                                                    "erro":  null,
+                                                    "fim":  "2026-12-15T05:56:41",
+                                                    "destFile":  "C:\\4c\\projeto\\app\\utils\\mapeamentos\\FormSIGREMCD_mapeamento.json",
+                                                    "formFile":  "C:\\4c\\projeto\\app\\forms\\relatorios\\FormSIGREMCD.prg",
+                                                    "mapeamentoFile":  "C:\\4c\\tasks\\task872\\mapeamento.json"
+                                                },
+                   "05d_validarCompletude":  {
+                                                 "inicio":  "2026-12-15T05:56:42",
+                                                 "status":  "COMPLETED",
+                                                 "tentativas":  1,
+                                                 "erro":  null,
+                                                 "fim":  "2026-12-15T05:56:43",
+                                                 "sucesso":  true,
+                                                 "arquivosComProblema":  0
+                                             },
+                   "05e_codeReview":  {
+                                          "inicio":  "2026-12-15T05:56:43",
+                                          "status":  "COMPLETED",
+                                          "erro":  null,
+                                          "fim":  "2026-12-15T06:09:14",
+                                          "passes":  4,
+                                          "problemas":  "[SQL-FILTRO-INVENTADO] Condicao WHERE com coluna \u0027CEMPS\u0027 existe no codigo migrado mas NAO existe no WHERE do codigo original. A LLM pode ter inventado esta condicao de filtro. VERIFICAR: comparar o WHERE do SQL migrado com o WHERE do codigo legado e REMOVER condicoes que nao existem no original. WHERE original usa: TPCADS, 0, DATAS, EMPS, CONTAS, OPERS, NFS, GRUPOS; [SQL-FILTRO-INVENTADO] Condicao WHERE com coluna \u0027ICLIS\u0027 existe no codigo migrado mas NAO existe no WHERE do codigo original. A LLM pode ter inventado esta condicao de filtro. VERIFICAR: comparar o WHERE do SQL migrado com o WHERE do codigo legado e REMOVER condicoes que nao existem no original. WHERE original usa: TPCADS, 0, DATAS, EMPS, CONTAS, OPERS, NFS, GRUPOS; [SQL-FILTRO-INVENTADO] Condicao WHERE com coluna \u0027READONLY\u0027 existe no codigo migrado mas NAO existe no WHERE do codigo original. A LLM pode ter inventado esta condicao de filtro. VERIFICAR: comparar o WHERE do SQL migrado com o WHERE do codigo legado e REMOVER condicoes que nao existem no original. WHERE original usa: TPCADS, 0, DATAS, EMPS, CONTAS, OPERS, NFS, GRUPOS; [SQL-FILTRO-INVENTADO] Condicao WHERE com coluna \u0027USUARIOS\u0027 existe no codigo migrado mas NAO existe no WHERE do codigo original. A LLM pode ter inventado esta condicao de filtro. VERIFICAR: comparar o WHERE do SQL migrado com o WHERE do codigo legado e REMOVER condicoes que nao existem no original. WHERE original usa: TPCADS, 0, DATAS, EMPS, CONTAS, OPERS, NFS, GRUPOS; [METODO-INEXISTENTE] Metodo \u0027THIS.AcessoEmpresaValido()\u0027 chamado mas NAO definido como PROCEDURE no Form nem herdado de FormBase. A LLM pode ter inventado este metodo. VERIFICAR se existe no legado e IMPLEMENTAR ou REMOVER a chamada.; [METODO-INEXISTENTE] Metodo \u0027THIS.ObterGruposSelecionados()\u0027 chamado mas NAO definido como PROCEDURE no Form nem herdado de FormBase. A LLM pode ter inventado este metodo. VERIFICAR se existe no legado e IMPLEMENTAR ou REMOVER a chamada.; [METODO-INEXISTENTE] Metodo \u0027THIS.ValidarPreAcao()\u0027 chamado mas NAO definido como PROCEDURE no Form nem herdado de FormBase. A LLM pode ter inventado este metodo. VERIFICAR se existe no legado e IMPLEMENTAR ou REMOVER a chamada.; [LAYOUT-POSITION] Controle \u0027lbl_empresa\u0027 (parent: SIGREMCD): Top original=125 vs migrado \u0027lbl_4c_Lbl_empresa\u0027 Top=40 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027lbl_estoque\u0027 (parent: SIGREMCD): Top original=154 vs migrado \u0027lbl_4c_Lbl_estoque\u0027 Top=69 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027optSelecao\u0027 (parent: SIGREMCD): Top original=179 vs migrado \u0027obj_4c_OptSelecao\u0027 Top=5 (diff=174px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027optSelecao\u0027 (parent: SIGREMCD): Left original=233 vs migrado \u0027obj_4c_OptSelecao\u0027 Left=5 (diff=228px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027lbl_SNA\u0027 (parent: SIGREMCD): Top original=207 vs migrado \u0027lbl_4c_Lbl_SNA\u0027 Top=122 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Label3\u0027 (parent: SIGREMCD): Top original=183 vs migrado \u0027lbl_4c_Label3\u0027 Top=98 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027lbl_vencimento_a\u0027 (parent: SIGREMCD): Top original=103 vs migrado \u0027lbl_4c_Lbl_vencimento_a\u0027 Top=18 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Label2\u0027 (parent: SIGREMCD): Top original=100 vs migrado \u0027lbl_4c_Label2\u0027 Top=15 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027DesmarcarDisp\u0027 (parent: SIGREMCD): Top original=322 vs migrado \u0027cmd_4c_DesmarcarDisp\u0027 Top=237 (diff=85px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027MarcarDisp\u0027 (parent: SIGREMCD): Top original=282 vs migrado \u0027cmd_4c_DesmarcarDisp\u0027 Top=237 (diff=45px, tolerancia=30px); [LAYOUT-POSITION] Controle \u0027Label4\u0027 (parent: SIGREMCD): Top original=231 vs migrado \u0027lbl_4c_Label4\u0027 Top=146 (diff=85px, tolerancia=30px)",
+                                          "tentativas":  3,
+                                          "problemasRestantes":  18
+                                      },
+                   "05f_validarSQLSchema":  {
+                                                "inicio":  "2026-12-15T06:09:14",
+                                                "tentativas":  1,
+                                                "erro":  null,
+                                                "fim":  "2026-12-15T06:09:31",
+                                                "status":  "PASSED",
+                                                "boFile":  "C:\\4c\\projeto\\app\\classes\\SIGREMCDBO.prg",
+                                                "formFile":  "C:\\4c\\projeto\\app\\forms\\relatorios\\FormSIGREMCD.prg"
+                                            },
+                   "06c_validarLayout":  {
+                                             "inicio":  "2026-12-15T06:52:59",
+                                             "status":  "COMPLETED",
+                                             "tentativas":  1,
+                                             "erro":  null,
+                                             "fim":  "2026-12-15T06:52:59",
+                                             "thresholdPx":  5,
+                                             "unmatched":  1,
+                                             "errors":  1,
+                                             "matched":  18,
+                                             "warnings":  18,
+                                             "reportFile":  "C:\\4c\\tasks\\task872\\layout_vs_prg_report.json"
+                                         }
+               },
+    "metricas":  {
+                     "tempoTotalSegundos":  0,
+                     "tempoExtracao":  0,
+                     "tempoAnalise":  0,
+                     "tempoEsqueletos":  0,
+                     "tempoMigracao":  0,
+                     "tempoCorrecao":  0,
+                     "tempoCompilacao":  0,
+                     "tempoTesteAuto":  0,
+                     "tempoValidacao":  0,
+                     "linhasCodigoOriginal":  0,
+                     "linhasCodigoGerado":  0,
+                     "correcoesAutomaticas":  0,
+                     "testesAutomaticos":  0
+                 }
+}

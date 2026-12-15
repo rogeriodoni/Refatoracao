@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+7 IF / 7 ENDIF in the new block ÔÇö balanced (the earlier awk discrepancy came from `IF` appearing inside `IIF(...)` calls counted elsewhere in the file, not a real bug). The BO is structurally sound.
+
+## Summary
+
+Completed Phase 2/8 for `SIGMDVNDBO.prg` by adding the CRUD methods on top of the Phase-1 skeleton:
+
+- **`CarregarDoCursor(par_cAliasCursor)`** ÔÇö maps `empdopnums`/`vends` from the located-movement cursor into `this_cEmpDopNums`/`this_cVendedorAnterior`.
+- **`BuscarMovimento(par_cEmps, par_cDopes, par_nNumes)`** ÔÇö new PUBLIC loader equivalent to legacy `btnCarregar.Click`: builds the positional key, runs `SELECT ... FROM SigMvCab WHERE empdopnums = ...`, and calls `CarregarDoCursor`.
+- **`Atualizar()`** ÔÇö equivalent to legacy `btnConfirmar.Click`: logs via the no-op `fGravarLog` wrapper (matching legacy call signature), runs `UPDATE SigMvCab SET vends = ...`, then `RegistrarAuditoria("UPDATE")` + `SQLCOMMIT`/`SQLROLLBACK` (following the established `SigOpChpBO.prg` transaction pattern), with `TRY/CATCH` and no `RETURN` inside it.
+- **`Inserir()`** ÔÇö intentionally left un-overridden with an explanatory comment: the legacy flow never creates a new `SigMvCab` header, only updates an existing one's vendor, so `BusinessBase`'s default refusal is correct here (same documented pattern as `SigOpChpBO.prg`).
+- **`ObterChavePrimaria()`** was already present from Phase 1 and is reused by `RegistrarAuditoria`.
+
+Next up would be Phase 3 (Form creation).

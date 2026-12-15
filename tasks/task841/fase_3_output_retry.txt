@@ -1,0 +1,45 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 3/8 conclu├¡da e verificada. Criei `C:\4c\projeto\app\forms\operacionais\FormSigCOMM.prg` (16 KB, 5 m├®todos, ASCII puro, CRLF).
+
+**Por que a tentativa anterior falhou:** o prompt n├úo chegou ao CLI ÔÇö o `fase_3_output.txt` mostra o modelo perguntando *"Qual ├® a tarefa?"* depois dos avisos de permiss├úo do `settings.local.json`. Nenhum arquivo foi tocado (no-op, n├úo erro de c├│digo).
+
+## O que foi entregue
+
+Form **OPERACIONAL FLAT** ÔÇö o legado `SigCOMM.SCX` tem raiz `Class: form` gen├®rico, **sem PageFrame e sem Page nenhuma** (s├│ `cntSombra` como container). Portanto **nenhum `pgf_4c_*` foi criado**: inventar Page1/Page2 violaria o PILAR 1.
+
+| M├®todo | Conte├║do |
+|---|---|
+| propriedades da classe | Width 712 / Height 474 / MinWidth 400 / MinHeight 200 / BorderStyle 2 / TitleBar 0 / BackColor branco / Verdana 8 / Caption "Janela de Comando" |
+| `Init()` | instancia `SigCOMMBO` (Fases 1-2) e delega ao `DODEFAULT()`; RETURN ├║nico fora do TRY |
+| `InicializarForm()` | `Picture` via `gc_4c_CaminhoFramework`, cabe├ºalho, `TornarControlesVisiveis` |
+| `ConfigurarPageFrame()` | `cnt_4c_Sombra` + `lbl_4c_LblSombra` + `lbl_4c_LblTitulo` (nomes do `mapeamento.json`) |
+| `TornarControlesVisiveis()` | recursivo com guarda `PEMSTATUS` |
+| `Destroy()` | desarma o trap global F11 de forma idempotente + `DODEFAULT()` como ├║ltima linha |
+
+Tr├¬s decis├Áes em que **n├úo** transcrevi o literal do dump, cada uma documentada no arquivo:
+
+- **`WindowType`**: o SCX herda `0` (modeless) do baseclass. Transcrever mataria a tela ÔÇö o `menu.prg` abre com `CREATEOBJECT` em vari├ível LOCAL + `Show()`, e com modeless o `Show()` retorna na hora e a refer├¬ncia cai. Usei o can├┤nico `WindowType = 1` + `ShowWindow = 1`.
+- **larguras do cabe├ºalho**: o dump declara `cntSombra.Width = 800` e labels `769`, ambos maiores que o form (712) ÔÇö artefato de Form Designer. Usei `THIS.Width` e `THIS.Width - 20`; os literais seriam recortados e cortariam o t├¡tulo.
+- **`Caption` dos dois labels**: o `Init` legado faz `lblSombra.Caption = ThisForm.Caption`, ent├úo usei `THIS.Caption`. O `"Cadastro de Testes"` do dump ├® valor de design, sobrescrito em runtime.
+
+N├úo inventei `Closable`/`MaxButton`/`MinButton` em `.F.` ÔÇö o dump n├úo os declara, e aqui o Alt+F4 ├® sa├¡da leg├¡tima (n├úo grava nada).
+
+## Verifica├º├úo executada
+
+Smoke test do VFP9 passou primeiro (`STRTOFILE` gravou), ent├úo as provas abaixo s├úo reais, n├úo exit codes:
+
+- **COMPILE no VFP9**: `FXP=SIM ERR=NAO` ÔÇö compila├º├úo limpa.
+- **Instancia├º├úo real** (`CREATEOBJECT` com `gb_4c_ModoTeste`): `VARTYPE=O`, `BaseClass=Form`, Caption/Width/Height corretos, `WindowType=1`, BO instanciado, `Picture` resolvendo para arquivo existente, `cnt_4c_Sombra` com `BackColor=6579300` (=RGB 100,100,100) e 2 labels `Visible=.T.` com Caption propagado e `AutoSize=.F.`, `Release()` OK.
+- **Gate da Fase 3** replicado: `temEstruturaFlat = True` **e** `temEstruturaPaginada = True` (passa pelos dois ramos).
+- **Test-CompletudeCodigo** replicado: zero TODO/stub/procedure vazia.
+- `VerificarPropriedadesInexistentes`: OK. `VerificarMetodoProtegidoChamadoDeFora`: OK. Blocos balanceados (5 TRY/ENDTRY, 3 WITH/ENDWITH, 5 PROCEDURE/ENDPROC), nenhum RETURN dentro de TRY.
+
+Um detalhe para n├úo confundir quem reler o log: `VerificarFuncoesNaoDefinidas` apontou 6 chamadas ├│rf├ús de `MsgErro`, mas isso ├® artefato de eu ter escopado o auditor a um arquivo s├│ ÔÇö `MsgErro` existe em `utils\messages.prg:75`. N├úo ├® defeito.
+
+Removi o `.fxp` gerado e os scripts tempor├írios do probe.
+
+**Pend├¬ncias que deixei explicitamente para as fases seguintes** (documentadas no cabe├ºalho do arquivo): `obj_4c_LstCommand` e `cmd_4c_BtnSair` (Fase 4), `obj_4c_GetCommand` e `lbl_4c_LblCommand` (Fases 5-6), os eventos `Valid`/`KeyPress`/`Click` (Fases 7-8), e o par `PROCEDURE Resultado` + trap `ON KEY LABEL F11` ÔÇö este ├║ltimo porque o `Resultado` alterna o `Visible` justamente dos controles que ainda n├úo existem; armar o trap agora apontaria F11 para controles inexistentes. O `Destroy` j├í desarma o trap de forma idempotente, ent├úo nenhum F11 sobrevive ao form mesmo nesse intervalo.

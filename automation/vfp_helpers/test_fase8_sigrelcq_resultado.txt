@@ -1,0 +1,78 @@
+=== TESTE FASE 8 FormSigReLcq (contrato de metodos) ===
+dialogs suprimidos em: C:\4c\automation\vfp_helpers\test_fase8_sigrelcq_dialogs.txt
+SET PROCEDURE           : OK
+CREATEOBJECT            : OK (form instanciado)
+
+--- EXISTENCIA DOS METODOS DA FASE 8 ---
+BtnBuscarClick          : EXISTE
+BtnSalvarClick          : EXISTE
+BtnCancelarClick        : EXISTE
+BtnEncerrarClick        : EXISTE
+HabilitarCampos         : EXISTE
+LimparCampos            : EXISTE
+CarregarLista           : EXISTE
+AjustarBotoesPorModo    : EXISTE
+FormParaBO              : EXISTE
+BOParaForm              : EXISTE
+AlternarPagina          : EXISTE
+
+--- ESCOPO (os tres devem RECUSAR chamada externa) ---
+FormParaBO              : RECUSADO (PROTECTED ok) - Property FORMPARABO is not found.
+BOParaForm              : RECUSADO (PROTECTED ok) - Property BOPARAFORM is not found.
+LimparCampos            : RECUSADO (PROTECTED ok) - Property LIMPARCAMPOS is not found.
+
+--- ESTADO INICIAL (padroes do Init legado) ---
+cmbOrdem.ListIndex      : 1 OK
+cmbOrdem.Value          : [Vencimento] OK
+chkImprimir.Value       : 0 OK
+chkEmissor.Value        : 0 OK
+
+--- CarregarLista() ---
+CarregarLista()         : retornou .T. (OK)
+
+--- AjustarBotoesPorModo() ---
+Buttons(1).Enabled     : .T. OK
+Buttons(2).Enabled     : .T. OK
+Buttons(3).Enabled     : .T. OK
+Buttons(4).Enabled     : .T. OK
+
+--- HabilitarCampos() SEM argumento (default .T. via PCOUNT) ---
+cmbOrdem.Enabled        : .T. OK
+chkImprimir.Enabled     : .T. OK
+chkEmissor.Enabled      : .T. OK
+
+--- HabilitarCampos(.F.) (Encerrar fica FORA) ---
+cmbOrdem.Enabled        : .F. OK (desligado)
+Buttons(1).Enabled      : .F. OK (desligado)
+Buttons(4).Enabled      : .T. OK (saida preservada)
+apos HabilitarCampos(.T.): cmbOrdem.Enabled = .T. OK
+
+--- BtnCancelarClick() (reset dos filtros) ---
+antes: ListIndex=2 Cmc7=1 Emissor=1
+depois: ListIndex=1 Cmc7=0 Emissor=0 OK
+form continua vivo      : .T.
+
+--- FormParaBO() por dentro (tela -> BO) ---
+BO.this_cOrdem          : [Empresa/Vencimento] OK
+BO.this_lImprimirCmc7   : .T. OK (LOGICO)
+BO.this_lImprimirDestinoEmissor: .F. OK (LOGICO)
+BO.this_cCodigos        : [OPX] OK
+BO.this_nNumLoteFPs     : 7 OK
+BO.this_cMensagemErro   : [] OK (zerada a cada acao)
+
+--- BOParaForm() por dentro (BO -> tela) ---
+cmbOrdem.ListIndex      : 2 OK (achou pelo texto)
+chkImprimir.Value       : 0 tipo N OK
+chkEmissor.Value        : 1 tipo N OK
+form.this_nNumLotes     : 55 OK (lote devolvido)
+ordem desconhecida      : ListIndex = 1 OK (cai no item 1)
+
+--- BtnBuscarClick / BtnSalvarClick (delegacao) ---
+apos BtnBuscarClick  BO.msg: [Informe o lote de cheques antes de imprimir.] OK (chegou ao BO)
+apos BtnSalvarClick  BO.msg: [Informe o lote de cheques antes de imprimir.] OK (chegou ao BO)
+
+--- AlternarPagina() ---
+AlternarPagina(2)       : ActivePage = 1 OK
+
+=== FALHAS: 0 ===
+RESULTADO: SUCESSO

@@ -1,0 +1,24 @@
+SMOKE_OK
+DEPS_OK
+VARTYPE(loForm)=O
+Caption=[Conferência de Encerramento]
+cursor_4c_Enc  USED=.T. RECCOUNT=1
+cursor_4c_Dados USED=.T. FCOUNT=11
+TAGS Dados=GRUCONTA/CODBARRA
+grd_4c_Dados existe=.T.
+  Top/Left/W/H=202/91/507/242
+  ColumnCount=5 RecordSource=[cursor_4c_Dados] RowHeight=17 Visible=.T. RecordMark=.F.
+  Col1 CS=[cursor_4c_Dados.CodBarra] W=75 RO=.T. Hdr=[Cód. Barra] Dyn=SIM
+  Col2 CS=[cursor_4c_Dados.CPros] W=108 RO=.T. Hdr=[Produto] Dyn=SIM
+  Col3 CS=[cursor_4c_Dados.Dopes] W=154 RO=.T. Hdr=[Operação] Dyn=SIM
+  Col4 CS=[cursor_4c_Dados.Numes] W=61 RO=.T. Hdr=[Número] Dyn=SIM
+  Col5 CS=[cursor_4c_Dados.QtdeLido] W=75 RO=.T. Hdr=[Qtde.] Dyn=SIM
+cmd_4c_Ok existe=.T.
+  Top/Left/W/H=3/538/80/100 Cap=[Ok] PicFILE=.T. Visible=.T.
+cmd_4c_Encerrar existe=.T.
+  Top/Left/W/H=3/613/80/100 Cap=[Encerrar] Cancel=.T. PicFILE=.T.
+  BINDEVENT Click n=1 evento=[CLICK] metodo=[BTNENCERRARCLICK]
+CarregarDados()=.F.
+  pos-carga: Dados RECCOUNT=0 RecordSource=[cursor_4c_Dados] ColumnCount=5
+LEN(chave)=29
+Release OK

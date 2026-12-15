@@ -1,0 +1,34 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 4 is done and verified in VFP9. Summary:
+
+## What was added to `projeto\app\forms\operacionais\FormSigIdRpr.prg`
+
+**No PageFrame / CRUD buttons were invented.** The SCX hangs every control directly off the form (no `Pagina.Lista`/`Pagina.Dados`), so `ConfigurarPaginaLista`/`AlternarPagina` would mean inventing a PageFrame the legacy doesn't have, or writing empty methods. I delivered the flat-layout equivalent the Fase 4 gate accepts for OPERACIONAL (`grd_4c_*` + `cmd_4c_*` + a load method):
+
+| Method | Legacy origin |
+|---|---|
+| `ConfigurarGradeOperacoes()` | `GradeEncerra` ÔåÆ `grd_4c_Dados` (132/137, 240x156, Arial 8, RowHeight 17, Panel 1, TabIndex 2) + cursor-independent column/header/Text1 props |
+| `VincularGradeOperacoes()` | `RecordSource = "TmpEnc"` ÔåÆ canonical order RecordSource ÔåÆ ControlSource ÔåÆ Width (142/65) ÔåÆ Header caption ("Opera├º├úo"/"N├║mero") |
+| `CarregarDados()` | the `Go Top` + `GradeEncerra.Refresh` funnel the legacy repeats everywhere |
+| `ConfigurarBotoesAcao()` | `Processar` (Top 3, Left 361) and `Sair`/Encerrar (Top 3, Left 436, `Cancel = .T.`), created **after** the header band so it doesn't cover them |
+| `BtnProcessarClick()` | `Delete All For Empty(...)` ÔåÆ "Ao Menos Uma Opera├º├úo Deve Ser Informada!!!" + `Append Blank` + focus, else `Enabled = .f.` + `Do Form SigPrCpr with ThisForm` |
+| `BtnSairClick()` | `ThisForm.Release` |
+| `FocarPrimeiraCelulaGrade()` | `GradeEncerra.Column1.Text1.SetFocus` (via `SetFocus` + `ActivateCell`, safe for the Fase 6 custom cell control) |
+
+`InicializarForm` now calls them in an order that can't break the Init: cursor ÔåÆ grid ÔåÆ buttons ÔåÆ remote loads ÔåÆ `TornarControlesVisiveis` ÔåÆ `CarregarDados`.
+
+## Measured in VFP9 rather than guessed
+- `Grid.HighlightForeColor` default is white, so `fwgrade`'s dark `HighlightBackColor` stays readable ÔÇö no invented color.
+- `CommandButton.PicturePosition` default is already 13, matching the legacy.
+- `Panel = 1` assigns cleanly.
+- **Button size**: the SCX declares no Width/Height and `fwbtng` says 80x100, but 80 makes the two buttons overlap 5px and pushes Encerrar past the form edge (436+80=516 > 514); the legacy `Left` step is 75, and the sibling `SIGPRCPR` (the dialog this button opens) has 725+75=800 flush with its edge. I used **75x75** and documented the reasoning in the code.
+- Two other deliberate, commented deviations: `RecordMark = .F.` (project convention) and `Themes = .T.` + `DisabledPicture` (otherwise the icons vanish while the form is disabled during the child dialog).
+
+## Verification (`automation\ProbeF4SigIdRpr864.prg`)
+Compiles with no `.err`; instantiates 514x342 in DataSession 2; grid bound with widths 142/65 and the correct Verdana headers (preserved after a re-bind); both pictures exist on disk; creation order is `CNT_4C_SOMBRA ÔåÆ GRD_4C_DADOS ÔåÆ CMD_4C_PROCESSAR ÔåÆ CMD_4C_SAIR`; `BtnProcessarClick` on an empty grid logged exactly the legacy message and did **not** open the dialog (the process didn't block), leaving `Enabled = .T.` and the guard flag cleared.
+
+Two notes, not blockers: `VerificarPropriedadesInexistentes` passes project-wide, and a dry-run of `CorretorAutomatico` on a copy produced only two findings, both false positives (`this_cMensagemErro` is inherited from `FormBase`; the WARN-168 `fundo_cad_1003.jpg` check misreads this OPERACIONAL form, which correctly uses the legacy's `new_background.jpg`). Fases 5ÔÇô8 still owe the `Data :` field, the cell lookups, and the per-cell validations.

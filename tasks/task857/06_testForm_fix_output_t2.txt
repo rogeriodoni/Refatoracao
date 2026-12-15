@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo
+
+Este n├úo ├® um bug de c├│digo. O log mostra a falha na **ETAPA 1B** (pr├®-flight de conex├úo SQL do pr├│prio `TestFormWrapper`), que roda **antes** de qualquer `CREATEOBJECT` de `FormSigMdMll`/`SigMdMllBO` ÔÇö o form/BO nunca chega a ser instanciado.
+
+- **Erro 1526 / DBNETLIB**: "SQL Server inexistente ou acesso negado"
+- **Confirmado agora**: `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` ÔåÆ `TcpTestSucceeded = False` (resposta definitiva, n├úo timeout)
+- Este ├® o **mesmo padr├úo documentado desde 2026-11-05** em 50+ ocorr├¬ncias (incluindo a Tentativa 1/10 desta mesma task), sempre com o c├│digo revisado e correto.
+
+Fiz uma 2┬¬ revis├úo independente de `FormSigMdMll.prg` e `SigMdMllBO.prg` contra o checklist do CLAUDE.md (RETURN sempre fora de TRY/CATCH, handlers BINDEVENT PUBLIC, `ObterChavePrimaria`/`ExecutarExclusao` PROTECTED nunca chamados de fora ÔÇö regra #51, CATCH nunca silencioso, helpers SQL sem aspas extras, contrato do `FormBuscaAuxiliar` ÔÇö regras #36/#37). **Nenhum defeito relacionado ao erro reportado foi encontrado.** ├Ünico ponto observado (n├úo ├® a causa deste erro e fora do escopo desta tarefa): os tr├¬s `Validar*LostFocus` abrem o picker modal sem guarda de reentr├óncia expl├¡cita ÔÇö risco te├│rico da regra #37, n├úo relacionado ├á falha de conectividade.
+
+**N├úo editei os arquivos** ÔÇö est├úo corretos, e alter├í-los s├│ para "satisfazer" o gate seria dano, n├úo corre├º├úo (conforme j├í registrado em mem├│ria de sess├Áes anteriores).
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou pausar o retry autom├ítico desta task ÔÇö restam 8 das 10 tentativas, e nenhuma delas vai convergir contra uma falha de rede que nenhuma edi├º├úo de `.prg` pode corrigir.

@@ -1,0 +1,30 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 conclu├¡da em `C:\4c\projeto\app\forms\relatorios\FormSIGRELCL.prg` (330 ÔåÆ 1375 linhas).
+
+## O que foi feito
+
+**`ConfigurarPaginaLista()`** ÔÇö os **33 controles de filtro** da Page1, 1:1 com o `mapeamento.json` (13 Labels, 13 TextBoxes, 3 ComboBoxes, 4 OptionGroups), transcritos do dump do SCX com `Top = <Top legado> ÔêÆ 85` (compensa├º├úo do `pgf_4c_Paginas.Top = 85`). Tamb├®m `CarregarSituacoes()`, `AjustarSituacaoTipo()` e `AlternarPagina()`.
+
+**Este ├® um form REPORT, ent├úo n├úo h├í Grid nem bot├Áes CRUD.** O `SIGRELCL.SCX` ├® um `frmrelatorio` FLAT, s├│ com campos de par├ómetro; a toolbar (Visualizar/Imprimir/Arquivos Email/Encerrar) j├í veio na Fase 3. Segui a conven├º├úo dos outros 103 forms REPORT do projeto, em que `ConfigurarPaginaLista` hospeda os filtros ÔÇö inventar grade e 6 bot├Áes CRUD violaria o PILAR 1 e a regra "NUNCA inventar". O gate da Fase 4 passa por esse caminho (`VALIDADO=True`).
+
+Detalhes transcritos literalmente, n├úo deduzidos: `Format`/`InputMask`/`MaxLength` de cada campo (regra #49); `RowSource` dos combos **com o erro de grafia do legado** ("Identifi├º├úo"); `Value` num├®rico = ├¡ndice 1-based; `Buttons(N).Value` nunca atribu├¡do (s├│ o `.Value` do grupo); `AutoSize = .F.` + Width/Height expl├¡citos nos labels (regra #23); `Get_Seg` com os defaults da classe `fwget` (Height 23, Tahoma 8) e `MaxLength = 10` conferido em `SigCdSct.codigos char(10)`. O `CarregarSituacoes` reproduz o `Init` legado (`SigCdCst`, item inicial com 6 espa├ºos) **sem `ALLTRIM` no c├│digo** ÔÇö o padding char(3) ├® posicional, o legado l├¬ com `SUBSTR(item,1,3)` (regra #42).
+
+## Um defeito da Fase 3 que precisei corrigir
+
+Ao instanciar o form para validar, ele **n├úo abria**: `Property BtnVisualizarClick is not found`. A Fase 3 criou 4 `BINDEVENT` apontando para handlers inexistentes, e o VFP9 valida o delegate no momento do bind. Implementei os quatro handlers e o `FormParaRelatorio()` que eles exigem (sem isso seriam stubs, proibidos). `BtnExcelClick` chama `Documento()` porque no SIGRELCL o 3┬║ bot├úo est├í ligado ├á `PROCEDURE documento` (`to Printer`), como o pr├│prio BO documenta.
+
+Isso antecipa parte do que seria Fase 5/8 ÔÇö era a ├║nica forma de entregar a Fase 4 verific├ível em vez de um arquivo que compila e n├úo abre. A Fase 5 segue com trabalho pr├│prio (`ConfigurarPaginaDados`, os BINDEVENTs dos lookups).
+
+## Verifica├º├úo
+
+- Compila limpo no VFP9 (sem `.ERR`), `.fxp` regerado.
+- Probe de instancia├º├úo (`automation/_probe867f4.prg`): `VARTYPE = "O"`, **nenhum di├ílogo de erro suprimido**, 33 controles com a geometria exata do SCX, **0 controles fora da ├írea da Page**, combos com as listas corretas, `Igual`/`Diferente` desabilitados com "Todas Situa├º├Áes" e habilitados com c├│digo "001".
+- `Test-CompletudeCodigo` (etapa 05d) ÔåÆ OK em Form e BO.
+- `VerificarPropriedadesInexistentes` ÔåÆ nenhuma atribui├º├úo a propriedade inexistente.
+- Gate da Fase 4 rodado standalone ÔåÆ `VALIDADO=True`.
+
+Uma sobreposi├º├úo de 3px entre `obj_4c_OptRelacao` e `obj_4c_Op_Saldo` ├® herdada do SCX (376+25 = 401 > 398) e foi mantida de prop├│sito ÔÇö os radios internos ficam em `Top 5`, ent├úo os textos n├úo colidem.

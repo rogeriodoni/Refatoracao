@@ -1,0 +1,41 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da. `FormSigIdIsr.prg` est├í completo e funcional, compilado e verificado em runtime.
+
+## O que a Fase 8 entregou
+
+**Form** (`projeto\app\forms\cadastros\FormSigIdIsr.prg`) ÔÇö 8 m├®todos novos:
+
+| M├®todo | Origem no legado |
+|---|---|
+| `BtnBuscarClick` | **`msv_procurar` existe** no SCX ÔåÆ ├® BUSCA POR EXEMPLO, n├úo picker: limpa a ficha, habilita s├│ Emps/Tipos/Series (o `When` deles ├® `INSERIR`/`PROCURAR`), vai para Dados com foco em getEmps |
+| `BtnSalvarClick` | `grupo_salva.salva.Click` ÔÇö em `PROCURAR` **n├úo grava**, executa a busca |
+| `ExecutarBusca` | `LocateCursor('crSigCdSrp',@laCampos)` ÔÇö **posiciona** o cursor (n├úo filtra), s├│ com os campos n├úo vazios |
+| `ValidarPreAcao` | as 7 valida├º├Áes do `salva.Click`, com `SetFocus` no campo recusado |
+| `BtnCancelarClick` / `BtnEncerrarClick` | `grupo_salva.cancelar.Click` / sa├¡da |
+| `FormParaBO` | os 7 campos + ProxRps (getDEmps ├® UI-only, `ControlSource` vazio no legado) |
+| `AjustarBotoesPorModo` | regra #40 ÔÇö reabilita os 5 bot├Áes CRUD no funil `AlternarPagina(1)` |
+
+**BO** ÔÇö estava sem `Buscar`, `ExecutarExclusao`, `ValidarDados` e `LimparDados`. Sem eles a lista nunca carregaria e o Excluir sempre falharia (`BusinessBase.Init` sem par├ómetro deixa `this_oDataAccess` nulo, ent├úo o `Buscar` herdado devolve `.F.`). Adicionei os quatro, mais `MontarChaveEmpTipoSer` e `ExisteChave` (o `ChkRegister` do legado).
+
+**Integra├º├úo**: `BAR 210 OF popCadastros` + `ON SELECTION` + `AbrirFormSigIdIsr()` com `GarantirClasse` e `Show()` fora do TRY; ├¡ndice de classes regerado; `mapeamento.json` corrigido (apontava para `pgf_4c_1`/`Page_4c_2`, que n├úo existem) e copiado para `app\utils\mapeamentos\`.
+
+## Dois defeitos que o probe revelou ÔÇö ambos corrigidos
+
+1. **`Grid.FontSize = 8` zera toda `Column.Width` para 45.** Medido isolando o passo (`automation\Probe847Width.prg`): `FontName` n├úo afeta, `FontSize` sim. Como `FormatarGridLista` rodava no **fim** de `CarregarLista`, as seis larguras do `pColuna` legado (31/45/45/220/150/150) eram descartadas em sil├¬ncio e a grade sa├¡a toda com 45px. Movi a formata├º├úo para antes das larguras (regra #35c). Probe: `W=45/45` ÔåÆ `W=31/220`.
+2. **Os 4 handlers `Validar*` chamavam `SQLEXEC` sem guarda de handle.** `SQLEXEC` com handle inv├ílido *dispara exce├º├úo* em vez de devolver -1, e como s├úo handlers de `LostFocus` via BINDEVENT, a exce├º├úo escapava do handler ÔÇö o probe reproduziu (`CK11 FALHOU ... PROC=validaremps`) s├│ ao mudar de campo. Adicionei `ConexaoAtiva()` como guarda; sem conex├úo n├úo valida nada e **n├úo apaga o digitado** (regra #50).
+
+## Verifica├º├úo
+
+- **Compila├º├úo VFP9**: `SigIdIsrBO.prg`, `FormSigIdIsr.prg` e `menu.prg` ÔåÆ `FXP=SIM ERR=NAO` (`.fxp` apagado antes, regra #29).
+- **Runtime** (`automation\Probe847F8.prg`, 22 checkpoints): form instancia; todos os m├®todos chamados de fora s├úo PUBLIC; INCLUIR/BUSCAR/CANCELAR com ReadOnly e bot├Áes conforme os `When` do legado; chave posicional com **13 chars**; `ExecutarBusca` acha o registro certo; Cancelar reabilita os 5 bot├Áes CRUD.
+- **Auditores**: `ValidadorSQLSchema` 0 achados; `VerificarInsertNotNull`, `VerificarColunaEmpresaSQL`, `VerificarCamposCursorBO`, `VerificarFuncoesNaoDefinidas`, `VerificarMetodoProtegidoChamadoDeFora`, `VerificarFormBuscaAuxiliar`, `VerificarLookupEmKeyPress` ÔÇö FormSigIdIsr/SigIdIsrBO n├úo aparecem em nenhum (os 52 e 38 avisos s├úo pr├®-existentes em outros forms). Checks de completude (TODO/stub/procedure vazia): 0.
+
+Dois pontos que ficam registrados, n├úo corrigidos:
+
+- A mensagem **"A s├®rie da RPS percisa ser informada..."** mant├®m o typo do legado (`percisa`), transcrita literalmente por PILAR 1.
+- As valida├º├Áes existem em **dois lugares** (`Form.ValidarPreAcao` com foco + `BO.ValidarDados` com mensagem), porque s├│ a UI posiciona o foco e o BO n├úo pode falhar calado. Est├í comentado nos dois lados que as listas andam juntas.
+- Converti os dois `.prg` de LF para **CRLF** (as fases anteriores deixaram LF-only; o resto do acervo ├® CRLF).

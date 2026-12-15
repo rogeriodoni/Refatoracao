@@ -1,0 +1,53 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da e verificada. Resumo honesto do que encontrei e do que fiz.
+
+## O que a Fase 7 pedia vs. o que este legado tem
+
+A fase pede `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick`. **Este form n├úo tem CRUD nenhum** ÔÇö o dump do `SigNfcCt.SCX` tem 8 n├│s (dataenvironment, form, cntSombra, 2 labels, Shape1, SAIR, OK), herda de `form` puro (n├úo `frmcadastro`), sem `Grupo_Op`, sem grid, sem nenhum controle de entrada. Criar os quatro m├®todos exigiria inventar bot├Áes (PILAR 1) ou deixar m├®todos vazios (regra de completude).
+
+Em vez de adivinhar, **medi o gate**: rodei o corpo do `case 7` de `Invoke-MigracaoFase` standalone (recortado por ├óncora, 104 fun├º├Áes via AST):
+
+```
+legadoSemCrud=True  nBotoesLegado=2  minHandlersF7=2  nHandlers=2
+VALIDADO=True  FALTANTES=(nenhum)
+```
+
+O pr├│prio gate dispensa os quatro nomes. Os dois handlers reais (`BtnProcessarClick`, `BtnSairClick`) j├í existiam da Fase 4, com corpo real. Confirmei que o orquestrador est├í **committed e sem modifica├º├úo local**, afastando a armadilha "patch n├úo commitado + processo vivo".
+
+## O que acrescentei
+
+66 linhas, **todas de coment├írio ÔÇö zero c├│digo alterado** (provado por diff: 66 adicionadas, 0 removidas, nenhuma fora de `*`):
+
+1. **O evento `Load` do legado** (`=fConfigGeral()`) era o ├║nico dos 6 m├®todos do dump sem contrapartida documentada. Registrado como n├úo-porte deliberado (inicializa├º├úo global que hoje mora em `config.prg`/`main.prg`), seguindo a conven├º├úo j├í usada em `SigOpClpBO`, `SIGOPGRCBO`, `SigOpIpBBO`, `FormSigAtAcs` ÔÇö como coment├írio, n├úo m├®todo vazio.
+2. **Mapa dos 6 eventos do dump** para os m├®todos migrados, e a evid├¬ncia medida de que o CRUD n├úo se aplica.
+
+## Dois falsos positivos que eu mesmo criei e consertei
+
+Vale registrar porque s├úo auto-infligidos e silenciosos:
+
+- Escrever os quatro nomes CRUD **juntos** no coment├írio fez o gate passar **pelo motivo errado**: ele casa `$conteudo -notmatch <nome>` no texto bruto, sem separar c├│digo de coment├írio ÔÇö aprovou sem nem avaliar o carve-out (`nHandlers`/`nBotoesLegado` vazios). Grafei com h├¡fen (`Btn-Incluir-Click`) e deixei nota expl├¡cita para ningu├®m "corrigir".
+- `PROCEDURE Load` num coment├írio casa o detector de procedure vazia (regex sem ├óncora de in├¡cio de linha). Troquei por `Evento Load`.
+
+Depois das duas corre├º├Áes o gate volta a avaliar o crit├®rio real, e `Test-CompletudeCodigo` d├í `[OK]` no form e no BO.
+
+## Verifica├º├úo em VFP9 real
+
+Smoke test passou, ent├úo o ambiente executa. Compila├º├úo com **controle negativo** (`PUBLIC PROCEDURE` dentro de `DEFINE CLASS` ÔåÆ `.err` presente, como esperado): form e BO com `FXP=SIM ERR=NAO`. Probe de instancia├º├úo:
+
+- Form instancia: `ControlCount=4`, Caption correto, faixa com t├¡tulo populado, `WindowType=1` ainda grav├ível (sem a armadilha do `Visible=.T.` no Init)
+- BO instancia **sem a DLL Daruma** (`DarumaDisponivel=.F.`) ÔÇö o `DECLARE` guardado n├úo mata a tela
+- `BINDEVENT` registrado nos dois bot├Áes (`AEVENTS=1` cada); ambos handlers PUBLIC (`PEMSTATUS(...,2)=.F.`)
+- `BtnProcessarClick` reporta a biblioteca ausente e **libera a flag de reentr├óncia** ÔÇö chamei duas vezes, funcionou nas duas (a falha cl├íssica ├® a flag travar ligada)
+- Modo lote: `CREATEOBJECT("FormSigNfcCt","LOTE")` ÔåÆ `Parametrizado=.T.`
+- `BtnSairClick` libera o form; nenhum `vfp9.exe` ├│rf├úo
+
+Est├ítico: blocos balanceados, nenhum `RETURN` dentro de `TRY`, nenhum `CATCH` silencioso, ASCII puro (regra #4), CRLF restaurado (`CR=LF=471`) para casar com o acervo. Artefatos tempor├írios e `.fxp` removidos.
+
+## Pend├¬ncias que deixei para a Fase 8 (fora do escopo desta fase)
+
+- `menu.prg` n├úo tem `AbrirFormSigNfcCt`, e `indice_classes.txt` s├│ indexa o BO (falta a entrada do Form, necess├íria para o `GarantirClasse`). A entrega declarada da Fase 7 ├® s├│ o arquivo do form, ent├úo n├úo mexi nisso.
+- `SigNfcCtBO.prg` (artefato das Fases 1-2) est├í em LF, n├úo CRLF. N├úo normalizei por ser de outra fase ÔÇö vale ajustar antes do primeiro commit para o diff n├úo ficar polu├¡do depois.

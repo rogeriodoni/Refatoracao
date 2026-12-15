@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 1 executada: `C:\4c\projeto\app\classes\SigIdRprBO.prg` criado (14,4 KB, 290 linhas, ASCII + CRLF).
+
+## O que foi gerado
+
+`DEFINE CLASS SigIdRprBO AS BusinessBase` com **50 propriedades** declaradas e `Init()` completo, extra├¡das do dump legado `SigIdRpr_form_codigo_fonte.txt` (form OPERACIONAL "Confer├¬ncia e Reserva de Produ├º├úo"):
+
+| Bloco | Propriedades | Origem no legado |
+|---|---|---|
+| Identifica├º├úo | `this_cTabela="SigCdNec"`, `this_cCampoChave="cidchaves"` | `CursorQuery('SigCdNec','crSigCdNec','EmpDNps',...)` |
+| Contexto de sess├úo | `this_cEmpresa`, `this_cUsuario` | `_Empr` / `Usuar` |
+| Campo "Data :" | `this_dDataConferencia` | `Get_Data.Value = Datetime()` |
+| Grade (TmpEnc) | `this_cCursorOperacoes`, `this_cOperacao`, `this_nNumeroOperacao`, `this_nTotalOperacoes` | `Create Cursor TmpEnc (Dopps c(20), Numps n(10))` |
+| Parsing da coluna 1 | `this_cValorDigitado`, `this_cChaveBusca`, `this_nNumeroDigitado`, `this_lBuscaPorNumeroDop`, `this_lOperacaoJaDigitada` | `Column1.Text1.Valid` (`_Oper`/`_Chave`/`_Numes`) |
+| SigCdOpd | cursor + 5 props (`dopps`, `ndopps`, `etiqs`, `tipos`, `cidchaves`) | `CursorQuery('SigCdOpd',...)` + tags Dopps/NDopps |
+| SigCdNec | cursor + `this_cEmpDnps` + 10 props | valida├º├Áes "Opera├º├úo N├úo Cadastrada" / "Data do Encerramento Maior" |
+| SigCdPam / SigCdPac | cursores + 8 par├ómetros + `this_cSigKey` | `CursorQuery('SigCdPam'/'SigCdPac',...)` |
+| Contrato do di├ílogo filho | `this_cClasseDialogoConferencia`, `this_cCursorBaixa`, `this_lConferenciaEmAndamento` | `Do Form SigPrCpr with ThisForm` |
+| Tabelas de movimento | `SigMvCab` / `SigMvItn` / `SigMvHst` + chave | os tr├¬s `.AddCursor(...)` do `Init` |
+
+## Decis├Áes que fogem do esqueleto (e por qu├¬)
+
+- **Chave prim├íria**: o esqueleto trazia `this_cCampoChave = "cods"` ÔÇö coluna que **n├úo existe** em tabela nenhuma dessa cadeia. Conferido no `docs/schema.sql` can├┤nico (lido com `Get-Content -Raw`, regra #14): a PK ├® `cidchaves` em `SigCdNec`, `SigCdOpd`, `SigMvCab`, `SigMvItn` e `SigMvHst`.
+- **Tabela**: troquei `SigMvHst` (chute do `analise.json`) por `SigCdNec` ÔÇö ├® a ├║nica tabela que o form consulta por chave a cada linha digitada. As tr├¬s `SigMv*` do `AddCursor` ficam declaradas como contrato documentado, porque quem grava nelas ├® o `SIGPRCPRBO` (j├í migrado).
+- **Nomes de cursor**: `cursor_4c_Operacoes` com colunas `Dopps`/`Numps` n├úo ├® escolha livre ÔÇö ├® contrato verificado em `SIGPRCPRBO.prg:37,345-346`; o form filho tamb├®m l├¬ `this_oParent.txt_4c_Data.Value` (`FormSIGPRCPR.prg:347`), coerente com o `mapeamento.json`.
+- **`EmpDnps` char(33)** = `Emps(3)+Dopps(20)+Str(Numps,10)` ÔÇö documentado como chave **posicional** (regra #42, `PADR` obrigat├│rio na Fase 2).
+- **`IF` aninhados** em vez de `AND` no guard de `go_4c_Sistema`: VFP9 n├úo faz short-circuit, o `ISNULL` seria avaliado mesmo com a global inexistente.
+
+## Verifica├º├Áes feitas
+
+ASCII puro (zero literal acentuado), CRLF, blocos balanceados (1 `DEFINE CLASS`/`ENDDEFINE`, 1 `PROCEDURE`/`ENDPROC`, 9 `IF`/`ENDIF`), `DODEFAULT()` presente, sem `PUBLIC` dentro da classe, sem `TRY/CATCH` (logo sem `RETURN` proibido), `TratarNulo(valor, padrao)` com a assinatura real de `functions.prg:449`, e nenhum token banido (`TODO`/`FIXME`/"n├úo implementado"/"ser├í implementado").
+
+**N├úo consegui compilar para validar a sintaxe**: o `vfp9.exe` desta m├íquina compila o `.prg` auxiliar em `.fxp` e **trava sem executar** (comportamento j├í conhecido nesta sess├úo) ÔÇö matei o processo e limpei os tempor├írios. A verifica├º├úo sint├ítica ficou restrita ├á revis├úo estrutural acima; a compila├º├úo real acontecer├í no passo de compila├º├úo do pipeline.

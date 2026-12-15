@@ -167,6 +167,18 @@ ADDPROPERTY(go_4c_Sistema, "Sys2015Tmp", "4c_tmp_")
 *-- conexao); aqui so se reserva o nome.
 ADDPROPERTY(go_4c_Sistema, "ObjectConn", .NULL.)
 
+*-- Fortyus compat: goSistema.DirFiscais eh o DIRETORIO FISCAL do legado - onde
+*-- o PAF grava darumaframework.xml, os arquivos de contingencia offline (*.CTG)
+*-- e os XML recuperados. A property nunca foi criada aqui, e leitura de
+*-- property ausente em objeto Empty estoura "Property DIRFISCAIS is not found."
+*-- em RUNTIME (mesma familia do Sys2015Tmp acima). Sites que dependem disto:
+*-- SigNfcCtBO, SigReIdtBO, FormSigReIdt e Formsigprpdf - os tres ultimos ja
+*-- cercam a leitura com PEMSTATUS e vinham caindo no fallback silencioso.
+*-- Default: o diretorio da aplicacao, que eh de onde o legado resolvia os
+*-- caminhos relativos (".\bkp"). Pode ser trocado em runtime, como o proprio
+*-- legado faz em SigReIdt (o Unload restaura o valor anterior).
+ADDPROPERTY(go_4c_Sistema, "DirFiscais", ADDBS(gc_4c_CaminhoBase))
+
 *------------------------------------------------------------------------------
 * Aliases para compatibilidade com FRX legados
 * NOTA: FRX antigos esperam estas variaveis com nomes especificos

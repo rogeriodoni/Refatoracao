@@ -1,0 +1,166 @@
+{
+  "resumo": {
+    "totalMetodos": 9,
+    "metodosComSQL": 3,
+    "metodosComValidacao": 4,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fwBuscaSel", "fVerificaPasta", "File", "fDtoSQL", "Found"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGATACS",
+      "evento": "Procedure",
+      "linhas": 76,
+      "codigoOriginal": "Parameters pMinutos\n\n\tIf pMinutos = 0\n\t\tlcHoras = \"000:00:00\"\n\tElse \n\t\n\t\tnSegundos = Int((pMinutos - Int(pMinutos)) * 60)\n\t\t\n\t\tIf pMinutos < 0\n\t\t\tlnMinRound = Round(pMinutos/60 + 0.5,0)\n\t\tElse \n\t\t\tlnMinRound = Round(pMinutos/60 - 0.5,0)\n\t\tEndIf \n\t\t\n\t\tlnDIfMin = pMinutos - lnMinRound*60\n\t\t\n\t\tIf lnDifMin < 0 .OR. lnMinRound < 0\n\t\t\n\t\t\tlnDifMina = lnDifMin\n\t\t\tlnMinRounda = lnMinRound\n\t\t\t\n\t\t\tIf lnDifMina < 0\n\t\t \t\tlnDifMina = lnDifMina*(-1)\n\t\t\tEndIf\n\t\t\t\n\t\t\tIf lnMinRounda < 00\n\t\t \t\tlnMinRounda = (-1)*l... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "=fConfigGeral()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS",
+      "evento": "Init",
+      "linhas": 19,
+      "codigoOriginal": "ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\nWITH Thisform\n\t.poDatamgr = CreateObject('fSqlConector',ThisForm.Name)\n\n\tIf Not .poDatamgr.pnIdconn>0\n\t\tMessagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),goSistema.TituloSistema)\n\t\tReturn(.f.)\n\tEndif\n\nEndwith\t\n\nThisForm.GetAbInicial.Value = Ctod('')\nThisForm.GetAbFinal.Value   = Ctod('')\nThisForm.GetEnInicial.Value = Ctod('')\nThisForm.GetEnFinal.Value   = ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value = Ctod,Value   = Ctod",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS.GetEnInicial",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(InList(Thisform.Optiongroup1.Value,2,3))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Optiongroup1",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS.GetEnFinal",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(InList(Thisform.Optiongroup1.Value,2,3))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Optiongroup1",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS.getClass",
+      "evento": "Valid",
+      "linhas": 30,
+      "codigoOriginal": "Local loLista\n\nlcQuery = [Select Distinct Codigos, Descs, Prazos ] + ;\n\t\t    [From SigCdSCl ] + ;\n\t\t   [Order By Codigos, Descs, Prazos]\n\nIf (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crListaRemota') < 1)\n\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crListaRemota)')\n\tReturn 0\nEndIf\nSelect crListaRemota\nIndex On Codigos Tag Codigos\nIndex On Descs + Codigos Tag Descs\n\nIf Not Empty(This.Value)\n\tSet Near On\n\tIf Not Seek(This.Value, 'crListaRemota', 'Codigos')\n\t\tm.loBrowse =... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS.Commandgroup1",
+      "evento": "Click",
+      "linhas": 23,
+      "codigoOriginal": "If not Used('TmpSacOsN')\n\tMessageBox('Não há nenhum dado selecionado!',16,'')\n\tReturn\t\nEndif\n\nSelect TmpSacOsN\nGo Top\n\nm.lcArqExcel1 = PutFile([Nome da Planilha],[],[XLS;TXT])\n\nIf fVerificaPasta(m.lcArqExcel1,2)\n\tIf Lower(Alltrim(JustExt(m.lcArqExcel1)))=='xls'\n\t\tCopy To (m.lcArqExcel1) Type Xl5\n\tElse \n\t\tCopy To (m.lcArqExcel1) Delimited With \"\" With Character ';'\n\tEndIf \n\tIf File(m.lcArqExcel1)\n\t\t= MessageBox('Planilha Gerada Com Sucesso.',(0+48+32),'')\n\tEndIf\nElse\n\t= MessageBox('Erro na Geraçã... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fVerificaPasta,File",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS.Commandgroup1",
+      "evento": "Click",
+      "linhas": 369,
+      "codigoOriginal": "lcClasse = ThisForm.GetClass.Value\nlnSituas = ThisForm.Optiongroup1.Value \nldAbInis = Iif(!Empty(ThisForm.GetAbInicial.Value),fDtoSQL(ThisForm.GetAbInicial.Value),[])\nldAbFins = Iif(!Empty(ThisForm.GetAbFinal.Value),fDtoSQL(ThisForm.GetAbFinal.Value,'23:59:59'),[])\nldEnInis = Iif(!Empty(ThisForm.GetEnInicial.Value),fDtoSQL(ThisForm.GetEnInicial.Value),[])\nldEnFins = Iif(!Empty(ThisForm.GetEnFinal.Value),fDtoSQL(ThisForm.GetEnFinal.Value,'23:59:59'),[])\n\nThisForm.Grid1.RecordSource = ''\n\nlcQrySac... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL,Found",
+        "metodosFormChamados": "Value),fDtoSQL,SqlExecute",
+        "controlesReferenciados": "Optiongroup1",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGATACS.Commandgroup1",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Release Windows",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

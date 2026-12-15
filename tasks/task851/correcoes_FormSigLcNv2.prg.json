@@ -1,0 +1,14 @@
+﻿{
+    "arquivo":  "C:\\4c\\projeto\\app\\forms\\cadastros\\FormSigLcNv2.prg",
+    "timestamp":  "2026-12-09T14:07:50",
+    "correcoes":  [
+                      {
+                          "Tipo":  "WARN-183-COLUMNCOUNT-EM-CARREGAR",
+                          "Linha":  719,
+                          "Original":  "loc_oGrid.ColumnCount  = 2",
+                          "Corrigido":  "(remover — ColumnCount ja definido em ConfigurarAba*)",
+                          "Descricao":  "Pattern #183 (Erro144): ColumnCount reatribuido em metodo Carregar* (linha 719). Em VFP9, qualquer atribuicao a ColumnCount recria TODOS os objetos de coluna, destruindo controles AddObject (CheckBox/ComboBox). Remover esta linha se ColumnCount ja foi definido em ConfigurarAba*/ConfigurarGrid* durante inicializacao. Adicionar protecao defensiva: PEMSTATUS(grid.ColumnN, \u0027controle\u0027, 5) antes de acessar."
+                      }
+                  ],
+    "totalCorrecoes":  1
+}

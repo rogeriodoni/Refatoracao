@@ -1,0 +1,39 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 1 conclu├¡da. `C:\4c\projeto\app\classes\sigrelpfBO.prg` criado (14,9 KB, 273 linhas, CRLF).
+
+## O que foi entregue
+
+**47 propriedades** extra├¡das controle a controle do dump legado, agrupadas por responsabilidade:
+
+| Grupo | Propriedades | Origem no legado |
+|---|---|---|
+| Filtros da tela (13) | `this_dDataInicial/Final`, `this_cCdEmpresa/DsEmpresa`, `this_cCMoeda/DMoeda`, `this_cCdGGrupo/DsGGrupo`, `this_cCdGrupo/DsGrupo`, `this_cCdSGrupo/DsSGrupo`, `this_nOrdem` | um por TextBox/OptionGroup do SCX |
+| Estado derivado (6) | `this_nTipoNf`, `this_lGrupaAno`, `this_cEmpresaTitulo`, `this_cTitulo1/2`, `this_cEmpresaCabecalho` | `m.lnTiponf`, `m.llGrupaAno`, `crCabecalho` |
+| Totais gerais (5) | `this_nTotalTotas/Units/FatDevs/CustDevs/Lucro` | `Sum ... To m.lnTotas, ...` |
+| Linha de `csImpr` (11) | `this_cIfors`, `this_cRclis`, `this_nTotas/Units/FatDevs/CustDevs/Qtds/Lucro/TickMed/STotal/SVenda` | SELECT final do `Processamento` |
+| Linha de `csMovFor` (3) | `this_cMes`, `this_cAno`, `this_nLucroPeriodo` | quebra mensal/anual |
+| Aliases de cursor (9) | `this_cCursorDados/Periodo/Cabecalho/Movimento/Item/Fornecedor/Empresa/Cotacao/Moeda` | `csImpr`, `csMovFor`, `crCabecalho`, `TmpComp`, `cItem`, `cFornec`, `crSigCdEmp`, `crSigCdCot`, `crSigCdMoe` |
+
+Larguras dos `this_c*` conferidas em `docs/schema.sql` (lido com `Get-Content -Raw`, UTF-16 ÔÇö regra #14) e batendo com o `MaxLength` de cada TextBox do SCX: `cemps` char(3)/`razas` char(40), `cmoes` char(3)/`dmoes` char(15), `SigCdGpr.codigos` char(3)/`descs` char(40), `SigCdGrp.cgrus` char(3)/`dgrus` char(20), `SigCdPsg.codigos` char(6)/`descricaos` char(20). Todas as colunas da query principal existem no schema.
+
+## Decis├Áes registradas no cabe├ºalho
+- **BO somente-leitura**: varri o dump ÔÇö zero `TABLEUPDATE`, zero `.AddCursor(`, e o ├║nico `Insert Into` (linha 890) tem destino o cursor **local** `crCabecalho` (declarado na linha 884). `Inserir()/Atualizar()/ExecutarExclusao()` ficam herdados de `BusinessBase` em vez de inventar SQL (regra #22 / PILAR 2). Isso satisfaz as 4 provas da exce├º├úo fail-closed do gate da Fase 2.
+- `this_cTabela = "SigMvCab"` / `this_cCampoChave = "empdopnums"` ÔÇö tabela mestre da consulta e a chave posicional char(29), com aviso expl├¡cito da regra #42 (nunca `ALLTRIM` nas partes).
+- `this_nOrdem` ├® ├¡ndice 1-based do `Opt_Ordem` (ButtonCount=4: Fornecedor/Venda/Lucro/% S/Total), n├úo booleano ÔÇö regra #45.
+- `crSigCdCot`/`crSigCdMoe` mant├¬m o nome legado de prop├│sito: ├® o alias que a convers├úo de moeda procura (`fCarregarCambio` n├úo foi portada; a convers├úo vira m├®todo pr├│prio na Fase 2).
+
+## Verifica├º├Áes executadas
+- `COMPILE` no VFP9: **sem erros**, `.fxp` gerado.
+- Instancia├º├úo real (`CREATEOBJECT("sigrelpfBO")`): retorna `O`; `this_dDataInicial/Final` = tipo **D** (n├úo DATETIME ÔÇö por isso a nota sobre `TTOD()`/regra #16), `this_nOrdem` tipo **N**, `this_lGrupaAno` tipo **L**; `ObterChavePrimaria` ├® PROTECTED e `ValidarDados` **n├úo** ├® protegido na cadeia (regra #51 ÔÇö o form pode cham├í-lo).
+- Validador de completude 05d rodado com as 4 regex reais do orquestrador: **nenhum problema** (zero marcadores, zero procedure vazia, zero indicador de pend├¬ncia, zero stub `MsgAviso`).
+- Zero caracteres acentuados literais (regra #4); sem `PUBLIC` dentro de `DEFINE CLASS`; sem `RETURN` em `TRY/CATCH`.
+
+Artefatos tempor├írios (`.fxp`, scripts de probe, arquivos de sa├¡da) foram removidos.
+
+Nota sobre a falha anterior: o log mostra que a Fase 1 "rodou" em 7,9 s com exit 0 ÔÇö o prompt n├úo chegou ao CLI (o output ├® s├│ a sauda├º├úo gen├®rica e avisos de permiss├úo), n├úo houve erro de gera├º├úo de c├│digo.
+
+Um ponto que ficar├í para as fases 3ÔÇô8: o legado encerra com `Do Form SigLstPf With Thisform` ÔÇö a listagem ├® um **form filho separado** (`SigLstPf.SCX`, presente em `C:\4install\FortyusMC\Fortyus\`) que n├úo est├í no escopo desta task. A paridade funcional 100% da tela depende dele; decidir se entra como parte do `Formsigrelpf` ou vira task pr├│pria ├® chamada sua.

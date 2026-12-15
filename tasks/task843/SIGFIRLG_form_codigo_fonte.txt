@@ -1,0 +1,599 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SIGFIRLG.SCX
+* Data/Hora: 09/12/2026 02:28:53
+* Total de registros: 18
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGFIRLG
+  Parent: (raiz)
+  Class: frmcadastro
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_ordem
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say3
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say7
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: fwoption1
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: fwoption
+  BaseClass: optiongroup
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Opc_fixo
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: fwoption
+  BaseClass: optiongroup
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_descr
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say6
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Cmb_Imp
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: fwcombo
+  BaseClass: combobox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: EdtTxtFinanc
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: editbox
+  BaseClass: editbox
+
+Objeto: Say4
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say5
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: EdtTxtRec
+  Parent: SIGFIRLG.Pagina.Dados
+  Class: editbox
+  BaseClass: editbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 220
+  Left = 1
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG
+------------------------------------------------------------
+  DataSession = 2
+  DoCreate = .T.
+  Caption = "Relatório Gerencial"
+  Name = "SIGFIRLG"
+  Pagina.ErasePage = .T.
+  Pagina.Lista.cntSombra.lblSombra.Name = "lblSombra"
+  Pagina.Lista.cntSombra.lblTitulo.Name = "lblTitulo"
+  Pagina.Lista.cntSombra.Name = "cntSombra"
+  Pagina.Lista.Grade.FontName = "Tahoma"
+  Pagina.Lista.Grade.FontSize = 8
+  Pagina.Lista.Grade.RowHeight = 16
+  Pagina.Lista.Grade.ForeColor = 90,90,90
+  Pagina.Lista.Grade.Name = "Grade"
+  Pagina.Lista.Grupo_op.Inserir.Top = 5
+  Pagina.Lista.Grupo_op.Inserir.Left = 32
+  Pagina.Lista.Grupo_op.Inserir.Name = "Inserir"
+  Pagina.Lista.Grupo_op.Consultar.Top = 5
+  Pagina.Lista.Grupo_op.Consultar.Left = 108
+  Pagina.Lista.Grupo_op.Consultar.Name = "Consultar"
+  Pagina.Lista.Grupo_op.Alterar.Top = 5
+  Pagina.Lista.Grupo_op.Alterar.Left = 184
+  Pagina.Lista.Grupo_op.Alterar.Name = "Alterar"
+  Pagina.Lista.Grupo_op.Excluir.Top = 5
+  Pagina.Lista.Grupo_op.Excluir.Left = 260
+  Pagina.Lista.Grupo_op.Excluir.Name = "Excluir"
+  Pagina.Lista.Grupo_op.Procurar.Top = 5
+  Pagina.Lista.Grupo_op.Procurar.Left = 336
+  Pagina.Lista.Grupo_op.Procurar.Name = "Procurar"
+  Pagina.Lista.Grupo_op.Height = 85
+  Pagina.Lista.Grupo_op.Left = 312
+  Pagina.Lista.Grupo_op.Top = -1
+  Pagina.Lista.Grupo_op.Width = 421
+  Pagina.Lista.Grupo_op.Name = "Grupo_op"
+  Pagina.Lista.Grupo_Saida.Sair.Top = 5
+  Pagina.Lista.Grupo_Saida.Sair.Left = 5
+  Pagina.Lista.Grupo_Saida.Sair.Name = "Sair"
+  Pagina.Lista.Grupo_Saida.Left = 719
+  Pagina.Lista.Grupo_Saida.Top = -1
+  Pagina.Lista.Grupo_Saida.Name = "Grupo_Saida"
+  Pagina.Lista.cntFiltros.Name = "cntFiltros"
+  Pagina.Lista.Name = "Lista"
+  Pagina.Dados.Grupo_Salva.Salva.Top = 5
+  Pagina.Dados.Grupo_Salva.Salva.Left = 5
+  Pagina.Dados.Grupo_Salva.Salva.Name = "Salva"
+  Pagina.Dados.Grupo_Salva.Cancelar.Top = 5
+  Pagina.Dados.Grupo_Salva.Cancelar.Left = 88
+  Pagina.Dados.Grupo_Salva.Cancelar.Name = "Cancelar"
+  Pagina.Dados.Grupo_Salva.TabIndex = 8
+  Pagina.Dados.Grupo_Salva.ZOrderSet = 1
+  Pagina.Dados.Grupo_Salva.Name = "Grupo_Salva"
+  Pagina.Dados.Name = "Dados"
+  Pagina.Name = "Pagina"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Say1
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Ordem :"
+  Left = 198
+  Top = 127
+  TabIndex = 9
+  ForeColor = 36,84,155
+  ZOrderSet = 2
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Say2
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Descrição :"
+  Left = 181
+  Top = 152
+  TabIndex = 13
+  ForeColor = 36,84,155
+  ZOrderSet = 3
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Get_ordem
+------------------------------------------------------------
+  ControlSource = "crSigFiRlg.ordems"
+  InputMask = "99"
+  Left = 251
+  TabIndex = 2
+  Top = 124
+  Width = 24
+  ZOrderSet = 6
+  plprocurar = .T.
+  Name = "Get_ordem"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Say3
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Fixo :"
+  Left = 214
+  Top = 180
+  TabIndex = 12
+  ForeColor = 36,84,155
+  ZOrderSet = 6
+  Name = "Say3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Say7
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Recebimento :"
+  Left = 163
+  Top = 423
+  TabIndex = 11
+  ForeColor = 36,84,155
+  ZOrderSet = 6
+  Name = "Say7"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.fwoption1
+------------------------------------------------------------
+  AutoSize = .F.
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 2
+  ControlSource = "crSigFiRlg.nRecebes"
+  Height = 23
+  Left = 251
+  Top = 419
+  Width = 93
+  TabIndex = 7
+  ZOrderSet = 7
+  Name = "fwoption1"
+  Option1.FontName = "Verdana"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Sim"
+  Option1.Value = 0
+  Option1.Left = 5
+  Option1.Top = 3
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 36,84,155
+  Option1.Name = "Option1"
+  Option2.FontName = "Verdana"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Não"
+  Option2.Value = 1
+  Option2.Left = 47
+  Option2.Top = 3
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 36,84,155
+  Option2.Name = "Option2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Opc_fixo
+------------------------------------------------------------
+  AutoSize = .F.
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 2
+  ControlSource = "crSigFiRlg.nfixos"
+  Height = 23
+  Left = 251
+  Top = 175
+  Width = 93
+  TabIndex = 4
+  ZOrderSet = 7
+  Name = "Opc_fixo"
+  Option1.FontName = "Verdana"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Sim"
+  Option1.Value = 0
+  Option1.Left = 5
+  Option1.Top = 3
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 36,84,155
+  Option1.Name = "Option1"
+  Option2.FontName = "Verdana"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Não"
+  Option2.Value = 1
+  Option2.Left = 47
+  Option2.Top = 3
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 36,84,155
+  Option2.Name = "Option2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Get_descr
+------------------------------------------------------------
+  Value = V           
+  ControlSource = "crSigFiRlg.descrs"
+  Left = 251
+  TabIndex = 3
+  Top = 149
+  Width = 360
+  ZOrderSet = 7
+  Name = "Get_descr"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Say6
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Impressora :"
+  Left = 171
+  Top = 101
+  TabIndex = 10
+  ForeColor = 36,84,155
+  Name = "Say6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Cmb_Imp
+------------------------------------------------------------
+  RowSourceType = 0
+  RowSource = ""
+  Value = 
+  ControlSource = "crSigFiRlg.imps"
+  Height = 24
+  Left = 251
+  TabIndex = 1
+  Top = 97
+  Width = 105
+  Name = "Cmb_Imp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.EdtTxtFinanc
+------------------------------------------------------------
+  FontName = "Courier New"
+  Height = 107
+  Left = 251
+  TabIndex = 5
+  Top = 200
+  Width = 363
+  ControlSource = "crSigFiRlg.Texto"
+  Name = "EdtTxtFinanc"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Say4
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Texto Financiamento :"
+  Left = 119
+  Top = 203
+  TabIndex = 14
+  ForeColor = 36,84,155
+  ZOrderSet = 13
+  Name = "Say4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.Say5
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Texto Recebimento :"
+  Left = 127
+  Top = 313
+  TabIndex = 15
+  ForeColor = 36,84,155
+  ZOrderSet = 13
+  Name = "Say5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFIRLG.Pagina.Dados.EdtTxtRec
+------------------------------------------------------------
+  FontName = "Courier New"
+  Height = 107
+  Left = 251
+  TabIndex = 6
+  Top = 310
+  Width = 363
+  ControlSource = "crSigFiRlg.Textor"
+  Name = "EdtTxtRec"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGFIRLG
+* Classe: frmcadastro (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LPARAMETERS lcacesso
+
+With ThisForm
+	.poDatamgr = CreateObject('fSqlConector')
+	With .poDatamgr
+		.AddCursor('SigFiRlg','CidChaves','crSigFiRlg','',ThisForm.pagina.lista.grade)
+		.pfSqlTabela(1).pColuna('Imps','','','Impressora',160,.t.)
+		.pfSqlTabela(1).pColuna('ordems','','','Ordem',80,.t.)
+		.pfSqlTabela(1).pColuna('descrs','','','Descrição',337,.t.)
+		.pfSqlTabela(1).pColuna("Iif(CrSigFiRlg.nfixos=1, 'SIM', 'NÃO')",'','','Fixo',50,.t.)
+	EndWith
+	= DoDefault()
+	.LockScreen = .f.
+	With ThisForm.Pagina.Dados.Cmb_Imp
+		.Clear
+		.AddItem( 'DATAREGIS   ' )
+		.AddItem( 'SWEDA       ' )
+		.AddItem( 'BEMATECH    ' )
+		.AddItem( 'BEMA8501    ' )
+		.AddItem( 'NDATAREGIS  ' )
+		.AddItem( 'EPSON       ' )
+		.AddItem( 'DARUMA      ' )
+		.AddItem( 'NSWEDA      ' )
+		.AddItem( 'Em Branco   ' )
+	EndWith
+EndWith
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE msv_procurar
+------------------------------------------------------------
+PROCEDURE msv_procurar
+Local lcBusca
+
+If .Not.IsEmpty(ThisForm.Pagina.Dados.Get_ordem.Value)
+	ThisForm.poDataMgr.LocateCursor('crSigFiRlg','ordems',ThisForm.Pagina.Dados.Get_ordem.Value)
+Endif
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Lista.Grupo_op.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Lista.Grupo_op.Click
+lparameters opcao
+
+If Type( 'Opcao' ) = 'N'
+	This.Value = Opcao
+EndIf
+
+If This.Value = 4
+	lcQuery = [Select * From SigFiNal Where nRelGers = ] + Alltrim(Str(CrSigFiRlg.Ordems))
+	ThisForm.Podatamgr.SqlExecute(lcQuery, [crTmpFinal]) 
+	If ! Eof()
+		Messagebox('Codigo do Relatorio Gerencial sendo utilizada, Impossível Exclusão !!',0+48,'')
+		return
+	Endif
+EndIf
+
+select CrSigFiRlg
+If !dodefault( Opcao )
+	ThisForm.mAtivapagina1
+	Return
+Endif
+
+Do Case
+	Case Inlist( thisform.pcEscolha, 'INSERIR', 'PROCURAR' )
+		ThisForm.Pagina.Dados.cmb_Imp.SetFocus
+	Case thisform.pcEscolha = 'ALTERAR'
+		ThisForm.Pagina.Dados.cmb_Imp.SetFocus
+	Case Inlist( thisform.pcEscolha, 'CONSULTAR', 'EXCLUIR' )
+		ThisForm.Pagina.Dados.Grupo_Salva.Salva.SetFocus
+Endcase
+Select CrSigFiRlg
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+If Inlist( thisform.pcEscolha, 'INSERIR','ALTERAR')
+	If ThisForm.pcEscolha = 'INSERIR'
+		Select CrSigFiRlg
+		Replace cidchaves with fUniqueIds()
+	Endif
+	lcImp = ThisForm.Pagina.Dados.Cmb_Imp.Value
+	lnOrd = Thisform.Pagina.Dados.get_ordem.Value
+	lcSql = [Select * From SigFiRlg Where Imps=']+lcImp+[' And Ordems = ]+Str(lnOrd,2)+[] +;
+			[And Not Cidchaves = ']+CrSigFiRlg.CidChaves+[']
+	If ThisForm.PodataMgr.SqlExecute(lcSql,'CrRelg') > 0 And (Reccount('CrRelg') > 0)
+		Messagebox( 'Impressora / Ordem já cadastrada !', 48, '' )
+		Thisform.pagina.dados.get_ordem.setfocus
+		Return
+	Endif
+
+EndIf
+
+=DoDefault()
+
+ThisForm.Refresh
+Thisform.mAtivapagina1
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+DoDefault()
+
+ThisForm.Refresh
+
+if thisform.plCancelar
+	thisform.mAtivapagina1
+endif
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGFIRLG.Pagina.Dados.EdtTxtFinanc
+* Classe: editbox (Base: editbox)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+return(inlist(thisform.pcescolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGFIRLG.Pagina.Dados.EdtTxtRec
+* Classe: editbox (Base: editbox)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+return(inlist(thisform.pcescolha,'INSERIR','ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 7
+================================================================================

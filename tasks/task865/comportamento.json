@@ -1,0 +1,163 @@
+{
+  "resumo": {
+    "totalMetodos": 8,
+    "metodosComSQL": 6,
+    "metodosComValidacao": 4,
+    "totalQueries": 2,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fAcessoContas", "fAltBar2de5", "for !Empty"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGIMPFU",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "=fConfigGeral()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMPFU",
+      "evento": "Init",
+      "linhas": 23,
+      "codigoOriginal": "With ThisForm\n\t.poDatamgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDatamgr.pnIdconn < 0)\n\t\t=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')\n\t\tReturn .F.\n\tEndIf\n\nEndWith\n\nthisform.grdCli.RecordSource = []\nCreate Cursor crConta(Iclis c(10), Rclis c(50), IdConta c(10))\t\nSelect crConta\nAppend Blank\nthisform.grdCli.RecordSource = [crConta]\nthisform.grdCli.column1.ControlSource = [crConta.Iclis]\nthisform.grdCli.column2.ControlSource = [crC... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SetFocus",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIMPFU.grdCli.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 20,
+      "codigoOriginal": "Grupo = ''\nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'C', This.Value, ThisForm.grdCli.column1.text1, ThisForm.grdCli.column2.text1)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.grdCli.column2.text1.Value = ''\n\t\tReturn .f.\n\tEndif\n\treplace Iclis With ThisForm.grdCli.column1.text1.Value\n\treplace Rclis With ThisForm.grdCli.column2.text1.Value\n\t\n\tlcQuery = [Select iclis, IdConta from SigCdCli where Iclis = '] + this.Value + [']\t\n\tthisform.... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas,fAltBar2de5",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIMPFU.grdCli.Column2.Text1",
+      "evento": "Valid",
+      "linhas": 18,
+      "codigoOriginal": "Grupo = ''\nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'D', This.Value, ThisForm.grdCli.column1.text1, ThisForm.grdCli.column2.text1)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThisForm.grdCli.column1.text1.Value = ''\n\t\tReturn .f.\n\tEndif\n\treplace Iclis With ThisForm.grdCli.column1.text1.Value\n\treplace Rclis With ThisForm.grdCli.column2.text1.Value\n\t\n\tlcQuery = [Select iclis, IdConta from SigCdCli where Iclis = '] + ThisForm.grdCli.column1.text1.Value + [']\t\n... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas,fAltBar2de5",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIMPFU.cntBotoes",
+      "evento": "Click",
+      "linhas": 3,
+      "codigoOriginal": "Thisform.Release()\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Release",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMPFU.cntBotoes",
+      "evento": "Click",
+      "linhas": 9,
+      "codigoOriginal": "Select crConta\nGo top\nCount for !Empty(iclis) to lnTotConta\nIf lnTotConta = 0\n\tMessageBox('Nenhuma conta informada.',48,'Aviso')\n\tReturn .f.\nEndIf \nLabel Form SigImpFu To Printer Prompt NoConsole\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "for !Empty",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIMPFU.apaga",
+      "evento": "Click",
+      "linhas": 8,
+      "codigoOriginal": "Select crConta\nIf Eof() Or Bof()\n\tReturn\nEndif\n\nSelect crConta\nDelete\nThisform.GrdCli.Refresh()",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIMPFU.SelTudo",
+      "evento": "Click",
+      "linhas": 9,
+      "codigoOriginal": "Select crConta\nLocate For Iclis = ' '\nIf Eof()\n\tAppend Blank\nEndif\n\nThisform.GrdCli.Column1.SetFocus()\n\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SetFocus",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGIMPFU.grdCli.Column1.Text1.Valid",
+      "queryOriginal": "\tlcQuery = [Select iclis, IdConta from SigCdCli where Iclis = '] + this.Value + [']\t",
+      "tabelas": "SigCdCli",
+      "colunas": "iclis,IdConta,Value",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGIMPFU.grdCli.Column2.Text1.Valid",
+      "queryOriginal": "\tlcQuery = [Select iclis, IdConta from SigCdCli where Iclis = '] + ThisForm.grdCli.column1.text1.Value + [']\t",
+      "tabelas": "SigCdCli",
+      "colunas": "iclis,IdConta,Value",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdCli"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

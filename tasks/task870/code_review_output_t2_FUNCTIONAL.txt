@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+I checked every one of the 10 findings against the actual code in `Formsigrelpf.prg`, and all ten match well-documented false-positive patterns from this project's review history (the same detector flagged `THIS.ValidarParametros()` on the sibling file `FormSigReLec.prg` just yesterday, 2026-12-14).
+
+**Verified against the code:**
+
+1. **CONTAINER-VISIVEL (CNT_4C_SOMBRA/CNT_4C_AGUARDE)** ÔÇö `cnt_4c_Sombra` is declared `.Visible = .T.` explicitly (line 603); nothing in the file sets it `.F.`. `cnt_4c_Aguarde` is *already* correctly skipped by name in `TornarControlesVisiveis` (line 3225), with the recursion deliberately entering its children first (documented in the method's own header). Nothing to fix.
+
+2. **BUSCA-CURSOR** ÔÇö `ResolverLookup` uses the canonical Pattern A (`CREATEOBJECT("FormBuscaAuxiliar")` with no args + `DefinirCursor(...)` + `Mostrar()`, lines 1933-1957). `DefinirCursor` sets `this_cCursorDestino` internally ÔÇö confirmed project pattern. The "fix" (manually setting `this_cCursorDestino` before `Show()`) would reintroduce the broken Pattern B.
+
+3 & 4. **METODO-INEXISTENTE (ValidarParametros / ResolverLookup)** ÔÇö both are defined directly in this file: `FUNCTION ValidarParametros()` at line 394, `PROTECTED FUNCTION ResolverLookup(...)` at line 1873. The detector's own scan evidently missed its own stated target.
+
+5-10. **LAYOUT-POSITION x6** ÔÇö all name collisions / nested-WITH misreads:
+   - `lbl_4c_Label2`/`lbl_4c_Label1` each appear **twice** in the file: once in `ConfigurarFiltroPeriodo` (Top=99/Left=206 and Top=100/Left=315 ÔÇö exact matches to the "original" cited) and once inside `cnt_4c_Aguarde` (Top=24/Left=24, Top=7/Left=69 ÔÇö relative to that container). The detector compared the legacy control against the wrong same-named instance.
+   - `Opt_Ordem`: the group itself has `.Top=257 .Left=231` (line 1537-1538) ÔÇö exact match. The "migrado Top=5/Left=5" is `.Buttons(1).Top/.Left`, set inside the nested `WITH .Buttons(1)` block ÔÇö a different object entirely.
+
+Applying any of these "corrections" would have corrupted already-correct, legacy-faithful transcriptions. No code changes made.

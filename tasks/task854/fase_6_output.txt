@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Both files are untracked (new, from this migration pipeline run) ÔÇö no commit was requested, so I'll leave them as-is for the orchestrator to pick up in later phases.
+
+## Summary
+
+Phase 6/8 of the `FormSigLcPes` migration (Pesagem) is complete. I extended `ConfigurarPaginaDados()` in `FormSigLcPes.prg` with:
+
+1. **Complete lookups** for Grupo (ÔåÆ `SigCdGcr`, filtered by `gerbals = 1`, which really exists on that table) and Conta (ÔåÆ `SigCdCli`, filter omitted because `gerbals` doesn't exist on that table in the canonical schema ÔÇö confirmed via `schema.sql`). Both wired via `LostFocus` (not `KeyPress`, per rule #47) with reentrancy and value-unchanged guards (rules #37/#45), using the project's `FormBuscaAuxiliar` contract (rule #36/#37).
+2. **Remaining visual fields**: O.P. (`txt_4c_OP`), Peso (`txt_4c_PesoFab`), the "Itens da Pesagem" label, and the "Apaga Tudo" button ÔÇö structure only, since their event logic (O.S. validation chain, scale hardware integration) belongs to Phase 7/8.
+3. **Items grid** (`grd_4c_Itens`), bound to a new local memory cursor `cursor_4c_Itens` (mirrors legacy `xPesaI`), with columns/order/headers transcribed from the legacy `montagrades` + dump.
+4. **`cnt_4c_BotoesAcao`** now has `cmd_4c_Confirmar`/`cmd_4c_Cancelar` per the framework's canonical layout.
+
+Caught and fixed a rule-#1 violation during review (bare `RETURN` inside `TRY` in the two lookup validators) before it shipped. Verified both `SigLcPesBO.prg` and `FormSigLcPes.prg` compile cleanly via a headless VFP9 `COMPILE` check, then cleaned up the `.fxp`/probe artifacts.

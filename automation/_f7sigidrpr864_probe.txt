@@ -1,0 +1,33 @@
+FXP=.T.
+ERR: (nenhum)
+VARTYPE(form)=O
+[1] DataSessionId=2 cursor=cursor_4c_Operacoes USED=.T. linhas=1
+[2] escopo (.F.=PUBLIC esperado nos quatro): BtnProcessarClick=.F. BtnSairClick=.F. AbrirDialogoConferencia=.F. FinalizarProcessamento=.F.
+[2] existem=.T./.T.
+[3pre] validas=0
+[3] Processar(vazio) sem excecao
+[3] estado: Enabled=.T. Processando=.F. linhas=3 (esperado .T./.F./1)
+[4pre] recno=3 deleted=.F. Dopps=[OP-TESTE            ] Numps=7 validas=1 (esperado validas=1)
+[4b] apos RemoverLinhasIncompletas: validas=1 reccount=3
+[4b] apos CarregarDados: validas=1
+[4b] ValidarDados=.F. msg=[Operação Não Cadastrada!!!]
+[4] Processar(1 linha) sem excecao
+[4] estado: Enabled=.T. Processando=.F.
+[5] reentrancia Processar: sem excecao, Enabled=.T.
+[6] Encerrar com Processando=.T. -> form vivo=.T. cursor ainda aberto=.T. (esperado .T./.T.)
+[7] FinalizarProcessamento x2 -> Enabled=.T. Processando=.F. BOemAndamento=.F. (esperado .T./.F./.F.)
+[8] AbrirDialogoConferencia sem cursor -> .F. Enabled=.T. (esperado .F./.T.)
+[9] cursor recriado USED=.T.
+[9] filho VARTYPE=O
+[9] filho.DataSessionId=2 pai=2
+[9] filhoBO.cursor=[cursor_4c_Operacoes]
+[9] filho enxerga o cursor do pai=.T.
+[9b] contrato aplicado -> filhoBO.cursor=[cursor_4c_Operacoes] (esperado [cursor_4c_Operacoes])
+[10] BtnSairClick sem excecao ; cursor fechado=.T.
+--- DIALOGOS CAPTURADOS (modo teste) ---
+[14/12/2026 02:50:56 PM] Probe: probe: teste de supressao de dialogo
+[14/12/2026 02:50:56 PM] Atenção: Ao Menos Uma Operação Deve Ser Informada!!!
+[14/12/2026 02:50:56 PM] Atenção: Operação Não Cadastrada!!!
+[14/12/2026 02:50:56 PM] Conferência e Reserva de Produção: Grade de operações indisponível para a conferência.
+
+=== FIM ===

@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+This looks correct and matches the existing BO conventions (same pattern as `ExisteNumeroOS`). Both files compile cleanly in VFP9.
+
+## Summary
+
+For Fase 6/8 of the FormSigIdIsv migration (task848), I completed the remaining 8 fields and their lookups:
+
+**`SigIdIsvBO.prg`** ÔÇö added `ExisteUsuarioAtivo(par_cUsuario)`, mirroring the legacy `fwbuscaext` filter (`NOT cAtivos = 'N'`).
+
+**`FormSigIdIsv.prg`** ÔÇö added `ConfigurarCamposContas()` (wired into `ConfigurarPaginaLista`), creating:
+- `cnt_4c_Conta`: Grupo/Conta/Descri├º├úo (filtro de movimenta├º├úo "compradora")
+- `cnt_4c_Responsavel`: Grupo/Conta/Descri├º├úo do vendedor
+- `cnt_4c_Usuario`: c├│digo do usu├írio (SigCdUsu)
+- `cnt_4c_Op`: n├║mero manual da OS + label, com `Format`/`Height` transcritos fielmente da classe `fwget` onde o SCX n├úo sobrescreve
+
+Lookups follow the pattern already established in the sibling form `FormSigIdIsc` (same module family): Grupo/Conta fields call the existing ported `fAcessoContab`/`fAcessoContas` global functions directly via `KeyPress(Enter/Tab/F4)`, avoiding the LostFocus-reentrancy pitfall noted in project history. Usuario uses `BO.ExisteUsuarioAtivo` + a `FormBuscaAuxiliar` fallback picker; the OS-number duplicate check reuses the already-implemented `BO.ExisteNumeroOS`.
+
+Both `SigIdIsvBO.prg` and `FormSigIdIsv.prg` compiled with zero errors in VFP9. Next phase (7/8) covers `BtnProcessarClick`.

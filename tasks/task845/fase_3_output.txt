@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Good ÔÇö FormBase.Destroy() already handles menu restoration and BO cleanup; my override calling DODEFAULT() after clearing the BO reference is consistent with FormCor's pattern and compatible.
+
+The Fase 3 structure for `FormSigIdIsc.prg` is created at `C:\4c\projeto\app\forms\cadastros\FormSigIdIsc.prg`:
+
+- `DEFINE CLASS FormSigIdIsc AS FormBase` with UX-faithful visual properties (Height=600, Width=1000, Caption with proper `CHR()`-encoded accents)
+- `Init()` ÔåÆ only `DODEFAULT()` (avoids the double-`InicializarForm()` bug, rule #43/Problem 8)
+- `InicializarForm()` ÔåÆ creates `SigIdIscBO`, builds the PageFrame, propagates the Caption to both pages' header labels, sets `ActivePage=1`/`"LISTA"` (deliberately **not** calling `CarregarLista()` yet, since the Grid arrives in Fase 4)
+- `ConfigurarPageFrame()` ÔåÆ 2 pages (Lista/Dados), `Top=-29`, canonical sizing
+- `ConfigurarPaginaLista()` / `ConfigurarPaginaDados()` ÔåÆ each creates the header faixa (`cnt_4c_Cabecalho` + `lbl_4c_Sombra`/`lbl_4c_Titulo`) as the **first** `AddObject` per CLAUDE.md rule #11, plus an empty, transparent button container (`cnt_4c_Botoes` on Lista, `cnt_4c_BotoesAcao` on Dados) ready for Fases 4/7
+- `TornarControlesVisiveis()` helper (recursive, Pages+Controls)
+- `Destroy()` releasing the BO reference
+
+Next phase (4/8) will fill in the Grid and CRUD buttons in `cnt_4c_Botoes`/`cnt_4c_Saida`, plus `CarregarLista()`.

@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Diagn├│stico: isto n├úo ├® um bug de c├│digo
+
+O erro na ETAPA 1B do `TestFormWrapper` (c├│digo **1526**, DBNETLIB: *"SQL Server inexistente ou acesso negado"*) ocorre **antes** de qualquer `CREATEOBJECT` de `FormSIGREMCD`/`SIGREMCDBO` ÔÇö ├® falha de conectividade de rede com `192.168.200.10:1433`, n├úo um defeito no `.prg`.
+
+Confirmei agora:
+- `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` ÔåÆ `TcpTestSucceeded = False`, `PingSucceeded = False` (resposta definitiva, n├úo timeout).
+- Revisei a estrutura de ambos os arquivos contra o checklist do CLAUDE.md (RETURN fora de TRY/CATCH, visibilidade PUBLIC/PROTECTED correta em todos os alvos de BINDEVENT, CATCH nunca silencioso, `EscaparSQL` sem aspas extras) ÔÇö **nenhum defeito encontrado**.
+
+Isso ├® a **4┬¬ confirma├º├úo independente** desta mesma task (872) de que o problema ├® ambiental ÔÇö o servidor est├í intermitentemente inalcan├º├ível desta m├íquina do pipeline desde 2026-11-05 (j├í documentado em mem├│ria de projeto, incluindo recorr├¬ncia id├¬ntica na task871/Formsigrem3s por 8 tentativas seguidas).
+
+**N├úo editei os arquivos.** Editar c├│digo correto s├│ para "satisfazer" o gate `06_testForm` seria dano, n├úo corre├º├úo ÔÇö regra expl├¡cita j├í registrada. Os arquivos `FormSIGREMCD.prg` e `SIGREMCDBO.prg` permanecem como est├úo.
+
+**Recomenda├º├úo**: o pipeline precisa de uma exce├º├úo para o erro 1526/conectividade no gate `06_testForm`, ou pausar o retry autom├ítico, antes de esgotar as 10 tentativas sem nunca testar o c├│digo de fato ÔÇö como j├í aconteceu com a task871.

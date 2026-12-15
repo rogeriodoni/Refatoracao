@@ -1,0 +1,844 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigReLec.SCX
+* Data/Hora: 14/12/2026 21:19:55
+* Total de registros: 20
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGRELEC
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: cntSombra
+  Parent: SIGRELEC
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGRELEC.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGRELEC.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: GradeEncerra
+  Parent: SIGRELEC
+  Class: fwgrade
+  BaseClass: grid
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Header1
+  Parent: SIGRELEC.GradeEncerra.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGRELEC.GradeEncerra.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGRELEC.GradeEncerra.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGRELEC.GradeEncerra.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Aguarde
+  Parent: SIGRELEC
+  Class: container
+  BaseClass: container
+
+Objeto: Label1
+  Parent: SIGRELEC.Aguarde
+  Class: label
+  BaseClass: label
+
+Objeto: Label2
+  Parent: SIGRELEC.Aguarde
+  Class: label
+  BaseClass: label
+
+Objeto: Label1
+  Parent: SIGRELEC
+  Class: label
+  BaseClass: label
+
+Objeto: Cmb_Ordem
+  Parent: SIGRELEC
+  Class: combobox
+  BaseClass: combobox
+
+Objeto: Imprimir
+  Parent: SIGRELEC
+  Class: fwbtnm
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Visualizar
+  Parent: SIGRELEC
+  Class: fwbtnm
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Sair
+  Parent: SIGRELEC
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 37
+  Left = 5
+  Width = 237
+  Height = 171
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 400
+  Width = 800
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  Caption = "Relação por Encerramento"
+  ControlBox = .F.
+  Closable = .F.
+  MaxButton = .F.
+  MinButton = .F.
+  ClipControls = .F.
+  TitleBar = 0
+  ContinuousScroll = .F.
+  Name = "SIGRELEC"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 18
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 17
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.GradeEncerra
+------------------------------------------------------------
+  ColumnCount = 2
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 156
+  Left = 211
+  Panel = 1
+  RecordSource = "TmpEnc"
+  RowHeight = 17
+  TabIndex = 1
+  Top = 147
+  Width = 239
+  Name = "GradeEncerra"
+  Column1.FontName = "Tahoma"
+  Column1.FontSize = 8
+  Column1.Width = 142
+  Column1.Movable = .F.
+  Column1.Resizable = .F.
+  Column1.Format = "!"
+  Column1.Name = "Column1"
+  Column2.FontName = "Tahoma"
+  Column2.FontSize = 8
+  Column2.Width = 65
+  Column2.Movable = .F.
+  Column2.Resizable = .F.
+  Column2.Name = "Column2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.GradeEncerra.Column1.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Operação"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.GradeEncerra.Column1.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.GradeEncerra.Column2.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Número"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.GradeEncerra.Column2.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Aguarde
+------------------------------------------------------------
+  Top = 192
+  Left = 300
+  Width = 230
+  Height = 64
+  SpecialEffect = 0
+  Visible = .F.
+  TabIndex = 7
+  BackColor = 255,255,255
+  ZOrderSet = 2
+  Name = "Aguarde"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Aguarde.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 10
+  BackStyle = 0
+  Caption = "Aguarde..."
+  Height = 18
+  Left = 76
+  Top = 8
+  Width = 70
+  ForeColor = 255,0,0
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Aguarde.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .T.
+  FontName = "Tahoma"
+  BackStyle = 0
+  Caption = "Processando Dados..."
+  Height = 16
+  Left = 43
+  Top = 34
+  Width = 133
+  ForeColor = 90,90,90
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Ordenação : "
+  Height = 15
+  Left = 214
+  Top = 311
+  Width = 65
+  TabIndex = 6
+  ForeColor = 90,90,90
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Cmb_Ordem
+------------------------------------------------------------
+  FontName = "Tahoma"
+  RowSourceType = 1
+  RowSource = "Cód. Barra,Produto,Cliente,Pedido"
+  Value = 1
+  Height = 24
+  Left = 286
+  Style = 2
+  TabIndex = 2
+  Top = 307
+  Width = 144
+  Name = "Cmb_Ordem"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Imprimir
+------------------------------------------------------------
+  Top = 3
+  Left = 647
+  Height = 75
+  Width = 75
+  Picture = ..\framework\imagens\relatorio_impressora_26.jpg
+  Caption = "Impressora"
+  PicturePosition = 13
+  Name = "Imprimir"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Visualizar
+------------------------------------------------------------
+  Top = 3
+  Left = 572
+  Height = 75
+  Width = 75
+  Picture = ..\framework\imagens\relatorio_video_26.jpg
+  Caption = "Video"
+  PicturePosition = 13
+  Name = "Visualizar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGRELEC.Sair
+------------------------------------------------------------
+  Top = 3
+  Left = 722
+  Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Cancel = .T.
+  Caption = "Encerrar"
+  Name = "Sair"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGRELEC
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE imprime
+------------------------------------------------------------
+PROCEDURE imprime
+LParameters lnSaida
+
+ThisForm.Aguarde.Visible = .t.
+
+lnOrdem = ThisForm.Cmb_Ordem.Value
+
+If Not ThisForm.NotEncer
+	Select TmpEnc
+	Delete All For Empty(Dopps) Or Empty(Numps)
+	Go Top
+	If Eof()
+		=Messagebox('Ao Menos Uma Operação Deve Ser Informada!!!', 32, '')
+		Append Blank
+		
+		ThisForm.Aguarde.Visible = .f.
+		ThisForm.GradeEncerra.Column1.Text1.SetFocus
+		Return
+	EndIf
+
+	Select TmpBaixa
+	Delete All
+
+	Select TmpEnc
+	Scan
+*!*			=Seek(TmpEnc.Dopps,'crSigCdOpd','Dopps')
+*!*			lcDopps = Iif(crSigCdOpd.Etiqs = 1,TmpEnc.Dopps,crSigCdPam.TransfEncs)
+		lcEdn = _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps, 6)
+		
+		lcQuery = [Select Emps, DopeOs, NumeOs, CBars, Cpros, Qtds, Nops ] + ; 
+				    [From SigOpEtq ] + ;
+				   [Where (Emps = '] + _Empr + [' And ] + ;
+				   		 [Dopes = '] + TmpEnc.Dopps + [' And ] + ;
+				   		 [Numes = ] + Str(TmpEnc.Numps, 6) + [) Or EmpDopNums = '] + lcEdn + [']
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crSigOpEtq') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigOpEtq)')
+			Return 0
+		EndIf
+
+		Select crSigOpEtq
+		Scan
+			pEdn = crSigOpEtq.Emps + crSigOpEtq.DopeOs + Str(crSigOpEtq.NumeOs, 6)
+			
+			ThisForm.poDataMgr.CursorQuery('SigMvCab', 'crSigMvCab', 'EmpDopNums', pEdn, ;
+										   'Dopes, GrupoOs, ContaOs, GrupoDs, ContaDs')
+			Select crSigMvCab
+			ThisForm.poDataMgr.CursorQuery('SigCdOpe', 'crSigCdOpe', 'Dopes', crSigMvCab.Dopes, 'Globalizas, Servicos')
+			If (crSigCdOpe.Globalizas = 1) Or (crSigCdOpe.Servicos = 1)
+				_Grupo = crSigMvCab.Grupoos
+				_Conta = crSigMvCab.Contaos
+			Else
+				_Grupo = crSigMvCab.Grupods
+				_Conta = crSigMvCab.Contads
+			EndIf
+			_Grupo = Iif(Empty(crSigCdPam.GruReservs), _Grupo, crSigCdPam.GruReservs)
+			_Conta = Iif(Empty(crSigCdPam.ConReservs), _Conta, crSigCdPam.ConReservs)
+			
+			ThisForm.poDataMgr.CursorQuery('SigCdCli', 'crSigCdCli', 'IClis', _Conta, 'GruProds, ConProds, RClis')
+			
+			_Grupo = Iif(Empty(crSigCdCli.GruProds), _Grupo, crSigCdCli.GruProds)
+			_Conta = Iif(Empty(crSigCdCli.ConProds), _Conta, crSigCdCli.ConProds)
+
+			If Not Empty(crSigCdCli.ConProds)
+				ThisForm.poDataMgr.CursorQuery('SigCdCli', 'crSigCdCli', 'IClis', crSigCdCli.ConProds, 'RClis')
+			EndIf
+
+			Insert Into TmpBaixa (CodBarra, CPros, Dopes, Numes, Qtde, Nops, Grupods, Contads, Oper, Num, DescrDs) ;
+						  Values (crSigOpEtq.CBars, crSigOpEtq.Cpros, crSigOpEtq.DopeOs, crSigOpEtq.NumeOs, crSigOpEtq.Qtds, ;
+						  		  crSigOpEtq.Nops, _Grupo, _Conta, TmpEnc.Dopps, TmpEnc.Numps, crSigCdCli.RClis)
+		EndScan
+	EndScan
+Else
+	lcQuery = [Select a.Emps, a.DopeOs, a.NumeOs, a.CBars, a.Cpros, a.Qtds, a.Nops, a.Dopes, a.Numes ] + ;
+				[From SigOpEtq a, SigCdOpd b ] + ;
+			   [Where a.Dopes = b.Dopps And ] + ;
+			   		 [a.Grupos = b.GruDests And ] + ;
+			   		 [a.Contas = b.ConDests And ] + ;
+			   		 [b.Etiqs in (1,4)]
+
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'TmpEnc') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpEnc)')
+		Return 0
+	EndIf
+	
+	Select TmpBaixa
+	Delete All
+
+	Select TmpEnc
+	Scan
+		pEdn = TmpEnc.Emps + TmpEnc.DopeOs + Str(TmpEnc.NumeOs, 6)
+		
+		ThisForm.poDataMgr.CursorQuery('SigMvCab', 'crSigMvCab', 'EmpDopNums', pEdn, ;
+									   'Dopes, GrupoOs, ContaOs, GrupoDs, ContaDs')
+		Select crSigMvCab
+		ThisForm.poDataMgr.CursorQuery('SigCdOpe', 'crSigCdOpe', 'Dopes', crSigMvCab.Dopes, 'Globalizas, Servicos')
+		If (crSigCdOpe.Globalizas = 1) Or (crSigCdOpe.Servicos = 1)
+			_Grupo = crSigMvCab.GrupoOs
+			_Conta = crSigMvCab.ContaOs
+		Else
+			_Grupo = crSigMvCab.GrupoDs
+			_Conta = crSigMvCab.ContaDs
+		EndIf
+
+		_Grupo = Iif(Empty(crSigCdPam.GruReservs), _Grupo, crSigCdPam.GruReservs)
+		_Conta = Iif(Empty(crSigCdPam.ConReservs), _Conta, crSigCdPam.ConReservs)
+		
+		ThisForm.poDataMgr.CursorQuery('SigCdCli', 'crSigCdCli', 'IClis', _Conta, 'GruProds, ConProds, RClis')
+			
+		_Grupo = Iif(Empty(crSigCdCli.GruProds), _Grupo, crSigCdCli.GruProds)
+		_Conta = Iif(Empty(crSigCdCli.ConProds), _Conta, crSigCdCli.ConProds)
+
+		If Not Empty(crSigCdCli.ConProds)
+			ThisForm.poDataMgr.CursorQuery('SigCdCli', 'crSigCdCli', 'IClis', crSigCdCli.ConProds, 'RClis')
+		EndIf
+			
+		Insert Into TmpBaixa (CodBarra, CPros, Dopes, Numes, Qtde, Nops, Grupods, Contads, Oper, Num, DescrDs) ;
+					  Values (TmpEnc.CBars, TmpEnc.Cpros, TmpEnc.DopeOs, TmpEnc.NumeOs, TmpEnc.Qtds, ;
+					  		  TmpEnc.Nops, _Grupo, _Conta, TmpEnc.Dopes, TmpEnc.Numes, crSigCdCli.RClis)
+	EndScan
+EndIf
+
+Create Cursor Cabecalho (NomeEmpresa c(100), Titulo c(100), SubTitulo c(100))
+ThisForm.poDataMgr.CursorQuery('SigCdEmp', 'crSigCdEmp', 'Cemps', _Empr, 'Razas')
+Insert Into Cabecalho (NomeEmpresa, Titulo, SubTitulo) ;
+			   Values (crSigCdEmp.Razas, Iif(ThisForm.NotEncer, 'Encerramentos não Recebidos', 'Relação por Encerramento'),'')
+
+ThisForm.Aguarde.Visible = .f.
+ThisForm.Refresh
+
+Select TmpBaixa
+Go Top
+If Eof()
+	=Messagebox('Nenhuma Etiqueta Selecionada Nesta Operação!!!', 32, '')
+	Return
+EndIf
+
+Do Case
+	Case (lnOrdem = 1)
+		Index On Oper + Str(Num, 10) + Str(CodBarra, 8) Tag Unica
+
+	Case (lnOrdem = 2)
+		Index On Oper + Str(Num, 10) + CPros Tag Unica
+
+	Case (lnOrdem = 3)
+		Index On Oper + Str(Num, 10) + Grupods + Contads Tag Unica
+
+	Case (lnOrdem = 4)
+		Index On Oper + Str(Num, 10) + Dopes + Str(Numes, 6) Tag Unica
+EndCase
+
+Go Top
+If (lnSaida = 1)
+	Report Form SigReLec Preview Noconsole
+Else
+	Report Form SigReLec to Print Prompt Noconsole
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Parameters _NotEncer,lcNomeFrm1
+
+ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
+ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
+
+ThisForm.NotEncer = _NotEncer
+
+With ThisForm
+	lcNomeFrm1 = Iif(Type('lcNomeFrm1')=='C' And Not Empty(lcNomeFrm1),lcNomeFrm1,.Name)
+	.Name = lcNomeFrm1
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		ThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam', .f., .f., 'GruReservs, ConReservs, MascNums, TransfEncs')
+
+		ThisForm.poDataMgr.CursorQuery('SigCdOpd', 'crSigCdOpd', .f., .f., 'Dopps, NDopps, Etiqs')
+		Select crSigCdOpd
+		Index On Dopps  Tag Dopps
+		Index On NDopps Tag NDopps
+
+		If .NotEncer
+			.GradeEncerra.Enabled = .f.
+			.GradeEncerra.Refresh
+		EndIf
+
+		=DoDefault()
+	Else
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+
+Create Cursor TmpEnc (Dopps c(20), Numps n(10))
+Index on Dopps + Str(Numps, 10) Tag TmpEnc
+Set Order To
+Append Blank 
+
+Create Cursor TmpBaixa (CodBarra n(8), CPros c(14), Dopes c(20), Numes n(6), Qtde n(12,3), Nops n(10), ;
+						Grupods c(10), Contads c(10), Oper c(20), Num n(10), DescrDs c(50))
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGRELEC.GradeEncerra.Column1.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 9
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	_Oper = Left(Alltrim(This.Value), 2)
+	Select crSigCdOpd
+	If IsDigit(Left(_Oper, 1)) And IsDigit(Right(_Oper, 1)) And Len(Alltrim(This.Value)) = 12
+		Set Order to NDopps
+		_Chave = _Oper
+		_Numes = Val(Right(Alltrim(This.Value), 10))
+	Else
+		Set Order to Dopps
+		_Chave = This.Value
+		_Numes = 0
+	EndIf
+
+	If Not Seek(_Chave) Or !InList(crSigCdOpd.Etiqs,1,4)
+		If (_Numes = 0)
+			Select * From crSigCdOpd Where Etiqs In (1,4) Into Cursor TmpOpp
+			Select TmpOpp
+			Index On Dopps Tag Dopps
+			loBrowse = CreateObject('fwBuscaSel', 'TmpOpp', 'Dopps', This.Value, 'Cadastro de Operações')
+			loBrowse.AddColuna('Dopps', '', 'Operação', .t., 'Dopps')
+			loBrowse.Show
+			This.Value = TmpOpp.Dopps
+			_Chave = TmpOpp.Dopps
+		Else
+			=Messagebox('Operação Inválida!!!', 32, '')
+			Return 0
+		EndIf
+	EndIf
+
+	If (_Numes <> 0)
+		Select TmpEnc
+		lnRecno = Recno()
+		Replace Dopps With crSigCdOpd.Dopps, ;
+				Numps With _Numes In TmpEnc
+		Set Order to TmpEnc
+
+		=Seek(crSigCdOpd.Dopps + Str(_Numes, 10))
+		If (Recno() = lnRecno)
+			Skip
+		EndIf
+
+		If (Dopps = crSigCdOpd.Dopps) And (Numps = _Numes)
+			=Messagebox('Operação Já Digitada!!!', 32)
+			Go lnRecno
+			Replace Dopps With ' ',;
+					Numps With 0 In TmpEnc
+			Return 0
+		EndIf
+		Set Order to 
+		Go lnRecno
+
+		ThisForm.GradeEncerra.Refresh
+		
+		pEdn = _Empr + crSigCdOpd.Dopps + Str(_Numes, 10)
+
+		ThisForm.poDataMgr.CursorQuery('SigCdNec', 'crSigCdNec', 'EmpDNps', pEdn, 'Dopps')
+		Select crSigCdNec
+		If Eof('crSigCdNec')
+			=Messagebox('Operação Não Cadastrada!!!', 32, '')
+			Return 0
+		EndIf
+		Select TmpEnc
+		Skip
+		If Eof()
+			Append Blank
+		EndIf
+		KeyBoard '{DnArrow}'
+		Return .t.
+	EndIf
+Else
+	KeyBoard '{Ctrl+Tab}'
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGRELEC.GradeEncerra.Column2.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	pEdn = _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps, 10)
+
+	ThisForm.poDataMgr.CursorQuery('SigCdNec', 'crSigCdNec', 'EmpDNps', pEdn, 'Dopps')
+	Select crSigCdNec
+	If Eof('crSigCdNec')
+		=Messagebox('Operação Não Cadastrada!!!', 32, '')
+		Return 0
+	EndIf
+
+	Select TmpEnc
+	lnRecno = Recno()
+	Set Order to TmpEnc
+	_Numes = TmpEnc.Numps
+	=Seek(crSigCdOpd.Dopps + Str(_Numes, 10))
+	If (Recno() = lnRecno)
+		Skip
+	EndIf
+
+	If (Dopps = crSigCdOpd.Dopps) And (Numps = _Numes)
+		=Messagebox('Operação Já Digitada!!!', 32)
+		Go lnRecno
+		Replace Dopps With ' ', ;
+				Numps With 0 In TmpEnc
+		Return 0
+	EndIf
+	Set Order to 
+	Go lnRecno
+
+	If (Lastkey() = 13)
+		Select TmpEnc
+		Skip
+		If Eof()
+			Append Blank
+		EndIf
+		Keyboard '{DnArrow}'
+		Return 1
+	EndIf
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGRELEC.Imprimir
+* Classe: fwbtnm (Base: commandbutton)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.Imprime( 2 )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGRELEC.Visualizar
+* Classe: fwbtnm (Base: commandbutton)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.Imprime( 1 )
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGRELEC.Sair
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 19
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.Release
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGRELEC
+RESERVED3 (ClassInfo): notencer
+podatamgr
+*imprime 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 9
+================================================================================

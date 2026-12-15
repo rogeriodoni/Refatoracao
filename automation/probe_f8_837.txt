@@ -1,0 +1,46 @@
+INICIO 08/12/2026 18:40:30
+form VARTYPE=O
+--- escopo: esperado .F. ---
+CarregarLista PROTECTED=.F.
+HabilitarCampos PROTECTED=.F.
+AjustarBotoesPorModo PROTECTED=.F.
+BtnBuscarClick PROTECTED=.F.
+BtnSalvarClick PROTECTED=.F.
+BtnCancelarClick PROTECTED=.F.
+--- escopo: esperado .T. (hooks de FormBase) ---
+FormParaBO existe=.T. PROTECTED=.T.
+BOParaForm existe=.T. PROTECTED=.T.
+--- estado inicial ---
+DtInicial=01/11/2026 DtFinal=30/11/2026 Ordem=1 Sint=1
+CarregarLista() = .T.
+NomCli.Enabled apos CarregarLista (Cliente vazio -> .T.) = .T.
+--- HabilitarCampos(.F.) ---
+DtIni=.F. DtFim=.F. Cli=.F. Nom=.F. Tec=.F. Cla=.F. Ord=.F. Sin=.F.
+--- HabilitarCampos(.T.) com Cliente VAZIO ---
+DtIni=.T. Nom=.T. Sin=.T.
+--- HabilitarCampos(.T.) com Cliente PREENCHIDO ---
+Nom.Enabled (esperado .F.) = .F.
+--- ordem 6 ---
+Sint.Value (esperado 1) = 1 Sint.Enabled (esperado .F.) = .F.
+apos HabilitarCampos(.T.): Sint.Enabled (esperado .F.) = .F.
+--- AjustarBotoesPorModo ---
+B1=.T. B2=.T. B3=.T. B4=.T.
+--- FormParaBO ---
+FormParaBO() = .T.
+BO: DtIni=01/11/2026 DtFim=30/11/2026 Cli=[0000000123] Nom=[] Tec=[OPER01] Cla=[CLS1] Ordem=3 Sint=2
+--- BOParaForm (round-trip) ---
+BOParaForm() = .T.
+tela: DtIni=01/11/2026 Cli=[0000000123] Tec=[OPER01] Cla=[CLS1] Ordem=3 Sint=2
+--- BOParaForm com BO virgem ---
+BOParaForm() (esperado .F.) = .F.
+Cliente preservado (esperado 9999999999) = [9999999999]
+--- apos BtnCancelarClick ---
+DtInicial=01/11/2026 DtFinal=30/11/2026 Cli=[] Tec=[] Ordem=1
+form ainda vivo apos Cancelar = .T.
+--- BtnBuscarClick com data VAZIA (deve barrar no ValidarFiltros) ---
+BtnBuscarClick retornou sem excecao
+--- BtnSalvarClick com data VAZIA (deve barrar no ValidarFiltros) ---
+BtnSalvarClick retornou sem excecao
+ActivePage=1
+Release OK
+FIM

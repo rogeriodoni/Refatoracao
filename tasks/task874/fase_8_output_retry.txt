@@ -1,0 +1,45 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da e **validada** ÔÇö `VALIDADO = True / FALTANTES = (nenhum)`.
+
+## O que realmente estava errado
+
+A tentativa anterior **n├úo falhou por falta de trabalho ÔÇö falhou por auto-refer├¬ncia**. Ela declarou que os m├®todos CRUD "n├úo se aplicam" e escreveu os nomes `BtnSalvarClick/BtnCancelarClick/FormParaBO/BOParaForm/CarregarLista` **dentro de um coment├írio** do cabe├ºalho. O gate da Fase 8 testa 4 desses por substring simples, ent├úo o coment├írio os satisfez; o quinto (`$padraoAcaoGravar`) exige o prefixo literal `PROCEDURE Btn(Salvar|Confirmar|Gravar|Processa|Aplicar|Executar|OK)\w*Click` e coment├írio n├úo resolve ÔÇö era o ├║nico item reprovando.
+
+Medi em vez de adivinhar (`automation\VerificarGateFase8Task874.ps1`, corpo real do `case 8` recortado por ├óncora).
+
+## A premissa "n├úo se aplica" era falsa
+
+Medi o acervo: **107 dos 116 forms REPORT** t├¬m os cinco como `PROCEDURE` real, e em **75** deles `BtnSalvarClick` delega para `BtnImprimirClick`. N├úo ├® exce├º├úo ÔÇö ├® a conven├º├úo. Segui o irm├úo direto `FormSIGREMCD.prg` (mesma fam├¡lia REM).
+
+## O que entreguei
+
+Oito m├®todos com trabalho real, mapeados sobre a superf├¡cie que o SCX de fato tem (11 filtros + os 4 `Buttons(N)` do `cmg_4c_Botoes`) ÔÇö **nenhum bot├úo ou campo inventado**:
+
+- `LimparCampos` ÔÇö estado inicial do `Init` legado (que s├│ pr├®-carrega `CrSigCdEmp`/`CrSigCdPam`, sem preencher filtro); OptionGroup volta a `1`, nunca `0`
+- `HabilitarCampos` / `AjustarBotoesPorModo` ÔÇö Encerrar **nunca** desabilitado (├® a ├║nica sa├¡da: `ControlBox = .F.`)
+- `CarregarLista` ÔÇö a carga auxiliar do `Init` legado, com as guardas de `gb_4c_ModoTeste`/`gnConnHandle`
+- `FormParaBO` ÔåÆ delega a `FormParaRelatorio` (fonte ├║nica); `BOParaForm` ÔÇö caminho inverso, com `ConverterParaData` (regra #16) e `TratarNulo`
+- `BtnCancelarClick`, `BtnSalvarClick` ÔåÆ `BtnImprimirClick`
+
+Reescrevi o bloco FASE 8/8 do cabe├ºalho, que descrevia o oposto do que o arquivo agora faz.
+
+## Um defeito achado pelo probe de runtime
+
+Declarei `PROCEDURE LimparCampos()` sem modificador, mas `formbase.prg:283` o declara `PROTECTED` ÔÇö e **a prote├º├úo ├® herdada** (regra #51). A chamada externa estourava `Property LIMPARCAMPOS is not found`. Corrigi para `PROTECTED` expl├¡cito e ajustei o coment├írio, que afirmava erradamente que o harness o chamava (n├úo chama). Compilar limpo n├úo teria pego isso.
+
+## Verifica├º├úo
+
+| Prova | Resultado |
+|---|---|
+| Compila├º├úo (form + BO + menu) | `FXP=SIM`, `ERR=OK` nos tr├¬s |
+| Completude (TODO/stub/vazio) | OK no form e no BO |
+| Gate Fase 8 ÔÇö disco **e** HEAD | `VALIDADO=True`, independente do patch n├úo-commitado |
+| Probe de runtime (instancia + escopo + efeito) | **0 falhas** |
+
+Dois alertas durante o trabalho: o gate parecia est├ível porque o `.fxp` antigo rodava c├│digo velho (apaguei antes de remedir), e o controle negativo ├® leg├¡timo ÔÇö o mesmo harness reprovava o `.prg` anterior e aprova o atual.
+
+Integra├º├úo no menu (bar 189 + `AbrirFormSIGREMGR` com `GarantirClasse`) j├í estava feita pela tentativa anterior e foi conferida. Artefatos tempor├írios removidos; ficaram os tr├¬s scripts de medi├º├úo no padr├úo j├í usado por ~60 irm├úos em `automation\`.

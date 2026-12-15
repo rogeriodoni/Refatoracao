@@ -1,0 +1,35 @@
+VARTYPE(loForm)=O
+Caption=[Mudar Senha] WxH=421x246 ControlCount=13
+--- controles (ordem de AddObject = ordem de TAB) ---
+1  LIN_4C_LINE1        Line          T= 165 L=   0 W= 245 H=   0 Vis=T Ena=T
+2  LBL_4C_LBLTITT      Label         T= 199 L= 291 W=  99 H=  31 Vis=F Ena=T
+3  LBL_4C_LBLTITF      Label         T= 199 L= 293 W=  99 H=  31 Vis=F Ena=T
+4  IMG_4C_IMGFIGJPG    Image         T=   9 L= 103 W= 191 H=  72 Vis=T Ena=F
+5  LBL_4C_LABEL1       Label         T= 103 L=  47 W=  75 H=  23 Vis=T Ena=T
+6  TXT_4C_USUARIO      Textbox       T= 101 L= 122 W= 123 H=  25 Vis=T Ena=T
+7  LBL_4C_LABEL2       Label         T= 134 L=  58 W=  64 H=  23 Vis=T Ena=T
+8  TXT_4C_SENHA        Textbox       T= 131 L= 122 W= 123 H=  25 Vis=T Ena=T
+9  LBL_4C_LABEL3       Label         T= 178 L=  13 W= 109 H=  23 Vis=T Ena=T
+10 TXT_4C_NSENHA1      Textbox       T= 175 L= 122 W= 123 H=  25 Vis=T Ena=F
+11 LBL_4C_LABEL4       Label         T= 209 L=  42 W=  80 H=  23 Vis=T Ena=T
+12 TXT_4C_NSENHA2      Textbox       T= 206 L= 122 W= 123 H=  25 Vis=T Ena=F
+13 CMG_4C_SAIDA        Commandgroup  T=  95 L= 255 W= 160 H=  85 Vis=T Ena=T
+--- classe dos campos de senha nova ---
+NSENHA1 Class=[Textboxnovasenhasigmdsen_4c] Base=[Textbox] PwdChar=[*] MaxLen=10 Mask=[!!!!!!!!!!] DisBack=16777215 DisFore=0
+NSENHA2 Class=[Textboxnovasenhasigmdsen_4c] PwdChar=[*] MaxLen=10
+--- labels: texto cabe na caixa? (Comic Sans MS 12 bold) ---
+Label3 [Nova Senha :] Left=13 Width=109 TXTWIDTH*FONTMETRIC(6)=105 AutoSize=F Align=0
+Label4 [Redigite :] Left=42 Width=80 TXTWIDTH*FONTMETRIC(6)=76 AutoSize=F Align=0
+--- CommandGroup de saida ---
+cmg_4c_Saida ButtonCount=2 AutoSize=T WxH=160x85
+  Buttons(1) Name=Command1   Cap=[\<Confimar] T=5 L=5 W=75 H=75 Ena=F Cancel=F FILE(Pic)=T
+  Buttons(2) Name=Command2   Cap=[Cancelar] T=5 L=80 W=75 H=75 Ena=T Cancel=T FILE(Pic)=T
+--- funil AplicarEstadoSenhaConferida ---
+antes  : N1=F N2=F OK=F Cancel=T
+libera : N1=T N2=T OK=T Cancel=T
+fecha  : N1=F N2=F OK=F Cancel=T
+--- escopo dos metodos chamados de FORA ---
+ValidarEntradaNovaSenha  exists=T protected=F
+AplicarEstadoSenhaConferida protected=F
+--- When: chamada direta do delegate ---
+ValidarEntradaNovaSenha() sem senha conferida = F (barra)

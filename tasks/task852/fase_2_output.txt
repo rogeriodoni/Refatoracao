@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+The file is complete and consistent with the established `SigLcNv2BO.prg`/`SigLcNv1BO.prg` sibling pattern (same table family, one level up). Phase 2 is done.
+
+Summary of what was added to `C:\4c\projeto\app\classes\SigLcNv3BO.prg`:
+- `ObterChavePrimaria()` (PROTECTED) ÔÇö returns `cidchaves`
+- `LimparDados()` override ÔÇö prevents state leaking from Alterar/Visualizar into the next Incluir
+- `CarregarDoCursor()` ÔÇö maps `cidchaves`/`cods`/`descs`/`nivel`
+- `ValidarDados()` ÔÇö transcribed exactly from the legacy `Salva.Click` (c├│digo/descri├º├úo obrigat├│rios + duplicate-c├│digo check on insert)
+- `MontarXMLNiveis()` / `CarregarGradeNiveis()` ÔÇö serialize/deserialize the `nivel` XML blob against the child table `SigLcNv2` (mirrors the legacy `montagradenivel` + `fCursorToXml`/`fXmlToCursor` flow)
+- `Inserir()`, `Atualizar()`, `ExecutarExclusao()` ÔÇö full SQL with `RegistrarAuditoria()` calls
+- `Buscar()` and `CarregarPorCodigo()` ÔÇö needed by the Form in later phases
+
+Note: I deliberately used `TratarNulo`/`NVL` with real default values (`""`), not the buggy `TratarNulo(col, "C")` type-code pattern flagged in memory ÔÇö since `nivel` is nullable in the schema, that bug would have actually manifested here.

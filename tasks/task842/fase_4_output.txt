@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 executada em `C:\4c\projeto\app\forms\relatorios\FormSigCoPcp.prg`.
+
+**Nota de escopo** ÔÇö o t├¡tulo da fase pede "Grid e Bot├Áes CRUD (Page1)", mas `SIGCOPCP` ├® `frmrelatorio`: o dump n├úo tem Grid, PageFrame nem opera├º├úo CRUD (s├│ 4 Labels + 6 TextBox de filtro). Inventar grade/bot├Áes CRUD violaria o PILAR 1 e a regra "NUNCA inventar", e m├®todo vazio ├® proibido pela regra de completude. Segui ent├úo o padr├úo can├┤nico de REPORT de p├ígina ├║nica (`Formsigrecrf` / `FormSIGREADS`): a Page1 ├® a **p├ígina de Filtros**, e ├® ela que `ConfigurarPaginaLista()` monta. O gate da Fase 4 (`temLayoutPaginado` = `ConfigurarPaginaLista` + `AlternarPagina`) fica satisfeito com trabalho real, sem stub.
+
+**O que foi adicionado**
+
+- `ConfigurarPaginaLista()` ÔÇö os 10 controles de filtro na `pgf_4c_Paginas.Page1`, transcritos do SCX com `Top = Top_SCX - 80` (PageFrame.Top=80):
+  - Linha 1 Per├¡odo: `lbl_4c_Label3` ("Per"+CHR(237)+"odo :") / `txt_4c_Datai` / `lbl_4c_Label1` (" at"+CHR(233)+" ") / `txt_4c_Dataf`
+  - Linha 2 Material: `lbl_4c_Label2` / `txt_4c_Mat` (MaxLength 14) / `txt_4c_DMat` (MaxLength 40)
+  - Linha 3 Moeda: `lbl_4c_Label4` / `txt_4c_Cmoeda` (MaxLength 3) / `txt_4c_Dmoeda` (MaxLength 15)
+  - `Format`/`InputMask`/`MaxLength`/`SpecialEffect`/`BackStyle`/`BorderStyle`/`ForeColor`/`TabIndex` transcritos do dump (regra #49): `Format="K"` nas datas, `Format="K!"` nas moedas; `InputMask=""` ├® override vazio do Form Designer e **n├úo** foi transcrito. Labels com `AutoSize=.F.` + Width/Height do SCX e `Alignment=0` (regra #23), `ForeColor` 90,90,90. Label criado antes do campo da respectiva linha.
+- `AlternarPagina(par_nPagina)` ÔÇö troca a p├ígina ativa com guarda de objeto, clamp em `PageCount` e `Visible=.T.`; ├¡ndice ausente/inv├ílido cai em 1. Sem `RETURN` dentro de bloco protegido.
+- Chamada `THIS.ConfigurarPaginaLista()` no fim de `ConfigurarPageFrame()` (depois da config da Page1, antes de `Visible`/`ActivePage`), mais atualiza├º├úo dos coment├írios de cabe├ºalho.
+
+**Verifica├º├Áes**: nomes de objeto conferem com `mapeamento.json`; nenhum `AddObject` duplicado; WITH/ENDWITH e IF/ENDIF balanceados; sem acento literal nem marcador TODO (reescrevi "TODOS os filtros" para evitar falso positivo do regex de completude). Compilei no VFP9 (`automation\CompilarFormSigCoPcpF4.prg`): **SEM ERROS**, `.fxp` gerado e depois removido. Log em `tasks\task842\logs\fase4_compile.txt`.
+
+Os BINDEVENT dos campos e dos bot├Áes, os lookups de Material/Moeda (`fwBuscaExt` ÔåÆ `FormBuscaAuxiliar`), o `When` de `Get_DMat`/`getDmoeda` e o `FormParaRelatorio` ficam para as fases 5-7, como no padr├úo can├┤nico.

@@ -1,0 +1,28 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 6 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\Formsigrelpf.prg` (1462 ÔåÆ 2637 linhas, compila limpo, `.fxp` regerado sem `.err`).
+
+## Campos restantes (9 controles + o grupo de ordena├º├úo)
+
+`ConfigurarFiltroProdutos()` ÔÇö os tr├¬s pares c├│digo+descri├º├úo, transcritos literalmente do dump: Say8 "Grande Grupo :" / `txt_4c__cd_ggrupo` / `txt_4c__ds_ggrupo`; lbl_grupo "Grupo Produto :" / `txt_4c__grupo` / `txt_4c__grupo_desc`; Say16 "Subgrupo :" / `txt_4c__cd_sgrupo` / `txt_4c__ds_sgrupo`.
+
+`ConfigurarOrdenacao()` ÔÇö Label3 "Ordem :" + `obj_4c_Opt_Ordem` (ButtonCount 4: Fornecedor / Venda / Lucro / % S/ Total, nessa ordem, porque **a ordem do bot├úo ├ë o valor** gravado em `this_nOrdem`).
+
+Com isso os 13 controles que `Processamento()` l├¬ existem ÔÇö era a ├║ltima depend├¬ncia dele. O invent├írio fecha com o dump: 12 TextBox + 12 Label + 1 OptionGroup + 1 Shape + 2 CommandButton + 2 Container.
+
+## Lookups ÔÇö os 10 `Valid` do legado viraram 5 pares
+
+Um funil de baixo n├¡vel (`ResolverLookup`) traduz o `fwBuscaExt` para `FormBuscaAuxiliar` no **Pattern A** (cursor populado por SQLEXEC antes do `DefinirCursor`+`Mostrar`), com as tr├¬s consultas que o `fwBuscaExt` faz por dentro: `= valor` (o `plAchouRegistro` ÔÇö resolve sem abrir di├ílogo), `LIKE valor%`, e fallback sem WHERE. A coluna pesquisada vai em primeiro na grade e os cabe├ºalhos s├úo os do legado, n├úo os nomes de coluna. Tabelas conferidas no `docs/schema.sql`: SigCdEmp `cemps/razas`, SigCdMoe `cmoes/dmoes`, SigCdGpr `codigos/descs`, SigCdGrp `cgrus/dgrus`, SigCdPsg `codigos/descricaos` **+ `cgrus`** (o ├║nico lookup de 3 colunas, que o legado usa para distinguir subgrupos hom├┤nimos).
+
+Os 10 handlers v├úo em `"LostFocus"` com guarda de reentr├óncia (`this_lEmLookup`, com o ├║nico `RETURN` antes de qualquer atribui├º├úo ├á flag), e `AplicarRegrasDependencia()` porta os 5 `When` via `.Enabled` ÔÇö BINDEVENT descarta o retorno do delegate, ent├úo um handler ligado a `"When"` n├úo bloquearia nada.
+
+Duas decis├Áes que valem registro:
+- **Empresa**: `fAcessoEmpresa` n├úo foi portada; usei a substitui├º├úo can├┤nica (picker sobre SigCdEmp) **mais** `VerificarAcessoEmpresa()` sobre o c├│digo resolvido, que ├® a metade "acesso" que a fun├º├úo legada tamb├®m fazia ÔÇö ela devolve `.T.` quando o usu├írio n├úo tem restri├º├úo em SigCdAcE, ent├úo s├│ bloqueia onde o legado bloquearia.
+- **FontSize das 3 descri├º├Áes**: o dump declara s├│ `FontName` nelas (os c├│digos irm├úos declaram `FontSize = 9`). **N├úo consegui medir o default no VFP9 nesta sess├úo** ÔÇö ele compila mas n├úo executa aqui. Usei 8, que ├® a conven├º├úo j├í adotada pelos campos irm├úos da Fase 5; se a medi├º├úo futura disser 9, a troca tem de ser nos **seis** campos de descri├º├úo juntos. Deixei isso expl├¡cito em coment├írio e o script de medi├º├úo em `automation\medir_default_textbox_870.prg`.
+
+Auditorias rodadas, todas sem apontar este form: `VerificarLookupEmKeyPress`, `VerificarFormBuscaAuxiliar`, `VerificarPropriedadesInexistentes`, `VerificarFuncoesNaoDefinidas`, e `VerificarFormatInputMask -Form Formsigrelpf` (ALTA=0 MEDIA=0 BAIXA=0). Conferi tamb├®m: zero `RETURN` dentro de TRY/CATCH, zero CATCH silencioso, zero acentuado literal, zero MESSAGEBOX fora de coment├írio, propriedades do OptionGroup/OptionButton/TextBox validadas contra a tabela medida em `automation\propriedades_baseclasses.txt`, e toda a geometria dentro dos 800x300 com os labels terminando em 228 contra campos em 231.
+
+Fica para as Fases 7-8: integra├º├úo (`config.prg`/`menu.prg`) e a listagem `SigLstPf`, que n├úo existe no acervo migrado.

@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+All blocks balance correctly. **Fase 2 complete.**
+
+Summary of `C:\4c\projeto\app\classes\SigMlMlmBO.prg` additions:
+- `ObterChavePrimaria()` (PROTECTED) ÔÇö returns `codigos`
+- `CarregarDoCursor()` ÔÇö maps all 101 columns of `SigMlItn`, using `ConverterParaLogico` for bit columns, `ConverterParaData` for datetime, `TratarNulo(col, "")`/`TratarNulo(col, 0)` with real default *values* (not the common `"C"/"N"` type-code mistake flagged in memory)
+- `Inserir()` ÔÇö generates `codigos` (`SUBSTR(SYS(2015),3,10)`, transcribed from the legacy `Grupo_op.Click` INSERIR branch) and `cidchaves` (`fUniqueIds()`, PK Fortyus per regra #22), sets `ativos`/`usuins`/`datins`, inserts all 101 columns, calls `RegistrarAuditoria("INSERT")`
+- `Atualizar()` ÔÇö refreshes `usualts`/`datalts`, updates all 99 non-PK columns, calls `RegistrarAuditoria("UPDATE")`
+- `ExecutarExclusao()` (PROTECTED) ÔÇö deletes from `SigMlItn` and the linked `SigMlCab` rows, transcribing the legacy dual-delete
+- `Buscar()` / `CarregarPorCodigo()` ÔÇö public per rule #51 (never PROTECTED, since forms call them directly)
+
+No method is marked `PROTECTED` except `ExecutarExclusao` and `ObterChavePrimaria`, matching CLAUDE.md rule #51 (Erro199) rather than the older `CorBO.prg` pattern that predates that fix. Column counts were cross-verified programmatically (101 declared properties Ôåö 101 INSERT/SELECT columns Ôåö 99 UPDATE columns), and all VFP9 block keywords (`PROCEDURE/ENDPROC`, `TRY/ENDTRY`, `TEXT/ENDTEXT`, `DEFINE CLASS/ENDDEFINE`) balance.
+
+Next step would be Fase 3/8 (creating `FormSigMlMlm.prg`), but that's outside this fase's scope.

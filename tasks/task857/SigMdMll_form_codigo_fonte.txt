@@ -1,0 +1,1414 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigMdMll.SCX
+* Data/Hora: 09/12/2026 21:00:27
+* Total de registros: 22
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGMDMLL
+  Parent: (raiz)
+  Class: frmcadastro
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: btnBuscar
+  Parent: SIGMDMLL.Pagina.Lista
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: shpBuscar
+  Parent: SIGMDMLL.Pagina.Lista
+  Class: shape
+  BaseClass: shape
+
+Objeto: shpLimpaSelecao
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: shape
+  BaseClass: shape
+
+Objeto: Say2
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_descs
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getCpf
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_icli
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_dicli
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: btnLimpaSelecao
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: fwbtnp
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: btnExcluiConta
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: fwbtnp
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: GridC
+  Parent: SIGMDMLL.Pagina.Dados
+  Class: grid
+  BaseClass: grid
+
+Objeto: Header1
+  Parent: SIGMDMLL.Pagina.Dados.GridC.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGMDMLL.Pagina.Dados.GridC.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGMDMLL.Pagina.Dados.GridC.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGMDMLL.Pagina.Dados.GridC.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGMDMLL.Pagina.Dados.GridC.Column3
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGMDMLL.Pagina.Dados.GridC.Column3
+  Class: textbox
+  BaseClass: textbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 61
+  Left = 40
+  Width = 598
+  Height = 428
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL
+------------------------------------------------------------
+  DataSession = 2
+  Height = 600
+  Width = 1000
+  DoCreate = .T.
+  Caption = "Seleção Manual de Mailing"
+  Name = "SIGMDMLL"
+  Pagina.ErasePage = .T.
+  Pagina.Lista.cntSombra.lblSombra.Name = "lblSombra"
+  Pagina.Lista.cntSombra.lblTitulo.Name = "lblTitulo"
+  Pagina.Lista.cntSombra.Top = 1
+  Pagina.Lista.cntSombra.Left = -1
+  Pagina.Lista.cntSombra.Width = 1044
+  Pagina.Lista.cntSombra.Height = 80
+  Pagina.Lista.cntSombra.Name = "cntSombra"
+  Pagina.Lista.Grade.FontName = "Tahoma"
+  Pagina.Lista.Grade.Height = 470
+  Pagina.Lista.Grade.Left = 18
+  Pagina.Lista.Grade.Top = 108
+  Pagina.Lista.Grade.Width = 959
+  Pagina.Lista.Grade.ForeColor = 90,90,90
+  Pagina.Lista.Grade.Name = "Grade"
+  Pagina.Lista.Grupo_op.AutoSize = .T.
+  Pagina.Lista.Grupo_op.Inserir.Top = 5
+  Pagina.Lista.Grupo_op.Inserir.Left = 5
+  Pagina.Lista.Grupo_op.Inserir.Name = "Inserir"
+  Pagina.Lista.Grupo_op.Consultar.Top = 5
+  Pagina.Lista.Grupo_op.Consultar.Left = 81
+  Pagina.Lista.Grupo_op.Consultar.Name = "Consultar"
+  Pagina.Lista.Grupo_op.Alterar.Top = 5
+  Pagina.Lista.Grupo_op.Alterar.Left = 157
+  Pagina.Lista.Grupo_op.Alterar.Name = "Alterar"
+  Pagina.Lista.Grupo_op.Excluir.Top = 5
+  Pagina.Lista.Grupo_op.Excluir.Left = 233
+  Pagina.Lista.Grupo_op.Excluir.Name = "Excluir"
+  Pagina.Lista.Grupo_op.procurar.Top = 5
+  Pagina.Lista.Grupo_op.procurar.Left = 310
+  Pagina.Lista.Grupo_op.procurar.Name = "procurar"
+  Pagina.Lista.Grupo_op.Left = 536
+  Pagina.Lista.Grupo_op.Top = -1
+  Pagina.Lista.Grupo_op.Name = "Grupo_op"
+  Pagina.Lista.Grupo_Saida.SAIR.Top = 5
+  Pagina.Lista.Grupo_Saida.SAIR.Left = 5
+  Pagina.Lista.Grupo_Saida.SAIR.Name = "SAIR"
+  Pagina.Lista.Grupo_Saida.Left = 918
+  Pagina.Lista.Grupo_Saida.Top = -1
+  Pagina.Lista.Grupo_Saida.Name = "Grupo_Saida"
+  Pagina.Lista.cntFiltros.Top = 25
+  Pagina.Lista.cntFiltros.Left = 275
+  Pagina.Lista.cntFiltros.Name = "cntFiltros"
+  Pagina.Lista.Picture = ..\framework\imagens\new_background.jpg
+  Pagina.Lista.Name = "Lista"
+  Pagina.Dados.Grupo_Salva.AutoSize = .T.
+  Pagina.Dados.Grupo_Salva.Salva.Top = 5
+  Pagina.Dados.Grupo_Salva.Salva.Left = 5
+  Pagina.Dados.Grupo_Salva.Salva.Name = "Salva"
+  Pagina.Dados.Grupo_Salva.Cancelar.Top = 5
+  Pagina.Dados.Grupo_Salva.Cancelar.Left = 80
+  Pagina.Dados.Grupo_Salva.Cancelar.Name = "Cancelar"
+  Pagina.Dados.Grupo_Salva.Height = 85
+  Pagina.Dados.Grupo_Salva.Left = 814
+  Pagina.Dados.Grupo_Salva.Top = 13
+  Pagina.Dados.Grupo_Salva.Width = 160
+  Pagina.Dados.Grupo_Salva.TabIndex = 13
+  Pagina.Dados.Grupo_Salva.ZOrderSet = 2
+  Pagina.Dados.Grupo_Salva.Name = "Grupo_Salva"
+  Pagina.Dados.Picture = ..\framework\imagens\new_background.jpg
+  Pagina.Dados.Name = "Dados"
+  Pagina.Width = 1003
+  Pagina.Name = "Pagina"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Lista.btnBuscar
+------------------------------------------------------------
+  Top = 4
+  Left = 465
+  Picture = ..\framework\imagens\geral_lupa_60.jpg
+  Caption = "\<Busca Cliente"
+  Name = "btnBuscar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Lista.shpBuscar
+------------------------------------------------------------
+  Top = 1
+  Left = 71
+  Height = 110
+  Width = 90
+  BackStyle = 0
+  BorderStyle = 0
+  Visible = .F.
+  SpecialEffect = 1
+  BorderColor = 136,189,188
+  ZOrderSet = 6
+  Name = "shpBuscar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.shpLimpaSelecao
+------------------------------------------------------------
+  Top = 13
+  Left = 718
+  Height = 110
+  Width = 91
+  BackStyle = 0
+  BorderStyle = 0
+  SpecialEffect = 1
+  BorderColor = 136,189,188
+  ZOrderSet = 0
+  Name = "shpLimpaSelecao"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.Say2
+------------------------------------------------------------
+  Caption = "Descrição : "
+  Left = 85
+  Top = 17
+  Visible = .F.
+  TabIndex = 1
+  ZOrderSet = 3
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.Get_descs
+------------------------------------------------------------
+  ControlSource = "crSigMlItn.descs"
+  Left = 154
+  SpecialEffect = 1
+  TabIndex = 2
+  Top = 14
+  Visible = .F.
+  Width = 220
+  ZOrderSet = 4
+  Name = "Get_descs"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.Say1
+------------------------------------------------------------
+  FontBold = .T.
+  BackStyle = 0
+  Caption = "Procura :"
+  Left = 31
+  Top = 542
+  TabIndex = 5
+  ZOrderSet = 5
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.getCpf
+------------------------------------------------------------
+  Format = "K"
+  Height = 23
+  Left = 538
+  SpecialEffect = 1
+  TabIndex = 11
+  Top = 538
+  Width = 140
+  DisabledBackColor = 255,255,255
+  ZOrderSet = 11
+  plprocurar = .T.
+  Name = "getCpf"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.Get_icli
+------------------------------------------------------------
+  Format = "K"
+  Height = 23
+  Left = 95
+  SpecialEffect = 1
+  TabIndex = 7
+  Top = 538
+  Width = 81
+  ZOrderSet = 12
+  plprocurar = .T.
+  Name = "Get_icli"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.Get_dicli
+------------------------------------------------------------
+  Format = "K"
+  Height = 23
+  Left = 177
+  SpecialEffect = 1
+  TabIndex = 9
+  Top = 538
+  Width = 360
+  ZOrderSet = 13
+  plprocurar = .T.
+  Name = "Get_dicli"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.btnLimpaSelecao
+------------------------------------------------------------
+  Top = 18
+  Left = 744
+  Height = 75
+  Width = 75
+  Picture = ..\framework\imagens\cadastro_excluir_60.jpg
+  Caption = "Limpa Seleção"
+  TabIndex = 12
+  ToolTipText = "Limpa Seleção"
+  ZOrderSet = 14
+  Name = "btnLimpaSelecao"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.btnExcluiConta
+------------------------------------------------------------
+  Top = 495
+  Left = 701
+  Picture = ..\framework\imagens\cadastro_excluir_26.jpg
+  Caption = ""
+  TabIndex = 4
+  ToolTipText = "Exclui Conta"
+  ZOrderSet = 15
+  Name = "btnExcluiConta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.GridC
+------------------------------------------------------------
+  ColumnCount = 3
+  FontName = "Tahoma"
+  AllowHeaderSizing = .F.
+  AllowRowSizing = .F.
+  DeleteMark = .F.
+  Height = 490
+  Left = 85
+  ReadOnly = .T.
+  ScrollBars = 2
+  TabIndex = 3
+  Top = 45
+  Width = 613
+  ForeColor = 0,0,0
+  GridLineColor = 238,238,238
+  ZOrderSet = 10
+  Name = "GridC"
+  Column1.FontName = "Tahoma"
+  Column1.Width = 80
+  Column1.Movable = .F.
+  Column1.Resizable = .F.
+  Column1.ReadOnly = .T.
+  Column1.ForeColor = 0,0,0
+  Column1.Name = "Column1"
+  Column2.FontName = "Tahoma"
+  Column2.Width = 360
+  Column2.Movable = .F.
+  Column2.Resizable = .F.
+  Column2.ReadOnly = .T.
+  Column2.ForeColor = 0,0,0
+  Column2.Name = "Column2"
+  Column3.FontName = "Tahoma"
+  Column3.Width = 140
+  Column3.Movable = .F.
+  Column3.Resizable = .F.
+  Column3.ReadOnly = .T.
+  Column3.ForeColor = 0,0,0
+  Column3.Name = "Column3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.GridC.Column1.Header1
+------------------------------------------------------------
+  Tag = "1"
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Conta"
+  BackColor = 220,255,220
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.GridC.Column1.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.GridC.Column2.Header1
+------------------------------------------------------------
+  Tag = "2"
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Nome"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.GridC.Column2.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  ForeColor = 0,0,0
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.GridC.Column3.Header1
+------------------------------------------------------------
+  Tag = "3"
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 2
+  Caption = "CPF / CNPJ"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGMDMLL.Pagina.Dados.GridC.Column3.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  BorderStyle = 0
+  Margin = 0
+  ReadOnly = .T.
+  ForeColor = 0,0,0
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGMDMLL
+* Classe: frmcadastro (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE acertagrades
+------------------------------------------------------------
+PROCEDURE acertagrades
+Lparameters pColuna
+
+Select crSigMlCab
+
+ThisForm.GridOrder = Iif(Type('pColuna')='N', pColuna, ThisForm.GridOrder)
+
+Do Case
+	Case (ThisForm.GridOrder = 1)
+		 lcOrd = 'IClis'
+	Case (ThisForm.GridOrder = 2)
+		 lcOrd = 'RClis'
+	Case (ThisForm.GridOrder = 3)
+		 lcOrd = 'Cpfs'
+EndCase
+
+lnRec = Recno()
+Set Order To &lcOrd.
+If Between(lnRec,1,Reccount('crSigMlCab'))    &&(Reccount('crSigMlCab') > 0)
+	Go lnRec
+EndIf
+
+With Thisform.Pagina.Dados.GridC
+	For I=1 To .ColumnCount
+		lcNum = Alltrim(Str(I))
+		.Column&lcNum..Header1.BackColor = Iif(ThisForm.GridOrder=I, RGB(220,255,220), Rgb(240,240,240))
+	Next
+	.Refresh
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE montagrades
+------------------------------------------------------------
+PROCEDURE montagrades
+Private pCod
+
+pCod = crSigMlItn.Codigos
+
+With ThisForm.Pagina.Dados.Gridc
+	.RecordSource = ''
+
+	ThisForm.poDataMgr.Requery('crSigMlCab')
+
+	Select crSigMlCab
+	Index On IClis Tag IClis
+	Index On RClis Tag RClis
+	Index On Cpfs  Tag Cpfs
+	
+	ThisForm.AcertaGrades()
+	
+	.RecordSource='crSigMlCab'
+	.Column1.ControlSource='crSigMlCab.IClis'
+	.Column2.ControlSource='crSigMlCab.RClis'
+	.Column3.ControlSource='crSigMlCab.Cpfs'
+	
+	Go Top In crSigMlCab
+
+	.Refresh
+EndWith
+
+Select crSigMlCab
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE msv_procurar
+------------------------------------------------------------
+PROCEDURE msv_procurar
+ThisForm.Pagina.Lista.btnBuscar.Click
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE mativapagina1
+------------------------------------------------------------
+PROCEDURE mativapagina1
+Private pCod
+
+pCod = crSigMlItn.Codigos
+
+=DoDefault()
+
+If (ThisForm.Excluiu Or ThisForm.Inseriu)
+	With ThisForm.poDataMgr
+		lcQuery = 'Select IClis From SigMlCab Where Codigos = ?pCod Order By IClis'
+		If (.SqlExecute(lcQuery, 'crTmp') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')
+			Return 0
+		EndIf
+		lnRegis = Reccount('crTmp')
+		Use In crTmp
+
+		Replace NRegis With lnRegis In crSigMlItn
+		
+		If Not .Update('crSigMlItn')
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão...')
+			Return 0
+		EndIf
+
+		If (.Commit() < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão...')
+			Return 0
+		EndIf
+	EndWith
+EndIf
+* Fim ***********************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+
+=DoDefault()
+
+With ThisForm
+	.plAcinserir = .f.
+	.plAcexcluir = .f.
+EndWith
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LParameters lcAcesso
+
+Private pCod
+
+pCod = ''
+lcQryMala = 'Select * From SigMlCab Where Codigos = ?pCod'
+With ThisForm
+	.Buscar = .f.
+
+	.poDatamgr = CreateObject('fSqlConector')
+	If (.poDataMgr.pnIdconn > 0)
+		With .poDatamgr
+			* Cursor Principal Para Montagem da Lista
+			.AddCursor('SigMlItn', 'Codigos', 'crSigMlItn', '', ThisForm.Pagina.Lista.Grade)
+			.pfSqlTabela(1).pColuna('Codigos', '', '', 'Código',       080, .t.)
+			.pfSqlTabela(1).pColuna('Descs',   '', '', 'Descrição',    220, .t.)
+			.pfSqlTabela(1).pColuna('UsuIns',  '', '', 'Usuário',      080, .f.)
+			.pfSqlTabela(1).pColuna('DatIns',  '', '', 'Data Entrada', 080, .f.)
+			.pfSqlTabela(1).pColuna('nRegis',  '', '', 'Nº Registros', 080, .f.)
+
+			* Cursores Carregados Posteriormente (Tabela Grande)
+			.AddCursor('SigMlCab', 'cIdChaves', 'crSigMlCab', '', '', lcQryMala)
+		EndWith
+
+		=DoDefault()
+
+		ThisForm.Pagina.Lista.Grade.Column1.SetFocus
+	Else
+		=Messagebox([Impossível Efetuar Conexão Com o Servidor de Banco de Dados...], 0+48, [CreateObject])
+		Return .f.
+	EndIf
+EndWith
+
+=DoDefault()
+* Fim **************************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Lista.Grupo_op.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Lista.Grupo_op.Click
+Parameters Opcao
+
+If (Type('Opcao') = 'N')
+	This.Value = Opcao
+EndIf
+
+If( This.Value == 5 )
+	ThisForm.GridOrder = 2 && RClis
+	ThisForm.MontaGrades
+	ThisForm.Pagina.Lista.btnBuscar.Click()
+	Return
+Endif
+
+ThisForm.Buscar = .F.
+
+If (Eof('crSigMlItn') And ThisForm.pcEscolha<>'INSERIR') Or (Not DoDefault(Opcao))
+	ThisForm.mAtivapagina1
+	Return 0
+EndIf
+
+ThisForm.Excluiu   = .f.
+ThisForm.Inseriu   = .f.
+ThisForm.GridOrder = 2 && RClis
+
+ThisForm.MontaGrades
+
+If Inlist(ThisForm.pcEscolha,'CONSULTAR','ALTERAR','EXCLUIR')
+	Replace UsuAlts With Usuar, ;
+			DatAlts With DateTime() In crSigMlItn
+EndIf
+
+If (Thisform.pcEscolha='INSERIR')
+	Replace Codigos   With Substr(Sys(2015),3,10), ;
+			Ativos    With .T., ;
+			UsuIns	  With Usuar, ;
+			DatIns	  With DateTime(), ;
+			DatAlts   With .NULL., ;
+			Ults      With .NULL., ;
+			DtEnts    With .NULL., ;
+			Unificas  With .NULL., ;
+			Espelhos  With 'SigMdMll' In crSigMlItn
+EndIf
+
+With Thisform.Pagina.Dados
+	If (Thisform.pcEscolha='PROCURAR')
+		.Get_Descs.Visible =.t.
+		.Say2.Visible	   =.t.
+		.Say1.Visible      =.f.
+		.Get_Icli.Visible  =.f.
+		.Get_dicli.Visible =.f.
+	Else
+		.Get_Descs.Visible =.f.
+		.Say2.Visible      =.f.
+		.Say1.Visible      =.t.
+		.Get_Icli.Visible  =.t.		
+		.Get_dicli.Visible =.t.		
+	Endif
+
+	llIns = InList(Thisform.pcEscolha,'INSERIR','ALTERAR')
+	.shpLimpaSelecao.Visible = llIns
+	.btnLimpaSelecao.Visible = llIns
+	.btnExcluiConta.Visible  = llIns
+
+	ThisForm.AcertaGrades()
+	
+	Do Case
+		Case Inlist(Thisform.pcEscolha,'INSERIR','ALTERAR')
+			.Get_Icli.SetFocus
+		Case Inlist(Thisform.pcEscolha,'PROCURAR')
+			.Get_Descs.SetFocus
+		Case Inlist(Thisform.pcEscolha,'CONSULTAR','EXCLUIR')
+			.Grupo_Salva.Salva.SetFocus
+	EndCase
+
+	.Activate
+EndWith
+
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+Private pCod
+
+Local lnRegis
+
+pCod = crSigMlItn.Codigos
+
+If (ThisForm.pcEscolha <> 'PROCURAR' )
+	If (ThisForm.Excluiu Or ThisForm.Inseriu)
+		With ThisForm.poDataMgr
+			If ThisForm.Excluiu
+				If (.SQLExecute('Delete From SigMlCab Where Codigos = ?pCod', '') < 1)
+					=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')
+					Return 0
+				EndIf
+			EndIf
+
+			If Not .Update('crSigMlCab')
+				=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão...')
+				Return 0
+			EndIf
+		EndWith
+	EndIf
+EndIf
+
+Select crSigMlItn
+
+=DoDefault()
+
+ThisForm.Refresh
+ThisForm.mAtivaPagina1
+* Fim ***********************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+=DoDefault()
+
+If ThisForm.plCancelar
+	ThisForm.mAtivapagina1
+EndIf
+* Fim **************************************************************************************
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Lista.btnBuscar
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 4
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+With ThisForm
+	.Excluiu   = .f.
+	.Inseriu   = .f.
+	.GridOrder = 1 && IClis
+
+	ThisForm.MontaGrades
+
+	loGBotaosalva = .Pagina.Dados.Grupo_Salva
+	.pcEscolha = 'PROCURAR'
+	.Buscar = .t.
+	loGBotaosalva.Salva.Caption = '\<Ok'
+
+	.LockScreen = .t.
+	
+	.Pagina.ActivePage = 2
+	
+	If ThisForm.Buscar
+		With ThisForm.Pagina.Dados
+			.Say1.Visible = .t.
+			.Say2.Visible = .f.
+			.Say3.Visible = .t.
+			.Say4.Visible = .t.
+			.Say5.Visible = .t.
+
+			.get_Icli.Visible  = .t.
+			.get_DIcli.Visible = .t.
+			.getCpf.Visible    = .t.
+			.get_Icli.Enabled  = .t.
+			.get_DIcli.Enabled = .t.
+			.getCpf.Enabled    = .t.
+			.get_Icli.readonly = .f.
+			.get_dicli.readonly= .f.
+			.getcpf.readonly   = .f.
+
+			.get_Descs.Visible 	   = .f.
+			.shpLimpaSelecao.Visible = .f.
+			.btnLimpaSelecao.Visible = .f.
+			.btnExcluiConta.Visible  = .f.
+
+			.get_Icli.SetFocus
+		EndWith
+	EndIf
+
+	.LockScreen = .f.
+EndWith
+* Fim ***********************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.getCpf
+* Classe: fwget (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local lcCgcCpf, lcCpfs
+
+lcCgcCpf = This.Value
+lcCodigo = crSigMlItn.Codigos
+
+This.Tag = ''
+
+With ThisForm.Pagina.Dados
+	lcCpfs = Alltrim(StrTran(StrTran(StrTran(lcCgcCpf,'.',''),'-',''),'/',''))
+
+	If Not Empty(lcCpfs)
+		lcCgcCpf = TransForm(lcCpfs, Iif(Len(Alltrim(lcCpfs))<>14, '@R 999.999.999-99', '@R 99.999.999/9999-99'))
+		This.Value = lcCgcCpf
+		If Not fValidarCPF(Alltrim(lcCgcCpf))
+			=MessageBox('CPF/CNPJ Inválido!!!', 0+64, 'Atenção!!!')
+			Return 0
+		EndIf
+	
+		Select Cpfs From crSigMlCab Where Cpfs = lcCgcCpf Into Cursor csTmp
+		If (Reccount('csTmp') > 0)
+			Select crSigMlCab
+			Set Order To Cpfs
+			Set Near On
+			Seek lcCgcCpf
+			Set Near Off
+
+			If ThisForm.Buscar
+				If Found()
+					Wait Window 'Registro Encontrado!!!' NoWait TimeOut .2
+				Else
+					Wait Window 'Registro NÃO Encontrado!!!' NoWait TimeOut .2
+				EndIf
+
+				ThisForm.AcertaGrades(3)
+			EndIf
+
+			This.Tag = 'Vai Para a Grade'
+			This.Value    = ''
+		Else
+			If Not ThisForm.Buscar
+				If ThisForm.Podatamgr.CursorQuery('SigCdCli', 'crTmp', 'Cpfs', lcCgcCpf)
+								
+					If( Seek(This.Value,[crSigMlCab],[Cpfs]) )
+						This.Refresh() 
+						ThisForm.Pagina.Dados.gridC.Refresh()
+						Return(.T.)
+					Endif
+
+					If( MessageBox('Cliente não localizado. Deseja Inserir?',4,'Procura') <> 6 )
+						Return(.F.)
+					Endif						
+				
+					Select crTmp
+					Scatter Memvar Memo
+
+					m.Codigos   = lcCodigo
+					m.cIdChaves = fUniqueIds()
+					m.OpDest    = 1
+					m.Mes       = Iif(IsNull(m.Nascs), '', Substr(Dtoc(m.Nascs), 4, 2))
+					m.Nascs     = Iif(IsEmpty(m.Nascs),    .NULL., m.Nascs)
+					m.UltComps  = Iif(IsEmpty(m.UltComps), .NULL., m.UltComps)
+					m.DataIncs  = Iif(IsEmpty(m.DataIncs), .NULL., m.DataIncs)
+					m.DtCasas   = Iif(IsEmpty(m.DtCasas),  .NULL., m.DtCasas)
+					m.DtNCons   = Iif(IsEmpty(m.DtNCons),  .NULL., m.DtNCons)
+					
+					Select crSigMlCab
+					Append Blank
+					Gather Memvar Memo
+
+					ThisForm.Inseriu = .t.
+					Use In crTmp
+					Select crSigMlCab
+					This.Tag   = 'Vai Para a Grade'
+					This.Value = ''
+				Else
+					=MessageBox('CPF/CNPJ Não Encontrado!!!', 0+64, 'Atenção!!!')
+					Return 0
+				EndIf
+			EndIf
+		EndIf
+	Else
+		This.Value = ''
+	EndIf
+
+	.getCpf.Refresh
+	.gridc.Refresh
+EndWith
+* Fim **************************************************************************
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If !Empty(This.Value) Or Not Empty(This.Tag)
+	lcNum = Alltrim(Str(ThisForm.GridOrder))
+	ThisForm.Pagina.Dados.gridC.Column&lcNum..SetFocus
+Endif
+* Fim **************************************************************************
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.Get_icli
+* Classe: fwget (Base: textbox)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista, lcGrupo
+
+lcCodigo = crSigMlItn.Codigos
+
+This.Tag = ''
+
+If ThisForm.Buscar
+	If Not Empty(This.Value)
+		Select crSigMlCab
+		Set Order To IClis
+		Set Near On
+		Seek This.Value
+		Set Near Off
+
+		If Found()
+			Wait Window 'Registro Encontrado!!!' NoWait TimeOut .2
+		Else
+			Wait Window 'Registro NÃO Encontrado!!!' NoWait TimeOut .2
+		EndIf
+
+		ThisForm.AcertaGrades(1)
+		
+		This.Tag   = 'Vai Para a Grade'
+		This.Value = ''
+	EndIf
+Else
+	If Not Empty(This.Value)
+		loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdCli', ;
+							   'crListaRemota', 'IClis', This.Value, 'Seleção', 1000)
+
+		If Not loLista.plAchouRegistro
+			loLista.mAddColuna('IClis',  '', 'Código')
+			loLista.mAddColuna('RClis',  '', 'Descrição')
+			loLista.mAddColuna('Grupos', '', 'Grupo')
+			loLista.mAddColuna('Cpfs',   '', 'CPF/CNPJ')
+			loLista.mAddColuna('Inativas ', .f., .f., .f., .f., .f., .t.)
+			loLista.gridProc.SetAll('DynamicForeColor', [Iif(crListaRemota.Inativas == 1, Rgb(255, 0, 0), Rgb(0,0,0))], 'Column')
+			loLista.Show()
+		EndIf
+		
+		If (Lastkey()<>27)
+			This.Value = crListaRemota.IClis
+		EndIf
+		Use In crListaRemota
+
+		If ThisForm.Podatamgr.CursorQuery('SigCdCli', 'crTmp', 'IClis', ThisForm.Pagina.Dados.get_ICli.Value)
+		
+			If( Seek(This.Value,[crSigMlCab],[IClis]) )
+				This.Refresh() 
+				ThisForm.Pagina.Dados.gridC.Refresh()
+				Return(.T.)
+			Endif
+
+			If( MessageBox('Cliente não localizado. Deseja Inserir?',4,'Procura') <> 6 )
+				Return(.F.)
+			Endif						
+		
+			Select crTmp
+			Scatter Memvar Memo
+
+			m.Codigos   = lcCodigo
+			m.cIdChaves = fUniqueIds()
+			m.OpDest    = 1
+			m.Mes       = Iif(IsNull(m.Nascs), '', Substr(Dtoc(m.Nascs), 4, 2))
+			m.Nascs     = Iif(IsEmpty(m.Nascs),    .NULL., m.Nascs)
+			m.UltComps  = Iif(IsEmpty(m.UltComps), .NULL., m.UltComps)
+			m.DataIncs  = Iif(IsEmpty(m.DataIncs), .NULL., m.DataIncs)
+			m.DtCasas   = Iif(IsEmpty(m.DtCasas),  .NULL., m.DtCasas)
+			m.DtNCons   = Iif(IsEmpty(m.DtNCons),  .NULL., m.DtNCons)
+			
+			Select crSigMlCab
+			Append Blank
+			Gather Memvar Memo
+
+			ThisForm.Inseriu = .t.
+			Use In crTmp
+			Select crSigMlCab
+		EndIf
+		This.Tag   = 'Vai Para a Grade'
+		This.Value = ''
+	Else
+		This.Value = ''
+	EndIf
+EndIf
+
+With ThisForm.Pagina.Dados
+	.get_Icli.Refresh
+	.gridc.Refresh
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If Not Empty(This.Value) Or Not Empty(This.Tag)
+	lcNum = Alltrim(Str(ThisForm.GridOrder))
+	ThisForm.Pagina.Dados.gridC.Column&lcNum..SetFocus
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.Get_dicli
+* Classe: fwget (Base: textbox)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista, lcGrupo
+
+lcCodigo = crSigMlItn.Codigos
+
+This.Tag = ''
+
+If ThisForm.Buscar
+	If Not Empty(This.Value)
+		Select crSigMlCab
+		Set Order To RClis
+		Set Near On
+		Seek This.Value
+		Set Near Off
+
+		If Found()
+			Wait Window 'Registro Encontrado!!!' NoWait TimeOut .2
+		Else
+			Wait Window 'Registro NÃO Encontrado!!!' NoWait TimeOut .2
+		EndIf
+
+		ThisForm.AcertaGrades(2)
+
+		This.Tag   = 'Vai Para a Grade'
+		This.Value = ''
+	EndIf
+Else
+	If Not Empty(This.Value)
+		loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdCli', ;
+							   'crListaRemota', 'RClis', This.Value, 'Seleção', 1000)
+
+		If Not loLista.plAchouRegistro
+			loLista.mAddColuna('RClis',  '', 'Descrição')
+			loLista.mAddColuna('IClis',  '', 'Código')
+			loLista.mAddColuna('Grupos', '', 'Grupo')
+			loLista.mAddColuna('Cpfs',   '', 'CPF/CNPJ')
+			loLista.mAddColuna('Inativas ', .f., .f., .f., .f., .f., .t.)
+			loLista.gridProc.SetAll('DynamicForeColor', [Iif(crListaRemota.Inativas == 1, Rgb(255, 0, 0), Rgb(0,0,0))], 'Column')
+			loLista.Show()
+		EndIf
+		
+		If (Lastkey()<>27)
+			This.Value = crListaRemota.RClis
+			ThisForm.Pagina.Dados.get_ICli.Value = crListaRemota.IClis
+		EndIf
+		Use In crListaRemota
+
+		If ThisForm.Podatamgr.CursorQuery('SigCdCli', 'crTmp', 'IClis', ThisForm.Pagina.Dados.get_ICli.Value)
+
+			If( Seek(This.Value,[crSigMlCab],[RClis]) )
+				This.Refresh() 
+				ThisForm.Pagina.Dados.gridC.Refresh()
+				Return(.T.)
+			Endif
+
+			If( MessageBox('Cliente não localizado. Deseja Inserir?',4,'Procura') <> 6 )
+				Return(.F.)
+			Endif
+		
+			Select crTmp
+			Scatter Memvar Memo
+
+			m.Codigos   = lcCodigo
+			m.cIdChaves = fUniqueIds()
+			m.OpDest    = 1
+			m.Mes       = Iif(IsNull(m.Nascs), '', Substr(Dtoc(m.Nascs), 4, 2))
+			m.Nascs     = Iif(IsEmpty(m.Nascs),    .NULL., m.Nascs)
+			m.UltComps  = Iif(IsEmpty(m.UltComps), .NULL., m.UltComps)
+			m.DataIncs  = Iif(IsEmpty(m.DataIncs), .NULL., m.DataIncs)
+			m.DtCasas   = Iif(IsEmpty(m.DtCasas),  .NULL., m.DtCasas)
+			m.DtNCons   = Iif(IsEmpty(m.DtNCons),  .NULL., m.DtNCons)
+			
+			Select crSigMlCab
+			Append Blank
+			Gather Memvar Memo
+
+			ThisForm.Inseriu = .t.
+			Use In crTmp
+			Select crSigMlCab
+			This.Tag   = 'Vai Para a Grade'		
+			This.Value = ''
+		EndIf
+	Else
+		This.Value = ''
+	EndIf
+EndIf
+
+With ThisForm.Pagina.Dados
+	.get_DIcli.Refresh
+	.gridc.Refresh
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If Not Empty(This.Value) Or Not Empty(This.Tag)
+	lcNum = Alltrim(Str(ThisForm.GridOrder))
+	ThisForm.Pagina.Dados.gridC.Column&lcNum..SetFocus
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.btnLimpaSelecao
+* Classe: fwbtnp (Base: commandbutton)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(Thisform.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Private pCod
+
+pCod = crSigMlItn.Codigos
+
+If (MessageBox('Deseja Limpar a Seleção?', 4+32+256, '')=6)
+	With ThisForm.poDataMgr
+		Replace NRegis With 0 In crSigMlItn
+		If (.SQLExecute('Delete From SigMlCab Where Codigos = ?pCod', '') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')
+			Return 0
+		EndIf
+		ThisForm.MontaGrades
+	EndWith
+	ThisForm.Pagina.Dados.gridC.Refresh
+EndIf
+* Fim ***********************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.btnExcluiConta
+* Classe: fwbtnp (Base: commandbutton)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(Thisform.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Private pCod
+
+pCod = crSigMlItn.Codigos
+pCli = crSigMlCab.IClis
+
+If (MessageBox('Deseja Excluir a Conta Desta Seleção?', 4+32+256, '')=6)
+	With ThisForm.poDataMgr
+		ThisForm.Excluiu = .t.
+		Select crSigMlCab
+		Delete
+
+		ThisForm.AcertaGrades
+		
+		If (.SQLExecute('Delete From SigMlCab Where IClis = ?pCli And Codigos = ?pCod', '') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão')
+			Return 0
+		EndIf
+		If (.Commit() < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão...')
+			Return 0
+		EndIf
+	EndWith
+	ThisForm.Pagina.Dados.gridC.SetFocus
+	ThisForm.Pagina.Dados.gridC.Refresh
+EndIf
+* Fim ***********************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.GridC.Column1.Header1
+* Classe: header (Base: header)
+* Registro: 16
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.AcertaGrades(1)
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.GridC.Column1.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE KeyPress
+------------------------------------------------------------
+PROCEDURE KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+
+If (nKeyCode=9) && Tab
+	ThisForm.Pagina.Dados.getCpf.SetFocus 
+EndIf
+* Fim ***********************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.GridC.Column2.Header1
+* Classe: header (Base: header)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.AcertaGrades(2)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.GridC.Column2.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 19
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE KeyPress
+------------------------------------------------------------
+PROCEDURE KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+
+If (nKeyCode=9) && Tab
+	ThisForm.Pagina.Dados.getCpf.SetFocus 
+EndIf
+* Fim ***********************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.GridC.Column3.Header1
+* Classe: header (Base: header)
+* Registro: 20
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.AcertaGrades(3)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGMDMLL.Pagina.Dados.GridC.Column3.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 21
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE KeyPress
+------------------------------------------------------------
+PROCEDURE KeyPress
+LPARAMETERS nKeyCode, nShiftAltCtrl
+
+If (nKeyCode=9) && Tab
+	ThisForm.Pagina.Dados.getCpf.SetFocus 
+EndIf
+* Fim ***********************************************************************
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGMDMLL
+RESERVED3 (ClassInfo): buscar
+excluiu
+gridorder
+inseriu
+lcpqp
+*acertagrades 
+*montagrades 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 26
+================================================================================

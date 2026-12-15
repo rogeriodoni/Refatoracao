@@ -43,8 +43,8 @@ DEFINE CLASS sigprenvBO AS BusinessBase
 
     *--------------------------------------------------------------------------
     PROCEDURE Init()
-        this_cTabela     = ""
-        this_cCampoChave = ""
+        THIS.this_cTabela     = ""
+        THIS.this_cCampoChave = ""
         DODEFAULT()
     ENDPROC
 
@@ -62,12 +62,17 @@ DEFINE CLASS sigprenvBO AS BusinessBase
                 IF USED("cursor_4c_Pam") AND !EOF("cursor_4c_Pam")
                     SELECT cursor_4c_Pam
                     GO TOP
-                    this_nMaxTpEtis = NVL(nMaxTpEtis, 5)
-                    this_nMaxImpEti = NVL(nMaxImpEti, 5)
-                    this_nImpEtis   = NVL(ImpEtis, 1)
-                    this_nAjVerts   = NVL(AjVerts, 0)
-                    this_nAjHorzs   = NVL(AjHorzs, 0)
-                    this_cTpCBars   = ALLTRIM(NVL(TpCBars, ""))
+                    THIS.this_nMaxTpEtis = NVL(nMaxTpEtis, 5)
+                    THIS.this_nMaxImpEti = NVL(nMaxImpEti, 5)
+                    THIS.this_nImpEtis   = NVL(ImpEtis, 1)
+                    THIS.this_nAjVerts   = NVL(AjVerts, 0)
+                    THIS.this_nAjHorzs   = NVL(AjHorzs, 0)
+                    *-- SigCdPam.tpcbars eh numeric(1,0) no banco, NAO char:
+                    *-- NVL(1, "") devolve o NUMERO e ALLTRIM(numero) dispara o
+                    *-- erro 11 "Function argument value, type, or count is
+                    *-- invalid", que abortava este TRY e deixava AjDens/AjVelos
+                    *-- (SigCdPac) sem carregar. Coluna numerica exige STR().
+                    THIS.this_cTpCBars   = ALLTRIM(STR(NVL(TpCBars, 0), 1))
                 ENDIF
                 IF USED("cursor_4c_Pam")
                     USE IN cursor_4c_Pam
@@ -79,8 +84,8 @@ DEFINE CLASS sigprenvBO AS BusinessBase
                 IF USED("cursor_4c_Pac") AND !EOF("cursor_4c_Pac")
                     SELECT cursor_4c_Pac
                     GO TOP
-                    this_nAjDenss = IIF(NVL(AjDens, 0) < 10, 10, NVL(AjDens, 0))
-                    this_nAjVelos = IIF(EMPTY(NVL(AjVelos, 0)), 1, NVL(AjVelos, 0))
+                    THIS.this_nAjDenss = IIF(NVL(AjDens, 0) < 10, 10, NVL(AjDens, 0))
+                    THIS.this_nAjVelos = IIF(EMPTY(NVL(AjVelos, 0)), 1, NVL(AjVelos, 0))
                 ENDIF
                 IF USED("cursor_4c_Pac")
                     USE IN cursor_4c_Pac
@@ -254,12 +259,12 @@ DEFINE CLASS sigprenvBO AS BusinessBase
 
         IF USED(par_cAliasCursor)
             SELECT (par_cAliasCursor)
-            this_cCpros    = ALLTRIM(NVL(Cpros,    ""))
-            this_cDPros    = ALLTRIM(NVL(DPros,    ""))
-            this_nQtds     = NVL(Qtds,    0)
-            this_nQtdeEtiq = NVL(QtdeEtiq, 0)
-            this_cPedido   = ALLTRIM(NVL(Pedido,  ""))
-            this_cObs      = ALLTRIM(NVL(Obs,     ""))
+            THIS.this_cCpros    = ALLTRIM(NVL(Cpros,    ""))
+            THIS.this_cDPros    = ALLTRIM(NVL(DPros,    ""))
+            THIS.this_nQtds     = NVL(Qtds,    0)
+            THIS.this_nQtdeEtiq = NVL(QtdeEtiq, 0)
+            THIS.this_cPedido   = ALLTRIM(NVL(Pedido,  ""))
+            THIS.this_cObs      = ALLTRIM(NVL(Obs,     ""))
             loc_lSucesso = .T.
         ENDIF
 

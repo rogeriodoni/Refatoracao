@@ -1,0 +1,46 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 conclu├¡da e **verificada em VFP9 real** (n├úo s├│ estaticamente).
+
+## O que foi entregue
+
+`projeto\app\forms\operacionais\FormSigIdVfn.prg` (190 ÔåÆ 635 linhas):
+
+| M├®todo | Origem no legado |
+|---|---|
+| `CriarCursores()` | `PROCEDURE Load` ÔÇö `TmpEnc`ÔåÆ`cursor_4c_Enc`, `TmpBaixa`ÔåÆ`cursor_4c_Dados`, campos/larguras/TAGs transcritos |
+| `ConfigurarGrade()` | `SIGIDVFN.Grade` ÔÇö 5 colunas, geometria 202/91/507/242, `DynamicForeColor`, headers, `Text1` |
+| `ConfigurarBotoesAcao()` | `Ok` (Left=538) e `Sair`ÔåÆ`cmd_4c_Encerrar` (Left=613, `Cancel=.T.`), geometria da classe `fwbtng` |
+| `CarregarDados()` | `PROCEDURE CarregaBars` completo |
+| `AtualizarGrade()` | funil `Go Top` + `Grade.Refresh` (regra #21) |
+| `BtnEncerrarClick()` | `Sair.Click` |
+| `Destroy()` | fecha os 3 cursores com `USE IN` (regra #52) |
+
+`projeto\app\classes\SigIdVfnBO.prg`: `BuscarEtiquetas(par_cEmpDopNums)` ÔÇö o `CursorQuery('SigOpEtq',...)` do legado. SQLEXEC vai para cursor **tempor├írio**, nunca no alias da grade.
+
+## Decis├úo de escopo que preciso sinalizar
+
+**O legado n├úo tem CRUD nem PageFrame.** O SCX ├® um di├ílogo plano 690x463 com exatamente **dois** bot├Áes (Ok e Encerrar) e uma grade read-only. Criar `ConfigurarPaginaLista`/`AlternarPagina` + 6 bot├Áes CRUD, como o prompt da fase pede literalmente, exigiria inventar superf├¡cie inexistente (viola PILAR 1) ou gerar m├®todos vazios (proibido). Entreguei o ramo **FLAT** ÔÇö e o gate da Fase 4 reconhece exatamente isso.
+
+**O `Click` do bot├úo Ok n├úo foi ligado.** O `Ok.Click` do legado s├úo 187 linhas de transa├º├úo (INSERT em `SigMvCab`/`SigMvItn`/`SigMvHst` + `UPDATE SigOpEtq` + commit/rollback) e depende de `fRecalculaP`/`fRecalculaC`, que **n├úo existem** no acervo migrado (10 BOs j├í os chamam e quebrariam em runtime). ├ë a a├º├úo principal ÔÇö mat├®ria da fase de a├º├Áes, n├úo do layout. O bot├úo existe com geometria e ├¡cone fi├®is; a fase seguinte amarra o handler.
+
+## Provas (n├úo ├® exit code)
+
+```
+COMPILE:  SMOKE_OK | BO FXP=SIM ERR=NAO | FORM FXP=SIM ERR=NAO | CTRL-NEG ERR=SIM
+PROBE:    VARTYPE(loForm)=O
+          cursor_4c_Dados FCOUNT=11  TAGS=GRUCONTA/CODBARRA
+          grd Top/Left/W/H=202/91/507/242  ColumnCount=5  RecordMark=.F.
+          Col1..5 ControlSource/Width/Header/DynamicForeColor todos conferidos
+          cmd_4c_Ok 3/538/80/100  cmd_4c_Encerrar 3/613/80/100  PicFILE=.T.
+          BINDEVENT Click n=1 evento=[CLICK] metodo=[BTNENCERRARCLICK]
+          LEN(chave)=29   Release OK
+GATE F4:  VALIDADO=True   FALTANTES=(vazio)
+```
+
+O controle negativo (`PUBLIC PROCEDURE` em `DEFINE CLASS`) gerou `.err` no mesmo run ÔÇö logo `ERR=NAO` nos alvos *├®* prova de compila├º├úo limpa. Auditorias: `VerificarPropriedadesInexistentes` OK, `VerificarFuncoesNaoDefinidas` OK, `VerificarColunaEmpresaSQL` ERRO=0. Zero bytes >127 nos dois arquivos.
+
+Dois pontos em que me desviei do dump, deliberadamente: `RecordMark = .F.` (regra obrigat├│ria das grades `AddObject` em form OPERACIONAL; o legado herda `.T.`) e `Themes = .T.` + `DisabledPicture` nos bot├Áes (sem isso o ├¡cone n├úo renderiza). Ambos comentados no c├│digo.

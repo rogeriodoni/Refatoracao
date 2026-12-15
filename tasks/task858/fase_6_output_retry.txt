@@ -1,0 +1,32 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 6 is complete and verified in real VFP9.
+
+## What Phase 6 added to `FormSIGMDVLR.prg` (764 ÔåÆ 1283 lines)
+
+The previous attempt failed because it **skipped the lookups** ÔÇö but the legacy form does have them, in the `Valid` of two fields:
+
+| Legacy | Substitution |
+|---|---|
+| `getEmps.Valid` ÔåÆ `=fAcessoEmpresa(Usuar, 'C', This.Value, This)` | `ValidarEmpsLostFocus` + `AbrirLookupEmps` (SigCdEmp, `Cemps`/`Razas`) |
+| `getDopes.Valid` ÔåÆ `=fAcessoMovmto(Usuar, This.Value, This)` | `ValidarDopesLostFocus` + `AbrirLookupDopes` (SigCdOpe, `Dopes`) |
+
+Neither global was ported from the Fortyus framework, so I transcribed what `Framework\sigacess.PRG` actually does ÔÇö including the **access-control universe** that surrounds the validation (`ObterFiltroAcessoEmpresa` reproduces `SigCdPam.BlqmEmps` + the `SigCdAcE` join with the "no rows / 4CONTROL = unrestricted" fallback; `ObterFiltroAcessoMovimento` reproduces the two `SigCdAcU`/`SigCdAcG` program lists). Dropping those filters would have let a user restricted to company 001 change the value of a 002 movement.
+
+Also added: `ConfigurarEventos` (6 BINDEVENTs), `ConexaoAtiva`, `ObterUsuarioLogado`, the F4 handlers, and the two `InteractiveChange` handlers transcribed literally from the dump.
+
+I used the sibling `FormSigmdemp` (SIGMDEMP, the "Muda Empresa" twin with the identical `getEmps`/`getDopes`/`getNumes`/`btnCarregar` structure) as the reference pattern rather than inventing one.
+
+## Verification
+
+- **Compiled in real VFP9** ÔÇö proof is sound, not just `exit=0`: the script wrote `SMOKE_OK` (so it executed), and a negative control (`PUBLIC PROCEDURE` inside `DEFINE CLASS`) produced its `.err` in the same run, so `FORM_ERR=NAO` / `BO_ERR=NAO` is real evidence of a clean compile.
+- **Instantiated the form**: `VARTYPE=O`, 20 controls, no suppressed dialogs.
+- **All 6 BINDEVENTs confirmed registered** via `AEVENTS` (LostFocus/KeyPress/InteractiveChange on Emps; LostFocus/KeyPress on Dopes; InteractiveChange on Numes) ÔÇö all delegates PUBLIC.
+- **Behaviour probed**: `EmpsInteractiveChange` zeroes Numes+VlrAnt+VlrNew; `NumesInteractiveChange` zeroes only the two values and leaves Numes at 456 ÔÇö matching the dump exactly. Non-F4 KeyPress does not open the picker. The lookups return without erasing the typed `001` (regra #50). The reentrancy guard blocks a stacked picker.
+- **Gates**: phase-6 flat-layout gate now `True` (`temMetodoLookup`), `Test-CompletudeCodigo` OK on form and BO, `ValidadorSQLSchema` passed (683 tables parsed, so no UTF-16 silent zero), and every one of the 13 columns used was checked individually against `docs/schema.sql` ÔÇö note `SigCdAcE.emps` (no C) vs `SigCdEmp.cemps` (with C), the regra #48 trap.
+- Structural balance: 17/17 PROCEDURE, 4/4 FUNCTION, 24/24 WITH, 3/3 TRY, 47/47 IF; zero non-ASCII bytes; no `RETURN` inside TRY.
+
+One thing worth flagging for Phase 7: button `Click` handlers are deliberately **not** bound yet, since `BINDEVENT` to a non-existent delegate fails at bind time. Phase 7 must add `BtnProcessarClick`/`BtnCancelarClick`/`BtnCarregarClick` **and** their BINDEVENTs in `ConfigurarEventos` together. My probe also left `indice_classes.txt` and `carga_sobdemanda.log` regenerated ÔÇö expected auto-artifacts of the on-demand loader, not edits.

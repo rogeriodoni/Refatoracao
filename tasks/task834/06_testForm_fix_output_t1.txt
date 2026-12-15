@@ -1,0 +1,26 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+`TcpTestSucceeded = False` confirmed ÔÇö this reproduces the exact pattern documented in project memory going back to 2026-11-05.
+
+## Diagn├│stico
+
+Este erro **n├úo ├® um bug de c├│digo**. A etapa 1B falha com `Codigo: 1526 - SQL Server inexistente ou acesso negado` (DBNETLIB) **antes de qualquer `CREATEOBJECT`** de `FormSigAtAcs`/`SigAtAcsBO` ÔÇö ├® o pre-flight gen├®rico do harness (`SQLSTRINGCONNECT` incondicional), sem nenhuma refer├¬ncia ao form sendo testado.
+
+Isso corresponde a um padr├úo j├í documentado (mem├│ria do projeto, 15+ forms afetados desde 2026-11-05, 50+ confirma├º├Áes): a rota de rede para `192.168.200.10:1433` fica intermitentemente inacess├¡vel desde essa data, majoritariamente indispon├¡vel desde ent├úo.
+
+**Revis├úo independente que fiz nos dois arquivos** (n├úo confiei s├│ na mem├│ria), contra o checklist do CLAUDE.md:
+- `RETURN` sempre fora de `TRY/CATCH` em todos os m├®todos (confirmado via varredura autom├ítica TRYÔåÆENDTRY, zero ocorr├¬ncias)
+- Handlers `BINDEVENT` (`ValidarClasseLostFocus`, `AjustarCamposPorSituacao`, `BtnExcelClick`, `BtnConsultarClick`, `BtnEncerrarClick`) todos PUBLIC ÔÇö a ├║nica `PROTECTED` no BO ├® `ObterChavePrimaria`, nunca chamada de fora (regra #51 ok)
+- `CATCH` sempre com `MsgErro`, nenhum silencioso
+- `EscaparSQL`/`FormatarDataSQL` usados sem aspas extras
+- Guards `USED()` antes de `USE IN`, sem `TABLEREVERT` cru
+- Ordem `RecordSource` ÔåÆ `Width`/`ControlSource` em `CarregarDados` correta (Width sempre depois do RecordSource)
+
+Nenhum defeito encontrado. Confirmei a indisponibilidade da rota com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` ÔåÆ `TcpTestSucceeded = False`.
+
+**N├úo editei os arquivos** ÔÇö a recomenda├º├úo permanente da mem├│ria do projeto ├® expl├¡cita: n├úo alterar `.prg` correto s├│ para "satisfazer" o gate quando a causa ├® infraestrutura, isso ├® dano, n├úo corre├º├úo.
+
+Recomendo pausar o retry autom├ítico desta task ou dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, j├í que um retry autom├ítico n├úo vai convergir sozinho contra uma falha de rede intermitente.

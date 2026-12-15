@@ -1,0 +1,23 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+N├úo editei os arquivos ÔÇö e n├úo devo. Esse n├úo ├® um bug de c├│digo.
+
+**Diagn├│stico**: o erro ocorre na ETAPA 1B do `TestFormWrapper`, dentro do `SQLSTRINGCONNECT` do pr├│prio harness, **antes** de qualquer `CREATEOBJECT` de `FormSigMlMlm`/`SigMlMlmBO`. ├ë a mensagem DBNETLIB 1526 ("SQL Server inexistente ou acesso negado") ÔÇö falha de rede/conectividade, n├úo falha de sintaxe ou l├│gica VFP9.
+
+Confirmei agora mesmo:
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded = False   PingSucceeded = False
+```
+Resposta definitiva (n├úo timeout) ÔÇö o SQL Server em `192.168.200.10:1433` est├í inalcan├º├ível desta m├íquina.
+
+Revisei estruturalmente os dois arquivos contra o checklist do CLAUDE.md (mais uma vez ÔÇö esta ├® a 5┬¬ tentativa id├¬ntica em `task860`):
+- Os ├║nicos m├®todos `PROTECTED` no form (`InicializarForm`, `ConfigurarPageFrame`, `ConfigurarPaginaLista`, `FormatarGridLista`, `ConfigurarPaginaDados`, `TornarControlesVisiveis`) s├úo de uso interno ÔÇö nenhum dos 39 handlers `BINDEVENT` aponta para eles.
+- No BO, s├│ `ObterChavePrimaria` e `ExecutarExclusao` s├úo `PROTECTED`, e nenhum ├® chamado de fora (regra #51 ÔÇö o form s├│ chama `Excluir()`, p├║blico, herdado de `BusinessBase`).
+
+Nenhum defeito de c├│digo encontrado. **Editar `FormSigMlMlm.prg`/`SigMlMlmBO.prg` para "satisfazer" este erro seria dano**, n├úo corre├º├úo ÔÇö este padr├úo exato (mesmo erro, mesmos arquivos, mesma causa de rede) j├í se repetiu em `task857`, `task858`, `task859` e nas 4 tentativas anteriores desta mesma task, sempre com a mesma conclus├úo.
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou pausar o retry autom├ítico at├® a rede/VPN at├® `192.168.200.10:1433` ser restabelecida ÔÇö restam 5 das 10 tentativas, e nenhuma delas vai convergir enquanto o servidor estiver inalcan├º├ível.

@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 conclu├¡da e verificada em VFP9.
+
+## O que foi entregue
+
+`projeto\app\forms\operacionais\FormSigCnTit.prg` (578 ÔåÆ 1016 linhas), com `ConfigurarPaginaDados()` criando a **primeira metade** dos campos ÔÇö 13 controles diretos no form + 4 labels no container:
+
+| Bloco | Controles |
+|---|---|
+| Moldura/decora├º├úo | `shp_4c_Shape3` (moldura "Filtros"), `shp_4c_Shape2`, `shp_4c_Shape1` |
+| Legenda de cores | `cnt_4c_Legenda` + `lbl_4c_Label3/4/5/6` |
+| T├¡tulo do grupo | `lbl_4c_Label1` (" Filtros ") |
+| Vencimento | `lbl_4c_Say1` + `txt_4c_Dt_inicial`, `lbl_4c_Say2` + `txt_4c_Dt_final` |
+| Emissor (oculto) | `lbl_4c_Label2` + `txt_4c_TxtEmissor` |
+| Originador | `lbl_4c_Label7` + `txt_4c_TxtUsuario` |
+
+Resto (`Label8`/`txtUsuResp`, `Label10`/`txtDptResp`, `Label3`/`getGrupo`/`getConta`/`getDConta`/`Get_class3` ÔÇö 3 labels + 6 textboxes, todos os com lookup) fica para a fase seguinte.
+
+Tamb├®m: `ConfigurarPageFrame` passou a chamar o novo m├®todo na posi├º├úo certa; `AplicarOrdemTabulacao` recebeu os TabIndex 1..18 do dump; `TornarControlesVisiveis` ganhou a exce├º├úo que **preserva** `Visible = .F.` do filtro Emissor (sem ela o `Visible = .T.` gen├®rico ressuscitaria um filtro que o legado esconde).
+
+## Verifica├º├úo
+
+Compilou limpo (`.fxp` gerado, sem `.err`) e **instanciou de verdade** ÔÇö `automation\ProbeF5SigCnTit840.prg` / `_f5probe840.txt`: 17/17 controles presentes, geometria conferida objeto a objeto contra o dump (13/13 exatos), os 9 labels com texto medido por `TXTWIDTH`├ù`FONTMETRIC` cabendo na Width (nenhum corta), Emissor continua oculto, `Say1` e a legenda continuam vis├¡veis, nenhum erro capturado. Auditorias `VerificarPropriedadesInexistentes`, `VerificarFuncoesNaoDefinidas`, `VerificarMetodoProtegidoChamadoDeFora` e `VerificarFormatInputMask` (ALTA=0, MEDIA=0) limpas.
+
+## Tr├¬s pontos para voc├¬ decidir
+
+1. **`goSistema.PerFiltros` nunca foi portada.** O Init legado abre a tela com `Dt_inicial = data - PerFiltros` / `Dt_final = data + PerFiltros`. A property n├úo existe em `go_4c_Sistema` nem h├í coluna equivalente no schema, ent├úo pus leitura guardada por `PEMSTATUS` em `ObterPeriodoFiltros()` com **fallback de 30 dias** ÔÇö medido: sem a property d├í intervalo 60, com `PerFiltros = 7` d├í 14, sem estourar. Impacta s├│ o per├¡odo que a tela *sugere* ao abrir (campos edit├íveis, filtro aplicado no Processar). Se voc├¬ souber o valor configurado em produ├º├úo, basta acrescentar a property ao `config.prg` ÔÇö o m├®todo j├í passa a us├í-la.
+
+2. **Data de origem divergente**: o legado usa a data do **servidor** (`podatamgr.GetDatetime()`); usei `DATE()` porque n├úo existe helper de data do servidor no sistema novo ÔÇö ├® o padr├úo dos outros forms migrados com filtro de per├¡odo.
+
+3. **`mapeamento.json` tinha duas colis├Áes** do GeradorMapeamento: `Say1`+`Label1` apontavam ambos para `lbl_4c_Label1`, e `Say2`+`Label2` para `lbl_4c_Label2`. Descolidi em `tasks\task840\mapeamento.json` (`Say1` ÔåÆ `lbl_4c_Say1`, `Say2` ÔåÆ `lbl_4c_Say2`) para o `ValidarUIFidelity` n├úo dar falso positivo. Foi a ├║nica edi├º├úo fora do form.
+
+Nota menor: os TabIndex altos (18 da legenda, 23 da grade) ficam clampados agora porque o form tem 20 controles ÔÇö a ordem relativa est├í correta e os n├║meros passam a ser exatos quando a fase 6 adicionar os 9 restantes (29 controles).

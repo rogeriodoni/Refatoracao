@@ -1,0 +1,16 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Created `C:\4c\projeto\app\classes\SigReLcqBO.prg` for Fase 1/8.
+
+Key findings from the legacy source that shaped the property set:
+- SIGRELCQ is a print-parameters dialog launched from **Formlch.prg** (Cadastro de Lote de Cheques / `lchBO`), not a standalone report ÔÇö it needs lot context (`NumLotes`, `Codigos`, `NumLoteFPs`) from the parent form.
+- The actual `REPORT FORM` target is **`SigMvChq`** (confirmed via `SigMvChq.frt`/`.frx` already in `projeto/app/reports/`), not `SigReLcq` ÔÇö so `this_cArquivoRelatorio = "SigMvChq"`.
+- The cursor consumed by the report is **`TmpRelat`** (built in the legacy `processamento` method, selected right before the `REPORT FORM` calls) ÔÇö so `this_cCursorDados = "TmpRelat"`.
+- `cmbOrdem` has no `ControlSource`; the legacy code compares `.Value` as text (`'Vencimento'` / `'Empresa/Vencimento'`), so the property is `this_cOrdem` (character), not a numeric index.
+
+Declared properties: `this_nNumLotes`, `this_cCodigos`, `this_nNumLoteFPs` (lot context), `this_cOrdem`, `this_lImprimirCmc7`, `this_lImprimirDestinoEmissor` (filter checkboxes), plus `this_cCursorDados`/`this_cArquivoRelatorio` for the later report-execution phase. `Init()` sets all defaults.
+
+Next (Fase 2) will implement `PrepararDados()` ÔÇö replicating the `TmpRelat` build from `SIGCHE`/parcelas data ÔÇö and the `Visualizar`/`Imprimir`/`Documento` trio.

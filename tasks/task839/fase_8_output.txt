@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da.
+
+## O que entrou
+
+**`projeto\app\forms\cadastros\FormSIGCFMQF.prg`** (arquivo final, 1 209 linhas):
+
+| Item | Origem no legado |
+|---|---|
+| `cmd_4c_Confirmar` / `cmd_4c_Cancelar` dentro de `cnt_4c_BotoesAcao` (Page2) + BINDEVENT | `Pagina.Dados.Grupo_Salva.Salva` / `.Cancelar` |
+| `BtnSalvarClick()` | `Grupo_Salva.Salva.Click` ÔÇö as 3 valida├º├Áes transcritas na mesma ordem e com as mesmas condi├º├Áes que as cercam |
+| `BtnCancelarClick()` | `Cancelar.Click` ÔåÆ `DoDefault` + `If plCancelar ÔåÆ mAtivapagina1` |
+| `FormParaBO()` | espelho exato do `BOParaForm` (as 2 properties do BO, `LEFT(...,10)` = `char(10)` do schema) |
+
+Decis├Áes que vale registrar:
+- **Modo BUSCAR n├úo grava**: o Confirmar reproduz o `msv_procurar` (`AlternarPagina(1)` + `LocalizarNaLista`), n├úo chama `Salvar()`.
+- **`ContarPorCodigo()` devolvendo `-1`** (consulta falhou) aborta sem afirmar que o c├│digo est├í livre ÔÇö s├│ `> 0` exibe "j├í Cadastrada".
+- `cmd_4c_Cancelar.Left = 80` (can├┤nico) e n├úo o `88` do SCX: com 88 o bot├úo de 75px terminaria em 163 dentro de um container de 160 e seria recortado (regra #30). `cnt_4c_BotoesAcao.BackStyle` passou de 1 para 0 (transparente, como `cnt_4c_Salva` no framework) ÔÇö era caixa branca sobre a textura da Page.
+- Adicionei `AjustarBotoesPorModo()` ao fim de `InicializarForm` para o estado inicial ficar coerente.
+
+Tamb├®m integrei ao sistema, que faltava inteiro: `AbrirFormSIGCFMQF()` em `menu.prg` (com `GarantirClasse`, `Show()` **fora** do TRY ÔÇö regra #29), `DEFINE BAR 205 OF popCadastros` + `ON SELECTION`, `indice_classes.txt` regerado e `FormSIGCFMQF_mapeamento.json` criado (Page1=Lista, Page2=Dados). `config.prg` n├úo foi tocado.
+
+## Verifica├º├úo (medida, n├úo presumida)
+
+Smoke test de 4 linhas passou primeiro, ent├úo o VFP9 **executa** nesta sess├úo:
+- **Compila├º├úo**: `FORM_FXP=SIM FORM_ERR=NAO BO_FXP=SIM BO_ERR=NAO`, prova gravada pelo pr├│prio script.
+- **Probe de instancia├º├úo/fluxo**: forma instancia (`VARTYPE=O`); bot├Áes existem, 5/5/75/75 e 80/5/75/75, Pictures existem em disco, BINDEVENT resolvido nos dois; INCLUIR ÔåÆ Confirmar habilitado e CRUD desabilitado; Confirmar com c├│digo vazio **recusa** e grava no log exatamente a mensagem do legado; Cancelar volta para LISTA/p├ígina 1 **reabilitando** os 5 bot├Áes (regra #40); BUSCAR ÔåÆ Confirmar n├úo grava e volta ├á lista.
+- Auditorias: `Test-CompletudeCodigo` do pr├│prio orquestrador = `True` nos dois arquivos; fun├º├Áes ├│rf├ús = 0; m├®todo PROTECTED chamado de fora = 0; propriedade inexistente = 0; `ValidadorSQLSchema` sem achados; `VerificarInsertNotNull` n├úo cita este BO; `GarantirClasseNoMenu -Verificar` OK. `SigCfMqf` tem s├│ `codigos char(10) NOT NULL` + `tubos numeric(2,0) NOT NULL`, ambas no INSERT. Balanceamento de blocos zerado, nenhum `RETURN` dentro de TRY, nenhum caractere acentuado literal.
+
+Duas coisas que encontrei e consertei no caminho: um `sed` meu apagou a linha `loc_lPodeConfirmar = INLIST(...)` e o probe pegou o efeito (Confirmar ficava **desabilitado** em INCLUIR ÔÇö ningu├®m conseguiria gravar); e `menu.prg` havia perdido o CRLF na reconstru├º├úo, restaurado ÔÇö o diff contra o backup ├® agora exatamente as 44 linhas que eu quis inserir.
+
+N├úo verificado: grava├º├úo real no banco (o SQL Server 192.168.200.10 ├® intermitente desta m├íquina) e o gate `case 8` do orquestrador standalone ÔÇö tentei montar o harness e ele come├ºou a reexecutar o corpo do orquestrador ("Criando nova task: task001"), parou no `New-Task` sem criar nada (confirmei: `tasks/task001` ├® de abril, intacta) e eu abandonei a abordagem em vez de insistir.

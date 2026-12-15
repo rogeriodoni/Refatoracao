@@ -1,0 +1,2485 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigLcPes.SCX
+* Data/Hora: 09/12/2026 16:08:08
+* Total de registros: 45
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGLCPES
+  Parent: (raiz)
+  Class: frmcadastro
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Cnt_periodo
+  Parent: SIGLCPES.Pagina.Lista
+  Class: container
+  BaseClass: container
+
+Objeto: Dt_inicial
+  Parent: SIGLCPES.Pagina.Lista.Cnt_periodo
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Dt_final
+  Parent: SIGLCPES.Pagina.Lista.Cnt_periodo
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGLCPES.Pagina.Lista.Cnt_periodo
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label1
+  Parent: SIGLCPES.Pagina.Lista.Cnt_periodo
+  Class: label
+  BaseClass: label
+
+Objeto: Say4
+  Parent: SIGLCPES.Pagina.Lista.Cnt_periodo
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_cd_empresa
+  Parent: SIGLCPES.Pagina.Lista.Cnt_periodo
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: btnAguarde
+  Parent: SIGLCPES.Pagina.Lista
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: botao3
+  Parent: SIGLCPES.Pagina.Lista
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label3
+  Parent: SIGLCPES.Pagina.Dados
+  Class: label
+  BaseClass: label
+
+Objeto: getCodigos
+  Parent: SIGLCPES.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGLCPES.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDsGrupo
+  Parent: SIGLCPES.Pagina.Dados
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getCdGrupo
+  Parent: SIGLCPES.Pagina.Dados
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getDsConta
+  Parent: SIGLCPES.Pagina.Dados
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getCdConta
+  Parent: SIGLCPES.Pagina.Dados
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: lbl_estoque
+  Parent: SIGLCPES.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGLCPES.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDatas
+  Parent: SIGLCPES.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say3
+  Parent: SIGLCPES.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: fwgrade1
+  Parent: SIGLCPES.Pagina.Dados
+  Class: fwgrade
+  BaseClass: grid
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Header1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column3
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column3
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column4
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column4
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column5
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column5
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column6
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column6
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column7
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGLCPES.Pagina.Dados.fwgrade1.Column7
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label1
+  Parent: SIGLCPES.Pagina.Dados
+  Class: label
+  BaseClass: label
+
+Objeto: GetOP
+  Parent: SIGLCPES.Pagina.Dados
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Balança
+  Parent: SIGLCPES.Pagina.Dados
+  Class: balança1
+  BaseClass: control
+  ClassLoc: y:\framework\framework.vcx
+
+Objeto: btnExcluir
+  Parent: SIGLCPES.Pagina.Dados
+  Class: fwbtnp
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label2
+  Parent: SIGLCPES.Pagina.Dados
+  Class: label
+  BaseClass: label
+
+Objeto: getPesoFab
+  Parent: SIGLCPES.Pagina.Dados
+  Class: textbox
+  BaseClass: textbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 112
+  Left = 136
+  Width = 320
+  Height = 127
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES
+------------------------------------------------------------
+  BorderStyle = 2
+  Height = 621
+  Width = 794
+  DoCreate = .T.
+  Caption = "Pesagem"
+  Name = "SIGLCPES"
+  Pagina.ErasePage = .T.
+  Pagina.Lista.cntSombra.lblSombra.Name = "lblSombra"
+  Pagina.Lista.cntSombra.lblTitulo.Name = "lblTitulo"
+  Pagina.Lista.cntSombra.Name = "cntSombra"
+  Pagina.Lista.Grade.FontName = "Tahoma"
+  Pagina.Lista.Grade.Height = 453
+  Pagina.Lista.Grade.Left = 12
+  Pagina.Lista.Grade.Top = 129
+  Pagina.Lista.Grade.Width = 736
+  Pagina.Lista.Grade.ForeColor = 90,90,90
+  Pagina.Lista.Grade.Name = "Grade"
+  Pagina.Lista.Grupo_op.Inserir.Top = 5
+  Pagina.Lista.Grupo_op.Inserir.Left = 5
+  Pagina.Lista.Grupo_op.Inserir.Name = "Inserir"
+  Pagina.Lista.Grupo_op.Consultar.Top = 5
+  Pagina.Lista.Grupo_op.Consultar.Left = 80
+  Pagina.Lista.Grupo_op.Consultar.Name = "Consultar"
+  Pagina.Lista.Grupo_op.Alterar.Top = 5
+  Pagina.Lista.Grupo_op.Alterar.Left = 155
+  Pagina.Lista.Grupo_op.Alterar.Name = "Alterar"
+  Pagina.Lista.Grupo_op.Excluir.Top = 5
+  Pagina.Lista.Grupo_op.Excluir.Left = 230
+  Pagina.Lista.Grupo_op.Excluir.Name = "Excluir"
+  Pagina.Lista.Grupo_op.procurar.Top = 5
+  Pagina.Lista.Grupo_op.procurar.Left = 305
+  Pagina.Lista.Grupo_op.procurar.Name = "procurar"
+  Pagina.Lista.Grupo_op.Left = 338
+  Pagina.Lista.Grupo_op.Top = -2
+  Pagina.Lista.Grupo_op.Name = "Grupo_op"
+  Pagina.Lista.Grupo_Saida.SAIR.Top = 5
+  Pagina.Lista.Grupo_Saida.SAIR.Left = 5
+  Pagina.Lista.Grupo_Saida.SAIR.Name = "SAIR"
+  Pagina.Lista.Grupo_Saida.Left = 713
+  Pagina.Lista.Grupo_Saida.Top = -2
+  Pagina.Lista.Grupo_Saida.Name = "Grupo_Saida"
+  Pagina.Lista.cntFiltros.Top = 61
+  Pagina.Lista.cntFiltros.Left = 36
+  Pagina.Lista.cntFiltros.Name = "cntFiltros"
+  Pagina.Lista.Name = "Lista"
+  Pagina.Dados.Grupo_Salva.Salva.Top = 5
+  Pagina.Dados.Grupo_Salva.Salva.Left = 5
+  Pagina.Dados.Grupo_Salva.Salva.Name = "Salva"
+  Pagina.Dados.Grupo_Salva.Cancelar.Top = 5
+  Pagina.Dados.Grupo_Salva.Cancelar.Left = 80
+  Pagina.Dados.Grupo_Salva.Cancelar.Name = "Cancelar"
+  Pagina.Dados.Grupo_Salva.Left = 610
+  Pagina.Dados.Grupo_Salva.Top = 22
+  Pagina.Dados.Grupo_Salva.TabIndex = 17
+  Pagina.Dados.Grupo_Salva.ZOrderSet = 2
+  Pagina.Dados.Grupo_Salva.Name = "Grupo_Salva"
+  Pagina.Dados.Name = "Dados"
+  Pagina.Top = -29
+  Pagina.Left = -1
+  Pagina.Width = 804
+  Pagina.Height = 665
+  Pagina.Name = "Pagina"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.Cnt_periodo
+------------------------------------------------------------
+  Top = 87
+  Left = 12
+  Width = 371
+  Height = 36
+  BackStyle = 0
+  TabIndex = 1
+  BorderColor = 90,90,90
+  Name = "Cnt_periodo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_inicial
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Height = 23
+  Left = 182
+  TabIndex = 4
+  Top = 6
+  Width = 80
+  Name = "Dt_inicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_final
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Left = 280
+  TabIndex = 6
+  Top = 6
+  Width = 80
+  Name = "Dt_final"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.Cnt_periodo.Say2
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "à"
+  Left = 267
+  Top = 9
+  TabIndex = 5
+  ForeColor = 90,90,90
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.Cnt_periodo.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Verdana"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "\<Período : "
+  Height = 15
+  Left = 123
+  Top = 9
+  Width = 58
+  TabIndex = 3
+  ForeColor = 90,90,90
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.Cnt_periodo.Say4
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "\<Empresa : "
+  Left = 10
+  Top = 9
+  TabIndex = 1
+  ForeColor = 90,90,90
+  Name = "Say4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.Cnt_periodo.Get_cd_empresa
+------------------------------------------------------------
+  Height = 23
+  Left = 71
+  MaxLength = 3
+  TabIndex = 2
+  Top = 6
+  Width = 35
+  Name = "Get_cd_empresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.btnAguarde
+------------------------------------------------------------
+  Top = 264
+  Left = 239
+  Height = 72
+  Width = 322
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 10
+  Caption = "Aguarde!  Atualizando  Dados . . ."
+  TabIndex = 5
+  Visible = .F.
+  SpecialEffect = 1
+  ForeColor = 255,0,0
+  BackColor = 255,255,255
+  Name = "btnAguarde"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Lista.botao3
+------------------------------------------------------------
+  Height = 17
+  Left = 300
+  ToolTipText = "Lançamento já processado fechamento de balanço"
+  Top = 73
+  Visible = .F.
+  Width = 36
+  BackColor = 220,255,220
+  Name = "botao3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "O.P. :"
+  Height = 15
+  Left = 334
+  Top = 210
+  Width = 31
+  TabIndex = 11
+  ForeColor = 90,90,90
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.getCodigos
+------------------------------------------------------------
+  ControlSource = "crSigCdPsc.codigos"
+  Height = 25
+  InputMask = "999,999"
+  Left = 134
+  MaxLength = 7
+  SpecialEffect = 1
+  TabIndex = 2
+  Top = 103
+  Width = 79
+  BorderColor = 90,90,90
+  ZOrderSet = 3
+  Name = "getCodigos"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Grupo :"
+  Left = 87
+  Top = 134
+  Width = 38
+  TabIndex = 5
+  ForeColor = 90,90,90
+  ZOrderSet = 4
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.getDsGrupo
+------------------------------------------------------------
+  FontName = "Courier New"
+  Format = "K"
+  Height = 25
+  Left = 215
+  MaxLength = 20
+  SpecialEffect = 1
+  TabIndex = 7
+  Top = 130
+  Width = 290
+  BorderColor = 90,90,90
+  ZOrderSet = 5
+  Name = "getDsGrupo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.getCdGrupo
+------------------------------------------------------------
+  FontName = "Courier New"
+  ControlSource = "crSigCdPsc.grupos"
+  Format = "K"
+  Height = 25
+  Left = 134
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 6
+  Top = 130
+  Width = 79
+  BorderColor = 90,90,90
+  ZOrderSet = 6
+  Name = "getCdGrupo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.getDsConta
+------------------------------------------------------------
+  FontName = "Courier New"
+  Format = "K"
+  Height = 25
+  Left = 215
+  MaxLength = 40
+  SpecialEffect = 1
+  TabIndex = 10
+  Top = 157
+  Width = 290
+  BorderColor = 90,90,90
+  ZOrderSet = 7
+  Name = "getDsConta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.getCdConta
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Courier New"
+  FontSize = 9
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  ControlSource = "crSigCdPsc.contas"
+  Format = "K"
+  Height = 25
+  Left = 134
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 9
+  ToolTipText = ""
+  Top = 157
+  Width = 79
+  ForeColor = 0,0,0
+  BorderColor = 90,90,90
+  ZOrderSet = 8
+  Name = "getCdConta"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.lbl_estoque
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Conta :"
+  Left = 88
+  Top = 162
+  Width = 38
+  TabIndex = 8
+  ForeColor = 90,90,90
+  ZOrderSet = 9
+  Name = "lbl_estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.Say2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Código :"
+  Left = 82
+  Top = 107
+  Width = 42
+  TabIndex = 1
+  ForeColor = 90,90,90
+  ZOrderSet = 10
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.getDatas
+------------------------------------------------------------
+  ControlSource = "crSigCdPsc.datas"
+  Height = 25
+  Left = 426
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 4
+  Top = 103
+  Width = 79
+  BorderColor = 90,90,90
+  ZOrderSet = 11
+  Name = "getDatas"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.Say3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Data :"
+  Left = 385
+  Top = 107
+  Width = 32
+  TabIndex = 3
+  ForeColor = 90,90,90
+  ZOrderSet = 12
+  Name = "Say3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1
+------------------------------------------------------------
+  ColumnCount = 7
+  Height = 362
+  Left = 4
+  RecordSourceType = 1
+  TabIndex = 16
+  Top = 233
+  Width = 785
+  ZOrderSet = 13
+  Name = "fwgrade1"
+  Column1.FontName = "Courier New"
+  Column1.Width = 108
+  Column1.Movable = .F.
+  Column1.Resizable = .F.
+  Column1.Format = "K"
+  Column1.Name = "Column1"
+  Column2.FontName = "Courier New"
+  Column2.ControlSource = ""
+  Column2.Width = 73
+  Column2.Movable = .F.
+  Column2.Resizable = .F.
+  Column2.Format = "K"
+  Column2.InputMask = "999999.999"
+  Column2.Name = "Column2"
+  Column3.FontName = "Courier New"
+  Column3.ColumnOrder = 6
+  Column3.ControlSource = ""
+  Column3.Width = 240
+  Column3.Movable = .F.
+  Column3.Resizable = .F.
+  Column3.Format = "K"
+  Column3.Name = "Column3"
+  Column4.ColumnOrder = 4
+  Column4.ControlSource = ""
+  Column4.Width = 100
+  Column4.Name = "Column4"
+  Column5.ColumnOrder = 5
+  Column5.Width = 79
+  Column5.Name = "Column5"
+  Column6.FontName = "Courier New"
+  Column6.ColumnOrder = 7
+  Column6.Width = 75
+  Column6.Name = "Column6"
+  Column7.ColumnOrder = 3
+  Column7.Width = 73
+  Column7.Movable = .F.
+  Column7.Resizable = .F.
+  Column7.Name = "Column7"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column1.Header1
+------------------------------------------------------------
+  Alignment = 2
+  Caption = "Produto"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column1.Text1
+------------------------------------------------------------
+  FontName = "Courier New"
+  BorderStyle = 0
+  Format = "K"
+  Margin = 0
+  MaxLength = 10
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column2.Header1
+------------------------------------------------------------
+  Alignment = 2
+  Caption = "Quantidade"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column2.Text1
+------------------------------------------------------------
+  FontName = "Courier New"
+  BorderStyle = 0
+  Format = "K"
+  InputMask = "999,999.999"
+  Margin = 0
+  MaxLength = 10
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column3.Header1
+------------------------------------------------------------
+  Alignment = 2
+  Caption = "Observação"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column3.Text1
+------------------------------------------------------------
+  FontName = "Courier New"
+  BorderStyle = 0
+  Format = "K"
+  Margin = 0
+  MaxLength = 50
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column4.Header1
+------------------------------------------------------------
+  Alignment = 2
+  Caption = "Tipo Material"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column4.Text1
+------------------------------------------------------------
+  BorderStyle = 0
+  ControlSource = "XPESAI.TPOPS"
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column5.Header1
+------------------------------------------------------------
+  Alignment = 2
+  Caption = "Número O.S."
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column5.Text1
+------------------------------------------------------------
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column6.Header1
+------------------------------------------------------------
+  Alignment = 2
+  Caption = "Usuário"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column6.Text1
+------------------------------------------------------------
+  FontName = "Courier New"
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column7.Header1
+------------------------------------------------------------
+  Alignment = 2
+  Caption = "Peso"
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.fwgrade1.Column7.Text1
+------------------------------------------------------------
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = " Ítens da Pesagem "
+  Height = 15
+  Left = 8
+  Top = 213
+  Width = 94
+  TabIndex = 15
+  ForeColor = 90,90,90
+  ZOrderSet = 14
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.GetOP
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  Format = "R"
+  Height = 23
+  InputMask = "9999999999"
+  Left = 371
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 12
+  Top = 206
+  Width = 86
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,128
+  BorderColor = 90,90,90
+  Name = "GetOP"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.Balança
+------------------------------------------------------------
+  Top = 129
+  Left = 727
+  Width = 54
+  Height = 47
+  TabIndex = 18
+  ZOrderSet = 15
+  Name = "Balança"
+  balança1.Top = 0
+  balança1.Left = 0
+  balança1.Height = 100
+  balança1.Width = 100
+  balança1.Name = "balança1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.btnExcluir
+------------------------------------------------------------
+  Top = 192
+  Left = 736
+  Picture = ..\framework\imagens\cadastro_excluir_26.jpg
+  Caption = ""
+  TabIndex = 19
+  ToolTipText = "Apaga Tudo"
+  Name = "btnExcluir"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Peso :"
+  Height = 15
+  Left = 474
+  Top = 210
+  Width = 32
+  TabIndex = 13
+  ForeColor = 90,90,90
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGLCPES.Pagina.Dados.getPesoFab
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  Format = "R"
+  Height = 23
+  InputMask = "999.999999"
+  Left = 514
+  SpecialEffect = 1
+  TabIndex = 14
+  Top = 206
+  Width = 86
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,128
+  BorderColor = 90,90,90
+  Name = "getPesoFab"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Courier New, 0, 9, 7, 15, 12, 9, 3, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGLCPES
+* Classe: frmcadastro (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE habilitabotoes
+------------------------------------------------------------
+PROCEDURE habilitabotoes
+Lparameters pEnabled
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE montagrades
+------------------------------------------------------------
+PROCEDURE montagrades
+With ThisForm.Pagina.Dados.fwgrade1
+	.ColumnCount            =  7
+	.ReadOnly               = .f.
+	.RecordSource           = 'xPesaI'
+	.Column1.ControlSource  = 'xPesaI.CPros'
+	.Column1.ReadOnly       = .f.
+	.Column2.ControlSource  = 'xPesaI.Qtds'
+	.Column2.ReadOnly       = .f.
+	.Column3.ControlSource  = 'xPesaI.Obs'
+	.Column3.ReadOnly       = .f.
+	.Column4.ControlSource  = 'xPesaI.TpOps'
+	.Column4.ReadOnly       = .f.
+	.Column5.Controlsource  = 'xPesaI.Noss'
+	.Column5.ReadOnly       = .f.
+	.Column6.ControlSource  = 'xPesaI.Usuars'
+	.Column6.ReadOnly       = .f.
+	.Column7.ControlSource  = 'xPesaI.Pesos'
+	.Column7.ReadOnly       = .f.
+EndWith
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE sqldados
+------------------------------------------------------------
+PROCEDURE sqldados
+Private pEmp, pDtI, pDtF
+
+pEmp = ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value
+pDtI = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value)
+pDtF = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_final.Value, '23:59:59')
+
+ThisForm.Pagina.Lista.btnAguarde.Visible = .t.
+ThisForm.Pagina.Lista.btnAguarde.Refresh
+ThisForm.Draw
+
+ThisForm.poDataMgr.Requery('crSigCdPsc')
+Select crSigCdPsc
+Go Top
+
+ThisForm.Pagina.Lista.btnAguarde.Visible = .f.
+
+ThisForm.AntEmpr  = ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value
+ThisForm.AntDtIni = ThisForm.Pagina.Lista.Cnt_periodo.dt_Inicial.Value
+ThisForm.AntDtFin = ThisForm.Pagina.Lista.Cnt_Periodo.Dt_final.Value
+
+ThisForm.LockScreen = .t.
+=fCarregaGrade(ThisForm.Pagina.Lista.Grade)
+ThisForm.LockScreen = .f.
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE msv_excluir
+------------------------------------------------------------
+PROCEDURE msv_excluir
+lcQuery = [Delete From SigCdPsi ] + ;
+		   [Where Emps = '] + ThisForm.pEmps + [' And ] + ;
+				 [Codigos = ] + Str(ThisForm.Pagina.Dados.getCodigos.Value, 6)
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, '') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (mSv_Excluir - SigCdPsi)')
+	Return 0
+EndIf
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE mativapagina1
+------------------------------------------------------------
+PROCEDURE mativapagina1
+Private pEmp, pDtI, pDtF
+
+pEmp = ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value
+pDtI = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value)
+pDtF = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_final.Value, '23:59:59')
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Lparameters pCheckOS
+
+Private pEmp, pDtI, pDtF
+
+ThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value     = Date()
+ThisForm.Pagina.Lista.Cnt_periodo.Dt_Final.Value       = Date()
+ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value = _Empr
+
+ThisForm.AntEmpr  = ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value
+ThisForm.AntDtIni = ThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value
+ThisForm.AntDtFin = ThisForm.Pagina.Lista.Cnt_periodo.Dt_Final.Value
+
+ThisForm.PulaCheckos = pCheckOs
+
+pEmp = ThisForm.AntEmpr
+pDtI = fDtoSQL(ThisForm.AntDtIni)
+pDtF = fDtoSQL(ThisForm.AntDtFin, '23:59:59')
+
+ThisForm.pemps = _Empr
+
+lcQryPesa = [Select * ] + ;
+			  [From SigCdPsc ] + ;
+			 [Where Emps = ?pEmp And ] + ;
+			 	   [Datas BetWeen ?pDtI And ?pDtF]
+
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		With .poDataMgr
+			.AddCursor('SigCdPsc', 'CidChaves', 'crSigCdPsc', '', ThisForm.Pagina.Lista.Grade, lcQryPesa)
+			.pfSqlTabela(1).pColuna('Codigos', '', '', 'Código', 080, .t.)
+			.pfSqlTabela(1).pColuna('Datas',   '', '', 'Data',   080, .t.)
+			.pfSqlTabela(1).pColuna('Grupos',  '', '', 'Grupo',  150, .t.)
+			.pfSqlTabela(1).pColuna('Contas',  '', '', 'Conta',  150, .t.)
+			.AddCursor('SigCdPsi', 'cIdChaves', 'crSigCdPsi')
+		EndWith
+
+		Select *,'   ' as Mercs From CrSigCdPsi Where 0 = 1 Into Cursor xPesaI ReadWrite
+		Index On Noss Tag Nenvs
+		
+		.Pagina.Lista.Grade.Column2.ControlSource = [Nvl(crSigCdPsc.Datas, Ctot(''))]
+
+		ThisForm.Pagina.Lista.Grade.SetAll('DynamicBackColor','Iif(CrSigCdPsc.ProcBals,RGB(220,255,220),RGB(255,255,255))','Column')
+
+		ThisForm.SqlDados
+
+		ThisForm.MontaGrades
+
+		ThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam', .f., .f., ;
+									   'Ouros, BalPortas, BalVelocs, BalTppars, BalBits, BalParids, DopEnvels')
+
+		ThisForm.poDataMgr.CursorQuery('SigCdPac', 'crSigCdPac', .f., .f., ;
+									   'ndFechas')
+
+		With ThisForm.Pagina.Dados.Balança
+			.Porta 		  = crSigCdPam.BalPortas
+			.Velocidade   = crSigCdPam.BalVelocs
+			.TipoParidade = crSigCdPam.BalTppars
+			.Bits 		  = crSigCdPam.BalBits
+			.Paridade 	  = crSigCdPam.BalParids
+			If (crSigCdPam.BalPortas = 0)
+				.Leitura = 'T'
+			EndIf
+		EndWith
+		
+		lcSql = [Select * From SigCdGpr ]
+		ThisForm.Podatamgr.Sqlexecute(lcSql,'PesaGgrp')
+		Select PesaGgrp
+		Index On Codigos Tag Codigos
+
+		ThisForm.CProAnt = crSigCdPam.Ouros
+
+		=DoDefault()
+
+		ThisForm.Pagina.Lista.cnt_periodo.get_cd_empresa.SetFocus
+	Else
+		=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Lista.Grupo_op.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Lista.Grupo_op.Click
+Lparameters Opcao
+
+Private pDat
+
+If (Type('Opcao') = 'N')
+	This.Value = Opcao
+EndIf
+
+ThisForm.LockScreen = .t.
+
+llFechado = .f.
+
+If InList(This.Value, 3, 4)
+
+	If CrSigCdPsc.ProcBals
+		=Messagebox('Operação com Fechamento de Balanço No '+Str(CrSigCdPsc.NumBals,6)+' !!!', 48, '')
+		ThisForm.LockScreen = .f.
+		Return 0
+	EndIf
+
+	lcQuery = [Select Top 1 Datas ] + ;
+			    [From SigCdFcx ] + ;
+			   [Where Emps = ']   + crSigCdPsc.Emps   + [' And ] + ;
+			   		 [Grupos = '] + crSigCdPsc.Grupos + [' And ] + ;
+			   		 [Contas = '] + crSigCdPsc.Contas + [' ] + ;
+			   [Order By Datas Desc]
+
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalFecha') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Grupo_Op - LocalFecha)')
+		ThisForm.LockScreen = .f.
+		Return 0
+	EndIf
+
+	Select LocalFecha
+	If (Dtos(crSigCdPsc.Datas) < dtos(Ttod(LocalFecha.Datas)+CrSigCdPac.ndFechas) )
+		=Messagebox('Período Bloqueado Para a Conta de Origem...', 32, '')
+		llFechado = .t.
+	EndIf
+
+	lcUpdate = [UpDate SigCdPsc Set NumBals = NumBals Where Codigos = ]+Str(CrSigCdPsc.Codigos)
+	If (ThisForm.poDataMgr.SqlExecute(lcUpDate, '') < 1)
+		MessageBox('Movimentação sendo utilizada por outro usuário!',0+48,'')
+		ThisForm.LockScreen = .f.
+		Return 0
+	EndIf
+
+EndIf
+
+Zap In crSigCdPsi
+
+If (Not llFechado And DoDefault(This.Value))
+	ThisForm.poDataMgr.CursorQuery('SigCdGcr', 'LocalGccr', 'Codigos', This.Parent.Parent.Dados.getCdGrupo.Value, 'Descrs')
+	This.Parent.Parent.Dados.getDsGrupo.Value = Iif(Eof('LocalGccr'), '', LocalGccr.Descrs)
+
+	ThisForm.poDataMgr.CursorQuery('SigCdCli', 'LocalCli', 'IClis', This.Parent.Parent.Dados.getCdConta.Value, 'RClis')
+	This.Parent.Parent.Dados.getDsConta.Value = Iif(Eof('LocalCli'), '', LocalCli.RClis)
+
+	Zap In xPesaI
+	
+	If InList(ThisForm.pcEscolha, 'ALTERAR', 'EXCLUIR', 'CONSULTAR')
+		lcQuery = [Select a.*, b.Mercs ] + ;
+				    [From SigCdPsi a, SigCdPro b ] + ;
+				   [Where a.Emps = '] + crSigCdPsc.Emps + [' And ] + ;
+				   		 [a.Codigos = ] + Str(crSigCdPsc.Codigos, 6) + ;
+				   		 [And a.Cpros = b.Cpros Order By a.Cpros, a.Noss ]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalPesaI') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (LocalPesaI)')
+			ThisForm.LockScreen = .f.
+			Return 0
+		EndIf
+
+		Select LocalPesaI
+		Scan
+			Scatter To Memvar
+			Insert Into xPesai From Array Memvar
+		EndScan
+	EndIf
+	
+	Select xPesaI
+	If (Reccount() = 0)
+		Append Blank
+		Replace Cpros With ThisForm.CProAnt
+	EndIf
+	
+	This.Parent.Parent.Dados.fwgrade1.ActivateCell(1,1)
+
+	Do Case
+		Case InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+			If (ThisForm.pcEscolha = 'INSERIR')
+				Select crSigCdPsc
+				m.Codigos = fGerUniqueKey(ThisForm.pEmps + 'SigCdPsc')
+				m.Emps    = ThisForm.pEmps
+				m.cidchaves = fUniqueIds()
+				Gather Memvar Fields Codigos, Emps, CidChaves
+			EndIf
+
+			This.Parent.Parent.Dados.getDatas.Value = Iif(ThisForm.pcEscolha='INSERIR', Date(), This.Parent.Parent.Dados.getDatas.Value)
+			This.Parent.Parent.Dados.getDatas.SetFocus
+			
+		Case (ThisForm.pcEscolha = 'CONSULTAR')
+			This.Parent.Parent.Dados.fwgrade1.SetAll('ReadOnly', .t., 'Column')
+			This.Parent.Parent.Dados.fwgrade1.SetAll('ReadOnly', .t., 'TextBox')
+			This.Parent.Parent.Dados.fwgrade1.SetFocus
+			This.Parent.Parent.Dados.fwgrade1.Column1.Text1.SetFocus
+			  
+		Case (ThisForm.pcEscolha = 'EXCLUIR')
+			This.Parent.Parent.Dados.fwgrade1.SetAll('ReadOnly', .t., 'Column')
+		    This.Parent.Parent.Dados.fwgrade1.SetAll('ReadOnly', .t., 'TextBox')
+			This.Parent.Parent.Dados.Grupo_Salva.Salva.SetFocus
+			  
+		Case (ThisForm.pcEscolha = 'PROCURAR')
+			This.Parent.Parent.Dados.fwgrade1.SetAll('ReadOnly', .t., 'Column')
+		    This.Parent.Parent.Dados.fwgrade1.SetAll('ReadOnly', .t., 'TextBox')
+			This.Parent.Parent.Dados.getCodigos.SetFocus
+	EndCase
+
+	Select crSigCdPsc
+	ThisForm.Refresh
+	ThisForm.LockScreen = .f.
+Else
+	ThisForm.LockScreen = .f.
+	ThisForm.mAtivaPagina1
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+Local llRetorno,lcChave,lnRecno,Codigos
+
+m.llRetorno = .t.
+m.lcChave = ThisForm.pEmps + Str(ThisForm.Pagina.Dados.getCodigos.Value, 6)
+
+If Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+	m.Codigos = ThisForm.Pagina.Dados.getCodigos.Value
+	m.Emps    = ThisForm.pEmps
+
+	With ThisForm.Pagina.Dados
+		Do Case
+			Case Empty(.getDatas.Value)
+				=MessageBox('Código Inválido!!!', 48, '')
+				.getDatas.SetFocus
+				m.llRetorno = .f.
+
+			Case Empty(.getCdGrupo.Value)
+				=MessageBox('Grupo Inválido!!!', 48, '')
+				.getCdGrupo.SetFocus
+				m.llRetorno = .f.
+
+			Case Empty(.getCdConta.Value)
+				=MessageBox('Conta Inválida!!!', 48, '')
+				.getCdConta.SetFocus
+				m.llRetorno = .f.
+		EndCase
+
+		lcQuery = [Select Top 1 Datas ] + ;
+				    [From SigCdFcx ] + ;
+				   [Where Emps = ']   + crSigCdPsc.Emps   + [' And ] + ;
+				   		 [Grupos = '] + crSigCdPsc.Grupos + [' And ] + ;
+				   		 [Contas = '] + crSigCdPsc.Contas + [' ] + ;
+				   [Order By Datas Desc]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'LocalFecha') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Grupo_Op - LocalFecha)')
+			Return 0
+		EndIf
+
+		Select LocalFecha
+		If (Dtos(crSigCdPsc.Datas) < dtos(Ttod(LocalFecha.Datas)+CrSigCdPac.ndFechas))
+			=Messagebox('Período Bloqueado Para a Conta de Origem...', 32, '')
+			.getDatas.SetFocus
+			m.llRetorno = .f.
+		EndIf
+
+		If m.llRetorno
+			llDtFecha = LocalFecha.Datas
+			
+			lcSql = [Select a.Noss,b.codigos,b.datas From SigCdPsi a, SigCdPsc b Where a.Noss > 0 And ]+;
+					[a.Codigos = b.Codigos And a.codigos <> ]+Str(CrSigCdPsc.Codigos)+[ And ]+;
+					[b.Emps = ']+CrSigCdPsc.Emps+[' And b.grupos = ']+CrSigCdPsc.Grupos+[' And ]+;
+					[b.Contas = ']+CrSigCdPsc.Contas+[' And b.Datas > ?llDtFecha ]
+
+			If (ThisForm.poDataMgr.SqlExecute(lcSql, 'LocalPesa') < 1)
+				=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Grupo_Op - LocalPesa)')
+				Return 0
+			EndIf
+
+			Select LocalPesa
+			Index On Noss tag Noss
+			
+			Select xPesai
+			Scan
+				If Not Empty(Cpros) And (Qtds > 0)
+					If xPesai.Noss > 0 And Seek(xPesai.noss,'LocalPesa')
+						=Messagebox('O.S.: '+Str(xPesai.Noss,10)+' já inserida na pesagem '+Str(LocalPesa.Codigos), 32, '')
+						m.llRetorno = .f.
+						exit
+					Endif
+					=Seek(xPesaI.Mercs,'PesaGgrp','Codigos')
+					If PesaGgrp.PesEnvs = 1 And xPesai.Noss = 0
+						MessageBox('O Produto '+xPesaI.Cpros+' Esta sem O No. da OS informado!!!',32,'')
+						m.llRetorno = .f.
+						exit
+					EndIf
+				EndIf
+			EndScan
+		Endif
+	EndWith
+EndIf
+
+If m.llRetorno
+	
+	DoDefault()
+
+	If Inlist(ThisForm.pcEscolha, 'ALTERAR','EXCLUIR')
+		lcQuery = [Delete From SigCdPsi ] + ;
+				   [Where Emps = '] + ThisForm.pEmps + [' And ] + ;
+						 [Codigos = ] + Str(ThisForm.Pagina.Dados.getCodigos.Value, 6)
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, '') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (mSv_Excluir - SigCdPsi)')
+			Return 0
+		EndIf
+	EndIf
+	
+	If Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+		Select xPesaI
+		Scan
+			If Not Empty(Cpros) And (Qtds > 0)
+				Select xPesaI
+				Scatter Memvar Memo
+				Select crSigCdPsi
+				Append Blank
+				Gather Memvar Memo
+				Replace Codigos   With crSigCdPsc.Codigos, ;
+						Emps      With ThisForm.pEmps, ;
+						cIdChaves With fUniqueIds()
+				If Empty(m.Usuars)
+					Replace Usuars With Usuar in CrSigCdPsi
+				Endif
+			EndIf
+		EndScan
+
+		llTaOk = .t.
+		If Not ThisForm.poDataMgr.Update('crSigCdPsc')
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Update - crSigCdPsc)')
+			llTaOk = .f.
+		EndIf
+		If llTaOk
+			If Not ThisForm.poDataMgr.Update('crSigCdPsi')
+				=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Update - crSigCdPsi)')
+				llTaOk = .f.
+			EndIf
+		EndIf
+		If llTaOk
+			If (ThisForm.poDataMgr.Commit() < 1)
+				=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (Commit)')
+				llTaOk = .f.
+			EndIf
+		EndIf
+		If Not llTaOk
+			ThisForm.poDataMgr.RollBack()
+		EndIf
+	EndIf
+
+	ThisForm.mAtivaPagina1
+
+Endif
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+_Codigo = crSigCdPsc.Codigos 
+
+=DoDefault()
+
+If ThisForm.plCancelar
+	If (ThisForm.pcEscolha =  'INSERIR')
+		=fCanUniqueKey(_Codigo, ThisForm.pEmps + 'SigCdPsc')
+	EndIf
+
+	ThisForm.mAtivaPagina1
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_inicial
+* Classe: fwget (Base: textbox)
+* Registro: 5
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+NoDefault
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If (This.Value > This.Parent.Dt_final.Value)
+	This.Parent.Dt_Final.Value = This.Value
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+This.Parent.Dt_final.Setfocus
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_final
+* Classe: fwget (Base: textbox)
+* Registro: 6
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+NoDefault
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If (This.Value < This.Parent.Dt_Inicial.Value)
+	This.Parent.Dt_Inicial.Value = This.Value
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+With ThisForm.Pagina.Lista.Cnt_Periodo
+	ldDtI = .Dt_inicial.Value
+	ldDtF = .Dt_Final.Value
+	lcEmp = .Get_Cd_Empresa.Value
+EndWith
+
+If (ThisForm.AntDtIni <> ldDtI) Or (ThisForm.AntDtFin <> ldDtF) Or (ThisForm.AntEmpr <> lcEmp)
+	ThisForm.SqlDados
+EndIf
+ThisForm.Habilitabotoes(.t.)
+Thisform.Pagina.Lista.Grade.SetFocus
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Lista.Cnt_periodo.Get_cd_empresa
+* Classe: fwget (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+ThisForm.Habilitabotoes(.f.)
+NoDefault
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.Pagina.Lista.cnt_Periodo.get_Cd_Empresa, '')
+Else
+	=MessageBox('Preenchimento Obrigatorio!!!', 0+48)
+	Return .f.
+EndIf
+
+ThisForm.pEmps = This.Value
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+This.Parent.Dt_inicial.Setfocus
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Lista.botao3
+* Classe: textbox (Base: textbox)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return .f.
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.getCodigos
+* Classe: fwget (Base: textbox)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return (ThisForm.pcEscolha = 'PROCURAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.getDsGrupo
+* Classe: textbox (Base: textbox)
+* Registro: 16
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR') And Empty(This.Parent.getCdGrupo.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+Dimension laFiltro(1,2)
+
+If Not Empty(This.Value)
+	laFiltro(1,1) = 'GerBals'
+	laFiltro(1,2) = 1
+
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdGcr', ;
+						   'crListaRemota', 'Descrs', This.Value, 'Seleção', .t., @laFiltro)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('Descrs',  '', 'Descrição')
+		loLista.mAddColuna('Codigos', '', 'Código')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.getCdGrupo.Value = crListaRemota.Codigos
+	This.Parent.getDsGrupo.Value = crListaRemota.Descrs
+	Use In crListaRemota
+Else
+	This.Parent.getCdGrupo.Value = ''
+	This.Parent.getDsGrupo.Value = ''
+EndIf
+This.Parent.getCdGrupo.Refresh
+This.Parent.getDsGrupo.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.getCdGrupo
+* Classe: textbox (Base: textbox)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+Dimension laFiltro(1,2)
+
+If Not Empty(This.Value)
+	laFiltro(1,1) = 'GerBals'
+	laFiltro(1,2) = 1
+
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdGcr', ;
+						   'crListaRemota', 'Codigos', This.Value, 'Seleção', .t., @laFiltro)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('Codigos', '', 'Código')
+		loLista.mAddColuna('Descrs',  '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.getCdGrupo.Value = crListaRemota.Codigos
+	This.Parent.getDsGrupo.Value = crListaRemota.Descrs
+	Use In crListaRemota
+Else
+	This.Parent.getCdGrupo.Value = ''
+	This.Parent.getDsGrupo.Value = ''
+EndIf
+This.Parent.getCdGrupo.Refresh
+This.Parent.getDsGrupo.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.getDsConta
+* Classe: textbox (Base: textbox)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR') And Empty(This.Parent.getCdConta.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+Dimension laFiltro(1,2)
+
+If Not Empty(This.Value)
+	laFiltro(1,1) = 'GerBals'
+	laFiltro(1,2) = 1
+
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdCli', ;
+						   'crListaRemota', 'RClis', This.Value, 'Seleção', 500, @laFiltro)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('RClis', '', 'Descrição')
+		loLista.mAddColuna('IClis', '', 'Código')
+		loLista.mAddColuna('Inativas ', .f., .f., .f., .f., .f., .t.)
+		loLista.gridProc.SetAll('DynamicForeColor', [Iif(crListaRemota.Inativas == 1, Rgb(255, 0, 0), Rgb(0,0,0))], 'Column')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.getCdConta.Value = crListaRemota.IClis
+	This.Parent.getDsConta.Value = crListaRemota.RClis
+	Use In crListaRemota
+Else
+	This.Parent.getCdConta.Value = ''
+	This.Parent.getDsConta.Value = ''
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.getCdConta
+* Classe: textbox (Base: textbox)
+* Registro: 19
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+Dimension laFiltro(1,2)
+
+If Not Empty(This.Value)
+	laFiltro(1,1) = 'GerBals'
+	laFiltro(1,2) = 1
+
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdCli', ;
+						   'crListaRemota', 'IClis', This.Value, 'Seleção', 500, @laFiltro)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('IClis', '', 'Código')
+		loLista.mAddColuna('RClis', '', 'Descrição')
+		loLista.mAddColuna('Inativas ', .f., .f., .f., .f., .f., .t.)
+		loLista.gridProc.SetAll('DynamicForeColor', [Iif(crListaRemota.Inativas == 1, Rgb(255, 0, 0), Rgb(0,0,0))], 'Column')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.getCdConta.Value = crListaRemota.IClis
+	This.Parent.getDsConta.Value = crListaRemota.RClis
+	Use In crListaRemota
+Else
+	This.Parent.getCdConta.Value = ''
+	This.Parent.getDsConta.Value = ''
+EndIf
+This.Parent.getCdConta.Refresh
+This.Parent.getDsConta.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.getDatas
+* Classe: fwget (Base: textbox)
+* Registro: 22
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.fwgrade1.Column1.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 26
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+ThisForm.AntPro = This.Value
+Return Not InList(ThisForm.pcEscolha, 'CONSULTAR', 'PROCURAR', 'EXCLUIR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;
+						   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('CPros', '', 'Código')
+		loLista.mAddColuna('DPros', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	This.Value = crListaRemota.CPros
+	ThisForm.CProAnt = crListaRemota.CPros
+	Replace Mercs With CrListaRemota.Mercs In xPesaI
+	Use In crListaRemota
+Else
+	This.Value = ''
+EndIf
+This.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If ThisForm.AntPro <> This.Value
+	Replace usuars With ' ' in xPesai
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.fwgrade1.Column2.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 28
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+ThisForm.AntPeso = This.Value
+If InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+	ThisForm.Pagina.Dados.Balança.Ativa(This)
+
+	If (This.Value <> 0) And (Lastkey() <> 27) And Not ThisForm.Pagina.Dados.Balança.TempoEsgotado
+		This.Valid
+		Return .f.
+	EndIf
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If ThisForm.AntPeso <> This.Value
+	Replace usuars With ' ' In xPesai
+Endif
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.fwgrade1.Column3.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 30
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local lnRecNo1
+
+If InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+
+	IF LASTKEY() = 13
+		Insert Into xPesaI (Emps, Codigos, Cpros, Qtds, Obs) ;
+		          	Values (crSigCdPsc.Emps, crSigCdPsc.Codigos, ThisForm.CProAnt, 0, '')
+
+		KeyBoard '{DnArrow}' Plain
+
+	Endif
+	This.Parent.Parent.Refresh
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.fwgrade1.Column4.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 32
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+ThisForm.AntMat = This.Value
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	lcQuery = [Select Cods, Descs, pFalhas, Grupos ] + ;
+				[From SigOpOpt ] + ;
+			   [Where Not Situas = 2]
+
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'TmpOpt') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpOpt)')
+		Return 0
+	EndIf
+
+	Select TmpOpt
+	Index On Cods Tag Cods
+	If Not Seek(This.Value)
+		loBrowse = CreateObject('fwBuscaSel', 'TmpOpt', 'Cods', This.Value, 'Cadastro de Tipos de Operação')
+		loBrowse.AddColuna('Cods', '', 'Código', .t., 'Cods')
+		loBrowse.AddColuna('Descs', '', 'Descrição')
+		loBrowse.AddColuna('PFalhas', '999.99 %', 'Falha')
+		loBrowse.Show
+		This.Value = Iif(Lastkey() = 27, '', TmpOpt.Cods)
+	EndIf
+	Use In TmpOpt
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If ThisForm.AntMat <> This.Value
+	Replace Usuars With ' ' in xPesai
+Endif
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.fwgrade1.Column5.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 34
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+ThisForm.AntValue = This.Value
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If This.Value # ThisForm.AntValue And This.Value > 0
+	If Not Empty(crSigCdPam.DopEnvels) And Not ThisForm.PulaCheckOS
+
+		_nOperacao = This.Value
+		_Encontrou = .f.
+		_nVezes = 1
+
+		For _nVezes = 1 to 10
+		
+			_xOperacao = Val(Str(_nVezes - 1,1)+Transform(_nOperacao,'@l 999999') )
+
+			_Chave = _Empr + CrSigCdPam.DopEnvels + Str(_xoperacao,10)
+			
+			ThisForm.poDataMgr.CursorQuery('SigCdNec', 'LocalNens', 'EmpDNPs', _Chave, 'cIdChaves, ChkSubn')
+			
+			Select LocalNens
+
+			If ( Not Eof() And LocalNens.ChkSubn ) Or Eof()
+
+			Else
+				This.Value = Val(Transform(_xoperacao,'@l 9999999999'))
+				Exit
+			EndIf
+		Next
+	Endif
+
+	_Nenv = This.Value
+	lcSql = [Select Cemps, EmpBals From SigCdEmp Where Cemps = ']+_Empr+[']
+	ThisForm.Podatamgr.Sqlexecute(lcSql,'LocalEmp')
+
+	lcDopeE = CrSigCdPam.DopEnvels
+
+	lcSql = [Select Nenvs, cIdChaves, GrupoDs, ContaDs ] + ;
+			[From SigPdMvf ] + ;
+			[Where ((Nenvs = ]+Str(_Nenv)+[ And Dopps <> ']+lcDopeE+[') Or (Dopps = ']+lcDopeE+[' And Numps = ]+Str(_Nenv)+[)) ] + ;
+			[And (Emps = ']+LocalEmp.Cemps+[' Or Emps = ']+LocalEmp.EmpBals+[' ) Order By cIdChaves ]
+
+	=Thisform.Podatamgr.Sqlexecute(lcSql,'TmpMfas')
+	Select TmpMfas
+	Go bott
+	If Reccount() = 0
+		lcSql = [Select dopps From SigCdOpd where ChkDests = 1 ]
+		ThisForm.Podatamgr.Sqlexecute(lcsql,'TmpOpp')
+		Go Top in TmpOpp
+		_Nivel = TmpOpp.Dopps
+		_Chave     = _Empr + _Nivel + Str(This.Value,10)
+		ThisForm.poDataMgr.CursorQuery('SigPdMvf', 'Localmfas', 'EmpDNPs', _Chave, 'Nops')
+		Select LocalMfas
+		Go top
+		If Reccount() > 0
+			lcQuery = [Select Nops, Datas, Dopps, GrupoOs, ContaOs, GrupoDs, ContaDs, CodPds, Ordems, cIdChaves, Qtds ] + ;
+					  [From SigPdMvf ] + ;
+					  [Where Nops = ] + Alltrim(Str(LocalMfas.Nops)) + [ ] + ;
+					  [Order By Nops Desc, cIdChaves Desc]
+			
+			ThisForm.Podatamgr.Sqlexecute(lcquery,'TmpMfas')
+		Endif
+	EndIf
+	
+	Select TmpMfas
+	If Reccount() = 0
+		MessageBox('O.s. nao encontrada!!!',0+16,'')
+		This.Value = 0
+		Return .f.
+	Else
+		If TmpMfas.Grupods # CrSigCdPsc.grupos Or TmpMfas.ContaDs # CrSigCdPsc.Contas
+			If MessageBox('O.S. de outra Conta :'+TmpMfas.Grupods+'/'+TmpMfas.ContaDs+' Inserir? ',4+32+256,'') = 7
+				This.Value = 0
+				Return .f.
+			EndIf
+		EndIf
+	Endif
+	xRegistro = Recno('xPesai')
+
+	Select Noss, Sum(1) as Qtde From xPesai Where noSs = _Nenv And Recno() <> xRegistro Into Cursor ChkDupl group by 1
+	Select chkDupl
+	If Qtde >= 1
+		MessageBox('O.S. já lida nesta Pesagem!!!',0+16,'')
+		This.Value = 0
+		Return .f.
+	Endif
+EndIf
+Return .t.
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+If ThisForm.Antvalue <> This.Value
+	Replace Usuars With ' 'in xPesai
+EndIf
+If This.Value = 0 And Not Empty(xPesaI.Cpros)
+	=Seek(xPesaI.Mercs,'PesaGgrp','Codigos')
+	If PesaGgrp.PesEnvs = 1
+		MessageBox('O No. da OS é obrigatorio para este produto!!!',0+48,'')
+	EndIf
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.fwgrade1.Column6.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 36
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return .f.
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.GetOP
+* Classe: textbox (Base: textbox)
+* Registro: 40
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !Empty(This.Value)
+	If Not Empty(crSigCdPam.DopEnvels) And Not ThisForm.PulaCheckOS
+		_nOperacao = This.Value
+		_Encontrou = .f.
+		_nVezes = 1
+
+		For _nVezes = 1 to 10
+		
+			_xOperacao = Val(Str(_nVezes - 1,1)+Transform(_nOperacao,'@l 999999') )
+
+			_Chave = _Empr + CrSigCdPam.DopEnvels + Str(_xoperacao,10)
+			
+			ThisForm.poDataMgr.CursorQuery('SigCdNec', 'LocalNens', 'EmpDNPs', _Chave, 'cIdChaves, ChkSubn')
+			
+			Select LocalNens
+
+			If ( Not Eof() And LocalNens.ChkSubn ) Or Eof()
+
+			Else
+				This.Value = Val(Transform(_xoperacao,'@l 9999999999'))
+				Exit
+			EndIf
+		Next
+	Endif
+
+	_Nenv = This.Value
+	lcSql = [Select Cemps, EmpBals From SigCdEmp Where Cemps = ']+_Empr+[']
+	ThisForm.Podatamgr.Sqlexecute(lcSql,'LocalEmp')
+
+	lcDopeE = CrSigCdPam.DopEnvels
+
+	lcSql = [Select Nenvs, cIdChaves, GrupoDs, ContaDs, EmpDNPs ] + ;
+			[From SigPdMvf ] + ;
+			[Where ((Nenvs = ]+Str(_Nenv)+[ And Dopps <> ']+lcDopeE+[') Or (Dopps = ']+lcDopeE+[' And Numps = ]+Str(_Nenv)+[)) ] + ;
+			[And (Emps = ']+LocalEmp.Cemps+[' Or Emps = ']+LocalEmp.EmpBals+[' ) Order By cIdChaves ]
+
+	=Thisform.Podatamgr.Sqlexecute(lcSql,'TmpMfas')
+	Select TmpMfas
+	Go bott
+	If Reccount() = 0
+		lcSql = [Select dopps From SigCdOpd where ChkDests = 1 ]
+		ThisForm.Podatamgr.Sqlexecute(lcsql,'TmpOpp')
+		Go Top in TmpOpp
+		_Nivel = TmpOpp.Dopps
+		_Chave     = _Empr + _Nivel + Str(This.Value,10)
+		ThisForm.poDataMgr.CursorQuery('SigPdMvf', 'Localmfas', 'EmpDNPs', _Chave, 'Nops')
+		Select LocalMfas
+		Go top
+		If Reccount() > 0
+			lcQuery = [Select Nops, Datas, Dopps, GrupoOs, ContaOs, GrupoDs, ContaDs, CodPds, Ordems, cIdChaves, Qtds, EmpDNPs ] + ;
+					  [From SigPdMvf ] + ;
+					  [Where Nops = ] + Alltrim(Str(LocalMfas.Nops)) + [ ] + ;
+					  [Order By Nops Desc, cIdChaves Desc]
+			
+			ThisForm.Podatamgr.Sqlexecute(lcquery,'TmpMfas')
+		Endif
+	EndIf
+	
+	Select TmpMfas
+	If Reccount() = 0
+		MessageBox('OP/OS/ENV não encontrada!!!',0+16,'')
+		This.Value = 0
+		Return .f.
+	Else
+		If TmpMfas.Grupods # CrSigCdPsc.grupos Or TmpMfas.ContaDs # CrSigCdPsc.Contas
+			If MessageBox('OP/OS/ENV de outra Conta :'+TmpMfas.Grupods+'/'+TmpMfas.ContaDs+' Inserir? ',4+32+256,'') = 7
+				This.Value = 0
+				Return .f.
+			EndIf
+		EndIf
+	Endif
+
+	Select Noss, Sum(1) as Qtde From xPesai Where noSs = _Nenv Into Cursor ChkDupl group by 1
+	Select chkDupl
+	If Qtde >= 1
+		MessageBox('OP/OS/ENV já lida nesta Pesagem!!!',0+16,'')
+		This.Value = 0
+		Return .f.
+	Endif
+
+*!*		lcEDN = TmpMfas.EmpDNPs
+*!*		lcQuery = [SELECT a.cmats, b.dpros, a.Qtds, b.cunis, a.peso2s, b.cunips, a.Pesos ] +;
+*!*				  [from SigCdNei a Inner Join SigCdPro b On a.CMats = b.Cpros ] +;
+*!*				  [where a.EmpDNPs= '] + lcEDN + [' And a.Nops = ] + Str(_Nenv) + [ And a.Servicos = 0 ] +;
+*!*				  [Union all ]+;
+*!*				  [SELECT a.cmats, b.dpros, a.Qtds, b.cunis, a.peso2s, b.cunips, a.Pesos ] +;
+*!*				  [from SigCdNei a Inner Join SigCdPro b On a.CMats = b.Cpros ] +;
+*!*				  [where a.EmpDNPs= '] + lcEDN + [' And (a.Nenvs = ] + Str(_Nenv) + [ And a.Nops <> ] + Str(_Nenv) + [) And a.Servicos = 0 ]+;
+*!*				  [order by a.cmats]
+*!*		If ThisForm.poDataMgr.SqlExecute(lcQuery,'TmpNensi') < 1
+*!*			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpNensi)')
+*!*			Return .f.
+*!*		Endif	
+*!*		Select TmpNensi
+*!*		Go Top
+*!*		If !Eof()
+*!*			Scan
+*!*				Insert Into xPesaI (Emps, Codigos, Cpros, Qtds, Pesos, Obs, Noss) ;
+*!*				          	Values (crSigCdPsc.Emps, crSigCdPsc.Codigos, TmpNensi.cMats, TmpNensi.Qtds, TmpNensi.Pesos, '', _Nenv)		
+*!*			Endscan
+*!*		Else
+*!*			=Messagebox([OP/OS/ENV não possui componentes agregados.],48,[Aviso])
+*!*		EndIf
+*!*		this.Value = 0
+*!*		thisform.pagina.dados.fwgrade1.Refresh()
+*!*		Return .F.
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.btnExcluir
+* Classe: fwbtnp (Base: commandbutton)
+* Registro: 42
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Select xPesai
+If !Eof()
+	If Empty(xPesai.Noss)
+		Delete
+	Else
+		lnOP = xPesai.Noss
+		Delete For Noss = lnOP
+	Endif
+	Go top
+Endif
+
+thisform.pagina.dados.fwgrade1.Refresh()
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGLCPES.Pagina.Dados.getPesoFab
+* Classe: textbox (Base: textbox)
+* Registro: 44
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !Empty(This.Value)
+	If Not Empty(crSigCdPam.DopEnvels) And Not ThisForm.PulaCheckOS
+		_nOperacao = Thisform.pagina.dados.getoP.Value
+		_Encontrou = .f.
+		_nVezes = 1
+
+		For _nVezes = 1 to 10
+		
+			_xOperacao = Val(Str(_nVezes - 1,1)+Transform(_nOperacao,'@l 999999') )
+
+			_Chave = _Empr + CrSigCdPam.DopEnvels + Str(_xoperacao,10)
+			
+			ThisForm.poDataMgr.CursorQuery('SigCdNec', 'LocalNens', 'EmpDNPs', _Chave, 'cIdChaves, ChkSubn')
+			
+			Select LocalNens
+
+			If ( Not Eof() And LocalNens.ChkSubn ) Or Eof()
+
+			Else
+				Thisform.pagina.dados.getoP.Value = Val(Transform(_xoperacao,'@l 9999999999'))
+				Exit
+			EndIf
+		Next
+	Endif
+
+	_Nenv = Thisform.pagina.dados.getoP.Value
+	lcSql = [Select Cemps, EmpBals From SigCdEmp Where Cemps = ']+_Empr+[']
+	ThisForm.Podatamgr.Sqlexecute(lcSql,'LocalEmp')
+
+	lcDopeE = CrSigCdPam.DopEnvels
+
+	lcSql = [Select Nenvs, cIdChaves, GrupoDs, ContaDs, EmpDNPs, Codpds ] + ;
+			[From SigPdMvf ] + ;
+			[Where ((Nenvs = ]+Str(_Nenv)+[ And Dopps <> ']+lcDopeE+[') Or (Dopps = ']+lcDopeE+[' And Numps = ]+Str(_Nenv)+[)) ] + ;
+			[And (Emps = ']+LocalEmp.Cemps+[' Or Emps = ']+LocalEmp.EmpBals+[' ) Order By cIdChaves ]
+
+	=Thisform.Podatamgr.Sqlexecute(lcSql,'TmpMfas')
+	Select TmpMfas
+	Go bott
+	If Reccount() = 0
+		lcSql = [Select dopps From SigCdOpd where ChkDests = 1 ]
+		ThisForm.Podatamgr.Sqlexecute(lcsql,'TmpOpp')
+		Go Top in TmpOpp
+		_Nivel = TmpOpp.Dopps
+		_Chave     = _Empr + _Nivel + Str(Thisform.pagina.dados.getoP.Value,10)
+		ThisForm.poDataMgr.CursorQuery('SigPdMvf', 'Localmfas', 'EmpDNPs', _Chave, 'Nops')
+		Select LocalMfas
+		Go top
+		If Reccount() > 0
+			lcQuery = [Select Nops, Datas, Dopps, GrupoOs, ContaOs, GrupoDs, ContaDs, CodPds, Ordems, cIdChaves, Qtds, EmpDNPs ] + ;
+					  [From SigPdMvf ] + ;
+					  [Where Nops = ] + Alltrim(Str(LocalMfas.Nops)) + [ ] + ;
+					  [Order By Nops Desc, cIdChaves Desc]			
+			ThisForm.Podatamgr.Sqlexecute(lcquery,'TmpMfas')
+		Endif
+	EndIf
+	
+	Select TmpMfas
+	If Reccount() = 0
+		MessageBox('OP/OS/ENV não encontrada!!!',0+16,'')
+		Thisform.pagina.dados.getoP.Value = 0
+		Return .f.
+	Else
+		If TmpMfas.Grupods # CrSigCdPsc.grupos Or TmpMfas.ContaDs # CrSigCdPsc.Contas
+			If MessageBox('OP/OS/ENV de outra Conta :'+TmpMfas.Grupods+'/'+TmpMfas.ContaDs+' Inserir? ',4+32+256,'') = 7
+				Thisform.pagina.dados.getoP.Value = 0
+				Return .f.
+			EndIf
+		EndIf
+	Endif
+
+	Select Noss, Sum(1) as Qtde From xPesai Where noSs = _Nenv Into Cursor ChkDupl group by 1
+	Select chkDupl
+	If Qtde >= 1
+		MessageBox('OP/OS/ENV já lida nesta Pesagem!!!',0+16,'')
+		Thisform.pagina.dados.getoP.Value = 0
+		Return .f.
+	Endif
+	
+	lcsql = [Select MatPrincs,Cgrus From SigCdPro Where Cpros = ']+TmpMfas.codpds+[']
+	ThisForm.Podatamgr.SqlExecute(lcsql,'LocalPro')
+	
+	lcsql = [Select Mercs From SigCdGrp Where Cgrus = ']+LocalPro.Cgrus+[']
+	ThisForm.PodataMgr.SqlExecute(lcsql,'LocalGru')
+	
+	lcsql = [Select MatPrincs From SigCdGpr Where Codigos = ']+LocalGru.Mercs+[']
+	ThisForm.PodataMgr.Sqlexecute(lcsql,'LocalGgrp')
+	
+	_MatP = Iif(!Empty(LocalPro.MatPrincs),LocalPro.MatPrincs,Iif(!Empty(LocalGgrp.Matprincs),LocalGgrp.MatPrincs,CrSigCdPam.Ouros))
+
+	lcEDN = TmpMfas.EmpDNPs
+	lcQuery = [SELECT a.cmats, b.dpros, a.Qtds, b.cunis, a.peso2s, b.cunips, a.Pesos, b.Varias, a.Nops as Nenvs ] +;
+			  [from SigCdNei a Inner Join SigCdPro b On a.CMats = b.Cpros ] +;
+			  [where a.EmpDNPs= '] + lcEDN + [' And a.Nops = ] + Str(_Nenv) + [ And a.Servicos = 0 ] +;
+			  [Union all ]+;
+			  [SELECT a.cmats, b.dpros, a.Qtds, b.cunis, a.peso2s, b.cunips, a.Pesos, b.Varias, a.Nenvs ] +;
+			  [from SigCdNei a Inner Join SigCdPro b On a.CMats = b.Cpros ] +;
+			  [where a.EmpDNPs= '] + lcEDN + [' And (a.Nenvs = ] + Str(_Nenv) + [ And a.Nops <> ] + Str(_Nenv) + [) And a.Servicos = 0 ]+;
+			  [order by a.cmats]
+	If ThisForm.poDataMgr.SqlExecute(lcQuery,'TmpNensi') < 1
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpNensi)')
+		Return .f.
+	Endif	
+	Select TmpNensi
+	Index On Nenvs tag Nenvs
+	Index On Str( Recno(), 10 ) For Varias # 1 Tag Gravar
+	Go Top
+		
+	Select TmpNensi
+	Set Order To Gravar
+	Sum Pesos To _TotGrava
+	Set Order To Nenvs
+	Go top
+	If !Eof()
+		Select TmpNensi
+		Set Order To Nenvs
+		llTemOuro = .f.
+		If Seek(_Nenv)
+			Scan While Nenvs = _Nenv
+				If CMats = _MatP
+					llTemOuro = .t.
+					Exit
+				EndIf
+			EndScan
+		EndIf
+
+		If Not llTemOuro
+			Insert Into xPesaI (Emps, Codigos, Cpros, Qtds, Pesos, Obs, Noss) ;
+						Values (crSigCdPsc.Emps, crSigCdPsc.Codigos, _MatP, 0, 0, '', _Nenv)
+		EndIf
+
+		Select TmpNensi	
+		Scan
+			Insert Into xPesaI (Emps, Codigos, Cpros, Qtds, Pesos, Obs, Noss) ;
+			          	Values (crSigCdPsc.Emps, crSigCdPsc.Codigos, TmpNensi.cMats, TmpNensi.Qtds, TmpNensi.peso2s, '', _Nenv)		
+		Endscan
+
+		Select xPesaI
+		Go top		
+		lnPeso = this.Value - _TotGrava && Subtrai do peso total da OP o peso de material agregado, para achar o peso de metal		
+		Replace Qtds With lnPeso, Pesos With lnPeso For Noss = _Nenv And Cpros = _MatP in xPesaI
+	Else
+		=Messagebox([OP/OS/ENV não possui componentes agregados.],48,[Aviso])
+	Endif
+	Go Top
+	this.Value = 0
+	thisform.pagina.dados.getop.Value = 0
+	thisform.pagina.dados.fwgrade1.Refresh()	
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE LostFocus
+------------------------------------------------------------
+PROCEDURE LostFocus
+thisform.pagina.dados.getop.SetFocus()
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGLCPES
+RESERVED3 (ClassInfo): anos
+antdtfin
+antdtini
+antempr
+antmat
+antpeso
+antpro
+antvalue
+cproant
+pemps
+pulacheckos
+*habilitabotoes 
+*montagrades 
+*sqldados 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 51
+================================================================================

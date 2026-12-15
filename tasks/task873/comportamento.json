@@ -1,0 +1,342 @@
+{
+  "resumo": {
+    "totalMetodos": 20,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 12,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fAcessoContas", "fAcessoEmpresa", "fAcessoContab"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGREMEF",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "If !Eof()\n\tReport Form SigReMef To Printer Prompt NoConsole\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF",
+      "evento": "Init",
+      "linhas": 67,
+      "codigoOriginal": "=DoDefault()\n\nThisForm.poDataMgr = CreateObject('fSqlConector',thisform.Name)\n\nCreate Cursor CsTotUnis (cunis c(3),TEQtds n(12,3),TSQtds n(12,3),SaldAnt n(12,3),SaldFin n(12,3))\nIndex On cunis Tag cunis\n\nCreate Cursor csResumo (Titulo1 m(4),Titulo2 m(4),Titulo3 m(4),Titulo4 m(4),Titulo5 m(4),;\n\t\t\t\t\t\tCampo1 m(4),Campo2 m(4),Campo3 m(4),Campo4 m(4),Campo5 m(4))\n\nCreate Cursor Tempo (datas D,dopes c(20),qtds n(10,3),saldos n(10,3),opers c(1),emps c(3),numes n(6),ifors c(10),cunis c(3))\nIndex On cun... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "poDataMgr = CreateObject,SqlExecute",
+        "controlesReferenciados": "get_cd_grestoque,get_ds_grestoque,get_cd_estoque,get_ds_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF",
+      "evento": "Procedure",
+      "linhas": 248,
+      "codigoOriginal": "Private lcDtIni, lcDtFim, lcDtAnt\nLocal lnTotRegs, lnArray, lni, lnj, llCabec, lnResumo\n\nZap In Tempo\nZap In csResumo\nZap In CsTotUnis\n\nEmpresa    = ThisForm.get_empresa.Value\nldDtIni    = ThisForm.get_ldDtIni.Value\nldDtFim    = ThisForm.get_ldDtFim.Value\nlnSaldo    = ThisForm.opcao_saldo.Value\nlcOpers    = ThisForm.opcao_Operacao.Value \nlcForn     = ThisForm.get_cd_Forn.Value\nlcdForn    = ThisForm.get_ds_Forn.Value\nlcGrupo    = ThisForm.get_cd_grestoque.Value\nlcConta    = ThisForm.get_cd_estoqu... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "get_empresa,get_ldDtIni,get_ldDtFim,get_cd_Forn,get_ds_Forn,get_cd_grestoque,get_cd_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n=DoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "If !Eof()\n\tReport Form SigReMef preview NoConsole\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Get_Ds_Estoque",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "Grupo = ThisForm.get_Cd_GrEstoque.Value\nIf !IsEmpty(This.Value)\n\tIf !fAcessoContas(Usuar,grupo,'D',This.Value,ThisForm.get_cd_estoque,ThisForm.get_ds_estoque)\n\t\tMessageBox('Acesso Negado !!',0+48,'')\n\t\tThis.Value=''\n\t\tThis.Refresh\n\t\tThisForm.get_cd_estoque.Value = ''\n\t\tThisForm.get_cd_estoque.Refresh\n\t\tReturn 0 \n\tEndIf\nElse\n\tThisForm.get_cd_estoque.Value = ''\n\tThisForm.get_cd_estoque.Refresh\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Cd_GrEstoque,get_cd_estoque,get_ds_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Get_Ds_Estoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(IsEmpty(ThisForm.get_cd_estoque.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Get_Cd_Estoque",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "Grupo = ThisForm.get_cd_grestoque.Value\nIf !IsEmpty(This.Value)\n\tIf !fAcessoContas(Usuar,Grupo,'C',This.Value,ThisForm.get_cd_estoque,ThisForm.get_ds_estoque)\n\t\tMessageBox('Acesso Negado !!',0+48,'')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.get_ds_estoque.Value = ''\n\t\tThisForm.get_ds_estoque.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.get_ds_estoque.Value = ''\n\tThisForm.get_ds_estoque.Refresh\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_grestoque,get_cd_estoque,get_ds_estoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Get_Empresa",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar,'C',This.Value,ThisForm.get_Empresa,ThisForm.get_DEmpresa)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Empresa,get_DEmpresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Get_Dempresa",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar,'D',This.Value,ThisForm.get_Empresa,ThisForm.get_DEmpresa)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Empresa,get_DEmpresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Get_Dempresa",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(IsEmpty(ThisForm.get_Empresa.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Empresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.get_Ds_GrEstoque",
+      "evento": "Valid",
+      "linhas": 7,
+      "codigoOriginal": "If !IsEmpty(This.Value)\n\tfAcessoContab(Usuar,'D',This.Value,ThisForm.get_cd_grestoque,ThisForm.get_ds_grestoque)\nElse\n\tThisForm.get_cd_grestoque.Value = ''\n\tThisForm.get_cd_grestoque.refresh\nEndIf\nReturn(.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_grestoque,get_ds_grestoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.get_Ds_GrEstoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(IsEmpty(ThisForm.get_cd_grestoque.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_grestoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.get_Cd_GrEstoque",
+      "evento": "Valid",
+      "linhas": 7,
+      "codigoOriginal": "If !IsEmpty(This.Value)\n\tfAcessoContab(Usuar,'C',This.Value,ThisForm.get_cd_grestoque,ThisForm.get_ds_grestoque)\nElse\n\tThisForm.get_ds_grestoque.Value = ''\n\tThisForm.get_ds_grestoque.Refresh\nEndIf\nReturn(.T.)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_grestoque,get_ds_grestoque",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.get_ds_Forn",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "Grupo = CrSigCdPam.grpadfors\nIf !IsEmpty(This.Value)\n\tIf !fAcessoContas(Usuar,Grupo,'D',This.Value,ThisForm.get_cd_forn,ThisForm.get_ds_Forn)\n\t\tMessageBox('Acesso Negado !!',0+48,'')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.get_cd_Forn.Value = ''\n\t\tThisForm.get_cd_Forn.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.get_cd_Forn.Value = ''\n\tThisForm.get_cd_Forn.Refresh\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_forn,get_ds_Forn",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.get_ds_Forn",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(IsEmpty(ThisForm.get_cd_forn.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_forn",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.get_cd_Forn",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "Grupo = CrSigCdPam.grpadfors\nIf !IsEmpty(This.Value)\n\tIf !fAcessoContas(Usuar,Grupo,'C',This.Value,ThisForm.get_cd_Forn,ThisForm.get_ds_Forn)\n\t\tMessageBox('Acesso Negado !!',0+48,'')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.get_ds_Forn.Value = ''\n\t\tThisForm.get_ds_Forn.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.get_ds_Forn.Value = ''\n\tThisForm.get_ds_Forn.Refresh\nEndIf",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_Forn,get_ds_Forn",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Opcao_Operacao",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.opcao_Saldo.Enabled = .F.\nThisForm.opcao_Saldo.Value   = 2",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Opcao_Operacao",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.opcao_Saldo.Enabled = .F.\nThisForm.opcao_Saldo.Value  = 2",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMEF.Opcao_Operacao",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.opcao_Saldo.Enabled = .T.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

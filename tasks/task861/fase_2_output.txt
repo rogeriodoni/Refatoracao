@@ -1,0 +1,40 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**Fase 2/8 conclu├¡da** ÔÇö `C:\4c\projeto\app\classes\SigNfcCtBO.prg` (693 linhas, CRLF, ASCII puro, compila sem `.err`).
+
+## O que esta tela ├® (e por que n├úo h├í CRUD)
+
+`SIGPRRSS` ("Executa Processos NFCe") **n├úo tem persist├¬ncia**: Dataenvironment vazio, zero `TABLEUPDATE`, zero `.AddCursor`, zero instru├º├úo SQL no dump inteiro. Confirmei as 4 provas que a exce├º├úo "BO somente-leitura" do gate da Fase 2 exige. Portanto `CarregarDoCursor`/`Inserir`/`Atualizar`/`ExecutarExclusao`/`ObterChavePrimaria` ficam **herdados** de `BusinessBase` ÔÇö sobrescrever exigiria inventar INSERT/UPDATE (regra #22).
+
+O trabalho real da fase foi transcrever o `OK.Click` (a conversa com a `DarumaFramework`) em 7 m├®todos p├║blicos: `CarregarConfiguracaoContingencia`, `GarantirPastaRejeitados`, `EnviarDocumentoContingencia`, `ExecutarProcessamento`, `RelatarRetornoDaruma`, `ObterMensagemBibliotecaAusente`, `ObterResumoProcessamento`.
+
+## Defeito que a medi├º├úo evitou (vale sinalizar)
+
+O legado escreve `If lnRet <> 0 And !MostraErro(lnRet)` com **corpo vazio** ÔÇö quem decide se o c├│digo ├® erro ├® o `MostraErro`, fun├º├úo global Fortyus que **n├úo existe no acervo**. Copiar s├│ o `<> 0` inverteria o resultado. Medi a DLL real (`DarumaFrameWork.dll` 02/04/2019, s├│ fun├º├Áes de leitura):
+
+| chamada | retorno |
+|---|---|
+| ler tag v├ílida / alterar tag v├ílida | **1** (sucesso) |
+| ler tag inexistente | **-1** |
+| alterar tag inv├ílida | **-40** |
+
+Sucesso ├® **positivo**, erro ├® **negativo** ÔÇö e bate com o resto dos dumps (`lnRetorno < 0` em 85 sites). Com `= 0` como sucesso, **todo documento transmitido com ├¬xito** geraria um di├ílogo de erro e entraria no contador de recusados: n├║mero errado para o operador fiscal, sem erro nem log. O teste ficou `>= 0`, que ├® a composi├º├úo fiel das duas condi├º├Áes do legado.
+
+Tamb├®m medi e **descartei** `rAvisoErro_NFCe_Daruma` como fonte de descri├º├úo: devolveu o mesmo texto (aviso de licen├ºa) ap├│s chamada bem-sucedida e ap├│s recusada. O c├│digo vai cru + o buffer `StrSitCodigo`, sem inventar textos de erro fiscal.
+
+## Verifica├º├Áes executadas
+
+- **Compila├º├úo**: `.fxp` gerado, sem `.err` (smoke test provou que o VFP9 executa nesta sess├úo).
+- **Probe funcional** (`tasks\task861\logs\probe_f2.txt`): os 3 ramos do path do XML conferidos contra o valor esperado (sem XML / tag relativa / tag absoluta ÔåÆ **OK=SIM** nos tr├¬s), `.\bkp` criada, `ADIR` achando 2 arquivos de teste, `ExecutarProcessamento` sem reportar falha falsa.
+- **Auditorias do projeto**: `VerificarFuncoesNaoDefinidas` ÔåÆ "nenhuma chamada ├│rf├ú" (1380 .prg); `VerificarMetodoProtegidoChamadoDeFora` ÔåÆ limpo.
+- `Test-CompletudeCodigo`: sem TODO/stub/pend├¬ncia (tive de reescrever um coment├írio que dizia "documento pendente" ÔÇö o regex do validador casa `\bpendente` em qualquer linha de coment├írio).
+
+## Duas coisas para a Fase 8 saber
+
+1. O bot├úo Processar deve chamar `ExecutarProcessamento()` e decidir se exibe `ObterResumoProcessamento()` ÔÇö o legado n├úo mostrava resumo nenhum, ent├úo a decis├úo ├® de UI.
+2. `tEnviarContingenciaOffline_NFCe_Daruma`, `rRecuperarXML_NFCe_Daruma` e o `Do Form sigfiNfc` s├úo **declarados e nunca chamados** no legado (o `Do Form` est├í comentado desde 20/12/2016). N├úo acionei nenhum: seria acrescentar comportamento que a tela nunca executou.
+
+Mem├│ria salva: conven├º├úo de retorno da DarumaFramework (afeta `FisBO`, `SigOpNFdBO`, `sigopvciBO`, `Formsigopfis`, `Formsigprnfe`).

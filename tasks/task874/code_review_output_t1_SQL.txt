@@ -1,0 +1,23 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Analisei os 5 achados e s├úo **falsos positivos** ÔÇö n├úo vou alterar nenhum arquivo.
+
+## Por que s├úo falsos positivos
+
+A lista de colunas "do WHERE original" (`CEMPS, EMPGRUESTS, DATAS, CPROS, CGRUS, IFORS, TEMPH`) vem do m├®todo principal do legado (a query de movimenta├º├úo sobre `SigMvHst`/`SigCdPro`). O pass SQL-FILTRO-INVENTADO compara **todo** WHERE do `.prg` migrado contra essa lista ├║nica, sem distinguir de qual tabela ├® a query ÔÇö e aqui bate exatamente no padr├úo j├í documentado na mem├│ria do projeto (`sql_filtro_inventado_lookup_outra_tabela`): "lookup can├┤nico contra OUTRA tabela aparenta 'coluna inventada' porque a coluna n├úo est├í na lista do WHERE da query principal."
+
+Conferindo cada coluna apontada, nenhuma delas pertence ├á query principal ÔÇö todas s├úo de lookups de valida├º├úo de campo (LostFocus), contra tabelas de apoio diferentes, exatamente o padr├úo descrito no pr├│prio cabe├ºalho do arquivo (linhas 66-84: "mesmo molde j├í usado em Formsigremef.prg/FormSIGREMCD.prg"):
+
+| Coluna acusada | Onde aparece | Tabela | Motivo |
+|---|---|---|---|
+| `CMOES` | `WHERE cmoes = ...` (ValidarCdMoeda) | `SigCdMoe` | lookup de Moeda, PK da tabela de apoio |
+| `CODIGOS` | `WHERE codigos = ...` (ValidarCdGrEstoque) | `SigCdGcr` | lookup de Grupo do Estoque |
+| `GRUPOS` + `ICLIS` | `WHERE Grupos = ... AND Iclis = ...` (ValidarCdEstoque/ValidarCdFornecedor) | `SigCdCli` | lookup de Conta do Estoque/Fornecedor, filtrado pelo grupo (regra de neg├│cio documentada nas linhas 1831-1832/2193-2194) |
+| `COTAS` | `IF SEEK(loc_cMoeda) AND cotas <> 0` (CarregarCambio, BO) | ÔÇö | nem ├® SQL WHERE ÔÇö ├® compara├º├úo VFP sobre campo de cursor j├í aberto (`SELECT cmoes, cotas FROM SigCdMoe`, sem WHERE nenhum) |
+
+Remov├¬-las quebraria os lookups de valida├º├úo de campo (regra CLAUDE.md #50 ÔÇö n├úo se pode apagar o filtro que resolve a tela de busca) sem nenhum ganho, j├í que a compara├º├úo nunca deveria ter sido feita contra essas queries em primeiro lugar.
+
+Nenhuma altera├º├úo foi feita nos arquivos `FormSIGREMGR.prg` ou `SIGREMGRBO.prg`.

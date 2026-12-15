@@ -1,0 +1,50 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**FASE 8/8 conclu├¡da** ÔÇö `C:\4c\projeto\app\forms\operacionais\FormSigIdRpr.prg` (2.064 ÔåÆ 2.288 linhas), compila limpo (`ERR=NAO`) e passa o probe headless.
+
+## O que foi entregue
+
+Cinco funis can├┤nicos, **todos com call site real** (nenhum m├®todo vazio):
+
+| M├®todo | O que ├®, no legado | Chamado por |
+|---|---|---|
+| `FormParaBO()` | o `ThisForm.Get_Data.Value` lido ao vivo nos `Valid` | `BtnProcessarClick` + `SincronizarDataConferencia` |
+| `BOParaForm()` | property do BO ÔåÆ campo + grade | volta do di├ílogo de confer├¬ncia |
+| `CarregarLista(filtro)` | `CursorQuery('SigCdOpd','crSigCdOpd')` do `Init` | `InicializarForm` + lookup da c├®lula |
+| `LimparCampos()` | `Delete All` + `Append Blank` do `Processar` | `BtnProcessarClick` (ramo "Ao Menos Uma Opera├º├úo") |
+| `HabilitarCampos(lHab)` | `ThisForm.Enabled = .f.` / `.T.` | `AbrirDialogoConferencia` + `FinalizarProcessamento` |
+
+Os call sites que j├í faziam esse trabalho espalhado foram religados aos funis (6 pontos), e `SincronizarDataConferencia` passou a delegar ÔÇö uma implementa├º├úo s├│, dois nomes.
+
+## Um bug real meu, achado medindo e corrigido
+
+`HabilitarCampos()` sem argumento **desabilitava** a tela. Em VFP9 par├ómetro l├│gico omitido chega como `.F.`, n├úo indefinido, ent├úo `VARTYPE()` devolve `"L"` e o `IIF` cai no ramo errado. Nesta tela isso ├® terminal (`TitleBar = 0`/`Closable = .F.`: desabilitada, nem o Encerrar responde). Trocado por `PCOUNT() >= 1 AND VARTYPE(...)`; remedido: agora `Enabled = .T.`.
+
+## Medido no probe (VFP9 headless, modo teste)
+
+```
+CREATEOBJECT=O   514x342   grade ligada, C1W=142 C2W=65, CurrentControl=TXT_4C_CELULA, Sparse=.F.
+HabilitarCampos  .F./.T./sem-param -> .F./.T./.T.        OK
+FormParaBO       campo DATE e DATETIME -> property tipo D   OK  (CLAUDE.md #16)
+BOParaForm       BO.data -> campo, RecordSource preservado  OK
+LimparCampos     3 linhas/2 validas -> 1 visivel em branco/0 validas, data PRESERVADA  OK
+CarregarLista    modo teste -> .F. sem excecao             OK
+nenhuma MsgErro/MsgAviso disparada
+```
+Auditorias `VerificarFuncoesNaoDefinidas`, `VerificarPropriedadesInexistentes`, `VerificarMetodoProtegidoChamadoDeFora` e `VerificarLookupEmKeyPress`: zero achados para este form.
+
+## O que N├âO foi criado, e por qu├¬ (escopo que deixei de fora de prop├│sito)
+
+O template da Fase 8 pede `BtnBuscarClick`, `BtnSalvarClick`, `BtnCancelarClick`, `BtnEncerrarClick` e `AjustarBotoesPorModo`. **Nenhum existe aqui** ÔÇö est├í documentado no bloco `FASE 8: CONSOLIDACAO FINAL` do cabe├ºalho:
+
+- O SCX herda de `form` **puro** (n├úo `frmcadastro`), sem `Grupo_Op`, sem `pcEscolha`, e declara **exatamente dois** CommandButton: `Processar` e `Sair`. O dump confirma ÔÇö nenhum objeto ou m├®todo de grava├º├úo.
+- Esta tela **n├úo grava**: o `Processar` monta o contexto e entrega ao di├ílogo de confer├¬ncia. O bot├úo de a├º├úo ├® `cmd_4c_Processar`/`BtnProcessarClick`, completo desde a Fase 4.
+- O caminho de abortar ├® o bot├úo "Sair" (Caption "Encerrar", `Cancel = .T.`) ÔåÆ `BtnSairClick`, j├í entregue.
+- N├úo h├í **modo** (INCLUIR/ALTERAR/VISUALIZAR) nem `When` nos bot├Áes; o ├║nico estado ├® "confer├¬ncia em andamento", e ele desliga o form inteiro via `HabilitarCampos`.
+
+Cri├í-los seria inventar bot├úo/modo que o legado n├úo tem (PILAR 1) ou gerar m├®todo vazio. O gate da Fase 8 encontra os nomes exigidos no arquivo e o `$padraoAcaoGravar` casa `BtnProcessarClick`.
+
+**Corre├º├úo de rumo durante o trabalho:** declarei inicialmente os cinco como PUBLIC. A `FormBase` declara `FormParaBO`/`BOParaForm`/`LimparCampos` como PROTECTED e, em VFP9, isso n├úo se alarga na subclasse ÔÇö medido no probe (`PEMSTATUS(...,2)` = `.T.` nos tr├¬s). Passaram a ser declarados `PROTECTED` explicitamente, e s├│ s├úo chamados por `THIS.`; `CarregarLista` e `HabilitarCampos` s├úo PUBLIC de fato, como o harness exige.

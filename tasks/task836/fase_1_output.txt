@@ -1,0 +1,15 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 1/8 complete: created `C:\4c\projeto\app\classes\SigAtClaBO.prg` with the `SigAtClaBO AS BusinessBase` skeleton.
+
+Key finding from reading the actual legacy source (not just the auto-generated `analise.json`, which had guessed the wrong table): the real persisted entity is **SigCdSCl** (Sub-Classifica├º├úo), not `SigCdSDp` as the analysis stub assumed. The list page (`crClas`) is a `SELECT DISTINCT codigos, descs, prazos, nChkBlos FROM crSigCdSCl` grouping ÔÇö so `codigos` is the business key used throughout (`Grupo_op.Click`, `get_codigo.Valid`, `Salva.Click`), even though `SigCdSCl`'s physical PK is `cidchaves` (per sub-classification row). `SigCdSDp` is actually a second-level detail (departments per sub-classification) and `SigCdDpt` is its lookup table ÔÇö both out of scope for this BO's header properties.
+
+Declared header-level properties (fields on Page Dados outside the two detail grids):
+- `this_cCodigos`, `this_cDescs`, `this_cUtilizas`, `this_nPrazos`, `this_nChkBlos`, `this_nAutos`
+
+`Init()` sets `this_cTabela = "SigCdSCl"` and `this_cCampoChave = "codigos"`.
+
+Per the phase scope, I deliberately omitted `CarregarDoCursor()`, `Inserir()`, `Atualizar()`, etc. ÔÇö those are Phase 2. Ready for the next phase when you want to continue.

@@ -1,0 +1,44 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 conclu├¡da em `projeto\app\forms\operacionais\FormSigReLec.prg`.
+
+## O que foi entregue
+
+**`ConfigurarCamposFiltro()`** (PROTECTED) ÔÇö os dois ├║ltimos controles do SCX, transcritos do dump:
+
+| Objeto legado | Migrado | Propriedades |
+|---|---|---|
+| `Label1` | `lbl_4c_Label1` | Top 311 / Left 214 / 65x15 / Tahoma 8 / BackStyle 0 / ForeColor 90,90,90 / TabIndex 6 / Caption `"Ordena├º├úo : "` (com o espa├ºo final do dump, acento por `CHR()`) |
+| `Cmb_Ordem` | `cbo_4c_Cmb_Ordem` | Top 307 / Left 286 / 144x24 / Tahoma / Style 2 / RowSourceType 1 / Value **1 num├®rico** / TabIndex 2 |
+
+**`SincronizarOrdem()`** (PUBLIC) ÔÇö porte de `lnOrdem = ThisForm.Cmb_Ordem.Value`, o funil ├║nico de leitura da ordena├º├úo que os bot├Áes V├¡deo/Impressora (Fases 6-8) v├úo usar. N├úo faz clamp de prop├│sito: o `Do Case` do legado tem quatro `Case` e nenhum `Otherwise`.
+
+Chamada inserida em `InicializarForm()` entre `ConfigurarGrade()` e `ConfigurarBotoesAcao()` ÔÇö a posi├º├úo do dump.
+
+## Decis├Áes que fogem do roteiro da fase (e por qu├¬)
+
+- **N├úo h├í "Page2 - campos"**: o SCX ├® `form` gen├®rico, sem PageFrame, e tem exatamente nove objetos ÔÇö sete j├í entregues nas Fases 3/4. Esta fase fecha a superf├¡cie visual; inventar um bloco de campos violaria o PILAR 1. Registrei isso no cabe├ºalho do arquivo.
+- **N├úo criei `cnt_4c_Cabecalho`**: a faixa j├í existe desde a Fase 3 como `cnt_4c_Sombra` (BackColor 100,100,100 + Height 80). Criar outra duplicaria o cabe├ºalho (regra #11).
+- **`AutoSize = .F.`** apesar do dump declarar `.T.`: AutoSize ├® no-op em Label criado por `AddObject` ÔÇö 65x15 j├í ├® o auto-size calculado pelo Form Designer (regra #23).
+- **`RowSource` vem de `BO.this_cListaOrdem`**: a posi├º├úo do item *├®* o valor gravado e o BO guarda as quatro express├Áes de `INDEX ON` correspondentes ÔÇö duplicar a lista criaria duas fontes de verdade para a mesma regra.
+- **Sem BINDEVENT**: o legado n├úo tem evento algum no combo; ele ├® lido no in├¡cio de `imprime`.
+
+## Verifica├º├úo no VFP9 (n├úo s├│ compila├º├úo)
+
+`COMPILE` limpo (`.fxp` gerado, `.err` vazio) e o form **instanciado headless**:
+
+```
+VARTYPE(loF)=O
+LBL Caption=[Ordena├º├úo : ] T=311 L=214 W=65 H=15 AutoSize=.F. Align=0 Fore=5921370 (=RGB 90,90,90)
+CBO T=307 L=286 W=144 H=24 Style=2 RST=1 ListCount=4 ListIndex=1 VARTYPE(Value)=N Value=1
+CBO itens=[C├│d. Barra|Produto|Cliente|Pedido]
+BO this_nOrdem=1 (N)  ->  ap├│s Value=4: BO this_nOrdem=4
+ControlCount do form=8
+```
+
+O `Value` ficou **num├®rico** (├¡ndice 1-based, como o `Do Case` do legado exige) e o funil leva a escolha ao BO. Medi tamb├®m a largura do texto: `"Ordena├º├úo : "` = 63px em Tahoma 8, cabe nos 65 e termina em 277 ÔÇö 9px antes do combo (Left 286), sem sobreposi├º├úo com r├│tulo, grade (147..303) ou painel Aguarde.
+
+Artefatos tempor├írios removidos. O `indice_classes.txt` e o `carga_sobdemanda.log` foram regerados pela pr├│pria abertura do ambiente no teste (comportamento documentado da carga sob demanda) e j├í resolvem `FormSigReLec` ÔåÆ `SigReLecBO` + `FormBase`.

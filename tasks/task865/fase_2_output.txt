@@ -1,0 +1,38 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**FASE 2/8 conclu├¡da** ÔÇö `C:\4c\projeto\app\classes\SIGIMPFUBO.prg` (812 linhas, 34,7 KB), compilando limpo no VFP9 e com o gate da Fase 2 validado.
+
+## Decis├úo central: `Inserir()`/`Atualizar()` N├âO foram sobrescritos
+
+O prompt da fase pedia INSERT/UPDATE completos, mas **este legado n├úo grava em tabela nenhuma**. Medi o dump antes de decidir:
+
+| Prova do gate | Resultado |
+|---|---|
+| nenhum `TABLEUPDATE` | Ô£ô |
+| nenhum `.AddCursor(` | Ô£ô |
+| todo alvo de escrita ├® cursor local | Ô£ô (zero `Insert Into`/`Update`/`Delete From`) |
+| BO sem `SQLEXEC` de escrita | Ô£ô |
+
+Todo `Insert`/`Delete`/`Replace` do SCX tem destino o cursor local `crConta`; o ├║nico acesso remoto s├úo dois `Select` em `SigCdCli`. Inventar um INSERT aqui apontaria uma tela de **etiqueta** para o **cadastro mestre de clientes** ÔÇö exatamente o que a regra #22 pro├¡be. Rodei a l├│gica do gate verbatim: `boSomenteLeitura = True`, `GATE FASE 2 VALIDADO = True`, com `Inserir()/Atualizar()` herdados de `BusinessBase`.
+
+## Entregue (17 m├®todos)
+
+`ObterChavePrimaria` (PROTECTED, regra #51) ┬À `CarregarDoCursor` ┬À `CriarCursorContas` ┬À `AdicionarLinhaConta` ┬À `ExcluirLinhaAtual` ┬À `ContarContas` ┬À `GerarCodigoBarras` ┬À `GravarLinhaConta` ┬À `LimparLinhaConta` ┬À `ValidarAcessoConta` ┬À `BuscarContaPorCodigo` ┬À `BuscarContaPorNome` ┬À `BuscarContasLike` ┬À `ObterCaminhoLabel` ┬À `FecharCursor` ┬À `Destroy`
+
+## Verifica├º├úo executada (n├úo s├│ compila├º├úo)
+
+Probe de runtime, 15 passos, zero erros capturados:
+- **Contrato do `.lbx` confirmado**: medi o `.LBT` ÔÇö campos `iclis`/`rclis`/`idconta` e condi├º├úo `!Empty( idconta )`; o cursor exp├Áe exatamente `ICLIS, RCLIS, IDCONTA`.
+- **Bug latente do legado corrigido**: `idconta c(10)` truncava a barra ÔÇö `fAltBar2de5("1234567890")` = `(1234567890)`, 12 chars. Campo nasce `c(12)` e o probe provou que a barra chega inteira.
+- `ContarContas` rep├Áe o RECNO (n├úo deixa o ponteiro em EOF sob a grade).
+- Sem conex├úo, os 3 m├®todos de consulta devolvem `.F.` sem estourar; `ValidarAcessoConta` n├úo nega indevidamente.
+- `FecharCursor` sobre cursor `Buffering = 1` **n├úo** dispara o erro 1586 (regra #52).
+
+Auditores do projeto: `ValidadorSQLSchema` ÔåÆ *PASSOU, nenhuma coluna inv├ílida* (4 statements, schema com 683 tabelas); `VerificarColunaEmpresaSQL` ÔåÆ ERRO=0; `VerificarFuncoesNaoDefinidas` ÔåÆ nenhum helper indefinido. Zero acentos literais, zero `RETURN` dentro de TRY, 11 CATCH / 11 com `MsgErro`.
+
+**Uma corre├º├úo durante o trabalho**: o probe com `DELETED OFF`/`EXACT OFF` (datasession privada) contrariou um coment├írio meu que dizia que a linha exclu├¡da seria reaproveitada pelo bot├úo Inserir. O c├│digo est├í certo ÔÇö `!DELETED()` a pula de prop├│sito, porque reaproveit├í-la daria uma linha que o usu├írio preenche e que o `Imprimir` nunca conta ÔÇö mas o coment├írio mentia; reescrevi com o resultado medido.
+
+Dois desvios conscientes do legado, documentados no c├│digo: `BuscarContaPorCodigo` traz `rclis` no SELECT (o legado obtinha o nome pelo efeito colateral de `fAcessoContas` sobre os TextBox, uso que o CLAUDE.md pro├¡be) e omite `idconta` (├® `numeric(10,0)`, o legado descarta, e traz├¬-la criaria colis├úo de tipo com o campo caractere da grade). O tipo `'D'` n├úo chega ao `ValidarAcessoConta` porque o ramo sem-UI do `fAcessoContas` consulta sempre por `IClis` e devolveria "acesso negado" indevido ÔÇö o Form resolve nomeÔåÆc├│digo antes.

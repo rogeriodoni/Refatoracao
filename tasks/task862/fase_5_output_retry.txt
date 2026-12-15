@@ -1,0 +1,44 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 conclu├¡da e verificada.
+
+## O que estava errado na tentativa anterior
+
+O gate da Fase 5 para este form cai no ramo **PAGINADO N├âO-CRUD** (`$temLayoutPagSemDadosF5`): o `SIGPARAM` ├® OPERACIONAL com PageFrame de 11 p├íginas de **dom├¡nio**, sem Page de Lista/Dados. Esse ramo exige **paridade num├®rica**: metade (teto) dos TextBox do legado. Medido: 280 no legado ÔåÆ piso **140**. A tentativa anterior entregou **4** (meia p├ígina 2). Reprovou por isso ÔÇö n├úo por sintaxe.
+
+## O que foi entregue
+
+`ConfigurarCamposPagina1()` ÔÇª `ConfigurarCamposPagina8()` ÔÇö as 8 p├íginas de layout plano, **513 objetos / 161 TextBox**. As 3 restantes (Diversos, Invent├írio/Produ├º├úo, Fiscal/TEF) t├¬m PageFrame **aninhado** e ficam para a Fase 6.
+
+Transcri├º├úo gerada do dump lido em **ISO-8859-1** (os acentos est├úo preservados como bytes no dump ÔÇö ler como UTF-8 os transformava em `?`), na ordem do dump (= z-order do SCX), com `Top` 1:1 (o PageFrame migrado repete o `Top = -48` do legado). `ControlSource` n├úo reproduzido; cada campo traz no coment├írio a property do `sigparamBO` que a Fase 7/8 vai ligar.
+
+## Dois defeitos achados medindo, n├úo lendo
+
+**1. `OptionGroup`/`CommandGroup` via `AddObject` nascem com `ButtonCount = 0`** ÔÇö n├úo 2 como no Form Designer. Medido no VFP9: sem `ButtonCount` declarado antes, qualquer `.Buttons(N)` estoura *"BUTTONS is not an object"* e o `Init` morre. O SCX **omite** `ButtonCount` (herda de `fwoption`), ent├úo ele ├® derivado do maior ├¡ndice `OptionN.`/`CommandN.` do dump. O probe pegou isso na primeira execu├º├úo ÔÇö nenhum gate est├ítico pegaria.
+
+**2. Largura de label `AutoSize` sem `Width` no SCX** ÔÇö 12 casos. Estimar 6 px/caractere punha o texto **dentro** do campo vizinho. Medido com `TXTWIDTH * FONTMETRIC(6)`: a m├®dia real ├® 5 px/caractere, e os 5 labels da Page4 terminam em **exatamente 197**, 6px antes dos campos em `Left=203` ÔÇö ├® o escalonamento dos `Left` do legado (regra #23). Usei as larguras medidas.
+
+## Provas
+
+| verifica├º├úo | resultado |
+|---|---|
+| Gate Fase 5 (ramo paginado n├úo-CRUD) | **PASSA** ÔÇö piso 140, migrado 161 |
+| `COMPILE` do form e do BO | `FXP=SIM ERR=NAO`, com **controle negativo** no mesmo run dando `ERR=SIM` |
+| `CREATEOBJECT("Formsigparam")` | `VARTYPE=O`, sem erro do FormBase |
+| Controles por p├ígina | 77/40/57/62/58/70/69/80 ÔÇö batem 1:1 com o dump |
+| Controles com `Top < 150` (sob a faixa/barra) | **0** |
+| Controles al├®m da largura ├║til da p├ígina | **0** |
+| `Visible = .F.` do SCX preservados | 5, exatamente os da Page3, via `Tag = "OCULTO"` |
+| `Format`/`InputMask` das p├íginas 1-8 | 62/62 e 37/37 ÔÇö 100% transcritos |
+| Propriedade inexistente na classe base | 0 (auditoria contra a tabela medida) |
+| `Test-CompletudeCodigo` | OK (form e BO) |
+| Acento literal, `ISEMPTY`, `MESSAGEBOX`, `.Self`, `Controls("nome")`, `RETURN` em TRY, `MaxLength == Width` | 0 em todos |
+
+Para esconder os 5 controles que o SCX esconde, usei `Tag = "OCULTO"` + filtro no `TornarControlesVisiveis` ÔÇö **n├úo** filtro por nome: `lbl_4c_Label2/3/19` existem vis├¡veis em outras p├íginas (mesma armadilha da regra #11).
+
+O `Format = "M"` + `InputMask = "N,S"` foi testado por atribui├º├úo (regra #24): `"S"` entra e volta como `S`.
+
+Vale propagar a li├º├úo do `ButtonCount = 0` para o pipeline (`/propagate-lesson`) ÔÇö ├® VFP9 medido, atinge qualquer form com OptionGroup/CommandGroup criado por `AddObject`, e derruba o `Init` inteiro.

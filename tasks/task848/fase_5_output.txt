@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+The form compiled successfully (fresh `.fxp` generated at the current timestamp, now cleaned up) and no VFP9 process was left running.
+
+## Summary ÔÇö Fase 5/8 completa
+
+Adicionei o m├®todo `ConfigurarCamposPrincipais()` em `FormSigIdIsv.prg`, chamado a partir de `ConfigurarPaginaLista()`, cobrindo a primeira metade dos campos conforme o escopo j├í documentado no cabe├ºalho do arquivo:
+
+- **Per├¡odo de emiss├úo**: `lbl_4c_PeriodoEmissao`, `txt_4c_DataEmissaoIni`, `txt_4c_DataEmissaoFim`, `lbl_4c_PeriodoEmissaoAte`
+- **Prazo de entrega**: `lbl_4c_PrazoEntrega`, `txt_4c_PrazoEntregaIni`, `txt_4c_PrazoEntregaFim`, `lbl_4c_PrazoEntregaAte`
+- **Labels dos blocos**: `lbl_4c_Movimentacao` ("Movimenta├º├úo :") e `lbl_4c_TipoOS` ("Tipo de O.S.:")
+- **Controles internos de `cnt_4c_Operacao`**: `txt_4c_Operacao`, `lbl_4c_OperacaoDe`, `txt_4c_OperacaoIni`, `lbl_4c_OperacaoAte`, `txt_4c_OperacaoFim`
+- **Controle interno de `cnt_4c_Container1`**: `txt_4c_TipoGeracaoOS`
+
+Todas as posi├º├Áes/propriedades (Top/Left/Width/Height/Format/InputMask/MaxLength) foram transcritas literalmente do dump do SCX legado, sem compensa├º├úo de PageFrame (este form OPERACIONAL ├® flat, Top=0 real).
+
+Um ponto que ajustei em rela├º├úo ao padr├úo j├í presente no arquivo (`ConfigurarCabecalho`): para os controles filhos de `cnt_4c_Operacao`/`cnt_4c_Container1`, evitei o padr├úo `WITH THIS.cnt_X / .AddObject(...) / WITH .filho` porque esse aninhamento ├® um defeito conhecido do VFP9 (ignora silenciosamente `ForeColor`/`Caption` do filho ÔÇö mem├│ria `with_aninhado_addobj_forecolor`). Usei `AddObject` fora de qualquer `WITH` seguido de `WITH THIS.cnt_X.filho` (caminho direto).
+
+Validei compilando o arquivo com o VFP9 real instalado na m├íquina (`vfp9.exe`) ÔÇö compilou sem erros, `.fxp` gerado e removido depois do teste.

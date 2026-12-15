@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 3/8 is complete and verified.
+
+**`C:\4c\projeto\app\forms\operacionais\FormSigIdIsv.prg`** was created with the structural skeleton for this OPERACIONAL flat dialog (no Page1/Page2 ÔÇö per CLAUDE.md's OPERACIONAL override):
+
+- `DEFINE CLASS FormSigIdIsv AS FormBase` with legacy-exact visual properties (Width=708, Height=287, DataSession=2, BorderStyle=2, ControlBox=.F., etc.)
+- `Init(par_lEncomenda, par_lGerarPorTipo)` capturing the two mode flags before `DODEFAULT()`
+- `InicializarForm()`: instantiates `SigIdIsvBO`, passes the flags, resolves the dynamic Caption ("...por Tipo"), and builds the header band + shapes + grouping containers
+- `ConfigurarCabecalho()`: the `cnt_4c_Cabecalho`/`lbl_4c_Sombra`/`lbl_4c_Titulo` header band
+- `ConfigurarShapes()`: the two decorative legacy shapes (Shape5, Shape3)
+- `ConfigurarContainers()`: the 6 empty grouping containers (`cnt_4c_Container1`, `cnt_4c_Operacao`, `cnt_4c_Conta`, `cnt_4c_Responsavel`, `cnt_4c_Usuario`, `cnt_4c_Op`) at exact legacy coordinates ÔÇö fields, lookups, buttons, and events are reserved for Phases 4-8
+- `Destroy()` delegating to `FormBase`
+
+I found and mirrored `FormSigPrGlo.prg` ÔÇö an already-completed sibling form in the same family with an identical 8-phase structure ÔÇö to keep conventions consistent. I compiled the file with VFP9 (clean) and ran two headless instantiation smoke tests (`GerarPorTipo=.F.` and `.T.`), confirming the Caption and `cnt_4c_Container1.Enabled` toggle correctly; test artifacts were cleaned up afterward.

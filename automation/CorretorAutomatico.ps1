@@ -433,9 +433,24 @@ function Corrigir-AliasComPonto {
         $linha = $Linhas[$i]
         $linhaOriginal = $linha
 
+        # Linha de COMENTARIO nao eh codigo: este pattern conserta SINTAXE, e
+        # reescrever prosa so destroi documentacao. Medido em 2026-12-10 nos
+        # 1383 .prg de projeto\app: das 9 linhas que o pattern mutava, 3 eram
+        # comentario - inclusive Formsigopets.prg:1497, onde a licao
+        # "NUNCA setar Buttons(N).Value nos radios individuais" virava
+        # "NUNCA setar ButtonsValue nos radios individuais". Os 6 sites de
+        # CODIGO seguem mutados identicamente.
+        if ($linha -match '^\s*\*') {
+            $resultado += $linha
+            continue
+        }
+
         # Detecta padrÃ£o (par_cAlias).campo ou (loc_cAlias).campo
-        # EXCLUI: .Columns(n).Prop, .Buttons(n).Prop, .Pages(n).Prop (acesso por index de colecao VFP)
-        if ($linha -match '\(([a-zA-Z_]+)\)\.([a-zA-Z_]+)' -and $linha -notmatch '\.(Columns|Buttons|Pages|Controls|Objects|Forms|Items)\(') {
+        # EXCLUI: Columns(n).Prop, Buttons(n).Prop, Pages(n).Prop (acesso por
+        # index de colecao VFP). A exigencia do '.' ANTES do nome da colecao
+        # deixava passar o acesso que NAO vem precedido de ponto - caso de
+        # 'Pages(n).Caption' escrito sem o objeto a esquerda.
+        if ($linha -match '\(([a-zA-Z_]+)\)\.([a-zA-Z_]+)' -and $linha -notmatch '\b(Columns|Buttons|Pages|Controls|Objects|Forms|Items)\s*\(') {
             $alias = $Matches[1]
             $campo = $Matches[2]
 

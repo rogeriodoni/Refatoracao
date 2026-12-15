@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da em `projeto\app\forms\operacionais\Formsigmdsen.prg` (1354 ÔåÆ 1796 linhas).
+
+## O que foi entregue
+
+Este form **n├úo tem CRUD** ÔÇö medi no dump antes de escrever qualquer coisa: `frmcadastro` = 0 ocorr├¬ncias (a classe base ├® `form` puro) e `Grupo_Op` = 0. O ├║nico CommandGroup ├® o `SAIDA`, com `ButtonCount = 2`, cujos bot├Áes s├úo **OK** e **CANCELA**. Criar `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick` aqui exigiria inventar bot├Áes que o legado n├úo tem (PILAR 1) ou escrever quatro m├®todos vazios (proibido pela regra de completude). Entreguei os eventos que o legado realmente tem:
+
+| M├®todo | Origem no dump |
+|---|---|
+| `BtnConfirmarClick` | `SAIDA.OK.Click` (121 linhas: valida, consulta hist├│rico, grava, abre menu no tipo '2', fecha) |
+| `BtnCancelarClick` | `SAIDA.CANCELA.Click` (RollBack, fecha, encerra a app no tipo '2') |
+| `FormParaBO` | o que o `OK.Click` l├¬ da tela (os 4 campos) |
+| `TratarRecusaGravacao` | o bloco de limpeza + foco que o `OK.Click` repete **duas** vezes |
+| `FecharDialogo` | o fecho `Enabled/.Visible/.Release` que os 3 Click repetem |
+| `ConfigurarEventosBotoesAcao` | BINDEVENT em `Buttons(1)`/`Buttons(2)`, chamado no `InicializarForm` |
+
+## Decis├Áes que medi, n├úo presumi
+
+- **O terceiro Click do dump (`SAIDA.Click`, do grupo) n├úo foi ligado**: em VFP9 ele s├│ dispara quando o bot├úo acionado n├úo tem c├│digo pr├│prio, e aqui os dois t├¬m ÔÇö no legado j├í ├® inalcan├º├ível. Lig├í-lo faria a tela fechar duas vezes. O probe confirma: `grupo bindings=0`, `Buttons(1) -> BTNCONFIRMARCLICK`, `Buttons(2) -> BTNCANCELARCLICK`.
+- **`DO pEncerrar` N├âO foi transcrito**: varri o acervo e `pEncerrar` n├úo existe (zero `pencerrar.prg`, zero `PROCEDURE pEncerrar` em `projeto\app` e em `Framework`) ÔÇö seria "File 'pencerrar.prg' does not exist" em runtime (regra #13). Usei `SET SYSMENU TO DEFAULT` + `CLEAR EVENTS`, que ├® o encerramento do sistema novo (`main.prg`: READ EVENTS ÔåÆ Desconectar ÔåÆ QUIT), sem a pergunta de `SairSistema()` que o legado n├úo faz.
+- **O `poDatamgr1.RollBack()` do Cancelar virou `CancelarEdicao()`**, n├úo `SQLROLLBACK`: o legado tinha conex├úo privada; aqui `gnConnHandle` ├® compartilhado e um rollback nele descartaria trabalho de outras telas. N├úo h├í nada desta tela pendente ÔÇö `Atualizar()` abre/fecha a pr├│pria transa├º├úo num `SQLEXEC` at├┤mico.
+
+## Verifica├º├úo
+
+- Compila limpo (`COMPILE` ÔåÆ FXP OK, SEM ERROS).
+- Gate da Fase 7 simulado: `temCrudLegado = False`, 2 bot├Áes no legado ÔåÆ m├¡nimo 2 handlers, 2 entregues.
+- Validador de completude (regexes reais da etapa 05d): 0 marcadores, 0 procedures vazias. Dois trechos de prosa minha disparavam falso positivo ("Todo SetFocus", "trabalho pendente") ÔÇö reescritos.
+- **Probe real** (instanciando o form, n├úo s├│ compilando): form abre, os dois BINDEVENT est├úo no ar, `BtnConfirmarClick` sem conex├úo **recusa** com mensagem ├║nica (`Salvar: Usu├írio Inv├ílido`, `this_lErroExibido=T` ÔÇö sem duplicar, regra #20), limpa `NSENHA1`/`NSENHA2`, retranca o trio pelo funil e **n├úo** fecha a tela; `BtnCancelarClick` fecha (`VARTYPE=X`).
+
+Uma coisa que o probe corrigiu em mim: eu tinha documentado `FormParaBO` como PUBLIC. ├ë falso ÔÇö `FormBase` o declara `PROTECTED` (`formbase.prg:292`), e pela regra #51 isso prevalece sobre o override. Medido: `PEMSTATUS(...,2) = .T.`. Como s├│ `BtnConfirmarClick` o chama (de dentro da classe) e nenhum ponto do harness o chama de fora, est├í correto assim ÔÇö ajustei o coment├írio para dizer isso.
+
+**Fora do escopo, mas achei e n├úo mexi**: `Formsigtosen.prg` tem dois `DO pEncerrar` vivos (linhas 146 e 1383) que v├úo estourar em runtime pelo mesmo motivo ÔÇö o bot├úo "Sair" da tela de login e o fluxo de troca obrigat├│ria de senha. Vale uma corre├º├úo pr├│pria.

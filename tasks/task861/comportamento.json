@@ -1,0 +1,118 @@
+{
+  "resumo": {
+    "totalMetodos": 6,
+    "metodosComSQL": 0,
+    "metodosComValidacao": 1,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "Filetostr"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGPRRSS",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.PodataMgr.Release\nDoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGPRRSS",
+      "evento": "Activate",
+      "linhas": 3,
+      "codigoOriginal": "If ThisForm.Parametrizado\n\tThisForm.OK.Click()\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Click",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGPRRSS",
+      "evento": "Init",
+      "linhas": 18,
+      "codigoOriginal": "LParameters pParam\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\nThisForm.Parametrizado = (Type('pParam')='C')\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector',ThisForm.Name,.t.)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\t=DoDefault()\n\tElse\n\t\tIf Not ThisForm.Parametrizado\n\t\t\t=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')\n\t\tEndif\n\t\tReturn .f.\n\tEndIf\nEndWith\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Parametrizado =",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGPRRSS",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=fConfigGeral()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGPRRSS.SAIR",
+      "evento": "Click",
+      "linhas": 2,
+      "codigoOriginal": "Thisform.Release\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGPRRSS.OK",
+      "evento": "Click",
+      "linhas": 46,
+      "codigoOriginal": "Local lcCPE, lcSer,lcNf,lcProt,lcCha,lcSit, lcXml, lcPath, lnQtdArq, lcDtIni, lcDtFim, lnRet\n\nClear Dlls\nDeclare Integer tEnvioUnitContingenciaOffline_NFCe_Daruma In 'DarumaFramework' String StrCNPJEmit , String StrSerie, String StrnNF, String StrProtocolo, String StrChaveAcesso ,String StrSitCodigo\nDeclare Integer tEnviarContingenciaOffline_NFCe_Daruma In 'DarumaFramework' Integer iQtdDocsContingencia\nDeclare Integer rRecuperarXML_NFCe_Daruma In 'DarumaFramework' String StrDataInicial, String S... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "Filetostr",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

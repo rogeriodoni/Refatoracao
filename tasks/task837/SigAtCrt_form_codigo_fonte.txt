@@ -1,0 +1,1056 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigAtCrt.SCX
+* Data/Hora: 08/12/2026 17:42:25
+* Total de registros: 18
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGATCRT
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getTecnico
+  Parent: SIGATCRT
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: optSintetico
+  Parent: SIGATCRT
+  Class: fwoption
+  BaseClass: optiongroup
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getCliente
+  Parent: SIGATCRT
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGATCRT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say3
+  Parent: SIGATCRT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getNomCli
+  Parent: SIGATCRT
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getClass
+  Parent: SIGATCRT
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGATCRT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say4
+  Parent: SIGATCRT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say5
+  Parent: SIGATCRT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say6
+  Parent: SIGATCRT
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDtFinal
+  Parent: SIGATCRT
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDtInicial
+  Parent: SIGATCRT
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: OptOrdem
+  Parent: SIGATCRT
+  Class: optiongroup
+  BaseClass: optiongroup
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 164
+  Left = 53
+  Width = 563
+  Height = 171
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 362
+  Width = 578
+  DoCreate = .T.
+  Caption = "Relatório de Atendimentos"
+  ControlBox = .F.
+  Name = "SIGATCRT"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Top = 0
+  cntSombra.Left = 0
+  cntSombra.Name = "cntSombra"
+  btnReport.AutoSize = .T.
+  btnReport.Visualiza.Top = 5
+  btnReport.Visualiza.Left = 5
+  btnReport.Visualiza.Height = 75
+  btnReport.Visualiza.Width = 75
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 5
+  btnReport.Imprime.Left = 81
+  btnReport.Imprime.Height = 75
+  btnReport.Imprime.Width = 75
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DOCEXCEL.Top = 5
+  btnReport.DOCEXCEL.Left = 157
+  btnReport.DOCEXCEL.Height = 75
+  btnReport.DOCEXCEL.Width = 75
+  btnReport.DOCEXCEL.Name = "DOCEXCEL"
+  btnReport.Sair.Top = 5
+  btnReport.Sair.Left = 233
+  btnReport.Sair.Height = 75
+  btnReport.Sair.Width = 75
+  btnReport.Sair.Name = "Sair"
+  btnReport.Height = 85
+  btnReport.Left = 269
+  btnReport.Top = -2
+  btnReport.Width = 313
+  btnReport.TabIndex = 14
+  btnReport.Name = "btnReport"
+  REGISTRY1.Top = 115
+  REGISTRY1.Left = 528
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.getTecnico
+------------------------------------------------------------
+  Height = 23
+  Left = 98
+  MaxLength = 10
+  TabIndex = 5
+  Top = 159
+  Width = 80
+  Name = "getTecnico"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.optSintetico
+------------------------------------------------------------
+  AutoSize = .F.
+  Height = 27
+  Left = 349
+  Top = 210
+  Width = 181
+  TabIndex = 10
+  Name = "optSintetico"
+  Option1.Caption = "Sintético"
+  Option1.Height = 17
+  Option1.Left = 6
+  Option1.Style = 0
+  Option1.Top = 5
+  Option1.Width = 65
+  Option1.AutoSize = .F.
+  Option1.Name = "Option1"
+  Option2.Caption = "Analítico"
+  Option2.Height = 17
+  Option2.Left = 97
+  Option2.Style = 0
+  Option2.Top = 5
+  Option2.Width = 65
+  Option2.AutoSize = .F.
+  Option2.Name = "Option2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.getCliente
+------------------------------------------------------------
+  Height = 23
+  Left = 98
+  MaxLength = 10
+  TabIndex = 3
+  Top = 136
+  Width = 80
+  Name = "getCliente"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.Say2
+------------------------------------------------------------
+  Caption = "Cliente :"
+  Height = 15
+  Left = 50
+  Top = 139
+  Width = 42
+  TabIndex = 15
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.Say3
+------------------------------------------------------------
+  Caption = "Atendente : "
+  Height = 15
+  Left = 29
+  Top = 162
+  Width = 63
+  TabIndex = 16
+  Name = "Say3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.getNomCli
+------------------------------------------------------------
+  Height = 23
+  Left = 178
+  TabIndex = 4
+  Top = 136
+  Width = 360
+  Name = "getNomCli"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.getClass
+------------------------------------------------------------
+  Height = 23
+  Left = 98
+  MaxLength = 20
+  TabIndex = 7
+  Top = 182
+  Width = 150
+  Name = "getClass"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.Say1
+------------------------------------------------------------
+  Caption = "Classificação :"
+  Height = 15
+  Left = 22
+  Top = 185
+  Width = 70
+  TabIndex = 17
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.Say4
+------------------------------------------------------------
+  Caption = "Período :"
+  Left = 47
+  Top = 116
+  TabIndex = 18
+  Name = "Say4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.Say5
+------------------------------------------------------------
+  Caption = "à"
+  Left = 187
+  Top = 116
+  TabIndex = 20
+  Name = "Say5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.Say6
+------------------------------------------------------------
+  Caption = "Ordem :"
+  Left = 51
+  Top = 209
+  TabIndex = 19
+  Name = "Say6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.getDtFinal
+------------------------------------------------------------
+  Left = 201
+  TabIndex = 2
+  Top = 113
+  Name = "getDtFinal"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.getDtInicial
+------------------------------------------------------------
+  Left = 98
+  TabIndex = 1
+  Top = 113
+  Name = "getDtInicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATCRT.OptOrdem
+------------------------------------------------------------
+  AutoSize = .T.
+  ButtonCount = 6
+  BackStyle = 0
+  Value = 1
+  Height = 115
+  Left = 99
+  SpecialEffect = 1
+  Top = 211
+  Width = 208
+  BorderColor = 90,90,90
+  Name = "OptOrdem"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = " Por Cliente"
+  Option1.Value = 1
+  Option1.Height = 15
+  Option1.Left = 5
+  Option1.Top = 5
+  Option1.Width = 73
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = " Por Cliente + Classificação"
+  Option2.Height = 15
+  Option2.Left = 5
+  Option2.Top = 23
+  Option2.Width = 148
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = " Por Atendente + Classificação"
+  Option3.Height = 15
+  Option3.Left = 5
+  Option3.Top = 41
+  Option3.Width = 166
+  Option3.AutoSize = .T.
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+  Option4.FontName = "Tahoma"
+  Option4.FontSize = 8
+  Option4.BackStyle = 0
+  Option4.Caption = " Por Classificação"
+  Option4.Height = 15
+  Option4.Left = 5
+  Option4.Top = 59
+  Option4.Width = 101
+  Option4.AutoSize = .T.
+  Option4.ForeColor = 90,90,90
+  Option4.Name = "Option4"
+  Option5.FontName = "Tahoma"
+  Option5.FontSize = 8
+  Option5.BackStyle = 0
+  Option5.Caption = " Por Atendente"
+  Option5.Height = 15
+  Option5.Left = 5
+  Option5.Top = 77
+  Option5.Width = 91
+  Option5.AutoSize = .T.
+  Option5.ForeColor = 90,90,90
+  Option5.Name = "Option5"
+  Option6.FontName = "Tahoma"
+  Option6.FontSize = 8
+  Option6.BackStyle = 0
+  Option6.Caption = " Por Classificação + Sub-Classificação"
+  Option6.Height = 15
+  Option6.Left = 5
+  Option6.Top = 95
+  Option6.Width = 198
+  Option6.AutoSize = .T.
+  Option6.ForeColor = 90,90,90
+  Option6.Name = "Option6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGATCRT
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+IF !EMPTY(ThisForm.getDtInicial.value) .and. !EMPTY(ThisForm.getDtFinal.value)
+	Report Form SigAtCrt Preview
+Endif
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+* Variáveis de Cabeçalho e Detalhe
+Private cEmpresa, cTitulo, cSubTit, cFiltros
+
+* Variáveis Auxiliares
+Private lcCliente, lcTecnico, lcClassifica, lcDtInicial, lcDtFinal
+Private lcAtendimento, lcServico, lcInterno, lcSintetico
+Private csCond, csGrupo, vDetalhe, vCabeca, vTipo, vGira, vSoma
+Private vTot1, vTot2, vTot3, vTot4, vTot5,iTipo
+
+If Empty(ThisForm.getDtInicial.value) .OR. EMPTY(ThisForm.getDtFinal.value)
+	MESSAGEBOX("Data inicial e final devem ser informadas",64)
+	ThisForm.getDtInicial.Setfocus
+	Return .f.
+Endif
+
+If (ThisForm.getDtFinal.value < ThisForm.getDtInicial.value)
+	MessageBox("Data final não pode ser menor que a inicial",64)
+	ThisForm.getDtInicial.Setfocus
+	Return .f.
+Endif
+
+* Inicialização das Variáveis
+lcCliente     = ThisForm.getCliente.value
+lcTecnico     = ThisForm.getTecnico.value
+lcClassifica  = ThisForm.getClass.value
+lcDtInicial   = fDtoSQL(ThisForm.getDtInicial.value)
+lcDtFinal     = fDtoSQL(ThisForm.getDtFinal.value,"23:59:59")
+lcSintetico   = (ThisForm.optSintetico.value = 1)
+
+* Inicialização das Variáveis
+ThisForm.podatamgr.CursorQuery('SigCdEmp','crSigCdEmp', 'cEmps', _Empr)
+cEmpresa = Alltrim(_Empr) + ' - ' + Alltrim(crSigCdEmp.Razas)
+cTitulo  = 'SAC - Relatório de Atendimento - ' + iif(lcSintetico, 'Sintético', 'Analítico')
+cTitulo  = Alltrim(cTitulo)
+iTipo	 = ThisForm.OptOrdem.Value
+
+Do Case
+	Case iTipo = 1
+		cSubTit  = 'Por Cliente'
+	Case iTipo = 2
+		cSubTit  = 'Por Cliente / Classificação'
+	Case iTipo = 3
+		cSubTit  = 'Por Atendente'
+	Case iTipo = 4
+		cSubTit  = 'Por Classificação'
+	Case iTipo = 5
+		cSubTit  = 'Por Atendente'
+	Case iTipo = 6
+		cSubTit  = 'Por Classificação / Sub-Classificação'
+EndCase
+cSubTit = cSubTit + ' - Período : ' + Dtoc(lcDtInicial) + ' a ' + Dtoc(lcDtFinal)
+
+cFiltros = '' + Iif(!IsEmpty(lcCliente),' Cliente : ' + Alltrim(lcCliente),'') + ;
+				Iif(!IsEmpty(lcTecnico),' Atendente : ' + Alltrim(lcTecnico),'') + ;
+				Iif(!IsEmpty(lcClassifica),' Classificação : ' + Alltrim(lcClassifica),'')
+
+* Criação do Arquivo Cabeçalho do Relatório
+Create Cursor dbCabecalho (Empresa c(80), Titulo c(80), SubTit c(80), Filtros c(80))
+Insert Into   dbCabecalho ( Empresa,  Titulo,  SubTit,  Filtros) ;
+				   values (cEmpresa, cTitulo, cSubTit, cFiltros)
+
+Create Cursor dbCabeca (Cabeca c(100))
+
+* Criação do Arquivo Detalhe do Relatório
+Create Cursor dbRelatorio (Detalhe c(200), Cabeca c(100), Tipo c(1))
+
+* Monta a Condição Para o Select
+csCond = [a.DtAberts BetWeen ?lcDtInicial And ?lcDtFinal]
+
+If !IsEmpty(lcCliente)
+	csCond = csCond + [ And (a.Codclis = '] + lcCliente + [')]
+Endif
+If !IsEmpty(lcTecnico)
+	csCond = csCond + [ And (a.Atends = '] + lcTecnico + [')]
+Endif
+If !IsEmpty(lcClassifica)
+	csCond = csCond + [ And (a.Class = '] + lcClassifica + [')]
+EndIf
+
+* Monta a Ordem Para os Grupos Select's
+Create Cursor Tempo (NumOs n(10), Ocors c(40), Codclis c(10), Class c(20), Atends c(10), ;
+					 NomCli c(50), Total n(10), Tipo c(1), PorCem c(5))
+
+lcQuery = [Select a.Numos, a.Obss as Ocors, a.Codclis, a.Class, a.Atends, b.RClis as NomCli ] + ;
+			[From SigCdSOs a, SigCdCli b ] + ;
+		   [Where ] + csCond + [ And ] + ;
+		   		 [a.CodClis = b.Iclis]
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crTmpSac') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crTmpSac)')
+	Return 0
+EndIf
+
+If ThisForm.OptOrdem.Value = 1 && 1 - por Cliente
+	If lcSintetico
+		Select Codclis, Max(Numos) as Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Class) as Class, ;
+			   Max(Atends) as Atends, Max(NomCli) as NomCli, '1' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By CodClis,Tipo ;
+		  Into Cursor cTempo1 ReadWrite
+	Else
+		Select Codclis, Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Class) as Class, ;
+			   Max(Atends) as Atends, Max(NomCli) as NomCli, '1' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Codclis, Numos, Tipo ;
+		  Into Cursor cTempo1 ReadWrite
+	EndIf
+		
+	Select cTempo1
+	Sum Total To lnTotal
+	Scan
+		Scatter Memvar Memo
+		m.PorCem = Str((m.Total / lnTotal) * 100, 5, 1)
+		Insert Into Tempo From Memvar
+	EndScan
+EndIf
+
+If ThisForm.OptOrdem.Value = 2 && 2 - por Cliente + Classificação
+	If lcSintetico
+		Select Codclis, Class, Max(Numos) as Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, ;
+			   Max(Class) as Class, Max(Atends) as Atends, Max(NomCli) as NomCli, '2' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Codclis, Class, Tipo ;
+		  Into Cursor cTempo2 ReadWrite
+	Else
+		Select Codclis, Class, Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, ;
+			   Max(Class) as Class, Max(Atends) as Atends, Max(NomCli) as NomCli, '2' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Codclis, Class, Numos, Tipo ;
+		  Into Cursor cTempo2 ReadWrite
+	EndIf
+			
+	Select cTempo2
+	Sum Total To lnTotal
+	Scan
+		Scatter Memvar Memo
+		m.PorCem = Str((m.Total / lnTotal) * 100, 5, 1)
+		Insert Into Tempo From Memvar
+	EndScan
+EndIf
+
+If ThisForm.OptOrdem.Value = 3 && 3 - por Atendente + Classificação
+	If lcSintetico
+		Select Atends, Class, Max(Numos) as Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Codclis) as Codclis, ;
+			   Max(NomCli) as NomCli, '3' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Atends, Class, Tipo ;
+		  Into Cursor cTempo3 ReadWrite
+	Else
+		Select Atends, Class, Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Codclis) as Codclis, ;
+			   Max(NomCli) as NomCli, '3' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Atends, Class, Numos, Tipo ;
+		  Into Cursor cTempo3 ReadWrite
+	EndIf
+			
+	Select cTempo3
+	Sum Total To lnTotal
+	Scan
+		Scatter Memvar Memo
+		m.PorCem = Str((m.Total / lnTotal) * 100, 5, 1)
+		Insert Into Tempo From Memvar
+	EndScan
+EndIf
+
+If ThisForm.OptOrdem.Value = 4 && 4 - por Classificação
+	If lcSintetico
+		Select Class, Max(Numos) as Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Codclis) as Codclis, ;
+			   Max(Atends) as Atends, Max(NomCli) as NomCli, '4' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Class, Tipo ;
+		  Into Cursor cTempo4 ReadWrite
+	Else
+		Select Class, Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Codclis) as Codclis, ;
+			   Max(Atends) as Atends, Max(NomCli) as NomCli, '4' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Class, Numos, Tipo ;
+		  Into Cursor cTempo4 ReadWrite
+	EndIf
+			
+	Select cTempo4
+	Sum Total To lnTotal
+	Scan
+		Scatter Memvar Memo
+		m.PorCem = Str((m.Total / lnTotal) * 100, 5, 1)
+		Insert Into Tempo From Memvar
+	EndScan
+EndIf
+
+If ThisForm.OptOrdem.Value = 5 && 5 - por Atendente
+	If lcSintetico
+		Select Atends, Max(Numos) as Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Codclis) as Codclis, ;
+			   Max(Class) as Class, Max(NomCli) as NomCli, '5' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Atends, Tipo ;
+		  Into Cursor cTempo5 ReadWrite
+	Else
+		Select Atends, Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Max(Codclis) as Codclis, Max(Class) as Class, ;
+			   Max(NomCli) as NomCli, '5' as Tipo, Sum(1) as Total ;
+		  From crTmpSac ;
+		 Group By Atends, Numos, Tipo ;
+		  Into Cursor cTempo5 ReadWrite
+	EndIf
+			
+	Select cTempo5
+	Sum Total To lnTotal
+	Scan
+		Scatter Memvar Memo
+		m.PorCem = Str((m.Total / lnTotal) * 100, 5, 1)
+		Insert Into Tempo From Memvar
+	EndScan
+EndIf
+
+If ThisForm.OptOrdem.Value = 6 && 6 - por Classificação + SubClasse
+	lcQuery = [Select a.Numos, a.Obss as Ocors, a.Codclis, a.Class, a.Atends, b.CSubClas ] + ;
+				[From SigCdSOs a, SigCdSOI b ] + ;
+			   [Where ] + csCond + [ And ] + ;
+			   		 [a.NumOs = b.NumOs]
+
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crTmpSac') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crTmpSac)')
+		Return 0
+	EndIf
+		
+	Select Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, Codclis, Class, Atends, cSubClas, Sum(1) as Total, '6' as Tipo ;
+	  From crTmpSac ;
+	 Group By Numos, Codclis, Class, Atends, cSubClas, Tipo ;
+	 Order By Class, cSubClas ;
+	  Into Cursor cTempo6
+
+	Select Class, cSubClas, Max(Numos) as Numos, Max(Padr(Nvl(Ocors, ''), 40)) as Ocors, ;
+		   Max(Codclis) as Codclis, Max(Atends) as Atends, Max(Numos) as Numos_SubClass, ;
+		   Max(Total) as Total, Max(Tipo) as Tipo, Count(cSubClas) as TotcSubClas ;
+	  From cTempo6 ;
+	 Group By Class, cSubClas ;
+	 Order By Class, cSubClas ;
+	  Into Cursor Tempo
+
+	Select Class, Sum(TotcSubClas) as TotalClass ;
+	  From Tempo ;
+	 Group By Class ;
+	  Into Cursor crTotcSubClas
+
+	Select crTotcSubClas
+	Index On Class Tag Class
+EndIf
+
+vGira = ''
+vSoma = 0
+bJaPassou=.F.
+Select Tempo
+Go top
+
+If !Eof()
+	sClasse = ''
+	Do While !Eof()
+		vTipo = Tempo.Tipo
+		Do Case
+			Case vTipo = '1'
+				vDetalhe = Iif(lcSintetico,;
+						   Tempo.Codclis + ' ' + Substr(Tempo.NomCli,1,30) + ' ' + TRANSFORM(Tempo.Total,"9999999999") + ' ' + Tempo.PorCem,;
+						   Tempo.Codclis + ' ' + Substr(Tempo.NomCli,1,30) + ' ' + Str(Tempo.Numos,10) + ' ' + Tempo.Ocors + ' ' + TRANSFORM(Tempo.Total,"9999999"))
+				vCabeca  = Iif(lcSintetico,;
+						   ' Cliente                Nome                 Total    %',;
+						   ' Cliente                Nome                 O.S.                   Descrição                  Total')
+				If not bJaPassou
+					Insert Into dbCabeca (Cabeca) Values (vCabeca)
+					bJaPassou = .T.
+				EndIf
+
+			Case vTipo = '2'
+				If vGira # Tempo.Codclis
+					vGira = Tempo.Codclis
+					vDetalhe = Iif(lcSintetico,;
+					           Tempo.Codclis + ' ' + Substr(Tempo.NomCli,1,30) + ' ' + Tempo.Class + ' ' + TRANSFORM(Tempo.Total,"9999999999") + ' ' + Tempo.PorCem,;
+					           Tempo.Codclis + ' ' + Substr(Tempo.NomCli,1,30) + ' ' + Tempo.Class + '    ' + Str(Tempo.Numos,10) + ' ' + TRANSFORM(Tempo.Total,"9999999999"))
+				Else
+					vDetalhe = Iif(lcSintetico,;
+							   Space(42) + Tempo.Class + ' ' + TRANSFORM(Tempo.Total,"9999999999") + ' ' + Tempo.PorCem,;
+							   Space(42) + Tempo.Class + '    ' + Str(Tempo.Numos,10) + ' ' + TRANSFORM(Tempo.Total,"9999999999"))
+				Endif	
+				vCabeca  = Iif(lcSintetico,;
+						   ' Cliente              Nome                     Classificação        Total    %',;
+						   ' Cliente              Nome                     Classificação        O.S.      Total')
+				If not bJaPassou
+					Insert Into dbCabeca (Cabeca) Values (vCabeca)
+					bJaPassou = .T.
+				EndIf
+
+			Case vTipo = '3'
+				If vGira # Tempo.Atends
+					vGira = Tempo.Atends
+					vDetalhe = Iif(lcSintetico,;
+					           '   ' + Tempo.Atends + '   ' + Tempo.Class + ' ' +TRANSFORM(Tempo.Total,"9999999999") + ' ' + Tempo.PorCem,;
+					           '   ' + Tempo.Atends + '   ' + Tempo.Class + '    ' + Str(Tempo.Numos,10) + ' ' + TRANSFORM(Tempo.Total,"9999999999"))
+				Else
+					vDetalhe = Iif(lcSintetico,;
+					           Space(16) + Tempo.Class + ' ' +TRANSFORM(Tempo.Total,"9999999999") + ' ' + Tempo.PorCem,;
+					           Space(16) + Tempo.Class + '    ' + Str(Tempo.Numos,10) + ' ' + TRANSFORM(Tempo.Total,"9999999999"))
+				Endif	
+				vCabeca  = Iif(lcSintetico,;
+				           '  Atendente          Classificação        Total    %',;
+				           '  Atendente          Classificação        O.S.      Total')
+				If not bJaPassou
+					Insert Into dbCabeca (Cabeca) Values (vCabeca)
+					bJaPassou = .T.
+				EndIf
+
+			Case vTipo = '4'
+				vDetalhe = Iif(lcSintetico,;
+						   Tempo.Class + ' ' +TRANSFORM(Tempo.Total,"9999999999") + ' ' + Tempo.PorCem,;
+						   Tempo.Class + '    ' + Str(Tempo.Numos,10) + ' ' + Tempo.Ocors + ' ' + TRANSFORM(Tempo.Total,"9999999999"))
+				vCabeca  = Iif(lcSintetico,;
+						   '     Classificação        Total    %',;
+						   '     Classificação        O.S.                      Descrição                Total')
+				If not bJaPassou
+					Insert Into dbCabeca (Cabeca) Values (vCabeca)
+					bJaPassou = .T.
+				EndIf
+
+			Case vTipo = '5'
+				vDetalhe = Iif(lcSintetico,;
+				           '   ' + Tempo.Atends + '   ' +TRANSFORM(Tempo.Total,"9999999999") + ' ' + Tempo.PorCem,;
+						   '   ' + Tempo.Atends + '      ' + Str(Tempo.Numos,10) + ' ' + Tempo.Ocors + ' ' + TRANSFORM(Tempo.Total,"9999999999"))
+				vCabeca  = Iif(lcSintetico,;
+				           '  Atendente          Total    %',;
+						   '  Atendente          O.S.                      Descrição                Total')
+				If not bJaPassou
+					Insert Into dbCabeca (Cabeca) Values (vCabeca)
+					bJaPassou = .T.
+				EndIf
+
+			Case vTipo = '6'
+				lcTotal=Padl(Alltrim(Str(Tempo.TotcSubClas,8)),8)
+				If sClasse <> Tempo.Class
+					sClasse = Tempo.Class
+					vCabeca  = Iif(lcSintetico,;
+					           '  Classificação		    Sub-Classificação 				                  Total',;
+							   '  Classificação         Sub-Classificação                                 Total')
+					If not bJaPassou
+						Insert Into dbCabeca (Cabeca) Values (vCabeca)
+						bJaPassou = .T.
+					EndIf
+					=Seek(Tempo.Class,'crTotcSubClas','Class')
+					lcTotal=Padl(Alltrim(Str(crTotcSubClas.TotalClass,8)),8)
+
+					vDetalhe = Alltrim(Tempo.Class) + Space(66-Len(Alltrim(Tempo.Class))) + lcTotal
+					Select dbRelatorio
+					Append Blank
+					Replace Tipo With 'C'
+					Select Tempo
+					Insert Into dbRelatorio (Detalhe, Cabeca, Tipo) Values (vDetalhe, vCabeca, 'C')
+					vCabeca=''
+					lcTotal=Padl(Alltrim(Str(Tempo.TotcSubClas,8)),8)
+				EndIf
+				vDetalhe = '  ' + Iif(IsEmpty(vCabeca),Space(10),Alltrim(Tempo.Class)) + Space(12) + Substr(Tempo.cSubClas,1,40) + Space(2) + lcTotal
+				Insert Into dbRelatorio (Detalhe, Cabeca, Tipo) Values (vDetalhe, vCabeca, vTipo)
+				vCabeca=''
+				Skip
+				Loop
+		Endcase			
+
+		Insert Into dbRelatorio (Detalhe, Cabeca, Tipo) Values (vDetalhe, vCabeca, vTipo)
+		vSoma = vSoma + Tempo.Total
+		Skip
+		If 	vTipo # Tempo.Tipo
+			Do Case
+				Case vTipo = '1'
+					vDetalhe = Iif(lcSintetico,Space(35),Space(84)) + 'Total :' + Str(vSoma,10) + Iif(lcSintetico, ' 100.0', '')
+				Case vTipo = '2'
+					vDetalhe = Iif(lcSintetico,Space(15),Space(70)) + 'Total :' + Str(vSoma,10) + Iif(lcSintetico, ' 100.0', '')
+				Case vTipo = '3'
+					vDetalhe = Iif(lcSintetico,Space(20),Space(30)) + 'Total :' + Str(vSoma,10) + Iif(lcSintetico, ' 100.0', '')
+				Case vTipo = '4'
+					vDetalhe = Iif(lcSintetico,Space(04),Space(55)) + 'Total :' + Str(vSoma,10) + Iif(lcSintetico, ' 100.0', '')
+				Case vTipo = '5'
+					vDetalhe = Iif(lcSintetico,Space(09),Space(60)) + 'Total :' + Str(vSoma,10) + Iif(lcSintetico, ' 100.0', '')
+			Endcase			
+			vCabeca = ''
+			Insert Into dbRelatorio (Detalhe, Cabeca, Tipo) Values (vDetalhe, vCabeca, vTipo)
+			vSoma = 0
+		Endif
+	Enddo
+
+	Wait Clear
+
+	Select dbCabeca
+	Go Top
+
+	Select dbRelatorio
+	If vTipo='6'
+		Go Bottom
+		Select [ ] as Agrupar,Sum(totcsubclas) as TotalGeral From Tempo Into Cursor crTotalGeral group by 1
+		lcTotal=Padl(Alltrim(Str(crTotalGeral.TotalGeral,8)),8)
+		vDetalhe = 'Total Geral' + Space(66-Len(Alltrim('Total Geral'))) + lcTotal
+		Insert Into dbRelatorio (Detalhe, Cabeca, Tipo) Values ('', '', 'C')
+		Insert Into dbRelatorio (Detalhe, Cabeca, Tipo) Values (vDetalhe, '', 'C')
+		Select dbRelatorio
+	EndIf
+
+	Go Top In dbRelatorio
+EndIf
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=DoDefault()
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Private vData
+
+WITH Thisform
+	.poDatamgr = CreateObject('fSqlConector')
+
+	If Not .poDatamgr.pnIdconn>0
+		Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),goSistema.TituloSistema)
+		Return(.f.)
+	Endif
+
+	With .poDatamgr
+		.AddCursor('SigCdPam','Pk_IdChave','crSigCdPam','cIdChave',.f.,[Select GrPadClis From SigCdPam])
+		.Requery('crSigCdPam')
+		SELECT crSigCdPam
+		GO top
+	EndWith
+Endwith	
+
+=DoDefault()
+ThisForm.lacpdf = .t.
+
+vData = '01/' + Padl(Alltrim(str(month(gomonth(date(),-1)),2)),2,'0') + '/' +;
+		Padl(str(year(gomonth(date(),-1)),4),4,'0')
+ThisForm.getDtInicial.value = Ctod(vData)
+vData = '01/' + Padl(Alltrim(str(month(date()),2)),2,'0') + '/' +;
+		Padl(str(year(date()),4),4,'0')
+ThisForm.getDtFinal.value   = Ctod(vData) - 1
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+IF !EMPTY(ThisForm.getDtInicial.value) .and. !EMPTY(ThisForm.getDtFinal.value)
+	Report Form SigAtCrt To Printer Prompt Noconsole
+Endif
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE documento
+------------------------------------------------------------
+PROCEDURE documento
+
+Report Form SigAtCrt To Printer NoConsole
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATCRT.getTecnico
+* Classe: fwget (Base: textbox)
+* Registro: 4
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(This.Value)
+	xBrox = CreateObject('fwBuscaExt',Thisform.poDatamgr.pnIdconn,'SigCdUsu','crSigCdUsu','Usuarios',This.Value,'Seleção',.t.,'Usuarios')
+
+	If  Not xBrox.plAchouRegistro
+		xBrox.mAddColuna('Usuarios','','Usuários',.t.)
+		xBrox.Show()
+	EndIf 
+	If Lastkey() = 27
+		This.value = ''
+		This.Refresh
+	Else
+		Set Near off
+		This.value = crSigCdUsu.Usuarios
+		This.refresh
+	Endif	
+Endif
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATCRT.getCliente
+* Classe: fwget (Base: textbox)
+* Registro: 6
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Select crSigCdPam
+goto top
+lcGrupo = crSigCdPam.grpadclis
+
+If !IsEmpty(This.Value)
+	fAcessoContas( Usuar, lcGrupo, 'C', This.Value, This, This.Parent.getNomCli, .t.)
+Endif
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATCRT.getNomCli
+* Classe: fwget (Base: textbox)
+* Registro: 9
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(This.Parent.getCliente.value))
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Select crSigCdPam
+goto top
+lcGrupo = crSigCdPam.grpadclis
+
+If !IsEmpty(This.Value)
+	fAcessoContas( Usuar, lcGrupo, 'D', This.Value, This.Parent.getCliente, This,.t.)
+Endif
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATCRT.getClass
+* Classe: fwget (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(This.Value)
+	ThisForm.podatamgr.CursorQuery('SigCdSCl','crSigCdSCl', 'Codigos', This.Value)
+	SELECT crSigCdSCl
+   	If EOF()
+*!*			ThisForm.podatamgr.SqlExecute([Select Codigos, Descs Distinct From SigCdSCl],"csSigCdSCl")
+		ThisForm.podatamgr.SqlExecute([Select Codigos, Descs From SigCdSCl Group By Descs,Codigos],"crSigCdSCl")
+		xBrow = CreateObject('fwBuscaInt','crSigCdSCl','Codigos',This.Value,'Seleção',.t.)
+		xBrow.mAddColuna('Codigos', '', 'Códigos', .t.)
+		xBrow.mAddColuna('Descs', '', 'Descrição', .t.)
+		xBrow.Show()
+	Endif
+	Set Near off
+	This.Value = Iif(Lastkey()=27, '', CrSigCdSCl.Codigos)
+	This.Refresh
+Endif
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATCRT.OptOrdem
+* Classe: optiongroup (Base: optiongroup)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If (This.Value = 6)
+	ThisForm.optsintetico.Value = 1
+EndIf
+ThisForm.optsintetico.Option1.Enabled = (This.Value <> 6)
+ThisForm.optsintetico.Option2.Enabled = (This.Value <> 6)
+ThisForm.optsintetico.Enabled = (This.Value <> 6)
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGATCRT
+RESERVED3 (ClassInfo): podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 12
+================================================================================

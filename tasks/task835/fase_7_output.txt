@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+No unprefixed calls found ÔÇö all internal method calls correctly use `THIS.`. The file is now structurally sound: balanced `PROCEDURE`/`ENDPROC` pairs, every `BINDEVENT` delegate exists, no bare `RETURN` inside `TRY`/`CATCH`.
+
+## Summary
+
+Added to `C:\4c\projeto\app\forms\cadastros\FormSigAtAop.prg`:
+
+**The 4 requested primary events:**
+- `BtnIncluirClick()` ÔÇö starts a new department's operation set
+- `BtnAlterarClick()` ÔÇö loads selected record (`cidchaves`) and the department's full operations grade
+- `BtnVisualizarClick()` ÔÇö same load, read-only
+- `BtnExcluirClick()` ÔÇö confirms and deletes the selected record
+
+**Also added (required, not optional):** the file already had `BINDEVENT` calls wired to `BtnSalvarClick`, `BtnCancelarClick`, `BtnBuscarClick`, and `BtnEncerrarClick` from earlier phases ÔÇö none of these existed yet. Per this project's own memory note, `BINDEVENT` validates its delegate **at bind time**, not at call time, so the form could not even instantiate (`InicializarForm` would abort silently, and clicking the menu item would do nothing). I implemented all four, plus the supporting helpers (`HabilitarCampos`, `LimparCampos`, `AjustarBotoesPorModo`, `BOParaForm`, and lookup/grade-loading helpers), following the exact pattern already established in the sibling reference form `FormACE.prg`.
+
+One design note worth flagging: `SigAtAopBO` and `CarregarLista()` (built in earlier phases) treat the List page as a flat list of `SigCdSOp` rows, but the legacy `SIGATAOP.Init` actually lists **departments** (`SigCdDpt`) with operations nested per department ÔÇö a CLAUDE.md rule #35 pattern. I kept the already-committed architecture (didn't redesign earlier phases) but modeled `BtnSalvarClick` to persist one `SigCdSOp` row per grade-row sharing the department's fields, which is the closest functional match. Worth a second look before this task is considered fully done.

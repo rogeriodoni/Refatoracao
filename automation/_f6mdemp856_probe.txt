@@ -1,0 +1,41 @@
+[1] inicio
+[2] config.prg OK
+[3] SET PROCEDURE OK
+[4] CREATEOBJECT retornou
+[5] fim
+
+VARTYPE(oForm) = O
+BaseClass  = [Form]
+Caption    = [Muda Empresa de Destino]
+Width      = 718
+Height     = 189
+ControlCount = 17
+MensagemErro = []
+
+--- controles de campo ---
+txt_4c_Emps   = SIM
+txt_4c_Dopes  = SIM
+txt_4c_Numes  = SIM
+txt_4c_EmpAnt = SIM
+txt_4c_EmpNew = SIM
+
+--- metodos de lookup (2 = PROTECTED) ---
+AbrirLookupEmps        existe=SIM protected=NAO
+AbrirLookupEmpNew      existe=SIM protected=NAO
+AbrirLookupDopes       existe=SIM protected=NAO
+ValidarEmpsLostFocus   existe=SIM protected=NAO
+ValidarEmpNewLostFocus existe=SIM protected=NAO
+ValidarDopesLostFocus  existe=SIM protected=NAO
+EmpsInteractiveChange  existe=SIM protected=NAO
+NumesInteractiveChange existe=SIM protected=NAO
+
+--- BINDEVENT registrados (AEVENTS) ---
+total de bindings na sessao = 0
+
+--- execucao dos handlers (headless, sem conexao) ---
+ValidarEmpsLostFocus   OK (Emps=[001])
+ValidarEmpNewLostFocus OK (EmpNew=[003])
+ValidarDopesLostFocus  OK (Dopes=[])
+KeyPress com 115 (letra s) nao abriu picker - OK
+NumesInteractiveChange OK (EmpAnt=[] EmpNew=[])
+EmpsInteractiveChange  OK (Numes=0 EmpAnt=[] EmpNew=[])

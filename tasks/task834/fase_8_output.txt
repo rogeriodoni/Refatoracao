@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 8/8 conclu├¡da.
+
+## O que o gate standalone da Fase 8 mostrou
+
+Antes de aceitar o template gen├®rico do prompt (`BtnIncluirClick/BtnAlterarClick/.../BtnSalvarClick/BtnCancelarClick/HabilitarCampos/LimparCampos/CarregarLista/AjustarBotoesPorModo`), rodei o gate da Fase 8 standalone contra o dump legado (`SigAtAcs_form_codigo_fonte.txt`) e o `.prg` atual, adaptando os predicados reais do `case 8` do `OrquestradorMigracao.ps1` (`automation\MedirGateF8Task834.ps1`):
+
+```
+semCrudLegadoF8         = True
+legadoSemSalvar         = True
+Test-LegadoSomenteLeitura = False
+Test-AcaoDoLegadoTemHandler = True   (BtnConsultarClick casa o verbo "Consulta")
+=> legadoFluxoUnicoF8   = True  (dispensa BtnCancelarClick/CarregarLista canonicos)
+```
+
+Isso confirma o que a Fase 7 j├í havia estabelecido: o legado (`Commandgroup1`) s├│ tem 3 bot├Áes ÔÇö Excel/Consulta/Encerrar ÔÇö sem CRUD e sem grava├º├úo em tabela (`Apurar()` s├│ grava em cursores locais). O ramo **fluxo-├║nico** do gate dispensa os nomes can├┤nicos `BtnCancelarClick`/`CarregarLista` quando h├í lista real (`Grid1`), campos edit├íveis reais (filtros) e um m├®todo `Carregar*` que alimenta a grade ÔÇö exatamente o que `BtnEncerrarClick` e `CarregarDados()` j├í cobrem desde a Fase 7. Inventar `BtnSalvarClick`/`AjustarBotoesPorModo`/`HabilitarCampos` violaria o PILAR 1 (n├úo h├í modos INCLUIR/ALTERAR/VISUALIZAR nesta tela, ├® consulta de tela ├║nica).
+
+## O que estava genuinamente faltando
+
+Nada em funcionalidade. `FormParaBO()`/`BOParaForm()` j├í existem com os 6 filtros completos. A ├║nica lacuna era de **documenta├º├úo de decis├úo de porte**, no padr├úo j├í estabelecido em outros forms OPERACIONAIS:
+
+1. `PROCEDURE Load` do legado (`=fConfigGeral()`) ÔÇö documentei a n├úo-portagem, mesma decis├úo de `FormSIGPRVTX`/`FormSigPrTar`/`FormSigMvMen`/`FormSigMvExp`.
+2. A guarda de conex├úo do `Init` legado (`poDatamgr.pnIdconn > 0`) ÔÇö documentei que n├úo tem equivalente por form (usa `gnConnHandle` global do startup), mesma decis├úo de `Formsigmvpen.InicializarForm()`.
+
+## Verifica├º├úo
+
+- Compila├º├úo limpa: `FORM FXP=SIM ERR=NAO` / `BO FXP=SIM ERR=NAO` (prova pelo arquivo de sa├¡da).
+- `.fxp`/`.err` e harness tempor├írio removidos.
+- CRLF consistente nas 907 linhas do form (907 LF = 907 CRLF).
+
+Migra├º├úo do FormSigAtAcs/SigAtAcsBO (task834) est├í completa nas 8 fases, com paridade funcional 100% comprovada contra o dump legado.

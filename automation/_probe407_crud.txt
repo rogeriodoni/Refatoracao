@@ -1,0 +1,18 @@
+CONEXAO	1
+LINHAS EM SigOpIns (antes)	3
+BO	tabela=SigOpIns chave=cidchaves
+LISTA	3 linhas na grade
+LINHA ESCOLHIDA	cods=[BAIXA] cidchaves=[_16310L1UV_16310L1UW]
+BtnAlterarClick	modo=ALTERAR ActivePage=2
+  campos na tela	Codigo=[BAIXA] Descricao=[BAIXAR] Tipo=1 len(Mensagem)=53
+  Codigo.Enabled	.F. (esperado .F. em ALTERAR - legado getCods.When)
+BtnCancelarClick	OK - voltou para ActivePage=1
+BtnVisualizarClick	modo=VISUALIZAR ActivePage=2 Descricao=[BAIXAR]
+BtnExcluirClick	percorreu sem erro (parou na confirmacao)
+CarregarPorCodigo(cidchaves)	OK -> cods=[BAIXA] descricao=[BAIXAR]
+UPDATE por cidchaves (NOEXEC)	1 (compilou)
+DELETE por cidchaves (NOEXEC)	1 (compilou)
+ALCANCE DO DELETE	por cods=[BAIXA] -> 1 linha(s)   por cidchaves -> 1 linha(s)
+LINHAS EM SigOpIns (depois)	3  (antes=3)
+DIALOGOS SUPRIMIDOS	[10/12/2026 12:00:04] Confirmar Exclusão: Confirma a exclusão da instrução [BAIXA]? | 
+FIM

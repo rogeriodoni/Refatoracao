@@ -1,0 +1,23 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Everything is consistently wired. Phase 8/8 is complete.
+
+## Summary
+
+Finished the final phase of the `FormSigLcPes` migration (Pesagem / SigCdPsc+SigCdPsi):
+
+**`FormSigLcPes.prg`** ÔÇö added:
+- `BtnBuscarClick`, `BtnEncerrarClick`, `BtnCancelarClick` (transcribed from the legado dump, including `fCanUniqueKey` release on cancel), `BtnSalvarClick` (validations + `BEGIN/COMMIT/ROLLBACK TRANSACTION`), `BtnLimparItensClick` ("Apaga Tudo" ÔÇö transcribed literally: deletes only the current row or all rows sharing the same O.S. number, not the whole grid)
+- `FormParaBO()`/`BOParaForm()` mapping all 12 `SigLcPesBO` properties against the active row of `cursor_4c_Itens`, plus `GravarSessao()`/`GravarItens()`/`ExcluirSessao()` helpers
+- `HabilitarCampos()`, `LimparCampos()`, `AjustarBotoesPorModo()` (PUBLIC, per CLAUDE.md rule #3)
+- The `Cnt_periodo` filter (Empresa/Per├¡odo) on the Lista page, which the earlier phases had promised but never added ÔÇö needed for `BtnBuscarClick`/`CarregarLista()` to mean anything. Wired its legacy `LostFocus` chain (`VerificarAcessoEmpresa` replacing the non-ported `fAcessoEmpresa`, date clamping, conditional requery)
+- `AlternarPagina()` now calls `AjustarBotoesPorModo()` in its funnel (rule #40), and `ProcessarOpcaoCrud` now calls `HabilitarCampos`/`LimparCampos` instead of duplicated inline logic
+
+**`menu.prg`** ÔÇö added the missing integration: `DEFINE BAR 214 OF popCadastros`, `ON SELECTION`, and `AbrirFormSigLcPes()` (none of phases 1-7 had added this).
+
+**Known, explicitly-documented gap** (not silently dropped): the grid-cell lookups for Produto/Tipo Material and the O.S. validation chain (SigPdMvf/SigCdNec/SigCdOpd) mentioned in Phase 6/7's comments were left out ÔÇö the legacy dump for that chain is truncated in `comportamento.json` and too thin to transcribe faithfully without inventing business rules. This is flagged in code comments; worth a follow-up task with the full legacy source if needed.
+
+File is syntactically balanced (TRY/ENDTRY, WITH/ENDWITH, PROCEDURE/ENDPROC all matched) and cross-checked against `docs/schema.sql` (SigCdPsc/SigCdPsi NOT NULL columns) and `BusinessBase`'s actual contract (`Salvar`/`NovoRegistro`/`ValidarDados`). Nothing has been committed ÔÇö let me know if you'd like that done.

@@ -1,0 +1,29 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**FASE 8/8 conclu├¡da e validada.** `FormSigIdVfn.prg` (2032 linhas) + `SigIdVfnBO.prg` (1382 linhas).
+
+## O que entrei nesta fase
+
+| M├®todo | Implementa├º├úo (origem no legado) |
+|---|---|
+| `CarregarLista()` | **Funil ├║nico** de carga/repintura da grade. Trata o que `CarregarDados` (transcri├º├úo de `CarregaBars`) n├úo tratava: cursor ausente, **opera├º├úo ainda n├úo lida** (`cursor_4c_Enc` em branco ÔÇö antes montaria a chave posicional vazia, consultaria `SigOpEtq` e avisaria "Nenhuma EtiquetaÔÇª" sem o usu├írio pedir) e `GO TOP` + `Refresh` nos dois ramos (regra #21). PUBLIC. |
+| `FormParaBO()` / `BOParaForm()` | Round-trip dos **cinco** campos do SCX (`Get_Leitura`, `Get_Cd/Ds_GrEstoque`, `Get_Cd/Ds_Estoque`) contra as 5 properties que a Fase 1 declarou no BO e **ningu├®m alimentava**. `BtnOkClickExec` passou a ler grupo/conta do BO ÔÇö fonte ├║nica. PROTECTED, porque `FormBase` os declara assim e VFP9 n├úo alarga escopo herdado. |
+| `BtnCancelarClick()` | O ramo de abandono que o legado tem **dentro** do `Ok.Click` (`If Not llRetorno ÔåÆ Zap TmpBaixa / Get_Leitura = '' / SetFocus`), agora nomeado e com dono ├║nico. **Nenhum bot├úo novo** ÔÇö o SCX tem s├│ Ok e Encerrar. Preserva grupo/conta, como o legado. PUBLIC. |
+| `LimparCampos()` / `HabilitarCampos()` | Estado inicial (fim do `Init` + `Load` legados) e os quatro `When()` do legado num dono s├│; `AtualizarHabilitacaoCampos` delega. `LimparDados` do BO passou a zerar os 5 campos de tela. |
+
+`BtnBuscarClick`, `BtnSalvarClick` e `AjustarBotoesPorModo` **n├úo** foram criados: o legado n├úo tem busca, o bot├úo de a├º├úo ├® o `Ok` (`BtnOkClick`, aceito pelo gate como verbo can├┤nico) e a tela n├úo tem modos CRUD ÔÇö invent├í-los violaria o PILAR 1.
+
+## Provas
+
+- **Compila├º├úo** (`CompilarF8SigIdVfn849.prg`): `BO FXP=SIM ERR=NAO` / `FORM FXP=SIM ERR=NAO`, com **controle negativo** gerando `.err` no mesmo run.
+- **Instancia├º├úo real** (`ProbeF8SigIdVfn849.prg`): form abre; escopo medido (`CarregarLista`/`BtnCancelarClick`/`HabilitarCampos` p├║blicos, hooks protegidos e cham├íveis via subclasse); `CarregarLista` com `Enc` em branco devolve `.T.` **sem consultar o banco**; round-trip BOÔåötela OK; `When()` reproduzidos (c├│d. cheio ÔåÆ desc. desabilitada); `BtnCancelarClick` zera a grade (2ÔåÆ0) e a leitura **mantendo** `CdGr=[1110] Cd=[22]`; `LimparCampos` devolve tudo ao estado inicial; `Ok` com grade vazia devolve `.F.` e avisa, n├úo fecha calado.
+- **Gate da Fase 8** (corpo real do `case 8` do orquestrador): `VALIDADO = True / FALTANTES = (nenhum)`.
+- Sem `RETURN` dentro de `TRY`, sem TODO/stub, `VerificarMetodoProtegidoChamadoDeFora` limpo, `.fxp` apagados.
+
+Duas ressalvas honestas:
+
+1. **O gate j├í passava antes desta fase** ÔÇö pelo ramo de exce├º├úo *fluxo-├║nico*, que dispensa justamente esses quatro nomes para este layout (medido rodando o gate sobre a c├│pia pr├®-fase-8: `VALIDADO = True`). Portanto o valor do que entrei ├® refatora├º├úo nomeada + o ramo de abandono do legado com dono ├║nico, n├úo desbloqueio de gate; nenhum comportamento do legado mudou (o probe confirma estado inicial e descarte id├¬nticos).
+2. O **caminho feliz da grava├º├úo n├úo foi exercitado**: o SQL Server 192.168.200.10 ├® inalcan├º├ível nesta m├íquina (o ├║nico erro no log do probe ├® `BuscarOperacoes: Conex├úo com o banco de dados indispon├¡vel`, esperado). A grava├º├úo de `SigMvCab`/`SigMvItn`/`SigMvHst` segue validada s├│ por compila├º├úo e leitura ÔÇö precisa de um teste com banco.

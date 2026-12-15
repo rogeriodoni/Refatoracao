@@ -1,0 +1,38 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 entregue. `FormSigReLec.prg` atualizado (+501 linhas) e `SigReLecBO.prg` estendido com a camada de processamento (+718 linhas).
+
+## O que foi feito
+
+**O legado n├úo tem CRUD.** `SIGRELEC.SCX` herda de `form` puro (n├úo `frmcadastro`) e tem **tr├¬s** CommandButton: `Imprimir` ÔåÆ `ThisForm.Imprime(2)`, `Visualizar` ÔåÆ `ThisForm.Imprime(1)`, `Sair` ÔåÆ `ThisForm.Release`. N├úo existem `BtnIncluirClick`/`BtnAlterarClick`/`BtnExcluirClick` para portar ÔÇö cri├í-los violaria o PILAR 1 e a regra de completude. Portei os eventos que o legado **realmente tem**:
+
+| Handler | Legado |
+|---|---|
+| `BtnVisualizarClick` | `Visualizar.Click` ÔåÆ sa├¡da 1 (preview) |
+| `BtnImprimirClick` | `Imprimir.Click` ÔåÆ sa├¡da 2 (`TO PRINTER PROMPT`) |
+| `BtnSairClick` | `Sair.Click` ÔåÆ `Release` (bot├úo tem `Cancel = .T.`, ESC cai aqui) |
+
+Os tr├¬s ligados por `BINDEVENT` no fim de `ConfigurarBotoesAcao` (depois dos `AddObject`), delegando ao funil ├║nico `ExecutarSaida(par_nSaida)` ÔÇö transcri├º├úo passo a passo do `imprime`, com `ValidarGradeParaSaida`, `FocarPrimeiraCelula`, `HabilitarBotoesAcao` e `ExecutarReportForm` (guard de FILE + isolamento de locale + restaura├º├úo do menu).
+
+No BO entrou o processamento (SQL ├® dele, PILAR 3): `ProcessarEncerramentos` com os dois ramos do legado, `ResolverGrupoConta` (cadeia SigMvCab ÔåÆ SigCdOpe ÔåÆ SigCdPam ÔåÆ SigCdCli, nos 4 passos e na ordem original), `MontarCabecalho`, `AplicarOrdenacao` e `TemDadosParaRelatorio`.
+
+## Um defeito achado medindo
+
+O probe reprovou `ValidarGradeParaSaida`: com a grade **toda em branco** ela devolvia `.T.`. Medido no VFP9 ÔÇö depois do `DELETE ALL FOR EMPTY(...)`, com `DELETED OFF` o registro apagado continua vis├¡vel e `EOF()` d├í `.F.`; s├│ com `ON` d├í `.T.`. O form ├® `DataSession = 2`, que nasce com os SETs no default do VFP, e o `config.prg` s├│ liga `DELETED` na sess├úo 1. Sem isso a ├║nica valida├º├úo de entrada da tela ficava desligada em sil├¬ncio. Corrigido com `SET DELETED ON` no in├¡cio do `InicializarForm` (o legado tinha isso via `fConfigGeral`); o coment├írio que eu havia escrito dizendo "aqui isso n├úo muda o resultado" estava errado e foi substitu├¡do pela medi├º├úo.
+
+## Verifica├º├Áes
+
+- Compila├º├úo limpa dos dois arquivos, sem `.err`
+- Probe instanciando o form: os 7 m├®todos chamados de fora existem e s├úo **PUBLIC** (`PEMSTATUS(...,2) = .F.`); os 3 `BINDEVENT` registrados nos delegates certos; `ValidarGradeParaSaida` recusa vazia e aceita com 1 opera├º├úo; bot├Áes desabilitam/reabilitam; `MontarCabecalho` cria o alias literal `Cabecalho`; as 4 express├Áes de `AplicarOrdenacao` indexam sem erro
+- `ValidadorSQLSchema`, `VerificarColunaEmpresaSQL`, `VerificarPropriedadesInexistentes`, `VerificarFuncoesNaoDefinidas`, `VerificarMetodoProtegidoChamadoDeFora`: todos **0 achados**
+- Colunas conferidas no `docs/schema.sql` lido com `Get-Content -Raw` (`SigCdEmp` usa `cemps`/`razas`; `SigOpEtq`/`SigMvCab` usam `emps`) e contrato do FRX extra├¡do do `.FRT` (campos n├úo qualificados + `cabecalho.Titulo`/`SubTitulo`)
+- Zero `TODO`/stub real, zero `RETURN` dentro de `TRY`, zero acento literal, zero `MESSAGEBOX` fora de coment├írio
+- Gate da Fase 7: `legadoSemCrud = .T.`, 3 handlers `Btn*Click` contra piso de 2 ÔåÆ **passa**
+
+## Dois pontos para voc├¬ decidir
+
+1. **Escopo**: a fase pedia s├│ o `.prg` do form, mas os handlers precisavam do processamento, que n├úo existia em lugar nenhum (as fases 1-2 declararam as properties e n├úo geraram os m├®todos). Pus no BO em vez de duplicar SQL no form. Se preferir que isso fique na Fase 8, ├® s├│ dizer.
+2. **`SET DELETED ON` ficou escopado neste form.** O mesmo buraco existe em todo form `DataSession = 2` do projeto ÔÇö o `FormBase.Init` rep├Áe `DATE`/`CENTURY` mas n├úo `DELETED`. Um fix sist├¬mico no `FormBase` alcan├ºaria 300+ forms e ├® decis├úo sua, n├úo cabia nesta task.

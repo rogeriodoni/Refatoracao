@@ -1,0 +1,19 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Checked the full file and the BO ÔÇö none of the 5 flagged items are real defects; both categories are automated-reviewer false positives, and the underlying rules (CLAUDE.md, memory) back that call:
+
+**1. `ValidarFiltros()` "nao definido"** ÔÇö it's already defined at `FormSigAtCrt.prg:1300` as `PROTECTED FUNCTION ValidarFiltros()`, transcribing the legacy guard (dates empty / final < inicial) with `MsgInfo` + `SetFocus`. All 4 call sites (`BtnVisualizarClick`, `BtnImprimirClick`, `BtnExcelClick`, `BtnSalvarClick`) call it as `THIS.ValidarFiltros()` from **inside the same class**, which is legal even though it's `PROTECTED` (rule #51 only bars protected calls from *outside* the class ÔÇö form calling its own protected method is fine). The reviewer must have scanned a partial/stale view of the file. No change needed.
+
+**2-5. LAYOUT-POSITION for `obj_4c_OptOrdem` / `obj_4c_OptSintetico`** ÔÇö the containers themselves are positioned correctly:
+
+| controle | original | regra do form (PageFrame.Top=85 ÔåÆ migrado = originalÔêÆ85) | migrado real |
+|---|---|---|---|
+| OptOrdem | Top 211, Left 99 | 211ÔêÆ85=126 | Top=126, Left=99 Ô£ô |
+| optSintetico | Top 210, Left 349 | 210ÔêÆ85=125 | Top=125, Left=349 Ô£ô |
+
+Both match exactly. The diffs the tool reported (Top=5, Left=5/6) are actually `Buttons(1).Top/Left` ÔÇö coordinates **relative to the OptionGroup**, not the group's own absolute position (classic cross-container comparator false positive, same pattern as `[[alinhamento_botoes_cross_container_falso_positivo]]` / `[[comparadorui_naoconta_offset_pageframe]]` in memory). Changing the group's Top/Left to chase this would *break* the already-correct layout.
+
+Since CLAUDE.md prohibits touching visual properties except for genuine alignment bugs, and this isn't one, I'm not editing the file ÔÇö all 5 findings are false positives, nothing to fix here.

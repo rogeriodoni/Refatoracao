@@ -1,0 +1,172 @@
+{
+  "resumo": {
+    "totalMetodos": 9,
+    "metodosComSQL": 4,
+    "metodosComValidacao": 4,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["For Empty", "fConfigGeral", "fwBuscaSel"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGRELEC",
+      "evento": "Procedure",
+      "linhas": 158,
+      "codigoOriginal": "LParameters lnSaida\n\nThisForm.Aguarde.Visible = .t.\n\nlnOrdem = ThisForm.Cmb_Ordem.Value\n\nIf Not ThisForm.NotEncer\n\tSelect TmpEnc\n\tDelete All For Empty(Dopps) Or Empty(Numps)\n\tGo Top\n\tIf Eof()\n\t\t=Messagebox('Ao Menos Uma Operação Deve Ser Informada!!!', 32, '')\n\t\tAppend Blank\n\t\t\n\t\tThisForm.Aguarde.Visible = .f.\n\t\tThisForm.GradeEncerra.Column1.Text1.SetFocus\n\t\tReturn\n\tEndIf\n\n\tSelect TmpBaixa\n\tDelete All\n\n\tSelect TmpEnc\n\tScan\n*!*\t\t\t=Seek(TmpEnc.Dopps,'crSigCdOpd','Dopps')\n*!*\t\t\tlcDopps = Iif(crSigC... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "For Empty",
+        "metodosFormChamados": "SqlExecute,CursorQuery",
+        "controlesReferenciados": "Cmb_Ordem",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELEC",
+      "evento": "Init",
+      "linhas": 33,
+      "codigoOriginal": "Parameters _NotEncer,lcNomeFrm1\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\nThisForm.NotEncer = _NotEncer\n\nWith ThisForm\n\tlcNomeFrm1 = Iif(Type('lcNomeFrm1')=='C' And Not Empty(lcNomeFrm1),lcNomeFrm1,.Name)\n\t.Name = lcNomeFrm1\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam', .f., .f., 'GruReservs, ConReservs, MascNums, TransfEncs... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGRELEC",
+      "evento": "Procedure",
+      "linhas": 13,
+      "codigoOriginal": "=fConfigGeral()\n\nCreate Cursor TmpEnc (Dopps c(20), Numps n(10))\nIndex on Dopps + Str(Numps, 10) Tag TmpEnc\nSet Order To\nAppend Blank \n\nCreate Cursor TmpBaixa (CodBarra n(8), CPros c(14), Dopes c(20), Numes n(6), Qtde n(12,3), Nops n(10), ;\n\t\t\t\t\t\tGrupods c(10), Contads c(10), Oper c(20), Num n(10), DescrDs c(50))\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELEC",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELEC.GradeEncerra.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 74,
+      "codigoOriginal": "If Not Empty(This.Value)\n\t_Oper = Left(Alltrim(This.Value), 2)\n\tSelect crSigCdOpd\n\tIf IsDigit(Left(_Oper, 1)) And IsDigit(Right(_Oper, 1)) And Len(Alltrim(This.Value)) = 12\n\t\tSet Order to NDopps\n\t\t_Chave = _Oper\n\t\t_Numes = Val(Right(Alltrim(This.Value), 10))\n\tElse\n\t\tSet Order to Dopps\n\t\t_Chave = This.Value\n\t\t_Numes = 0\n\tEndIf\n\n\tIf Not Seek(_Chave) Or !InList(crSigCdOpd.Etiqs,1,4)\n\t\tIf (_Numes = 0)\n\t\t\tSelect * From crSigCdOpd Where Etiqs In (1,4) Into Cursor TmpOpp\n\t\t\tSelect TmpOpp\n\t\t\tIndex On Do... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELEC.GradeEncerra.Column2.Text1",
+      "evento": "Valid",
+      "linhas": 41,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tpEdn = _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps, 10)\n\n\tThisForm.poDataMgr.CursorQuery('SigCdNec', 'crSigCdNec', 'EmpDNps', pEdn, 'Dopps')\n\tSelect crSigCdNec\n\tIf Eof('crSigCdNec')\n\t\t=Messagebox('Operação Não Cadastrada!!!', 32, '')\n\t\tReturn 0\n\tEndIf\n\n\tSelect TmpEnc\n\tlnRecno = Recno()\n\tSet Order to TmpEnc\n\t_Numes = TmpEnc.Numps\n\t=Seek(crSigCdOpd.Dopps + Str(_Numes, 10))\n\tIf (Recno() = lnRecno)\n\t\tSkip\n\tEndIf\n\n\tIf (Dopps = crSigCdOpd.Dopps) And (Numps = _Numes)\n\t\t=Messagebox... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELEC.Imprimir",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Imprime( 2 )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Imprime",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELEC.Visualizar",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Imprime( 1 )",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Imprime",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELEC.Sair",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Release",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGRELEC.GradeEncerra.Column1.Text1.Valid",
+      "queryOriginal": "\t\t\tSelect * From crSigCdOpd Where Etiqs In (1,4) Into Cursor TmpOpp",
+      "tabelas": "crSigCdOpd",
+      "colunas": "Etiqs,TmpOpp",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["crSigCdOpd"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

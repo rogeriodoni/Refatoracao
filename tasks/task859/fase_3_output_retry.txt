@@ -1,0 +1,40 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 3 conclu├¡da e verificada.
+
+## O que falhou antes
+
+A tentativa anterior n├úo falhou por c├│digo: o prompt **n├úo chegou ao CLI**. O `fase_3_output.txt` mostra o Claude respondendo *"n├úo vejo uma solicita├º├úo espec├¡fica sua nesta mensagem"* ap├│s avisos de regra de permiss├úo ÔÇö nenhum arquivo foi gerado. `FormSIGMDVND.prg` simplesmente n├úo existia.
+
+## Entregue
+
+**`projeto/app/forms/operacionais/FormSIGMDVND.prg`** (20 KB, 447 linhas) ÔÇö layout **FLAT**, sem PageFrame: o SCX legado herda de `form` gen├®rico e n├úo declara `BaseClass: pageframe`, ent├úo inventar um violaria o PILAR 1. A estrutura base ├® a classe sobre `FormBase` + cabe├ºalho.
+
+| M├®todo | Papel |
+|---|---|
+| `Init()` | t├¡tulo + modal (`WindowType = 1`; 0 s├│ sob teste), `RETURN DODEFAULT()` |
+| `ValidarParametros()` | guarda de conex├úo do Init legado, **com bypass** `gb_4c_ModoTeste`/`gb_4c_ValidandoUI` |
+| `InicializarForm()` | fundo, BO, layout, eco do Caption, visibilidade, par├ómetros |
+| `CarregarParametrosSistema()` | recusa do Init legado quando `SigCdPam.grpadvens` est├í vazio |
+| `ConfigurarLayout()` / `ConfigurarCabecalho()` | `cnt_4c_Sombra` + os dois labels do t├¡tulo |
+| `TornarControlesVisiveis()` / `Destroy()` | `AddObject` nasce invis├¡vel; `Destroy` fecha cursores e chama `DODEFAULT()` |
+
+Propriedades visuais transcritas do dump: 718├ù195, `BorderStyle=2`, `TitleBar=0`, `ControlBox/MaxButton/MinButton=.F.`, `ContinuousScroll=.F.`. **`Closable` n├úo foi declarado** ÔÇö o dump n├úo o declara e aqui o Alt+F4 ├® o ├║nico caminho de desistir sem gravar.
+
+## Dois ajustes fora do arquivo principal
+
+1. **`SIGMDVNDBO.CarregarParametros()`** ÔÇö a Fase 2 declarou `this_cGrupoPadraoVendedores` e `this_lParametrosCarregados` mas n├úo gerou o m├®todo que os preenche. Sem ele o `InicializarForm` chamaria um m├®todo inexistente (erro s├│ em runtime, regra #13). Confirmei `[grpadvens] char(10)` no `docs/schema.sql` lido com `Get-Content -Raw`.
+2. **`tasks/task859/mapeamento.json`** ÔÇö tinha duas entradas apontando para o mesmo alvo (`Say1` e `Label1` ÔåÆ `lbl_4c_Label1`) e `cntBotoes` ÔåÆ `obj_4c_CntBotoes`. Corrigi para `lbl_4c_Movimentacao` e `cmg_4c_Botoes`; o prefixo `obj_4c_` em CommandGroup reprova o gate da Fase 4.
+
+## Verifica├º├úo
+
+Gate da Fase 3 (ramo FLAT), medindo os cinco predicados do `OrquestradorMigracao.ps1` separadamente: **todos `True`**. As quatro checagens de `Test-CompletudeCodigo` replicadas: **zero problemas** no Form e no BO.
+
+Compila├º├úo limpa (`.fxp` gerado, nenhum `.err`) e **instancia├º├úo real** em probe headless: `VARTYPE = "O"`, faixa em `0/0/718/80` com `BackColor = 6579300` = `RGB(100,100,100)`, `Controls(1) = CNT_4C_SOMBRA` (cabe├ºalho ├® o primeiro `AddObject`, regra #11), `pgf_4c_Paginas` ausente, chave posicional com **29 caracteres** (`3+20+6` = `SigMvCab.empdopnums char(29)`), os quatro m├®todos chamados de fora respondendo, nenhum di├ílogo suprimido, `Release` OK.
+
+Os `.fxp` foram apagados ao final ÔÇö `.fxp` velho faz o harness rodar c├│digo antigo.
+
+**Pendente para as fases seguintes** (n├úo ├® escopo desta): bot├Áes `cmg_4c_Botoes`/`cmd_4c_BtnCarregar` (4), as 4 Shapes + 5 Labels + 5 TextBox (5), lookup do vendedor em `SigCdCli` (6), handlers de Click (7), `InteractiveChange` em cascata e grava├º├úo (8). A integra├º├úo no `menu.prg` com `GarantirClasse` roda depois das 8 fases.

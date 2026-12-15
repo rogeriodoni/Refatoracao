@@ -1,0 +1,43 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 est├í completa. O arquivo j├í estava pronto do passe anterior ÔÇö meu trabalho foi **medir** se estava, e a medi├º├úo confirma que sim.
+
+## Estado do entreg├ível
+
+`FormSigCOMM.prg` ÔÇö 1428 linhas, 24 m├®todos. Os quatro funis da Fase 8 est├úo implementados e s├úo trabalho real, transcrito do dump, n├úo conven├º├úo vazia:
+
+| M├®todo | Escopo | Origem no legado |
+|---|---|---|
+| `FormParaBO` | PROTECTED | `lcCom = This.Value` do `getCommand.Valid`; devolve `.F.` com campo vazio = o guard `If Not Empty(This.Value)` |
+| `BOParaForm` | PROTECTED | `ThisForm.getCommand.Value = This.Value` do `lstCommand.Click` |
+| `LimparCampos` | PROTECTED | o `This.Value = []` que o legado repete em 3 pontos |
+| `AlternarVisibilidadeCampos` | PUBLIC (alvo do F11 global) | o bloco de 3 `Visible` repetido no `Valid` e no `PROCEDURE resultado` |
+
+## Verifica├º├úo (provas de arquivo de sa├¡da, n├úo de exit code)
+
+- **VFP9 executa nesta sess├úo**: smoke test de 4 linhas gravou o `.txt` (`WaitOK=True TXT=True FXP=True`).
+- **Compila├º├úo limpa**: `FORM_FXP=SIM FORM_ERR=NAO` / `BO_FXP=SIM BO_ERR=NAO`.
+- **Completude** (`Test-CompletudeCodigo` extra├¡da por AST do pr├│prio orquestrador): `FORM = True`, `BO = True` ÔÇö nenhum TODO/stub/procedure vazia.
+- **Auditorias**: m├®todo protegido chamado de fora, fun├º├úo n├úo definida e propriedade inexistente ÔÇö as tr├¬s em OK.
+- **Gate da Fase 8** contra o corpo real do `case 8`: `VALIDADO = True / FALTANTES = (nenhum)`, com os tr├¬s ramos de exce├º├úo reconhecendo o legado (fluxo-├║nico, bot├úo-├║nico-s├│-fecha, sem-bot├úo-de-gravar).
+
+## Por que a pipeline reprovou mesmo assim
+
+N├úo ├® defeito no `.prg`. Controle negativo mediu a diferen├ºa:
+
+| orquestrador | veredito |
+|---|---|
+| disco (working copy) | `VALIDADO=True` |
+| `HEAD` (sem o patch) | `VALIDADO=False / FALTANTES=BtnCancelarClick` |
+
+`OrquestradorMigracao.ps1` foi gravado **09/12 00:42:31**; o `RunLoop.ps1` (PID 20220) subiu **08/12 13:08:48**. PowerShell l├¬ o script uma vez ÔÇö o patch no disco n├úo alcan├ºa o processo vivo. ├ë a quinta recorr├¬ncia desse padr├úo.
+
+**O conserto ├® commit do patch + restart do loop** (n├úo mexer no form). Sem isso, cada task restante do lote que dependa desse ramo queima um ciclo completo de retry. N├úo commitei: a branch ├® `fix/erro283-tabstretch` e voc├¬ n├úo pediu commit.
+
+## Deixei de fora, explicitamente
+
+- `Btn(Salvar|Cancelar|Buscar|Encerrar)Click`, `HabilitarCampos`, `AjustarBotoesPorModo` ÔÇö o legado herda de `form` puro: sem Page, sem modo, sem grava├º├úo, com **um** CommandButton (`btnSair`, `Cancel = .T.`), que ├® tamb├®m o caminho de abandono. `HabilitarCampos` mentiria: n├úo existe `Enabled` nenhum no dump ÔÇö o que o legado alterna ├® `Visible`. Est├í comentado no `.prg`, e o pr├│prio gate dispensa os tr├¬s.
+- **Entrada no `menu.prg`** ÔÇö medido antes de decidir: `SIGCOMM` n├úo ├® referenciado em lugar nenhum do acervo `Framework\`, ent├úo o popup seria inven├º├úo (viola PILAR 1); e os **6** forms irm├úos do lote (`FormSigSerPr`, `FormSigSubCp`, `Formsigopped`, `FormSigAtCrt`, `FormSigAtAcs`, `FormSigCnTit`) tamb├®m est├úo sem entrada ÔÇö ├® pend├¬ncia do lote inteiro, n├úo desta fase. Vale registrar o que essa tela ├®: uma janela que **macro-executa comando FoxPro arbitr├írio** digitado pelo usu├írio (o legado s├│ bloqueia `CLEAR`/`CLOSE`). Torn├í-la alcan├º├ível pelo menu de usu├írio final ├® decis├úo sua, n├úo algo a fazer em sil├¬ncio. O `indice_classes.txt` j├í tem form, BO e depend├¬ncias, ent├úo `GarantirClasse("FormSigCOMM")` funciona quando a entrada for criada.

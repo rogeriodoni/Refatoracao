@@ -2528,3 +2528,243 @@ DEFINE CLASS TextBoxMaterialSubCp_4c AS TextBox
         ENDIF
     ENDPROC
 ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxOperacaoSOp_4c - celula "Operacoes" (Column1) da grade de operacoes
+* do FormSigAtAop (SIGATAOP.Pagina.Dados.Grid1.Column1.Text1).
+*
+* Legado (Grid1.Column1.Text1.Valid): com o valor nao vazio, faz fwBuscaExt
+* contra SigCdOpe (campo Dopes - PK e descricao ao mesmo tempo); This.Value
+* recebe o Dopes escolhido. Sem KeyPress proprio no legado - o lookup so
+* dispara ao SAIR da celula (Valid), nunca a cada tecla (regra #47).
+*
+* Instalado com Column.AddObject + CurrentControl + Sparse = .F. (regra #18);
+* Valid delega para o form (regra #46) - dentro do Valid o digitado esta em
+* THIS.Value e ainda nao chegou ao cursor da grade.
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxOperacaoSOp_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    MaxLength   = 20
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarOperacaoGradeExec", 5)
+            RETURN THISFORM.ValidarOperacaoGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxDepartamentoAtCla_4c - celula "Departamentos" (Column1) da grade de
+* departamentos vinculados a sub-classificacao do FormSigAtCla
+* (SIGATCLA.Pagina.Dados.Grid1.Column1.Text1).
+*
+* Legado (Grid1.Column1.Text1.Valid): com o valor nao vazio, faz fwBuscaExt
+* contra SigCdDpt (campo Descricaos) e, ao escolher, grava o Descricaos na
+* celula (exibicao) E o Codigos no campo CodDep do cursor (coluna que NAO
+* aparece na grade). Sem KeyPress proprio no legado - o lookup so dispara ao
+* SAIR da celula (Valid), nunca a cada tecla (regra #47).
+*
+* Instalado com Column.AddObject + CurrentControl + Sparse = .F. (regra #18);
+* Valid delega para o form (regra #46) - dentro do Valid o digitado esta em
+* THIS.Value e ainda nao chegou ao cursor da grade.
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxDepartamentoAtCla_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    MaxLength   = 40
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarDepartamentoGradeExec", 5)
+            RETURN THISFORM.ValidarDepartamentoGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE
+
+
+*------------------------------------------------------------------------------
+* TextBoxPrioridadeSubClasseAtCla_4c - celula "P" (Column2/nchkdess) da grade
+* de sub-classificacoes do FormSigAtCla (SIGATCLA.Pagina.Dados.Gradei.Column2.Text1).
+*
+* Legado (Gradei.Column2.Text1.Valid): "If ! InList(This.Value,0,1,2,3) /
+* MessageBox('Prioridade deve estar entre 0 e 3 !!!', 16,'') / Return(.f.)" -
+* so aceita 0,1,2 ou 3; fora da faixa a celula mantem o foco.
+*
+* Instalado com Column.AddObject + CurrentControl + Sparse = .F. (regra #18);
+* Valid delega para o form (regra #46).
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxPrioridadeSubClasseAtCla_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    Alignment   = 2
+    InputMask   = "9"
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    *-- ControlSource aponta para coluna NUMERIC (nchkdess) - o TextBox
+    *-- vinculado via Column.CurrentControl assume THIS.Value do mesmo
+    *-- tipo do campo (Numeric), NAO Character - ALLTRIM direto estouraria
+    *-- "Function argument type mismatch".
+    PROCEDURE Valid()
+        LOCAL loc_nValor
+        loc_nValor = THIS.Value
+        IF VARTYPE(loc_nValor) = "C"
+            loc_nValor = VAL(ALLTRIM(loc_nValor))
+        ENDIF
+        IF !INLIST(loc_nValor, 0, 1, 2, 3)
+            MsgAviso("Prioridade deve estar entre 0 e 3 !!!")
+            RETURN .F.
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE
+
+*==============================================================================
+* TextBoxProdutoPesagem_4c - celula Produto (Column1/cpros) da grade de itens
+* do FormSigLcPes (Pesagem).
+*
+* Legado: SIGLCPES.Pagina.Dados.fwgrade1.Column1.Text1
+*   When     -> ThisForm.AntPro = This.Value
+*               Return Not InList(pcEscolha,'CONSULTAR','PROCURAR','EXCLUIR')
+*   Valid    -> fwBuscaExt sobre SigCdPro; sem achar exato abre o browse,
+*               depois This.Value = crListaRemota.CPros,
+*               ThisForm.CProAnt = crListaRemota.CPros e
+*               Replace Mercs With CrListaRemota.Mercs In xPesaI
+*   LostFocus-> se mudou o produto, Replace usuars With ' '
+*
+* MaxLength = 14: SigCdPsi.cpros e SigCdPro.cpros sao char(14) (regra #19 -
+* a largura vem da COLUNA, nunca do Width em pixels).
+*==============================================================================
+DEFINE CLASS TextBoxProdutoPesagem_4c AS TextBox
+    FontName    = "Courier New"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    Format      = "K!"
+    MaxLength   = 14
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE When()
+        IF PEMSTATUS(THISFORM, "GuardarProdutoAnteriorGrade", 5)
+            THISFORM.GuardarProdutoAnteriorGrade(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarProdutoGradeExec", 5)
+            RETURN THISFORM.ValidarProdutoGradeExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+
+    PROCEDURE LostFocus()
+        IF PEMSTATUS(THISFORM, "ProdutoGradeLostFocus", 5)
+            THISFORM.ProdutoGradeLostFocus(THIS)
+        ENDIF
+    ENDPROC
+
+    *-- F4/F5 abrem o picker direto (afordancia do sistema novo, igual aos
+    *-- demais lookups de grade) - guard de tecla obrigatorio (regra #47),
+    *-- senao o picker subiria a cada tecla digitada.
+    PROCEDURE KeyPress(par_nKeyCode, par_nShiftAltCtrl)
+        IF INLIST(par_nKeyCode, 115, 116)
+            IF PEMSTATUS(THISFORM, "AbrirLookupProdutoGrade", 5)
+                THISFORM.AbrirLookupProdutoGrade(THIS)
+            ENDIF
+            NODEFAULT
+        ENDIF
+    ENDPROC
+ENDDEFINE
+
+*==============================================================================
+* TextBoxObsPesagem_4c - celula Observacao (Column3/obs) da grade de itens do
+* FormSigLcPes. Eh a ULTIMA coluna na ordem visual (ColumnOrder = 6) e eh ela
+* que cria a linha seguinte.
+*
+* Legado: SIGLCPES.Pagina.Dados.fwgrade1.Column3.Text1.Valid
+*   If InList(pcEscolha,'INSERIR','ALTERAR')
+*      IF LASTKEY() = 13
+*         Insert Into xPesaI (Emps, Codigos, Cpros, Qtds, Obs) ;
+*               Values (crSigCdPsc.Emps, crSigCdPsc.Codigos, ThisForm.CProAnt, 0, '')
+*         KeyBoard '{DnArrow}' Plain
+*      Endif
+*      This.Parent.Parent.Refresh
+*==============================================================================
+DEFINE CLASS TextBoxObsPesagem_4c AS TextBox
+    FontName    = "Courier New"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    MaxLength   = 50
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "NovaLinhaItemSeEnter", 5)
+            RETURN THISFORM.NovaLinhaItemSeEnter()
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE
+
+
+*==============================================================================
+* TextBoxContaImpFu_4c - celulas "Codigo" (Column1/iclis) e "Nome"
+* (Column2/rclis) da grade de contas do FormSIGIMPFU (SIGIMPFU.grdCli).
+*
+* Legado: SIGIMPFU.grdCli.Column1.Text1.Valid e Column2.Text1.Valid - os dois
+* sao o MESMO algoritmo em sentidos opostos (codigo -> nome / nome -> codigo),
+* por isso UMA classe serve as duas colunas; quem distingue eh this_cPapel
+* ("COD" na Column1, "DESC" na Column2), gravado pelo InstalarCelulasGrade do
+* form. Dentro do Valid o valor digitado esta em THIS.Value e ainda NAO chegou
+* ao cursor (regra #46), e por isso o corpo recebe o proprio TextBox.
+*
+* POR QUE UMA CLASSE, e nao BINDEVENT: a validacao mora no Valid, e BINDEVENT
+* em "Valid" de TextBox dentro de Column nao dispara de forma confiavel
+* (regra #46). F4/F5 e DblClick continuam ligados por BINDEVENT pelo
+* instalador - esses eventos BINDEVENT alcanca normalmente.
+*
+* Instalada com Column.AddObject + CurrentControl + Sparse = .F. (regra #18):
+* sem o CurrentControl a coluna continua desenhando o Text1 dela e nada disto
+* roda.
+*
+* As propriedades visuais sao as que o dump declara em ColumnN.Text1
+* (BorderStyle = 0, Margin = 0, ForeColor = 0,0,0, BackColor = 255,255,255);
+* FontName/FontSize acompanham a grade (fwgrade: Tahoma 8). MaxLength NAO vem
+* daqui - eh a largura da coluna no schema (iclis char(10) / rclis char(50)) e
+* o instalador a aplica por papel (regra #19).
+*==============================================================================
+DEFINE CLASS TextBoxContaImpFu_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    *-- "COD" (Column1/iclis) ou "DESC" (Column2/rclis)
+    this_cPapel = "COD"
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarCelulaContaExec", 5)
+            RETURN THISFORM.ValidarCelulaContaExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE

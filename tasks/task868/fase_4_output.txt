@@ -1,0 +1,39 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 4 executada. `C:\4c\projeto\app\forms\relatorios\FormSigReLcq.prg` ÔÇö 777 linhas, compila limpo.
+
+## O que foi adicionado
+
+Este ├® um **frmrelatorio**, n├úo um cadastro CRUD: n├úo existe Grid de registros nem os 6 bot├Áes CRUD. A superf├¡cie que a Fase 4 entrega aqui ├® a barra de bot├Áes do relat├│rio e a p├ígina ├║nica de filtros.
+
+| M├®todo | Conte├║do |
+|---|---|
+| `ConfigurarBotoes()` | `cmg_4c_Botoes` (CommandGroup, 4 bot├Áes) ÔÇö geometria **literal do SCX**: grupo Top=-2 Left=494 310x85; bot├Áes 75x75 em Left 5/80/155/230 |
+| `ConfigurarPaginaLista()` | `cnt_4c_Mvt1` na Page1 + `lbl_4c_Label1`, `cbo_4c_CmbOrdem`, `chk_4c_ChkImprimir`, `chk_4c_ChkEmissor` |
+| `AplicarOrdemTabulacao()` | TabIndex do SCX, apurado simulando o clamp **por container** |
+| `AlternarPagina()` | PUBLIC (contrato do harness); normaliza ├¡ndice fora de 1..PageCount |
+| `FormParaRelatorio()` + `BtnVisualizarClick` / `BtnImprimirClick` / `BtnExcelClick` / `BtnEncerrarClick` | handlers PUBLIC ÔÇö obrigat├│rios porque o `BINDEVENT` valida o delegate no bind |
+
+Decis├Áes que fogem do "copiar o dump":
+- `AutoSize = .F.` com Width/Height expl├¡citos no Label e nos CheckBox (AutoSize ├® no-op/adiado em objeto de `AddObject`); `ZOrderSet` do dump descartado (n├úo existe em runtime).
+- Container em Top=2 (87 ÔêÆ 85 do PageFrame); filhos **sem** compensa├º├úo, pois Top/Left s├úo relativos ao pai.
+- Bot├úo 3 mant├®m o can├┤nico do framework ("\\<Arquivos Email" + envelope ÔÇö 95 forms do projeto), mas o **comportamento** ├® o do legado: `Documento()` = impress├úo silenciosa, n├úo Excel.
+- `Style` do ComboBox n├úo ├® declarado no SCX ÔåÆ fica no default 0 (aceita digita├º├úo); `FormParaRelatorio` decide a ordem por `ListIndex`, reproduzindo o teste bin├írio do legado sem depender do tipo do `.Value`.
+
+## Medido no VFP9 (instanciando, n├úo s├│ compilando)
+
+- `CREATEOBJECT` OK, Caption correto, os 4 `.Picture` **existem** em `vbmp\`.
+- Page1 com o container e os 4 controles, todos `Visible = .T.`.
+- ComboBox: 2 itens, `ListIndex=1`, `Value` **Caractere** = "Vencimento" (├® o que `processamento` compara); CheckBox `Value` **Num├®rico**.
+- TabIndex efetivo: combo=1, CMC7=2, Destino/Emissor=3 ÔÇö igual ├á ordem do legado.
+- `AEVENTS`: os 4 CLICK ligados aos handlers certos. Clicando cada bot├úo: cen├írio "Vencimento/0/0" ÔåÆ BO recebe `.F./.F.` **l├│gicos**; "Empresa/Vencimento/1/1" ÔåÆ `.T./.T.`; texto digitado fora da lista (ListIndex=0) ÔåÆ "Empresa/Vencimento", exatamente o ELSE do legado. Contexto do lote repassado ao BO.
+- `Buttons(4).Cancel = .T.` e Encerrar libera o form. Nenhum di├ílogo duplicado vazio nos caminhos de guarda.
+
+## Um ponto para voc├¬ decidir (n├úo mexi)
+
+No caminho de **exce├º├úo**, aparecem dois di├ílogos: o `CATCH` de `PrepararDados` no `SigReLcqBO.prg` (Fase 2) j├í exibe `MsgErro` **e** deixa `this_cMensagemErro` preenchido, ent├úo a guarda `IF !EMPTY(ObterMensagemErro())` do handler reporta de novo. Nos caminhos normais de valida├º├úo ("Informe o lote...", "Nenhum cheque encontrado") sai **uma** mensagem s├│. O conserto seria tirar o `MsgErro` daquele `CATCH` do BO ÔÇö mas ├® arquivo da Fase 2 e o padr├úo atual ├® o mesmo de 100+ forms REPORT do projeto, ent├úo n├úo alterei por conta pr├│pria.
+
+Os dois erros `Connection handle is invalid` no log s├úo esperados nesta m├íquina (SQL Server 192.168.200.10 inalcan├º├ível) e provam que a cadeia chega ao `PrepararDados`.

@@ -1,0 +1,47 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 4/8 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\FormSIGIMPFU.prg`.
+
+## O que foi entregue
+
+Este ├® um form **OPERACIONAL de layout FLAT** ÔÇö o `SIGIMPFU.SCX` herda de `form` gen├®rico e **n├úo declara PageFrame nenhum**. Por isso n├úo foram criados `ConfigurarPaginaLista`/`AlternarPagina` (inventariam estrutura que o legado n├úo tem, violando o PILAR 1); o gate da Fase 4 tem o ramo FLAT exatamente para este caso e ele exige `grd_4c_*` + `cmg_4c_/cmd_4c_` + m├®todo de carga ÔÇö os tr├¬s est├úo presentes.
+
+**5 m├®todos novos**, todos com c├│digo real (nenhum stub, nenhum handler vazio ÔÇö eventos ficam para as Fases 7-8, conforme a divis├úo do template):
+
+| M├®todo | Conte├║do |
+|---|---|
+| `ConfigurarGrade()` | `grd_4c_Dados` (grdCli): 136/144/473/311, ColumnCount=2, colunas 80/360, headers "C├│digo"/"Nome" centralizados em cinza, `Text1` com BorderStyle=0/Margin=0, grade edit├ível |
+| `ConfigurarBotoes()` | `cmg_4c_Acoes` (cntBotoes, 2 bot├Áes) + `cmd_4c_SelTudo` + `cmd_4c_Apaga` |
+| `CarregarLista()` (PUBLIC) | bind RecordSource ÔåÆ ControlSource ÔåÆ visual, funil ├║nico de (re)carga |
+| `FormatarGridLista()` | reaplica largura/caption ap├│s cada bind |
+| `RepintarGrade()` (PUBLIC) | `GO TOP` + `Refresh` (regra #21) |
+
+## Decis├Áes que valem registro
+
+- **`cmg_4c_Acoes`, n├úo `cmg_4c_Botoes`** ÔÇö cinco patterns do CorretorAutomatico decidem "este form ├® REPORT" s├│ pelo token `cmg_4c_Botoes` (coment├írio inclusive) e reescreveriam a fonte/RowHeight/HeaderHeight da grade contra o dump.
+- **Ordem `Buttons(1)=Encerrar` / `Buttons(2)=Imprimir`** preservada do legado (Command1=btnSair), e os membros **n├úo** s├úo renomeados ÔÇö atribuir `.Name` em runtime substitui o nome e mata o acesso por `Buttons(N)`.
+- **Nenhum `ControlSource` em `ConfigurarGrade`**: o bind s├│ acontece em `CarregarLista`, com o cursor j├í criado. Alias inexistente derrubaria o `Init` inteiro.
+- **Desvio consciente do dump**: `.Themes = .T.` + `.DisabledPicture` nos dois bot├Áes avulsos ÔÇö standalone com `.Picture` e `Themes=.F.` n├úo renderiza ├¡cone, e com Caption vazia viraria ret├óngulo branco. `ZOrderSet` do dump n├úo transcrito (n├úo existe em runtime).
+- **N├úo foram inventados Visualizar/Alterar/Buscar**: o legado tem Imprimir/Encerrar/Inserir/Excluir, e esta tela n├úo grava em tabela nenhuma.
+
+## Verifica├º├úo
+
+Compilou limpo e **foi instanciado de verdade** (`CREATEOBJECT` em modo teste, sem exce├º├úo e sem di├ílogo suprimido):
+
+```
+INSTANCIOU OK
+cursor=[cursor_4c_Contas] USED=.T. RECCOUNT=1
+ColumnCount=2 RecordSource=[cursor_4c_Contas]  Top/Left/W/H=136/144/473/311
+Col1 CS=[cursor_4c_Contas.iclis] W=80 Hdr=[C├│digo] Align=2 RO=.F.
+Col2 CS=[cursor_4c_Contas.rclis] W=360 Hdr=[Nome] Align=2
+CMG BtnCount=2 T/L/W/H=-2/641/161/85   (AutoSize=.T. n├úo encolheu o grupo)
+Btn1 [Encerrar] L=81 Cancel=.T. PicOK=.T.  |  Btn2 [\<Imprimir] L=5 PicOK=.T.
+SelTudo 244/620 PicOK=.T.  |  Apaga 288/620 PicOK=.T.
+```
+
+Os 4 `.Picture` resolvem para arquivos reais em `vbmp\`. `VerificarPropriedadesInexistentes.ps1`: limpo. Blocos balanceados; zero TODO/FIXME/PLACEHOLDER; `.fxp` apagado para a pr├│xima fase n├úo rodar p-code velho.
+
+Uma pend├¬ncia que **n├úo** ├® desta fase: o `mapeamento.json` da task865 repete alvos para as duas colunas (`Page_4c_1`, `obj_4c_Header1`, `txt_4c_Text1` duas vezes cada) ÔÇö colis├úo conhecida do GeradorMapeamento, que afeta o `ValidarUIFidelity`, n├úo a entrega da Fase 4.

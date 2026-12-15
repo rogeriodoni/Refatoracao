@@ -1,0 +1,33 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 3 conclu├¡da: `projeto/app/forms/relatorios/FormSIGREMGR.prg` criado (19.9 KB, 440 linhas, CRLF).
+
+**Por que a tentativa anterior falhou**: n├úo foi o c├│digo ÔÇö o `fase_3_output.txt` mostra que o Claude CLI recebeu apenas os avisos de permission-rule e respondeu *"no actual task or question was included in your message"*. O arquivo nunca chegou a ser criado.
+
+## O que foi entregue
+
+Estrutura base de form **REPORT** (`FormType = REPORT` no `task_state.json`), que no validador da Fase 3 exige `ConfigurarPageFrame` + `InicializarForm` ÔÇö as exce├º├Áes de layout flat s├│ valem para OPERACIONAL.
+
+| M├®todo | Equivalente legado |
+|---|---|
+| `Init()` | s├│ `RETURN DODEFAULT()` (FormBase chama `InicializarForm`) |
+| `InicializarForm()` | Caption/Picture + `CREATEOBJECT("SIGREMGRBO")` + carga auxiliar do `PROCEDURE Init` legado |
+| `ConfigurarCabecalho()` | `cntSombra` herdado do `framework.vcx` (Top=0, H=80, RGB(100,100,100)) |
+| `ConfigurarBotoes()` | `btnReport` ÔÇö geometria transcrita do SCX (`Left=526`, `Top=3`; bot├Áes `Top=2`, `Left=6/72/138/204`) |
+| `ConfigurarPageFrame()` | superf├¡cie ├║nica de filtros (`PageCount=1`, `Tabs=.F.`) |
+| `AlternarPagina()` / `Destroy()` | funil de navega├º├úo (PUBLIC, regra #3) / libera BO com `.NULL.` + `DODEFAULT()` |
+
+Pontos de decis├úo que valem para as fases seguintes:
+
+- **Offset de Top = 80, n├úo 85.** O controle mais alto do legado ├® `get_cd_moeda`/`get_ds_moeda` em `Top = 84`; com o 85 do template can├┤nico ele cairia em `Top = -1` e seria recortado pela Page. Est├í documentado no cabe├ºalho do arquivo para a Fase 4 transcrever `Top_migrado = Top_legado - 80`. Conferido o rodap├®: `fwoption1` (268+25) ÔåÆ 188..213, dentro dos 220px ├║teis.
+- **Carga auxiliar reproduz o `Init` legado** (`SigCdEmp`/`SigCdPam` via `SIGREMGRBO.CarregarAuxiliares()`), inclusive abortando a abertura da tela em caso de falha ÔÇö mas s├│ quando h├í conex├úo real; o teste do `gnConnHandle` ficou em `IF` aninhado porque VFP9 avalia os dois lados do `AND` e ler a vari├ível inexistente estouraria.
+- `ConfigurarPaginaLista`/`ConfigurarEventos` **n├úo** s├úo chamados ainda ÔÇö chamar m├®todo que a fase n├úo gerou d├í *"Property X is not found"* no `Init`.
+
+## Verifica├º├úo
+
+Checagens est├íticas passaram: 7 `PROCEDURE`/7 `ENDPROC`, 8 `WITH`/8 `ENDWITH`, 12 `IF`/12 `ENDIF`, 1 `TRY`/1 `ENDTRY`, zero bytes acentuados literais, nenhum `RETURN` dentro de `TRY`, sem TODO/stub/"pendente", sem `MESSAGEBOX`, e os 5 arquivos de ├¡cone referenciados existem em `vbmp/`.
+
+**N├úo consegui compilar no VFP9 nesta sess├úo**: `vfp9.exe` sobe mas n├úo executa o `.prg` (nem `.fxp` nem `.err` foram gerados; processo encerrado ap├│s 180s). ├ë a limita├º├úo de ambiente j├í registrada. A valida├º├úo de sintaxe fica para a etapa `05c_validarCompilacao` do orquestrador.

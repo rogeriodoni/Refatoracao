@@ -1,0 +1,23 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Both files compile cleanly in real VFP9 (confirmed via smoke test + newer `.FXP` timestamps than source, and `.err` absent). Cleaned up the probe artifacts and compiled outputs.
+
+Phase 6 is complete. Summary of changes:
+
+**`FormSigLcNv4.prg`** (`ConfigurarPaginaDados`):
+- Added Confirmar/Cancelar buttons inside the existing `cnt_4c_BotoesAcao` container
+- Added `lbl_4c_Descricao`/`txt_4c_Descricao` (remaining 50% of fields, geometry transcribed from `layout.json` + 29px PageFrame compensation)
+- Added `grd_4c_Nivel`, a 3-column grid for marking `SigLcNv3` records (Localiza├º├úo/C├│digo readonly, checkbox column), mirroring the identical pattern already proven in the sibling form `FormSigLcNv3` (same legacy template, one hierarchy level up)
+- Added `VincularGradeNiveis()`, `LimparCampos()`, `BOParaForm()`, `FormParaBO()`, `HabilitarCampos()`, `BtnSalvarClick()`, `BtnCancelarClick()`, `ChkNivelClick/KeyPress/DblClick`
+- Wired `HabilitarCampos`/`VincularGradeNiveis` into `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnBuscarClick`, updated `AjustarBotoesPorModo` and `Destroy`
+
+No lookups (F4/sigacess) exist in this form per `comportamento.json` (`temLookup=false` everywhere) ÔÇö confirmed, nothing to implement there.
+
+**`SigLcNv4BO.prg`**:
+- Added `LimparDados()`, `ValidarDados()` (C├│digo/Descri├º├úo obrigat├│rios + duplicate check, moved from inline `Inserir()`), `MontarXMLNiveis()`, `CarregarGradeNiveis()` (queries `SigLcNv3`, `cods` width 2 per schema)
+- `Inserir()`/`Atualizar()` now call `MontarXMLNiveis()` to serialize the grid's marks into `this_cNivel`
+
+No stubs, no TODOs ÔÇö all methods have working logic matching the legacy behavior.

@@ -1,0 +1,42 @@
+﻿{
+    "arquivo":  "C:\\4c\\projeto\\app\\classes\\SigAtClaBO.prg",
+    "timestamp":  "2026-12-08T17:36:21",
+    "correcoes":  [
+                      {
+                          "Tipo":  "SQL_COLUNA_LEGADA",
+                          "Linha":  94,
+                          "Original":  "UsuaAlts (na linha: dtins, usuains, usuaalts, cidchaves, nchkabes, nchkfols,)",
+                          "Corrigido":  "(WARNING) Usar \u0027usuaalts\u0027 em vez de \u0027UsuaAlts\u0027",
+                          "Descricao":  "Coluna \u0027UsuaAlts\u0027 eh nome legado CamelCase - schema real usa \u0027usuaalts\u0027"
+                      },
+                      {
+                          "Tipo":  "SQL_COLUNA_LEGADA",
+                          "Linha":  383,
+                          "Original":  "UsuaAlts (na linha: dtins, usuains, dtalts, usuaalts, cidchaves, texto,)",
+                          "Corrigido":  "(WARNING) Usar \u0027usuaalts\u0027 em vez de \u0027UsuaAlts\u0027",
+                          "Descricao":  "Coluna \u0027UsuaAlts\u0027 eh nome legado CamelCase - schema real usa \u0027usuaalts\u0027"
+                      },
+                      {
+                          "Tipo":  "SQL_COLUNA_LEGADA",
+                          "Linha":  592,
+                          "Original":  "UsuaAlts (na linha: usuaalts = \u003c\u003cEscaparSQL(gc_4c_UsuarioLogado)\u003e\u003e)",
+                          "Corrigido":  "(WARNING) Usar \u0027usuaalts\u0027 em vez de \u0027UsuaAlts\u0027",
+                          "Descricao":  "Coluna \u0027UsuaAlts\u0027 eh nome legado CamelCase - schema real usa \u0027usuaalts\u0027"
+                      },
+                      {
+                          "Tipo":  "WARN-189-LISTA-SELECT-DISTINCT",
+                          "Linha":  150,
+                          "Original":  "\t\t\t\tloc_cSQL = \"SELECT DISTINCT codigos, descs, prazos, nchkblos FROM SigCdScl\"",
+                          "Corrigido":  "(REVISAR MANUAL)",
+                          "Descricao":  "Pattern #189-B: Buscar() do BO monta a lista do CRUD com SELECT DISTINCT. No legado a lista costuma vir de Select * From \u003ctabela\u003e (UMA linha por registro) com as colunas do .pfSqlTabela(1).pColuna(...) do Init. DISTINCT de um subconjunto esconde colunas e tira a PK do cursor — sem a PK, Alterar/Excluir passam a operar por chave secundaria e o Excluir vira exclusao em massa (apaga linhas que o usuario nao selecionou). Conferir o Init do SCX legado; se o DISTINCT for mesmo necessario, garantir que o Excluir use a chave certa. Origem: Erro148 (2026-09-08 FormSIGPRLNC)."
+                      },
+                      {
+                          "Tipo":  "WARN-216-FORMAT-INPUTMASK-AUSENTE",
+                          "Linha":  0,
+                          "Original":  "(form inteiro)",
+                          "Corrigido":  "(nao mutado - o valor sai do dump, controle a controle)",
+                          "Descricao":  "Pattern #216 WARNING: o dump do legado declara 3 Format e 1 InputMask nao-vazios, mas este .prg tem 0 e 0 - faltam 3 Format e 1 InputMask. Severidade ALTA (InputMask muda o que eh digitado/gravado). O migrador descarta essas duas propriedades e o defeito so aparece na TELA: no FormCEP o CEP exibia \"07083280\" em vez de \"07083-280\" (InputMask = \"99999-999\") e os campos aceitavam minuscula onde o legado forca MAIUSCULA (Format = \"K!\"). Compila limpo, nenhum outro gate pega. NAO auto-fixado: o valor certo eh por CONTROLE e sai do dump, e o mapeamento objeto legado -\u003e objeto migrado eh HUMANO porque o PILAR 3 manda renomear (getTipoNomes -\u003e txt_4c_TipoNomes) - casar por nome nunca funciona (regras #30/#39). Conferir no dump e transcrever. Cuidado: \"Format = \u0027\u0027\" / \"InputMask = \u0027\u0027\" no dump sao override VAZIO do Form Designer, nao formatacao - ignorar. Auditoria em lote: automation\\VerificarFormatInputMask.ps1. Skill: secao 243. Origem: Erro197 (FormCEP)."
+                      }
+                  ],
+    "totalCorrecoes":  5
+}

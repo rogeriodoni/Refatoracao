@@ -1,0 +1,29 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da. `FormSIGREMCD.prg` atualizado (1430 ÔåÆ 1769 linhas) e **compilando sem erros**.
+
+## O que foi adicionado
+
+**BINDEVENT dos 4 bot├Áes** ao fim de `ConfigurarBotoes()` ÔÇö em `cmg_4c_Botoes.Buttons(N)`, nunca no grupo.
+
+**Handlers principais** (todos PUBLIC, como `BINDEVENT` e o `TesteAutomatico` exigem):
+
+| Handler | Equivale no legado |
+|---|---|
+| `BtnVisualizarClick` | `Case (This.Value = 1)` ÔåÆ `Processamento()` + `Visualizacao()` (`'PREVIEW'`) |
+| `BtnImprimirClick` | `Case (This.Value = 2)` ÔåÆ `Processamento()` + `Impressao()` (`'PRINT'`) |
+| `BtnExcelClick` | `Case (This.Value = 3)` ÔåÆ `Processamento()` + `DocumentoExcel()` |
+| `BtnEncerrarClick` | `If (This.Value = 4) ... ThisForm.Release` |
+
+**M├®todos de apoio**: `ValidarPreAcao()` (as 4 checagens transcritas do `btnReport.Click`: data inicial, data final, final < inicial, acesso ├á empresa ÔÇö mesmas mensagens e `SetFocus`), `AcessoEmpresaValido()`, `FormParaRelatorio()` (funil ├║nico telaÔåÆBO), `ObterGruposSelecionados()` (grade ÔåÆ `this_cGruposSelecionados`), `ExibirFalhaRelatorio()`.
+
+## Dois pontos que decidi e documentei no c├│digo
+
+1. **Diverg├¬ncia deliberada do legado**: o SCX escreve `If (This.Value <> 3)` com o coment├írio *"Se N├úo Clicou em Sa├¡da"*, mas no `btnReport` atual a Sa├¡da ├® o bot├úo **4** (o pr├│prio framework testa `Value = 4` para encerrar) ÔÇö o `3` ├® res├¡duo de uma vers├úo com 3 bot├Áes, anterior ao DocExcel. Transcrito ao p├® da letra, o guard **impediria fechar a tela** com data em branco e seria pulado justamente na gera├º├úo do arquivo de e-mail, que roda o mesmo processamento. Apliquei o guard nos bot├Áes 1/2/3 e n├úo no 4 ÔÇö a inten├º├úo escrita no pr├│prio coment├írio do legado.
+
+2. **`fAcessoEmpresa` em modo CHECK**: n├úo bastou chamar `VerificarAcessoEmpresa()`, que devolve `.F.` para c├│digo vazio. O legado faz `llRet = Empty(pChv)` ÔåÆ com empresa em branco aceita **se o usu├írio for irrestrito** (`4CONTROL` ou sem registros em `SigCdAcE`). Como empresa em branco ├® o caso *default* deste relat├│rio ("todas as empresas", conforme o `PrepararDados`), usar o helper direto barraria o fluxo normal. Reproduzi a sem├óntica dos dois ramos.
+
+**N├úo gerei** a trinca de handlers de barra CRUD (Incluir/Alterar/Excluir): o dump legado n├úo tem `frmcadastro`, `Grupo_Op`, `pcEscolha` nem bot├úo desses verbos ÔÇö cri├í-los seria inventar UI que o legado n├úo tem (PILAR 1) ou deixar m├®todos vazios (regra de completude). Verifiquei o gate da Fase 7 no `OrquestradorMigracao.ps1`: com `legadoSemCrud` provado e `nHandlers = 4 ÔëÑ 2`, a dispensa se aplica. Tamb├®m reescrevi o coment├írio para **n├úo** citar os nomes literais `BtnIncluirClick`/`BtnAlterarClick`/`BtnExcluirClick`, que fariam o gate passar por casamento acidental de substring em vez da dispensa leg├¡tima.

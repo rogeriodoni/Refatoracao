@@ -1,0 +1,851 @@
+{
+  "resumo": {
+    "totalMetodos": 51,
+    "metodosComSQL": 11,
+    "metodosComValidacao": 21,
+    "totalQueries": 2,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fDtoSQL", "fCarregaGrade", "fConfigGeral", "MontaGrade", "fGerUniqueKey", "fUniqueIds", "fCanUniqueKey", "fAcessoEmpresa", "fwBuscaExt", "fwBuscaSel"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "Lparameters pEnabled\n\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Procedure",
+      "linhas": 20,
+      "codigoOriginal": "With ThisForm.Pagina.Dados.fwgrade1\n\t.ColumnCount            =  7\n\t.ReadOnly               = .f.\n\t.RecordSource           = 'xPesaI'\n\t.Column1.ControlSource  = 'xPesaI.CPros'\n\t.Column1.ReadOnly       = .f.\n\t.Column2.ControlSource  = 'xPesaI.Qtds'\n\t.Column2.ReadOnly       = .f.\n\t.Column3.ControlSource  = 'xPesaI.Obs'\n\t.Column3.ReadOnly       = .f.\n\t.Column4.ControlSource  = 'xPesaI.TpOps'\n\t.Column4.ReadOnly       = .f.\n\t.Column5.Controlsource  = 'xPesaI.Noss'\n\t.Column5.ReadOnly       = .f.\n\t.Colu... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Procedure",
+      "linhas": 25,
+      "codigoOriginal": "Private pEmp, pDtI, pDtF\n\npEmp = ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value\npDtI = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value)\npDtF = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_final.Value, '23:59:59')\n\nThisForm.Pagina.Lista.btnAguarde.Visible = .t.\nThisForm.Pagina.Lista.btnAguarde.Refresh\nThisForm.Draw\n\nThisForm.poDataMgr.Requery('crSigCdPsc')\nSelect crSigCdPsc\nGo Top\n\nThisForm.Pagina.Lista.btnAguarde.Visible = .f.\n\nThisForm.AntEmpr  = ThisForm.Pagina.Lista.Cnt_per... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fDtoSQL,fCarregaGrade",
+        "metodosFormChamados": "Requery",
+        "controlesReferenciados": "Get_cd_empresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Procedure",
+      "linhas": 12,
+      "codigoOriginal": "lcQuery = [Delete From SigCdPsi ] + ;\n\t\t   [Where Emps = '] + ThisForm.pEmps + [' And ] + ;\n\t\t\t\t [Codigos = ] + Str(ThisForm.Pagina.Dados.getCodigos.Value, 6)\n\nIf (ThisForm.poDataMgr.SqlExecute(lcQuery, '') < 1)\n\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (mSv_Excluir - SigCdPsi)')\n\tReturn 0\nEndIf\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Procedure",
+      "linhas": 9,
+      "codigoOriginal": "Private pEmp, pDtI, pDtF\n\npEmp = ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value\npDtI = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value)\npDtF = fDtoSQL(ThisForm.Pagina.Lista.Cnt_periodo.Dt_final.Value, '23:59:59')\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_cd_empresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "=fConfigGeral()\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Init",
+      "linhas": 83,
+      "codigoOriginal": "Lparameters pCheckOS\n\nPrivate pEmp, pDtI, pDtF\n\nThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value     = Date()\nThisForm.Pagina.Lista.Cnt_periodo.Dt_Final.Value       = Date()\nThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value = _Empr\n\nThisForm.AntEmpr  = ThisForm.Pagina.Lista.Cnt_periodo.Get_cd_empresa.Value\nThisForm.AntDtIni = ThisForm.Pagina.Lista.Cnt_periodo.Dt_inicial.Value\nThisForm.AntDtFin = ThisForm.Pagina.Lista.Cnt_periodo.Dt_Final.Value\n\nThisForm.PulaCheckos = pCheckOs\n\npEmp = This... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fDtoSQL,MontaGrade",
+        "metodosFormChamados": "SetAll,CursorQuery,Sqlexecute",
+        "controlesReferenciados": "Get_cd_empresa",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Click",
+      "linhas": 126,
+      "codigoOriginal": "Lparameters Opcao\n\nPrivate pDat\n\nIf (Type('Opcao') = 'N')\n\tThis.Value = Opcao\nEndIf\n\nThisForm.LockScreen = .t.\n\nllFechado = .f.\n\nIf InList(This.Value, 3, 4)\n\n\tIf CrSigCdPsc.ProcBals\n\t\t=Messagebox('Operação com Fechamento de Balanço No '+Str(CrSigCdPsc.NumBals,6)+' !!!', 48, '')\n\t\tThisForm.LockScreen = .f.\n\t\tReturn 0\n\tEndIf\n\n\tlcQuery = [Select Top 1 Datas ] + ;\n\t\t\t    [From SigCdFcx ] + ;\n\t\t\t   [Where Emps = ']   + crSigCdPsc.Emps   + [' And ] + ;\n\t\t\t   \t\t [Grupos = '] + crSigCdPsc.Grupos + [' An... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fGerUniqueKey,fUniqueIds",
+        "metodosFormChamados": "SqlExecute,CursorQuery,pcEscolha='INSERIR', Date",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Click",
+      "linhas": 141,
+      "codigoOriginal": "Local llRetorno,lcChave,lnRecno,Codigos\n\nm.llRetorno = .t.\nm.lcChave = ThisForm.pEmps + Str(ThisForm.Pagina.Dados.getCodigos.Value, 6)\n\nIf Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')\n\tm.Codigos = ThisForm.Pagina.Dados.getCodigos.Value\n\tm.Emps    = ThisForm.pEmps\n\n\tWith ThisForm.Pagina.Dados\n\t\tDo Case\n\t\t\tCase Empty(.getDatas.Value)\n\t\t\t\t=MessageBox('Código Inválido!!!', 48, '')\n\t\t\t\t.getDatas.SetFocus\n\t\t\t\tm.llRetorno = .f.\n\n\t\t\tCase Empty(.getCdGrupo.Value)\n\t\t\t\t=MessageBox('Grupo Inválido!!!', ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fUniqueIds",
+        "metodosFormChamados": "pEmps + Str,SqlExecute,Update,Commit,RollBack",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES",
+      "evento": "Click",
+      "linhas": 13,
+      "codigoOriginal": "_Codigo = crSigCdPsc.Codigos \n\n=DoDefault()\n\nIf ThisForm.plCancelar\n\tIf (ThisForm.pcEscolha =  'INSERIR')\n\t\t=fCanUniqueKey(_Codigo, ThisForm.pEmps + 'SigCdPsc')\n\tEndIf\n\n\tThisForm.mAtivaPagina1\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fCanUniqueKey",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_inicial",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "NoDefault\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_inicial",
+      "evento": "Valid",
+      "linhas": 5,
+      "codigoOriginal": "If (This.Value > This.Parent.Dt_final.Value)\n\tThis.Parent.Dt_Final.Value = This.Value\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_inicial",
+      "evento": "LostFocus",
+      "linhas": 2,
+      "codigoOriginal": "This.Parent.Dt_final.Setfocus\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_final",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "NoDefault\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_final",
+      "evento": "Valid",
+      "linhas": 5,
+      "codigoOriginal": "If (This.Value < This.Parent.Dt_Inicial.Value)\n\tThis.Parent.Dt_Inicial.Value = This.Value\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Dt_final",
+      "evento": "LostFocus",
+      "linhas": 13,
+      "codigoOriginal": "With ThisForm.Pagina.Lista.Cnt_Periodo\n\tldDtI = .Dt_inicial.Value\n\tldDtF = .Dt_Final.Value\n\tlcEmp = .Get_Cd_Empresa.Value\nEndWith\n\nIf (ThisForm.AntDtIni <> ldDtI) Or (ThisForm.AntDtFin <> ldDtF) Or (ThisForm.AntEmpr <> lcEmp)\n\tThisForm.SqlDados\nEndIf\nThisForm.Habilitabotoes(.t.)\nThisform.Pagina.Lista.Grade.SetFocus\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "AntDtIni <> ldDtI) Or,Habilitabotoes",
+        "controlesReferenciados": "Get_Cd_Empresa",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Get_cd_empresa",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.Habilitabotoes(.f.)\nNoDefault",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Habilitabotoes",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Get_cd_empresa",
+      "evento": "Valid",
+      "linhas": 10,
+      "codigoOriginal": "If Not Empty(This.Value)\n\t=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.Pagina.Lista.cnt_Periodo.get_Cd_Empresa, '')\nElse\n\t=MessageBox('Preenchimento Obrigatorio!!!', 0+48)\n\tReturn .f.\nEndIf\n\nThisForm.pEmps = This.Value\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_Cd_Empresa",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.Cnt_periodo.Get_cd_empresa",
+      "evento": "LostFocus",
+      "linhas": 2,
+      "codigoOriginal": "This.Parent.Dt_inicial.Setfocus\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Lista.botao3",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .f.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getCodigos",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return (ThisForm.pcEscolha = 'PROCURAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getDsGrupo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR') And Empty(This.Parent.getCdGrupo.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getDsGrupo",
+      "evento": "Valid",
+      "linhas": 28,
+      "codigoOriginal": "Local loLista\n\nDimension laFiltro(1,2)\n\nIf Not Empty(This.Value)\n\tlaFiltro(1,1) = 'GerBals'\n\tlaFiltro(1,2) = 1\n\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdGcr', ;\n\t\t\t\t\t\t   'crListaRemota', 'Descrs', This.Value, 'Seleção', .t., @laFiltro)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Descrs',  '', 'Descrição')\n\t\tloLista.mAddColuna('Codigos', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.getCdGrupo.Value = crListaRemota.Codigos\n\tThis.Parent.getDsGrupo.... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getCdGrupo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getCdGrupo",
+      "evento": "Valid",
+      "linhas": 28,
+      "codigoOriginal": "Local loLista\n\nDimension laFiltro(1,2)\n\nIf Not Empty(This.Value)\n\tlaFiltro(1,1) = 'GerBals'\n\tlaFiltro(1,2) = 1\n\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdGcr', ;\n\t\t\t\t\t\t   'crListaRemota', 'Codigos', This.Value, 'Seleção', .t., @laFiltro)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('Codigos', '', 'Código')\n\t\tloLista.mAddColuna('Descrs',  '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.getCdGrupo.Value = crListaRemota.Codigos\n\tThis.Parent.getDsGrupo... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getDsConta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR') And Empty(This.Parent.getCdConta.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getDsConta",
+      "evento": "Valid",
+      "linhas": 27,
+      "codigoOriginal": "Local loLista\n\nDimension laFiltro(1,2)\n\nIf Not Empty(This.Value)\n\tlaFiltro(1,1) = 'GerBals'\n\tlaFiltro(1,2) = 1\n\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdCli', ;\n\t\t\t\t\t\t   'crListaRemota', 'RClis', This.Value, 'Seleção', 500, @laFiltro)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('RClis', '', 'Descrição')\n\t\tloLista.mAddColuna('IClis', '', 'Código')\n\t\tloLista.mAddColuna('Inativas ', .f., .f., .f., .f., .f., .t.)\n\t\tloLista.gridProc.SetAll('DynamicForeColor',... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getCdConta",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getCdConta",
+      "evento": "Valid",
+      "linhas": 30,
+      "codigoOriginal": "Local loLista\n\nDimension laFiltro(1,2)\n\nIf Not Empty(This.Value)\n\tlaFiltro(1,1) = 'GerBals'\n\tlaFiltro(1,2) = 1\n\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdCli', ;\n\t\t\t\t\t\t   'crListaRemota', 'IClis', This.Value, 'Seleção', 500, @laFiltro)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('IClis', '', 'Código')\n\t\tloLista.mAddColuna('RClis', '', 'Descrição')\n\t\tloLista.mAddColuna('Inativas ', .f., .f., .f., .f., .f., .t.)\n\t\tloLista.gridProc.SetAll('DynamicForeColor',... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getDatas",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column1.Text1",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.AntPro = This.Value\nReturn Not InList(ThisForm.pcEscolha, 'CONSULTAR', 'PROCURAR', 'EXCLUIR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 22,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;\n\t\t\t\t\t\t   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CPros', '', 'Código')\n\t\tloLista.mAddColuna('DPros', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Value = crListaRemota.CPros\n\tThisForm.CProAnt = crListaRemota.CPros\n\tReplace Mercs With CrListaRemota.Mercs In xPesaI\n\tUse In crListaRemota\nElse\n\tThis.Value = '... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column1.Text1",
+      "evento": "LostFocus",
+      "linhas": 4,
+      "codigoOriginal": "If ThisForm.AntPro <> This.Value\n\tReplace usuars With ' ' in xPesai\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column2.Text1",
+      "evento": "When",
+      "linhas": 11,
+      "codigoOriginal": "ThisForm.AntPeso = This.Value\nIf InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')\n\tThisForm.Pagina.Dados.Balança.Ativa(This)\n\n\tIf (This.Value <> 0) And (Lastkey() <> 27) And Not ThisForm.Pagina.Dados.Balança.TempoEsgotado\n\t\tThis.Valid\n\t\tReturn .f.\n\tEndIf\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Ativa",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column2.Text1",
+      "evento": "LostFocus",
+      "linhas": 3,
+      "codigoOriginal": "If ThisForm.AntPeso <> This.Value\n\tReplace usuars With ' ' In xPesai\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column3.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column3.Text1",
+      "evento": "Valid",
+      "linhas": 14,
+      "codigoOriginal": "Local lnRecNo1\n\nIf InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')\n\n\tIF LASTKEY() = 13\n\t\tInsert Into xPesaI (Emps, Codigos, Cpros, Qtds, Obs) ;\n\t\t          \tValues (crSigCdPsc.Emps, crSigCdPsc.Codigos, ThisForm.CProAnt, 0, '')\n\n\t\tKeyBoard '{DnArrow}' Plain\n\n\tEndif\n\tThis.Parent.Parent.Refresh\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column4.Text1",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.AntMat = This.Value\nReturn InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column4.Text1",
+      "evento": "Valid",
+      "linhas": 24,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tlcQuery = [Select Cods, Descs, pFalhas, Grupos ] + ;\n\t\t\t\t[From SigOpOpt ] + ;\n\t\t\t   [Where Not Situas = 2]\n\n\tIf (ThisForm.poDataMgr.SqlExecute(lcQuery, 'TmpOpt') < 1)\n\t\t=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpOpt)')\n\t\tReturn 0\n\tEndIf\n\n\tSelect TmpOpt\n\tIndex On Cods Tag Cods\n\tIf Not Seek(This.Value)\n\t\tloBrowse = CreateObject('fwBuscaSel', 'TmpOpt', 'Cods', This.Value, 'Cadastro de Tipos de Operação')\n\t\tloBrowse.AddColuna('Cods', '', 'Cód... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Opt'",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column4.Text1",
+      "evento": "LostFocus",
+      "linhas": 3,
+      "codigoOriginal": "If ThisForm.AntMat <> This.Value\n\tReplace Usuars With ' ' in xPesai\nEndif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column5.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.AntValue = This.Value",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column5.Text1",
+      "evento": "Valid",
+      "linhas": 83,
+      "codigoOriginal": "If This.Value # ThisForm.AntValue And This.Value > 0\n\tIf Not Empty(crSigCdPam.DopEnvels) And Not ThisForm.PulaCheckOS\n\n\t\t_nOperacao = This.Value\n\t\t_Encontrou = .f.\n\t\t_nVezes = 1\n\n\t\tFor _nVezes = 1 to 10\n\t\t\n\t\t\t_xOperacao = Val(Str(_nVezes - 1,1)+Transform(_nOperacao,'@l 999999') )\n\n\t\t\t_Chave = _Empr + CrSigCdPam.DopEnvels + Str(_xoperacao,10)\n\t\t\t\n\t\t\tThisForm.poDataMgr.CursorQuery('SigCdNec', 'LocalNens', 'EmpDNPs', _Chave, 'cIdChaves, ChkSubn')\n\t\t\t\n\t\t\tSelect LocalNens\n\n\t\t\tIf ( Not Eof() And Local... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery,Sqlexecute",
+        "controlesReferenciados": "ChkSubn',ChkDests,ChkDupl",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column5.Text1",
+      "evento": "LostFocus",
+      "linhas": 10,
+      "codigoOriginal": "If ThisForm.Antvalue <> This.Value\n\tReplace Usuars With ' 'in xPesai\nEndIf\nIf This.Value = 0 And Not Empty(xPesaI.Cpros)\n\t=Seek(xPesaI.Mercs,'PesaGgrp','Codigos')\n\tIf PesaGgrp.PesEnvs = 1\n\t\tMessageBox('O No. da OS é obrigatorio para este produto!!!',0+48,'')\n\tEndIf\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.fwgrade1.Column6.Text1",
+      "evento": "When",
+      "linhas": 2,
+      "codigoOriginal": "Return .f.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.GetOP",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.GetOP",
+      "evento": "Valid",
+      "linhas": 108,
+      "codigoOriginal": "If !Empty(This.Value)\n\tIf Not Empty(crSigCdPam.DopEnvels) And Not ThisForm.PulaCheckOS\n\t\t_nOperacao = This.Value\n\t\t_Encontrou = .f.\n\t\t_nVezes = 1\n\n\t\tFor _nVezes = 1 to 10\n\t\t\n\t\t\t_xOperacao = Val(Str(_nVezes - 1,1)+Transform(_nOperacao,'@l 999999') )\n\n\t\t\t_Chave = _Empr + CrSigCdPam.DopEnvels + Str(_xoperacao,10)\n\t\t\t\n\t\t\tThisForm.poDataMgr.CursorQuery('SigCdNec', 'LocalNens', 'EmpDNPs', _Chave, 'cIdChaves, ChkSubn')\n\t\t\t\n\t\t\tSelect LocalNens\n\n\t\t\tIf ( Not Eof() And LocalNens.ChkSubn ) Or Eof()\n\n\t\t\tElse... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery,Sqlexecute",
+        "controlesReferenciados": "ChkSubn',ChkDests,ChkDupl",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.btnExcluir",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.btnExcluir",
+      "evento": "Click",
+      "linhas": 12,
+      "codigoOriginal": "Select xPesai\nIf !Eof()\n\tIf Empty(xPesai.Noss)\n\t\tDelete\n\tElse\n\t\tlnOP = xPesai.Noss\n\t\tDelete For Noss = lnOP\n\tEndif\n\tGo top\nEndif\n\nthisform.pagina.dados.fwgrade1.Refresh()",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Refresh",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getPesoFab",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return InList(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getPesoFab",
+      "evento": "Valid",
+      "linhas": 150,
+      "codigoOriginal": "If !Empty(This.Value)\n\tIf Not Empty(crSigCdPam.DopEnvels) And Not ThisForm.PulaCheckOS\n\t\t_nOperacao = Thisform.pagina.dados.getoP.Value\n\t\t_Encontrou = .f.\n\t\t_nVezes = 1\n\n\t\tFor _nVezes = 1 to 10\n\t\t\n\t\t\t_xOperacao = Val(Str(_nVezes - 1,1)+Transform(_nOperacao,'@l 999999') )\n\n\t\t\t_Chave = _Empr + CrSigCdPam.DopEnvels + Str(_xoperacao,10)\n\t\t\t\n\t\t\tThisForm.poDataMgr.CursorQuery('SigCdNec', 'LocalNens', 'EmpDNPs', _Chave, 'cIdChaves, ChkSubn')\n\t\t\t\n\t\t\tSelect LocalNens\n\n\t\t\tIf ( Not Eof() And LocalNens.ChkS... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery,Value = Val,Sqlexecute",
+        "controlesReferenciados": "ChkSubn',ChkDests,ChkDupl",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGLCPES.Pagina.Dados.getPesoFab",
+      "evento": "LostFocus",
+      "linhas": 1,
+      "codigoOriginal": "thisform.pagina.dados.getop.SetFocus()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SetFocus",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGLCPES.Procedure",
+      "queryOriginal": "lcQuery = [Delete From SigCdPsi ] + ; \t\t   [Where Emps = '] + ThisForm.pEmps + [' And ] + ; \t\t\t\t [Codigos = ] + Str(ThisForm.Pagina.Dados.getCodigos.Value, 6)",
+      "tabelas": "SigCdPsi",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGLCPES.Pagina.Dados.fwgrade1.Column3.Text1.Valid",
+      "queryOriginal": "\t\tInsert Into xPesaI (Emps, Codigos, Cpros, Qtds, Obs) ; \t\t          \tValues (crSigCdPsc.Emps, crSigCdPsc.Codigos, ThisForm.CProAnt, 0, '')",
+      "tabelas": "xPesaI",
+      "colunas": "Emps,Codigos,Cpros,Qtds,Obs",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdPsi", "xPesaI"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

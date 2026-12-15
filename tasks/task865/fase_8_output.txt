@@ -1,0 +1,40 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**FASE 8/8 conclu├¡da.** `C:\4c\projeto\app\forms\operacionais\FormSIGIMPFU.prg` ÔÇö 1993 linhas, compila limpo (sem `.err`), e os m├®todos novos foram **provados instanciando o form**.
+
+## O que entrou
+
+| M├®todo | Conte├║do (origem no legado) |
+|---|---|
+| `FormParaBO()` | os tr├¬s `replace Iclis/Rclis/IdConta` do `Valid` das duas colunas, num funil s├│. L├¬ a **c├®lula** (n├úo o cursor ÔÇö no `Valid` o digitado ainda n├úo chegou l├í, regra #46); o cursor entra s├│ como partida para a coluna n├úo tocada |
+| `BOParaForm()` | rec├¡proco ÔÇö `column1.text1.Value = ...` / `column2.text1.Value = ...` que a `fAcessoContas` em modo lookup fazia |
+| `LimparCampos()` | `This.Value = ""` + campo irm├úo zerado + `idconta` (sem barra a linha n├úo imprime: filtro `!Empty( idconta )` do `.lbx`) |
+| `HabilitarCampos(par_lHabilitar)` | `Grid.ReadOnly` **antes** de `Column.ReadOnly` (propaga) + c├®lula |
+| `AjustarBotoesPorModo()` | normaliza o modo e rep├Áe a editabilidade (regra #40); chamado uma vez no `InicializarForm` |
+| `BtnCancelarClick()` | o `Cancel = .T.` do `btnSair` ÔÇö Esc e Encerrar s├úo a mesma a├º├úo; delega ao handler da Fase 7 |
+
+## Um defeito real encontrado e corrigido pelo probe
+
+A primeira vers├úo declarou `FormParaBO/BOParaForm/LimparCampos` sem modificador e documentou-os como PUBLIC. O probe estourou **`Property FORMPARABO is not found.`**: `formbase.prg:283,287,292` j├í os declara `PROTECTED`, e em VFP9 o PROTECTED da base **prevalece** sobre o override (regra #51). Corrigi para `PROTECTED PROCEDURE` expl├¡cito e reescrevi os coment├írios ÔÇö eles s├úo *hooks* chamados por `FormBase.Salvar()/Cancelar()/Novo()`. Como `LimparCampos` ├® o funil de limpeza do par, roteei para ele os tr├¬s pontos em que o legado limpa (o ramo `Else` e os dois "Acesso Negado!!!"), que antes zeravam s├│ uma c├®lula.
+
+## Evid├¬ncia (`automation\_probe865f8.txt`)
+
+```
+VARTYPE=O   GridCols=[2]  RecSrc=[cursor_4c_Contas]  Modo=[INCLUIR]
+HabFalso -> GridRO=.T. Col2RO=.T. Cel2RO=.T. | HabVerd -> tudo .F.
+FormParaBO  -> cur.iclis=[0000000123] rclis=[FUNCIONARIO TESTE] idconta=[(0000000123)]
+BOParaForm  -> Cel1=[0000000123] Cel2=[FUNCIONARIO TESTE]
+ContarContas=[1]  ->  LimparCampos -> celulas e idconta vazios, ContarContas=[0]
+BtnCancelarClick -> VARTYPE=[X]  CursorUsed=[.F.]   (Destroy fechou o cursor)
+```
+
+Sem erro de runtime; `_probe865f8_erros.txt` vazio. O c├│digo de barras `(0000000123)` confirma que a `fAltBar2de5` do legado ├® de fato aplicada na grava├º├úo.
+
+## N├úo entrou, por aus├¬ncia no dump
+
+`BtnSalvarClick`/`BtnConfirmarClick` (a tela n├úo persiste nada ÔÇö `SigCdCli` ├® s├│ consultada e a lista vive em cursor local), `BtnBuscarClick` (a busca ├® o picker das c├®lulas, F4/F5, Fase 6) e o conjunto CRUD (`BtnIncluir/Alterar/Visualizar/ExcluirClick`) ÔÇö o que existe s├úo os dois bot├Áes de linha de grade, j├í entregues na Fase 7. O gate da Fase 8 cobra `BtnCancelarClick/FormParaBO/BOParaForm/CarregarLista`, os quatro presentes; o bot├úo de a├º├úo ├® o `btnImprime` ÔåÆ `BtnImprimirClick`.
+
+Checagens de completude (as quatro regex do `Test-CompletudeCodigo`) rodadas sobre form e BO: zero marcadores, zero procedures vazias. Um falso positivo meu foi corrigido antes ÔÇö a frase "altera├º├úo pendente" num coment├írio casava o padr├úo `\bpendente`.

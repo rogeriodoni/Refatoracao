@@ -1,0 +1,124 @@
+{
+  "resumo": {
+    "totalMetodos": 6,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 2,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fUniqueIds"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGFITBB",
+      "evento": "Procedure",
+      "linhas": 6,
+      "codigoOriginal": "Local lcBusca\n\nIf .Not.IsEmpty(ThisForm.Pagina.Dados.Get_ordem.Value)\n\tThisForm.poDataMgr.LocateCursor('crSigFiTri','ordems',ThisForm.Pagina.Dados.Get_ordem.Value)\nEndif\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "LocateCursor",
+        "controlesReferenciados": "Get_ordem",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGFITBB",
+      "evento": "Init",
+      "linhas": 27,
+      "codigoOriginal": "LPARAMETERS lcacesso\n\nWith ThisForm\n\t.poDatamgr = CreateObject('fSqlConector')\n\tWith .poDatamgr\n\t\t.AddCursor('SigFiTri','cidchaves','crSigFiTri','',ThisForm.pagina.lista.grade)\n\t\t.pfSqlTabela(1).pColuna('imps','','','Impressora',160,.t.)\n\t\t.pfSqlTabela(1).pColuna('ordems','','','Ordem',80,.t.)\n\t\t.pfSqlTabela(1).pColuna('tipos','','','Tipo',80,.t.)\n\t\t.pfSqlTabela(1).pColuna('aliqs','','','Alíquota',80,.t.)\n\tEndWith\n\t= DoDefault()\n\t.LockScreen = .f.\n\tWith ThisForm.Pagina.Dados.Cmb_Imp\n\t\t.Clear\n\t\t.... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Cmb_Imp",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGFITBB",
+      "evento": "Click",
+      "linhas": 17,
+      "codigoOriginal": "lparameters opcao\nselect CrSigFiTri\nIf !dodefault( Opcao )\n\tThisForm.mAtivapagina1\n\tReturn\nEndif\n\nDo Case\n\tCase Inlist( thisform.pcEscolha, 'INSERIR', 'PROCURAR' )\n\t\tThisForm.Pagina.Dados.cmb_Imp.SetFocus\n\tCase thisform.pcEscolha = 'ALTERAR'\n\t\tThisForm.Pagina.Dados.Get_Tipo.SetFocus\n\tCase Inlist( thisform.pcEscolha, 'CONSULTAR', 'EXCLUIR' )\n\t\tThisForm.Pagina.Dados.Grupo_Salva.Salva.SetFocus\nEndcase\nSelect CrSigFiTri\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "cmb_Imp,Get_Tipo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGFITBB",
+      "evento": "Click",
+      "linhas": 38,
+      "codigoOriginal": "Local lacampos(2,2)\n\nSelect crSigFiTri\n\nIf Inlist( thisform.pcEscolha, 'INSERIR')\n\n\tlcImp = ThisForm.Pagina.Dados.Cmb_Imp.Value\n\tlnOrd = ThisForm.Pagina.Dados.Get_ordem.Value\n\tlnTip = ThisForm.Pagina.Dados.Get_tipo.Value\n\t\n\tIf InList(lcImp,'SWEDA','NSWEDA')\n\t\tlcSql = [Select * From SigFiTri Where Imps=']+lcImp+[' And Ordems = ]+Alltrim(Str(lnOrd))+[ And Tipos = ']+lnTip+[']\n\t\tIf ThisForm.PodataMgr.SqlExecute(lcSql,'CrTrib') > 0 And Reccount('CrTrib') > 0\n\t\t\tMessagebox( 'Impressora/Ordem/Tipo já ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fUniqueIds",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "Cmb_Imp,Get_ordem,Get_tipo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGFITBB",
+      "evento": "Click",
+      "linhas": 7,
+      "codigoOriginal": "DoDefault()\n\nThisForm.Refresh\n\nif thisform.plCancelar\n\tthisform.mAtivapagina1\nendif",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGFITBB.Pagina.Dados.Get_ordem",
+      "evento": "When",
+      "linhas": 7,
+      "codigoOriginal": "LOCAL RET\n\nRET=DoDefault()\nIF THISFORM.pcEscolha='ALTERAR'\n\tRET=.F.\nENDIF\nRETURN(RET)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGFITBB.Click",
+      "queryOriginal": "\t\tlcSql = [Select * From SigFiTri Where Imps=']+lcImp+[' And Ordems = ]+Alltrim(Str(lnOrd))+[ And Tipos = ']+lnTip+['] \t\tIf ThisForm.PodataMgr.SqlExecute(lcSql,'CrTrib') > 0 And Reccount('CrTrib') > 0",
+      "tabelas": "SigFiTri",
+      "colunas": "Imps,Ordems,Tipos,SqlExecutelcSql,CrTrib,ReccountCrTrib",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigFiTri"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

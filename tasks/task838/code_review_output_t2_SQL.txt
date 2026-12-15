@@ -1,0 +1,31 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Analisei os 7 achados do pass SQL comparando com o c├│digo completo do `Formsigatsac.prg` e `sigatsacBO.prg` ÔÇö **todos s├úo falsos positivos**, j├í documentados em mem├│ria (`gridsql_crossfile_falso_positivo_campo_populado_pelo_bo` e `sqlfiltro_literal_numerico_where_falso_positivo`), com esta mesma origem (Formsigatsac/sigatsacBO).
+
+Verifica├º├úo feita:
+
+1-4. **`Cpfs`/`Rclis`/`ChkOpe`/`UltAtends`** (cursor_4c_Dados): o `SELECT` que popula esse cursor n├úo est├í no Form ÔÇö est├í em `sigatsacBO.Buscar()`:
+```foxpro
+SELECT a.Numos, a.DtAberts, b.Cpfs, b.RClis AS Rclis,
+    a.Atends, a.CodDeps, a.Class,
+    SPACE(3) AS ChkOpe, a.Priors, SPACE(10) AS UltAtends
+FROM SigCdSOs a INNER JOIN SigCdCli b ON a.CodClis = b.Iclis
+```
+Todas as 4 colunas est├úo presentes. O detector `[GRID-SQL]` s├│ varre o arquivo do Form e n├úo segue a chamada `THIS.this_oBusinessObject.Buscar("")` at├® o BO ÔÇö falso positivo cross-arquivo.
+
+5-6. **`Datas`/`Usuars`** (cursor_4c_Gerada): o SELECT est├í no pr├│prio Form (`CarregarGradeGerada`, linha 1974-1977), via concatena├º├úo `+`:
+```foxpro
+loc_cSQL = "SELECT a.Emps, a.Dopes, a.Numes, b.Datas, b.Usuars" + ...
+```
+Ambas as colunas presentes (qualificadas como `b.Datas`/`b.Usuars`) ÔÇö o parser do detector n├úo resolveu a string concatenada/aliases.
+
+7. **`WHERE` com "coluna '1'"**: ├® `sigatsacBO.Buscar()`:
+```foxpro
+loc_cWhere = "1 = 0"
+```
+`"1 = 0"` ├® um literal booleano sentinela (n├úo coluna) que abre a grade vazia por padr├úo, replicando o `pcFiltro` do legado (coment├írio cita regra #35a). O tokenizador do detector confundiu o n├║mero literal com nome de coluna.
+
+Nenhuma altera├º├úo foi feita nos arquivos ÔÇö corrigir qualquer um desses pontos quebraria comportamento correto (removeria colunas realmente usadas ou o sentinela intencional de lista vazia).

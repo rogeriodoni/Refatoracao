@@ -2627,3 +2627,89 @@ FUNCTION fGerBar2de5Word(par_nValor)
     loc_nV = INT(NVL(par_nValor, 0))
     RETURN CHR(MOD(loc_nV, 256)) + CHR(MOD(INT(loc_nV / 256), 256))
 ENDFUNC
+
+*==============================================================================
+* ColunasSigCdProParaPrc - lista das 121 colunas presentes AO MESMO TEMPO em
+* SigCdPro e SigCdPrc, para o INSERT ... SELECT server-side que copia o retrato
+* do produto para a tabela de historico. Eh a traducao do idioma do legado
+* Fortyus "Select * From SigCdPro -> Scatter Memvar Memo -> Insert Into
+* crSigCdPrc From Memvar": o Insert From Memvar preenche so os campos de nome
+* igual nas duas tabelas, exatamente esta intersecao.
+*
+*   par_lOrigem = .T. -> lista do SELECT (lado SigCdPro), com LEFT() nas colunas
+*                        em que SigCdPrc eh MAIS CURTA - sem isso o SQL Server
+*                        recusa com "String or binary data would be truncated"
+*   par_lOrigem = .F. -> lista do INSERT (lado SigCdPrc), nomes puros
+*
+* As duas listas tem de ter o MESMO numero de colunas: conferir contando, nao
+* lendo - OCCURS(",", <insert>) == OCCURS(",", <select>) - OCCURS("LEFT(", ...),
+* porque cada LEFT(x, n) acrescenta uma virgula que nao eh separador de coluna.
+*
+* Reducoes de largura medidas no INFORMATION_SCHEMA (2026-12-10): locals 10->6
+* e sittricms 3->2, e so essas duas. codtams eh char(4) nas DUAS tabelas - um
+* LEFT(codtams, 2) aqui truncaria dado bom. usuaalts (20->10) nao entra nesta
+* lista: eh override de quem grava o historico, com LEFT(..., 10) no valor.
+* Reducao de ESCALA numerica (custofs 11,3 -> 11,2) o SQL Server arredonda
+* sozinho, igual ao legado - nao mexer.
+*
+* NAO inclui, e o chamador tem de fornecer (CLAUDE.md regra #22 - SigCdPrc nao
+* tem DEFAULT em coluna nenhuma, entao omitir qualquer NOT NULL faz o SQL Server
+* recusar o INSERT INTEIRO):
+*   - overrides do historico: dataalts, horaalts, usuaalts, cidchaves, origem
+*   - as 15 colunas NOT NULL que existem SO em SigCdPrc, em branco (o Insert
+*     From Memvar do legado tambem nao as toca): codcpds, cbms, caracts,
+*     cunifors, custocvs, ltmins, markcvs, pesomts, pidealcvs, qtdias, retiras,
+*     codccnjs, montagens, tmontas, codconc
+*
+* Usada por sigprccpBO (historico de preco) e sigprimaBO (importacao de imagem).
+*==============================================================================
+FUNCTION ColunasSigCdProParaPrc(par_lOrigem)
+    LOCAL loc_lOrig, loc_c
+
+    loc_lOrig = (VARTYPE(par_lOrigem) = "L" AND par_lOrigem)
+
+    loc_c = ""
+    loc_c = loc_c + "matprincs, dtcomps, cbars, cgrus, clfiscals, colecoes, comis, cpros, "
+    loc_c = loc_c + "cunis, custofs, cvens, datas, datatrans, descfis, dpros, dtfilms, "
+    loc_c = loc_c + "fcustos, figjpgs, flagctabs, fvendas, icms, ifors, linhas, "
+    loc_c = loc_c + IIF(loc_lOrig, "LEFT(locals, 6)", "locals") + ", "
+    loc_c = loc_c + "margems, moecs, moecusfs, moedas, moepcs, moepvs, moevs, notas, "
+    loc_c = loc_c + "obspeds, obspes, origmercs, pcuss, pesoms, pvens, pvideals, qmins, "
+    loc_c = loc_c + "reffs, "
+    loc_c = loc_c + IIF(loc_lOrig, "LEFT(sittricms, 2)", "sittricms") + ", "
+    loc_c = loc_c + "tcomps, tipos, transps, valors, varias, situas, "
+    loc_c = loc_c + "dtincs, sgrus, metals, teors, cftios, codservs, mftios, pftios, "
+    loc_c = loc_c + "codcors, codtams, "
+    loc_c = loc_c + "compos, montadescs, digimaxs, ordcompos, ean13, cproeqs, "
+    loc_c = loc_c + "chkfunds, casas, impetiqs, qtdcpnts, dpro2s, dsccompras, encoms, obscompras, "
+    loc_c = loc_c + "codacbs, cravcers, cunips, ipis, mercs, pesobs, tamhs, tamls, "
+    loc_c = loc_c + "tamps, tptribs, volumes, obsetqs, ultcomps, vultcomps, multcomps, markupa, "
+    loc_c = loc_c + "tinsts, cclass, cftiocs, figtecs, nivelqs, pftiocs, usuincs, diasinas, "
+    loc_c = loc_c + "idecpros, fabrproprs, qtminfabs, tents, codfinp, codmatp, dpro3s, contaccus, "
+    loc_c = loc_c + "gruccus, consigs, ltminsv, status, aliqipis, codgarras, descecfs, encargos, "
+    loc_c = loc_c + "idpro, nidentfixa, pesobris, pesometal, pesopdrs, extipi, iats, dtsituas, "
+    loc_c = loc_c + "conjunts"
+
+    RETURN loc_c
+ENDFUNC
+
+*==============================================================================
+* ColunasSoEmSigCdPrc / ValoresBrancoSoEmSigCdPrc - as 15 colunas NOT NULL que
+* existem SO em SigCdPrc (nao ha a correspondente em SigCdPro) e os 15 valores
+* em branco do tipo de cada uma, na MESMA ORDEM. Equivalem ao registro em branco
+* do cursor do legado, que o "Insert From Memvar" nao toca. Ficam em duas
+* funcoes lado a lado de proposito: quem alterar uma ve a outra.
+*==============================================================================
+FUNCTION ColunasSoEmSigCdPrc()
+    RETURN "codcpds, cbms, caracts, cunifors, custocvs, ltmins, markcvs, pesomts, " + ;
+           "pidealcvs, qtdias, retiras, codccnjs, montagens, tmontas, codconc"
+ENDFUNC
+
+FUNCTION ValoresBrancoSoEmSigCdPrc()
+    *-- codcpds C(4), cbms N(,6), caracts C(10), cunifors C(3), custocvs N(,3),
+    *-- ltmins N(,3), markcvs N(,6), pesomts N(,3), pidealcvs N(,2), qtdias N(,0),
+    *-- retiras N(,0), codccnjs C(4), montagens N(,0), tmontas C(5), codconc C(10)
+    RETURN EscaparSQL("") + ", 0, " + EscaparSQL("") + ", " + EscaparSQL("") + ;
+           ", 0, 0, 0, 0, 0, 0, 0, " + EscaparSQL("") + ", 0, " + EscaparSQL("") + ;
+           ", " + EscaparSQL("")
+ENDFUNC

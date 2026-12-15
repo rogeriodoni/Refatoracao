@@ -426,12 +426,24 @@ DEFINE CLASS Formsigprcom AS FormBase
         *-- Botoes Confirmar/Cancelar na Fase 4
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 33
+            *-- Top = 29, nao 33: o 33 vinha do Grupo_Salva do legado
+            *-- (frmcadastro.Pagina.Dados, Top = 4 + os 29 de compensacao do
+            *-- PageFrame), mas no legado a pagina Dados NAO tem faixa - o
+            *-- cntSombra so existe em Pagina.Lista. A faixa nas duas paginas eh
+            *-- decisao do projeto (regra #11) e ocupa Y 29..109; um container de
+            *-- 85 com botao de 75 em Top=5 so cabe nela a partir de Top=29.
+            *-- Com 33 os botoes caiam em Y 38..113 e vazavam 4 px (erro408).
+            .Top         = 29
             .Left        = 842
             .Width       = 160
             .Height      = 85
-            .BackStyle   = 1
-            .BackColor   = RGB(255, 255, 255)
+            *-- BackStyle = 0: o Grupo_Salva do legado eh TRANSPARENTE
+            *-- (docs\FRAMEWORK_class_codigo_fonte.txt: BackStyle = 0,
+            *-- BorderStyle = 0). O painel BRANCO OPACO era invencao da
+            *-- migracao e, sobre a faixa cinza, virava um retangulo claro de
+            *-- 160x85 que ainda sobrava 5 px abaixo dela - era o que mais
+            *-- chamava atencao na tela. Transparente, so os botoes aparecem.
+            .BackStyle   = 0
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -749,11 +761,6 @@ DEFINE CLASS Formsigprcom AS FormBase
         loc_oGridItens.Column3.ControlSource = "cursor_4c_Itens.codtams"
         loc_oGridItens.Column4.ControlSource = "cursor_4c_Itens.codcores"
         loc_oGridItens.Column5.ControlSource = "cursor_4c_Itens.deptos"
-        loc_oGridItens.Column1.Width       = 50
-        loc_oGridItens.Column2.Width       = 100
-        loc_oGridItens.Column3.Width       = 90
-        loc_oGridItens.Column4.Width       = 90
-        loc_oGridItens.Column5.Width       = 57
         loc_oGridItens.Column1.Header1.Caption = "Emp"
         loc_oGridItens.Column2.Header1.Caption = "Qtde. M" + CHR(225) + "xima"
         loc_oGridItens.Column3.Header1.Caption = "Tamanho"
@@ -772,12 +779,49 @@ DEFINE CLASS Formsigprcom AS FormBase
         loc_oGridItens.FontSize            = 8
         loc_oGridItens.ForeColor           = RGB(0, 0, 0)
         loc_oGridItens.BackColor           = RGB(255, 255, 255)
+
+        *-----------------------------------------------------------------
+        *-- Column.Width POR ULTIMO (CLAUDE.md regra #35c / #41): mexer em
+        *-- RecordSource/ControlSource E NA FONTE do Grid faz o VFP
+        *-- RECALCULAR as larguras das colunas. Atribuidas antes do
+        *-- FontName/FontSize acima, as larguras eram descartadas - medido em
+        *-- runtime dava 144/102/46/52/64 (soma 408 > 387), nenhuma delas a
+        *-- que estava no codigo, e por isso a 5a coluna (Departamento)
+        *-- ficava FORA DA VISTA.
+        *--
+        *-- Nao eh so cosmetico: a linha nova da grade so nasce quando o foco
+        *-- SAI do Departamento (legado Column5.Text1.LostFocus -> mNovaLinha,
+        *-- aqui AdicionarNovaLinhaItem). Sem alcancar a coluna, nao havia
+        *-- como inserir um segundo item (erro409).
+        *--
+        *-- Valores EXATOS do legado (gradei): 41/100/55/55/100 = 351, que
+        *-- deixa 36 px para o record mark e a barra de rolagem vertical.
+        *-----------------------------------------------------------------
+        loc_oGridItens.Column1.Width       = 41
+        loc_oGridItens.Column2.Width       = 100
+        loc_oGridItens.Column3.Width       = 55
+        loc_oGridItens.Column4.Width       = 55
+        loc_oGridItens.Column5.Width       = 100
+
+        *-- ColumnOrder do legado: Column3 (Tamanho) aparece na 4a posicao e
+        *-- Column4 (Cor) na 3a - na tela a ordem eh Emp / Qtde / Cor /
+        *-- Tamanho / Departamento. O migrado exibia Tamanho antes de Cor.
+        loc_oGridItens.Column3.ColumnOrder = 4
+        loc_oGridItens.Column4.ColumnOrder = 3
         loc_oGridItens.GridLineColor       = RGB(238, 238, 238)
         loc_oGridItens.DeleteMark          = .F.
         loc_oGridItens.ScrollBars          = 2
         loc_oGridItens.GridLines           = 3
         BINDEVENT(loc_oGridItens, "AfterRowColChange", THIS, "GradeItensAfterRowColChange")
-        BINDEVENT(loc_oGridItens.Column1.Text1, "KeyPress", THIS, "GradeItensEmpresaLostFocus")
+        *-- "LostFocus", nao "KeyPress" (regra #47): o legado valida a Empresa no
+        *-- Valid da celula (gradei.Column1.text1.Valid -> fAcessoEmpresa), ou
+        *-- seja ao SAIR do campo. Ligado a KeyPress, a validacao rodava a CADA
+        *-- TECLA e, como o codigo ainda estava incompleto, caia no ramo
+        *-- "Empresa sem acesso ou invalida" e APAGAVA o que o usuario tinha
+        *-- digitado - nao havia sequencia de teclas que conseguisse preencher a
+        *-- Empresa (erro409). O KeyPress do legado existe, mas so trata Tab e
+        *-- Shift+Tab de navegacao, nunca validacao.
+        BINDEVENT(loc_oGridItens.Column1.Text1, "LostFocus", THIS, "GradeItensEmpresaLostFocus")
         BINDEVENT(loc_oGridItens.Column3.Text1, "LostFocus", THIS, "GradeItensTamanhoLostFocus")
         BINDEVENT(loc_oGridItens.Column4.Text1, "LostFocus", THIS, "GradeItensCorLostFocus")
         BINDEVENT(loc_oGridItens.Column5.Text1, "LostFocus", THIS, "GradeItensDepartamentoLostFocus")
@@ -1282,18 +1326,23 @@ DEFINE CLASS Formsigprcom AS FormBase
             ELSE
                 SELECT cursor_4c_ProdutoInfo
 
-                loc_oPagina.txt_4c__Produto.Value     = TratarNulo(cpros, "")
-                loc_oPagina.txt_4c_Dpro.Value          = TratarNulo(dpros, "")
-                loc_oPagina.txt_4c_Cgru.Value          = TratarNulo(cgrus, "")
-                loc_oPagina.txt_4c_Dgru.Value          = TratarNulo(dgrus, "")
-                loc_oPagina.txt_4c_Ifor.Value           = TratarNulo(ifors, "")
-                loc_oPagina.txt_4c_Dfor.Value           = TratarNulo(rclis, "")
-                loc_oPagina.txt_4c_Refs.Value           = TratarNulo(reffs, "")
-                loc_oPagina.obj_4c_Opc_situacao.Value  = IIF(NVL(situas, 1) = 2, 2, 1)
+                *-- Qualificado com o alias pelo mesmo motivo do
+                *-- CarregarProdutoSelecionado (erro408): qualquer chamada que
+                *-- faca SQLEXEC + USE IN entre o SELECT e a leitura esvazia a
+                *-- area corrente. Aqui ainda nao ha chamada no meio, mas o
+                *-- padrao sem alias eh o que quebrou no metodo irmao.
+                loc_oPagina.txt_4c__Produto.Value     = TratarNulo(cursor_4c_ProdutoInfo.cpros, "")
+                loc_oPagina.txt_4c_Dpro.Value          = TratarNulo(cursor_4c_ProdutoInfo.dpros, "")
+                loc_oPagina.txt_4c_Cgru.Value          = TratarNulo(cursor_4c_ProdutoInfo.cgrus, "")
+                loc_oPagina.txt_4c_Dgru.Value          = TratarNulo(cursor_4c_ProdutoInfo.dgrus, "")
+                loc_oPagina.txt_4c_Ifor.Value           = TratarNulo(cursor_4c_ProdutoInfo.ifors, "")
+                loc_oPagina.txt_4c_Dfor.Value           = TratarNulo(cursor_4c_ProdutoInfo.rclis, "")
+                loc_oPagina.txt_4c_Refs.Value           = TratarNulo(cursor_4c_ProdutoInfo.reffs, "")
+                loc_oPagina.obj_4c_Opc_situacao.Value  = IIF(NVL(cursor_4c_ProdutoInfo.situas, 1) = 2, 2, 1)
 
-                THIS.this_nTipoEstos = TratarNulo(tipoestos, 0)
-                THIS.this_lTemCor    = INLIST(THIS.this_nTipoEstos, 2, 4) OR TratarNulo(cores, 0) = 1
-                THIS.this_lTemTam    = INLIST(THIS.this_nTipoEstos, 3, 4) OR TratarNulo(tams, 0) = 1
+                THIS.this_nTipoEstos = TratarNulo(cursor_4c_ProdutoInfo.tipoestos, 0)
+                THIS.this_lTemCor    = INLIST(THIS.this_nTipoEstos, 2, 4) OR TratarNulo(cursor_4c_ProdutoInfo.cores, 0) = 1
+                THIS.this_lTemTam    = INLIST(THIS.this_nTipoEstos, 3, 4) OR TratarNulo(cursor_4c_ProdutoInfo.tams, 0) = 1
 
                 IF THIS.CarregarItensGravados(par_cCodigo)
                     loc_oPagina.grd_4c_Itens.Column3.Enabled = THIS.this_lTemTam
@@ -1541,9 +1590,16 @@ DEFINE CLASS Formsigprcom AS FormBase
             ELSE
                 SELECT cursor_4c_ProdutoInfo
 
-                *-- Verifica se produto esta inativo (bloqueia se parametro gesind=1)
+                *-- Campos SEMPRE qualificados com o alias. Entre o SELECT acima
+                *-- e a leitura aqui embaixo rodam ParametroGestaoIndireta() e
+                *-- BO.ExistemItensParaProduto(): os dois fazem SQLEXEC (que
+                *-- deixa o cursor do resultado como area CORRENTE) e em seguida
+                *-- USE IN nele - fechar o alias selecionado deixa a area
+                *-- corrente VAZIA. Lendo "cpros" sem alias, o VFP estourava
+                *-- "Variable 'CPROS' is not found" ao escolher o produto
+                *-- (erro408). Qualificar eh imune a quem troca de area.
                 loc_lInativo = .F.
-                IF NVL(situas, 0) = 2
+                IF NVL(cursor_4c_ProdutoInfo.situas, 0) = 2
                     IF THIS.ParametroGestaoIndireta()
                         loc_lInativo = .T.
                     ENDIF
@@ -1557,18 +1613,18 @@ DEFINE CLASS Formsigprcom AS FormBase
                         MsgAviso("Produto j" + CHR(225) + " cadastrado !!!")
                         THIS.LimparDadosProduto()
                     ELSE
-                        loc_oPagina.txt_4c__Produto.Value = TratarNulo(cpros, "")
-                        loc_oPagina.txt_4c_Dpro.Value      = TratarNulo(dpros, "")
-                        loc_oPagina.txt_4c_Cgru.Value      = TratarNulo(cgrus, "")
-                        loc_oPagina.txt_4c_Dgru.Value      = TratarNulo(dgrus, "")
-                        loc_oPagina.txt_4c_Ifor.Value       = TratarNulo(ifors, "")
-                        loc_oPagina.txt_4c_Dfor.Value       = TratarNulo(rclis, "")
-                        loc_oPagina.txt_4c_Refs.Value       = TratarNulo(reffs, "")
-                        loc_oPagina.obj_4c_Opc_situacao.Value = IIF(NVL(situas, 1) = 2, 2, 1)
+                        loc_oPagina.txt_4c__Produto.Value = TratarNulo(cursor_4c_ProdutoInfo.cpros, "")
+                        loc_oPagina.txt_4c_Dpro.Value      = TratarNulo(cursor_4c_ProdutoInfo.dpros, "")
+                        loc_oPagina.txt_4c_Cgru.Value      = TratarNulo(cursor_4c_ProdutoInfo.cgrus, "")
+                        loc_oPagina.txt_4c_Dgru.Value      = TratarNulo(cursor_4c_ProdutoInfo.dgrus, "")
+                        loc_oPagina.txt_4c_Ifor.Value       = TratarNulo(cursor_4c_ProdutoInfo.ifors, "")
+                        loc_oPagina.txt_4c_Dfor.Value       = TratarNulo(cursor_4c_ProdutoInfo.rclis, "")
+                        loc_oPagina.txt_4c_Refs.Value       = TratarNulo(cursor_4c_ProdutoInfo.reffs, "")
+                        loc_oPagina.obj_4c_Opc_situacao.Value = IIF(NVL(cursor_4c_ProdutoInfo.situas, 1) = 2, 2, 1)
 
-                        THIS.this_nTipoEstos = TratarNulo(tipoestos, 0)
-                        THIS.this_lTemCor    = INLIST(THIS.this_nTipoEstos, 2, 4) OR TratarNulo(cores, 0) = 1
-                        THIS.this_lTemTam    = INLIST(THIS.this_nTipoEstos, 3, 4) OR TratarNulo(tams, 0) = 1
+                        THIS.this_nTipoEstos = TratarNulo(cursor_4c_ProdutoInfo.tipoestos, 0)
+                        THIS.this_lTemCor    = INLIST(THIS.this_nTipoEstos, 2, 4) OR TratarNulo(cursor_4c_ProdutoInfo.cores, 0) = 1
+                        THIS.this_lTemTam    = INLIST(THIS.this_nTipoEstos, 3, 4) OR TratarNulo(cursor_4c_ProdutoInfo.tams, 0) = 1
 
                         *-- Prepara a grade com UMA linha em branco para o usuario preencher
                         IF USED("cursor_4c_Itens")
@@ -1670,7 +1726,20 @@ DEFINE CLASS Formsigprcom AS FormBase
     * GradeItensEmpresaLostFocus - Valida acesso a Empresa digitada na grade
     * Legado: gradei.Column1.text1.Valid (fAcessoEmpresa)
     *===========================================================================
-    PROCEDURE GradeItensEmpresaLostFocus(par_nKeyCode, par_nShiftAltCtrl)
+    *-- Sem parametros: ligado a "LostFocus", que nao passa nenhum (ligado a
+    *-- "KeyPress" exigiria par_nKeyCode/par_nShiftAltCtrl - regra #3).
+    *-- Guarda de reentrancia como nas celulas irmas: o MsgAviso eh MODAL,
+    *-- tira o foco do campo e redispara este proprio LostFocus.
+    PROCEDURE GradeItensEmpresaLostFocus()
+        IF THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.GradeItensEmpresaLostFocusExec()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
+
+    PROCEDURE GradeItensEmpresaLostFocusExec()
         LOCAL loc_oText, loc_cValor
         loc_oText  = THIS.pgf_4c_Paginas.Page2.grd_4c_Itens.Column1.Text1
         loc_cValor = ALLTRIM(loc_oText.Value)
@@ -1873,8 +1942,13 @@ DEFINE CLASS Formsigprcom AS FormBase
 
         IF !EMPTY(loc_cEmps)
             DELETE FROM cursor_4c_Itens WHERE emps == loc_cEmps
-            SELECT cursor_4c_Itens
-            PACK
+            *-- SEM PACK: PACK eh ILEGAL em cursor. Medido no VFP9
+            *-- (automation\medir_pack_cursor.prg): tanto em CREATE CURSOR
+            *-- quanto em SELECT ... INTO CURSOR READWRITE ele estoura
+            *-- "Invalid operation for the cursor." (erro 1115) - foi o que
+            *-- derrubou o botao equivalente do FormSigLcPes (erro412).
+            *-- Nao eh preciso compactar: com SET DELETED ON o registro
+            *-- marcado ja some do SCAN, do LOCATE e da grade.
         ENDIF
 
         SELECT cursor_4c_Itens

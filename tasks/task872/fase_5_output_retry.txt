@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 conclu├¡da em `C:\4c\projeto\app\forms\relatorios\FormSIGREMCD.prg`.
+
+## O que realmente tinha falhado
+
+A invoca├º├úo anterior **gerou o c├│digo corretamente** (exit code 0, output dizendo "Fase 5/8 is complete"). O que reprovou foi o **gate da Fase 5**, por um motivo s├│: o m├®todo dos campos tinha sido batizado `ConfigurarCamposFiltro()`.
+
+O gate (`OrquestradorMigracao.ps1:11266`) s├│ tem um caminho de aprova├º├úo para `FormType = REPORT` com filtros de verdade: `$temPaginaDados = ($conteudo -match "ConfigurarPaginaDados")`. Os seis ramos de exce├º├úo exigem `OPERACIONAL`, e o ramo `temLayoutRelSemFiltroF5` exige legado **sem lista e sem campos** ÔÇö o SIGREMCD tem grade e 15 controles de filtro, ent├úo n├úo se aplica.
+
+N├úo ├® falso positivo do gate: medi o acervo e **106 dos 114 forms REPORT** usam `ConfigurarPaginaDados`, e nos can├┤nicos (`FormSigReAac`, `Formsigrecrf`) o m├®todo tem exatamente este papel ÔÇö `loc_oPagina = THIS.pgf_4c_Paginas.Page1` com os campos de filtro. O pr├│prio prompt da fase mandava `ConfigurarPaginaDados()`. Renomeei.
+
+## Dois defeitos reais que achei ao conferir contra o dump
+
+Como estava validando a fase, conferi os 10 controles contra `SIGREMCD_form_codigo_fonte.txt`:
+
+1. **`MaxLength = 10` ausente nas duas caixas de data** (regra #49) ÔÇö o dump declara nas linhas 474 e 504 (`getDataI`/`getDataF`); o c├│digo gerado trouxe s├│ o `Format = "K"`. Acrescentado nos dois.
+
+2. **`.ReadOnly = .T.` inventado** em `txt_4c_DsEmpresa` e `txt_4c_DsEstoque`. O dump **n├úo declara `ReadOnly` nesses campos** ÔÇö as tr├¬s ocorr├¬ncias de `ReadOnly = .F.` no arquivo pertencem a `grdGrupos.Column1.Check1`/`Column2.Text1`/`Column3.Text1`. Os dois campos de descri├º├úo s├úo **edit├íveis** no legado: t├¬m `Valid` com lookup reverso (`fAcessoEmpresa(Usuar,'D',...)` / `fAcessoContas(Usuar,,'D',...)`) e `When / Return Empty(ThisForm.getCdEmpresa.Value)`. O coment├írio gerado dizia "somente leitura at├® a Fase 6" ÔÇö ou seja, um placeholder que, se a Fase 6 esquecesse, deixaria o usu├írio **sem conseguir buscar empresa pela raz├úo social nem conta pela descri├º├úo**, calado. Removi o `ReadOnly` e registrei no coment├írio que o `When` + `Valid` s├úo eventos da Fase 6 e que **n├úo** devem virar `ReadOnly`.
+
+Defaults conferem com o `Init` legado linha a linha (`Space(03)`, `Space(40)`, `Space(10)`, `Space(40)`, `Date()`, `Date()`), e os 10 pares Top/Left batem com `layout.json` aplicando o offset `-85` do `PageFrame.Top`.
+
+## Verifica├º├úo
+
+- **Compila├º├úo**: limpa ÔÇö apaguei o `.fxp` antes, novo `.fxp` gerado (15.091 bytes, 05:15:10, posterior ao `.prg`), **sem `.err`**.
+- **Gate da Fase 5**: `temPaginaDados = True`.
+- **Gate de completude**: zero `TODO`/`FIXME`/`HACK`/`PLACEHOLDER`/"nao implement" (case-sensitive; a primeira varredura deu 14 falsos positivos porque meu pr├│prio regex case-insensitive casava "**Todo**s" em "Marcar/Desmarcar Todos") e zero procedures vazias.
+
+## Escopo entregue vs. restante
+
+Dos 15 controles de filtro do SCX, a Fase 5 entrega 10 (per├¡odo, empresa, conta). Ficam para a Fase 6, j├í anotados no cabe├ºalho: `Label3`/`optSelecao`, `lbl_SNA`/`Op_SNT`, `chkUnificar`, mais os lookups `fAcessoEmpresa`/`fAcessoContas` e o gate `When` dos dois campos de descri├º├úo.
+
+N├úo commitei nada ÔÇö o arquivo est├í no working tree do branch `fix/erro283-tabstretch` para o pipeline seguir para `05b_corrigirAutomatico`.

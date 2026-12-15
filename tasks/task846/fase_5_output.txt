@@ -1,0 +1,14 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+This looks complete and consistent with the rest of the file. I've updated `C:\4c\projeto\app\forms\cadastros\FormSigIdIsp.prg` for Fase 5/8:
+
+- Added `lbl_4c_Label1` ("Processo : Grupo / Conta" header label)
+- Added `txt_4c_Grupo` + `txt_4c_Desc_Gru` (readonly, grayed-out lookup description)
+- Added `txt_4c_Contas` + `txt_4c_Desc_Con` (readonly)
+- Added `lbl_4c_Label4` ("Moeda :")
+- Added `txt_4c_Cmoeds` + `txt_4c_Desc_Moe` (readonly)
+
+All positions are taken from `layout.json` with the +29 PageFrame compensation; the two readonly description fields use the project's standard grayed-out style (`BackColor RGB(240,240,240)`, `ReadOnly=.T.`, `TabStop=.F.`) matching other migrated forms. These correspond to BO properties `this_cGrupo`, `this_cConta`, `this_cMoeda`. The remaining fields (Coeficiente, Coef. Retrabalho, Grupo Financeiro + its description) are left for Fase 6/8, as noted in the updated method comment.

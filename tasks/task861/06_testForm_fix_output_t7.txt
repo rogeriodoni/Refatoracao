@@ -1,0 +1,21 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Revisei `FormSigNfcCt.prg` e `SigNfcCtBO.prg` inteiros (n├úo s├│ grep) contra o checklist do CLAUDE.md ÔÇö mesmo resultado das 6 tentativas anteriores: **nenhum defeito de c├│digo**. Todos os `RETURN` com valor ficam fora de TRY/CATCH, os m├®todos `PROTECTED` s├úo s├│ de uso interno, os handlers de `BINDEVENT` s├úo PUBLIC, nenhum CATCH ├® silencioso, os `DECLARE ... IN "DarumaFramework"` est├úo protegidos por TRY, e a tela n├úo faz SQL nenhum (sem Dataenvironment, sem tabela destino).
+
+O erro n├úo vem destes arquivos. O log mostra claramente:
+
+```
+[ETAPA 1] OK - Dependencias carregadas
+[ETAPA 1B] ERRO - Falha na conexao SQL: Codigo 1526, DBNETLIB
+```
+
+Isso acontece **dentro do pr├│prio `TestFormWrapper.prg`**, na etapa de `SQLSTRINGCONNECT`, antes de qualquer `CREATEOBJECT` de `FormSigNfcCt`/`SigNfcCtBO`. Confirmei agora mesmo com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`: `TcpTestSucceeded = False` / `PingSucceeded = False` ÔÇö resposta definitiva (n├úo timeout).
+
+Isto ├® o mesmo problema de infraestrutura j├í documentado em mem├│ria (`project_sqlserver_200_10_inalcancavel_maquina_pipeline`): o SQL Server 192.168.200.10:1433 est├í **inalcan├º├ível desta m├íquina do pipeline** desde 2026-11-05, e j├í consumiu as 6 tentativas anteriores desta mesma task (task861) sem nenhuma edi├º├úo de c├│digo poder resolver ÔÇö al├®m de ter acontecido de forma id├¬ntica em task858, task859 e task860 recentemente.
+
+**N├úo editei os arquivos** ÔÇö editar c├│digo correto s├│ para "satisfazer" um erro de rede seria dano, n├úo corre├º├úo.
+
+Restam apenas **3 das 10 tentativas**. Recomenda├º├úo com urg├¬ncia m├íxima: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade, ou pausar o retry autom├ítico, antes que a task esgote as tentativas contra uma falha que est├í fora do c├│digo.

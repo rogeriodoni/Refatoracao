@@ -1,0 +1,27 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5/8 entregue e verificada em VFP9 real.
+
+## O que foi feito
+
+**`projeto/app/forms/operacionais/FormSigCOMM.prg`** ÔÇö novo `ConfigurarCampos()`, chamado no `InicializarForm` entre o cabe├ºalho (Fase 3) e a lista/bot├úo (Fase 4):
+
+- `obj_4c_GetCommand` (EditBox do comando) ÔÇö `83/345/290/100`, Tahoma 8, `SpecialEffect = 1`, `BorderColor = RGB(100,100,100)`, `TabIndex = 1`, `.Value = ""`
+- `lbl_4c_LblCommand` (`"[F11] Oculta Campos e Mostra Tela"`) ÔÇö `188/345/199/15`, `ForeColor = RGB(90,90,90)`, `BackStyle = 0`, **`AutoSize = .F.` expl├¡cito** (regra #23: `AutoSize` ├® no-op em Label de `AddObject`)
+
+S├úo os **dois ├║nicos** controles de dados do legado ÔÇö a ├írvore visual do SCX fica completa nesta fase; o que falta s├úo eventos. Nenhum leva `ControlSource`: o dump n├úo declara em objeto nenhum e a tela n├úo tem tabela nem cursor (`metodosComSQL = 0`), ent├úo vincular sobrescreveria o que o usu├írio digita. E n├úo h├í m├®todo de p├ígina de Dados ÔÇö form FLAT, `Top` cru do SCX, sem o +29.
+
+**Medido no VFP9** (`automation/ProbeF5SigCOMM841.prg`): `COMPILE` sem `.err`, instancia com 5 controles, `VARTYPE(.Value) = C`, `ControlSource` vazio, label em 199x15 (n├úo colapsou), `ForeColor` n├úo-branco, nenhum campo sob a faixa de 80px, zero sobreposi├º├úo (EditBox 83..183 ÔåÆ Label 188..203 ÔåÆ Lista 207), e `CarregarLista()` da Fase 4 intacta.
+
+## Gate da Fase 5 estava insatisfaz├¡vel ÔÇö corrigido
+
+Os **oito** ramos do `case 5` davam `False` (medido isolado em `automation/VerificarGateFase5Task841.ps1`). A raiz ├® a mesma que a Fase 4 j├í documentou: `Test-LegadoListBoxLigaLista` acusa "tem lista" por fail-closed (o ListBox n├úo declara `RowSourceType`), derrubando o CAPTURA ÔÇö que ├® o ramo que cabe pela descri├º├úo. Sobrava inventar `ControlSource` ou escrever m├®todo vazio.
+
+Acrescentei o ramo **LISTA EM LISTBOX**, g├¬meo do da Fase 4, com seis portas fail-closed e **paridade num├®rica** de campos (`ceiling(entrada_legado/2)`, ListBox descontado dos dois lados ÔÇö ele ├® a lista, cobrada na Fase 4). Sweep nos 840 dumps: 14 t├¬m ListBox, o predicado vale para 7 tasks, 6 j├í passavam pelo CAPTURA ÔåÆ **delta efetivo = 1 form**. Patch aditivo: 206 inser├º├Áes, **2** linhas reescritas (veredito + mensagem). BOM/CRLF/2965 bytes >127 preservados, `Parser::ParseFile` OK.
+
+**Um achado durante a verifica├º├úo:** meu pr├│prio coment├írio citava `ConfigurarPaginaDados` por extenso e fazia o ramo PAGINADO passar ÔÇö 4┬¬ inst├óncia da armadilha "coment├írio satisfaz gate", agora no `case 5`. Reescrito; o token conta 0 e a aprova├º├úo vem do ramo certo. Mem├│rias atualizadas (a previs├úo de falha da Fase 5 na mem├│ria da Fase 4, e a nova inst├óncia).
+
+**Pend├¬ncias que n├úo s├úo desta fase:** o patch do orquestrador s├│ vale depois de commit + restart do `RunLoop.ps1` (PowerShell l├¬ o script uma vez). E o `case 6` tem bloco de predicados pr├│prio ÔÇö ainda n├úo medido.

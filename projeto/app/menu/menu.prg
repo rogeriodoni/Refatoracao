@@ -436,6 +436,70 @@ PROCEDURE CriarMenuPrincipal()
            MESSAGE "Cadastro de Lote de Instru" + CHR(231) + CHR(245) + "es (SigPrLit)"
     DEFINE BAR 201 OF popCadastros PROMPT "Metas por Loja" ;
            MESSAGE "Cadastro de Metas por Loja (SigOpMet)"
+    DEFINE BAR 202 OF popCadastros PROMPT "Opera" + CHR(231) + CHR(245) + "es do Departamento" ;
+           MESSAGE "Cadastro de Opera" + CHR(231) + CHR(245) + "es do Departamento (SigCdSOp)"
+    *-- SIGATCLA.SCX tem Caption = "Cadastro de Classificacao", sem
+    *-- qualificador. O prompt leva "de Atendimento" porque popCadastros ja
+    *-- tem quatro "Classificacao de ..." (BAR 40/45/51/53, outras tabelas) e
+    *-- porque a tela e do modulo de Atendimento (irma de SIGATAOP/BAR 202; o
+    *-- proprio legado cita "uso na tela de atendimento" na validacao do
+    *-- codigo automatico). Mesma desambiguacao usada na BAR 199.
+    DEFINE BAR 203 OF popCadastros PROMPT "Classifica" + CHR(231) + CHR(245) + "es de Atendimento" ;
+           MESSAGE "Cadastro de Classifica" + CHR(231) + CHR(227) + "o de Atendimento (SigCdSCl)"
+    DEFINE BAR 204 OF popCadastros PROMPT "Atendimento" ;
+           MESSAGE "Cadastro de Atendimento (SigCdSos)"
+    *-- SIGCFMQF.SCX: Caption = "Cadastro de Maquina de Fundicao" (tabela
+    *-- SigCfMqf: codigos + tubos). Entra em popCadastros por ser CRUD
+    *-- (frmcadastro).
+    DEFINE BAR 205 OF popCadastros PROMPT "M" + CHR(225) + "quina de Fundi" + CHR(231) + CHR(227) + "o" ;
+           MESSAGE "Cadastro de M" + CHR(225) + "quina de Fundi" + CHR(231) + CHR(227) + "o (SigCfMqf)"
+    *-- SIGFIRLG.SCX: Caption = "Relatorio Gerencial" (tabela SigFiRlg: imps +
+    *-- ordems + descrs + nfixos + nrecebes + textos). Entra em popCadastros
+    *-- por ser CRUD (frmcadastro).
+    DEFINE BAR 206 OF popCadastros PROMPT "Relat" + CHR(243) + "rio Gerencial" ;
+           MESSAGE "Cadastro de Relat" + CHR(243) + "rio Gerencial (SigFiRlg)"
+    *-- SIGFITBB.SCX: Caption = "Tabela de Tributos" (tabela SigFiTri:
+    *-- cidchaves + imps + ordems + tipos + aliqs). Entra em popCadastros
+    *-- por ser CRUD (frmcadastro).
+    DEFINE BAR 207 OF popCadastros PROMPT "Tabela de Tributos" ;
+           MESSAGE "Cadastro de Tabela de Tributos (SigFiTri)"
+    *-- SIGIDISC.SCX: Caption = "Indice de Diluicao de Servicos" (tabela
+    *-- SigCdSvc). Entra em popCadastros por ser CRUD (frmcadastro).
+    DEFINE BAR 208 OF popCadastros PROMPT CHR(205) + "ndice de Dilui" + CHR(231) + CHR(227) + "o de Servi" + CHR(231) + "os" ;
+           MESSAGE "Cadastro de " + CHR(205) + "ndice de Dilui" + CHR(231) + CHR(227) + "o de Servi" + CHR(231) + "os (SigCdSvc)"
+    *-- SIGIDISP.SCX: Caption = "Cadastro de Servicos Polidor" (tabela
+    *-- SigCdSpl). Entra em popCadastros por ser CRUD (frmcadastro).
+    DEFINE BAR 209 OF popCadastros PROMPT CHR(205) + "ndice de Dilui" + CHR(231) + CHR(227) + "o - Servi" + CHR(231) + "os Polidor" ;
+           MESSAGE "Cadastro de Servi" + CHR(231) + "os Polidor (SigCdSpl)"
+    *-- SIGIDISR.SCX: Caption = "Cadastro de Series de RPS" (tabela
+    *-- SigCdSrp). Entra em popCadastros por ser CRUD (frmcadastro).
+    DEFINE BAR 210 OF popCadastros PROMPT "S" + CHR(233) + "ries de RPS" ;
+           MESSAGE "Cadastro de S" + CHR(233) + "ries de RPS (SigCdSrp)"
+
+    *-- SIGLCNV2.SCX: Caption = "Cadastro de Nivel de Localizacao" (tabela
+    *-- SigLcNv2). Entra em popCadastros por ser CRUD (frmcadastro).
+    DEFINE BAR 211 OF popCadastros PROMPT "N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o" ;
+           MESSAGE "Cadastro de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o (SigLcNv2)"
+
+    *-- SIGLCNV3.SCX: Caption = "Cadastro de Nivel de Localizacao" (tabela
+    *-- SigLcNv3 - mesma legenda do legado que SigLcNv2; grade de marcacao
+    *-- referencia SigLcNv2). Entra em popCadastros por ser CRUD (frmcadastro).
+    DEFINE BAR 212 OF popCadastros PROMPT "N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o" ;
+           MESSAGE "Cadastro de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o (SigLcNv3)"
+
+    *-- SIGLCNV4.SCX: Caption = "Cadastro de Nivel de Localizacao" (tabela
+    *-- SigLcNv4 - marca os niveis de SigLcNv3 via XML em Nivel). Entra em
+    *-- popCadastros por ser CRUD (frmcadastro).
+    DEFINE BAR 213 OF popCadastros PROMPT "N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o" ;
+           MESSAGE "Cadastro de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o (SigLcNv4)"
+
+    *-- SIGLCPES.SCX: Caption = "Pesagem" (tabela SigCdPsi - itens; cabecalho
+    *-- da sessao em SigCdPsc). Entra em popCadastros por ser CRUD (frmcadastro).
+    DEFINE BAR 214 OF popCadastros PROMPT "Pesagem" ;
+           MESSAGE "Cadastro de Pesagem (SigLcPes)"
+
+    DEFINE BAR 215 OF popCadastros PROMPT "Sele" + CHR(231) + CHR(227) + "o Manual de Mailing" ;
+           MESSAGE "Sele" + CHR(231) + CHR(227) + "o Manual de Mailing (SigMlItn)"
 
     * Vincular acoes dos itens do menu Cadastros
     ON SELECTION BAR 1 OF popCadastros DO AbrirFormCargo
@@ -631,6 +695,20 @@ PROCEDURE CriarMenuPrincipal()
     ON SELECTION BAR 199 OF popCadastros DO AbrirFormSigOpDmp
     ON SELECTION BAR 200 OF popCadastros DO AbrirFormsigoplin
     ON SELECTION BAR 201 OF popCadastros DO AbrirFormSigOpMet
+    ON SELECTION BAR 202 OF popCadastros DO AbrirFormSigAtAop
+    ON SELECTION BAR 203 OF popCadastros DO AbrirFormSigAtCla
+    ON SELECTION BAR 204 OF popCadastros DO AbrirFormsigatsac
+    ON SELECTION BAR 205 OF popCadastros DO AbrirFormSIGCFMQF
+    ON SELECTION BAR 206 OF popCadastros DO AbrirFormSIGFIRLG
+    ON SELECTION BAR 207 OF popCadastros DO AbrirFormSIGFITBB
+    ON SELECTION BAR 208 OF popCadastros DO AbrirFormSigIdIsc
+    ON SELECTION BAR 209 OF popCadastros DO AbrirFormSigIdIsp
+    ON SELECTION BAR 210 OF popCadastros DO AbrirFormSigIdIsr
+    ON SELECTION BAR 211 OF popCadastros DO AbrirFormSigLcNv2
+    ON SELECTION BAR 212 OF popCadastros DO AbrirFormSigLcNv3
+    ON SELECTION BAR 213 OF popCadastros DO AbrirFormSigLcNv4
+    ON SELECTION BAR 214 OF popCadastros DO AbrirFormSigLcPes
+    ON SELECTION BAR 215 OF popCadastros DO AbrirFormSigMdMll
 
     * Menu Movimentos
     ON PAD padMovimentos OF _MSYSMENU ACTIVATE POPUP popMovimentos
@@ -1148,6 +1226,36 @@ PROCEDURE CriarMenuPrincipal()
 
     ON SELECTION BAR 183 OF popMovimentos DO AbrirFormsigmefis
 
+    DEFINE BAR 184 OF popMovimentos PROMPT "\-"
+    DEFINE BAR 185 OF popMovimentos PROMPT "Confer" + CHR(234) + "ncia de Encerramento" ;
+           MESSAGE "Confer" + CHR(234) + "ncia de Encerramento - Baixa de Etiquetas por Leitura de C" + CHR(243) + "digo de Barras"
+
+    ON SELECTION BAR 185 OF popMovimentos DO AbrirFormSigIdVfn
+
+    DEFINE BAR 215 OF popMovimentos PROMPT "\-"
+    DEFINE BAR 216 OF popMovimentos PROMPT "Muda Empresa de Destino" ;
+           MESSAGE "Altera a Empresa de Destino de um movimento (SigMvCab) ja lancado e registra o log da altera" + CHR(231) + CHR(227) + "o (SIGMDEMP)"
+
+    ON SELECTION BAR 216 OF popMovimentos DO AbrirFormSigmdemp
+
+    DEFINE BAR 217 OF popMovimentos PROMPT "\-"
+    DEFINE BAR 218 OF popMovimentos PROMPT "Muda Valor" ;
+           MESSAGE "Altera o Valor de um movimento (SigMvCab/SigMvItp/SigMvPar) ja lancado e registra o log da altera" + CHR(231) + CHR(227) + "o (SIGMDVLR)"
+
+    ON SELECTION BAR 218 OF popMovimentos DO AbrirFormSIGMDVLR
+
+    DEFINE BAR 219 OF popMovimentos PROMPT "\-"
+    DEFINE BAR 220 OF popMovimentos PROMPT "Muda Vendedor" ;
+           MESSAGE "Altera o Vendedor de um movimento (SigMvCab) ja lancado e registra o log da altera" + CHR(231) + CHR(227) + "o (SIGMDVND)"
+
+    ON SELECTION BAR 220 OF popMovimentos DO AbrirFormSIGMDVND
+
+    DEFINE BAR 221 OF popMovimentos PROMPT "\-"
+    DEFINE BAR 222 OF popMovimentos PROMPT "Executa Processos NFCe" ;
+           MESSAGE "Reenvia ao SEFAZ os documentos NFC-e emitidos em conting" + CHR(234) + "ncia offline (*.CTG do diret" + CHR(243) + "rio fiscal), via DarumaFramework (SIGPRRSS)"
+
+    ON SELECTION BAR 222 OF popMovimentos DO AbrirFormSigNfcCt
+
     * Menu Relatorios
     ON PAD padRelatorios OF _MSYSMENU ACTIVATE POPUP popRelatorios
 
@@ -1422,6 +1530,37 @@ PROCEDURE CriarMenuPrincipal()
     DEFINE BAR 174 OF popRelatorios PROMPT "\-"
     DEFINE BAR 175 OF popRelatorios PROMPT "Rela" + CHR(231) + CHR(227) + "o de Cheques (SIGOPCHR)" ;
            MESSAGE "Rela" + CHR(231) + CHR(227) + "o de Cheques (SIGOPCHR)"
+    DEFINE BAR 176 OF popRelatorios PROMPT "\-"
+    DEFINE BAR 177 OF popRelatorios PROMPT "Controle de Produ" + CHR(231) + CHR(227) + "o" ;
+           MESSAGE "Controle de Produ" + CHR(231) + CHR(227) + "o (SIGCOPCP)"
+    DEFINE BAR 178 OF popRelatorios PROMPT "\-"
+    *-- BAR 179/181: o legado registra SigReLec DUAS vezes no MESMO submenu
+    *-- (Relatorios -> Industrial, sigmen.prg:4494-4508), uma por modo do
+    *-- parametro _NotEncer. Os prompts sao os do legado - o primeiro NAO repete
+    *-- o Caption da tela ("Relacao por Encerramento").
+    DEFINE BAR 179 OF popRelatorios PROMPT "Documentos de Encerramento" ;
+           MESSAGE "Rela" + CHR(231) + CHR(227) + "o por Encerramento - documentos das opera" + ;
+                   CHR(231) + CHR(245) + "es informadas (SIGRELEC)"
+    DEFINE BAR 180 OF popRelatorios PROMPT "\-"
+    DEFINE BAR 181 OF popRelatorios PROMPT "Encerramentos n" + CHR(227) + "o Recebidos" ;
+           MESSAGE "Rela" + CHR(231) + CHR(227) + "o de Encerramentos n" + CHR(227) + ;
+                   "o Recebidos (SIGRELEC)"
+    DEFINE BAR 182 OF popRelatorios PROMPT "\-"
+    DEFINE BAR 183 OF popRelatorios PROMPT "Lucratividade por Fornecedor" ;
+           MESSAGE "Demonstrativo de Lucratividade por Fornecedor - faturamento, custo, " + ;
+                   "devolu" + CHR(231) + CHR(245) + "es e lucro por fornecedor (SIGRELPF)"
+
+    DEFINE BAR 184 OF popRelatorios PROMPT "\-"
+    DEFINE BAR 185 OF popRelatorios PROMPT "Ficha Modelo 3" ;
+           MESSAGE "Impress" + CHR(227) + "o da Ficha Modelo 3 - Livro de Registro de Controle " + ;
+                   "da Produ" + CHR(231) + CHR(227) + "o e do Estoque, RCPE (SIGREM3S)"
+    DEFINE BAR 186 OF popRelatorios PROMPT "\-"
+    DEFINE BAR 187 OF popRelatorios PROMPT "Movimenta" + CHR(231) + CHR(227) + "o de Conta Di" + CHR(225) + "rio" ;
+           MESSAGE "Relat" + CHR(243) + "rio de Movimenta" + CHR(231) + CHR(227) + "o de Conta Di" + ;
+                   CHR(225) + "rio, por grupo cont" + CHR(225) + "bil (SIGREMCD)"
+    DEFINE BAR 189 OF popRelatorios PROMPT "Movimenta" + CHR(231) + CHR(227) + "o por Grupo" ;
+           MESSAGE "Relat" + CHR(243) + "rio de Movimenta" + CHR(231) + CHR(227) + "o por Grupo - " + ;
+                   "entradas, sa" + CHR(237) + "das e saldos de estoque por produto (SIGREMGR)"
 
     ON SELECTION BAR 1  OF popRelatorios DO AbrirRelPlanoContas
     ON SELECTION BAR 3  OF popRelatorios DO AbrirFormsigrecmc
@@ -1509,6 +1648,13 @@ PROCEDURE CriarMenuPrincipal()
     ON SELECTION BAR 171 OF popRelatorios DO AbrirFormSIGPRCCR
     ON SELECTION BAR 173 OF popRelatorios DO AbrirFormSIGMVDOC
     ON SELECTION BAR 175 OF popRelatorios DO AbrirFormSIGOPCHR
+    ON SELECTION BAR 177 OF popRelatorios DO AbrirFormSigCoPcp
+    ON SELECTION BAR 179 OF popRelatorios DO AbrirFormSigReLec
+    ON SELECTION BAR 181 OF popRelatorios DO AbrirFormSigReLecNaoRecebidos
+    ON SELECTION BAR 183 OF popRelatorios DO AbrirFormsigrelpf
+    ON SELECTION BAR 185 OF popRelatorios DO AbrirFormsigrem3s
+    ON SELECTION BAR 187 OF popRelatorios DO AbrirFormSIGREMCD
+    ON SELECTION BAR 189 OF popRelatorios DO AbrirFormSIGREMGR
 
     * Menu Ferramentas
     ON PAD padFerramentas OF _MSYSMENU ACTIVATE POPUP popFerramentas
@@ -12989,6 +13135,263 @@ PROCEDURE AbrirFormSIGOPCHR()
 ENDPROC
 
 *------------------------------------------------------------------------------
+* AbrirFormSigCoPcp - Abre o Relatorio de Controle de Producao (SIGCOPCP)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigCoPcp()
+    LOCAL loForm, loException
+
+    TRY
+        GarantirClasse("FormSigCoPcp")
+        loForm = CREATEOBJECT("FormSigCoPcp")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar Relat" + CHR(243) + "rio de Controle de Produ" + CHR(231) + CHR(227) + "o" + CHR(13) + ;
+                        "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir Relat" + CHR(243) + "rio de Controle de Produ" + CHR(231) + CHR(227) + "o:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigReLec - Abre "Documentos de Encerramento" (SIGRELEC)
+*
+* Legado (sigmen.prg:4494-4500, Relatorios -> Industrial):
+*     Define Bar _ContN3 of (RPROD) Prompt 'Documentos de Encerramento'
+*     On Selection Bar _ContN3 of (RPROD) DO FORM SigReLec
+*
+* SEM argumento, ou seja _NotEncer = .F.: a relacao sai das operacoes que o
+* usuario digita na grade. A tela eh a MESMA de
+* AbrirFormSigReLecNaoRecebidos - muda so o parametro (ver o cabecalho de
+* FormSigReLec.prg, secao "INTEGRACAO COM O MENU").
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigReLec()
+    LOCAL loForm, loException
+
+    TRY
+        GarantirClasse("FormSigReLec")
+        loForm = CREATEOBJECT("FormSigReLec")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar Documentos de Encerramento" + CHR(13) + ;
+                        "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir Documentos de Encerramento:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigReLecNaoRecebidos - Abre "Encerramentos nao Recebidos" (SIGRELEC)
+*
+* Legado (sigmen.prg:4502-4508, mesmo submenu do item acima):
+*     Define Bar _ContN3 of (RPROD) Prompt 'Encerra\<mentos nao Recebidos'
+*     On Selection Bar _ContN3 of (RPROD) DO FORM SigReLec WITH .T.,'SigReLec'
+*
+* Os DOIS argumentos do legado sao transcritos: .T. eh o _NotEncer (a grade
+* abre DESABILITADA e a consulta eh unica) e 'SigReLec' eh o lcNomeFrm1, que no
+* Fortyus nomeava a conexao do fSqlConector e aqui so fica guardado em
+* this_cNomeFormulario - passa-lo mantem a chamada fiel sem efeito colateral.
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigReLecNaoRecebidos()
+    LOCAL loForm, loException
+
+    TRY
+        GarantirClasse("FormSigReLec")
+        loForm = CREATEOBJECT("FormSigReLec", .T., "SigReLec")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar Encerramentos n" + CHR(227) + "o Recebidos" + CHR(13) + ;
+                        "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir Encerramentos n" + CHR(227) + "o Recebidos:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormsigrelpf - Abre Lucratividade por Fornecedor (SIGRELPF)
+*
+* Tela OPERACIONAL de layout FLAT: filtros de periodo, empresa, moeda de
+* apresentacao, Grande Grupo / Grupo de Produto / Sub-Grupo e ordenacao, com os
+* dois botoes do legado (Processar e Encerrar/Cancela). Apura, por fornecedor,
+* faturamento / custo / devolucoes / lucro - a apuracao mora em sigrelpfBO.
+*
+* GarantirClasse ANTES do CREATEOBJECT: desde 2026-10-28 os Forms e BOs sao
+* carregados SOB DEMANDA (o SET PROCEDURE de todos os ~950 arquivos era
+* quadratico). O GarantirClasse le start\indice_classes.txt e carrega o Form
+* mais o fecho de dependencias dele (sigrelpfBO, formbase).
+*
+* O Init nao recebe parametro - a tela so eh aberta pelo menu.
+*
+* Show() fica FORA do TRY (CLAUDE.md #29): o form eh modal (WindowType = 1),
+* entao Show() BLOQUEIA e todo o uso da tela acontece dentro dessa chamada. Com
+* o Show dentro do TRY, qualquer erro de runtime num Valid/Click saltaria para o
+* CATCH, loForm (LOCAL) perderia a referencia e a tela FECHARIA sozinha.
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormsigrelpf()
+    LOCAL loForm, loException
+
+    TRY
+        GarantirClasse("Formsigrelpf")
+        loForm = CREATEOBJECT("Formsigrelpf")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar Lucratividade por Fornecedor" + CHR(13) + ;
+                        "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir Lucratividade por Fornecedor:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormsigrem3s - Abre Impressao da Ficha Modelo 3 (SIGREM3S)
+*   Livro de Registro de Controle da Producao e do Estoque (RCPE) - Modelo 3
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormsigrem3s()
+    LOCAL loForm, loException
+
+    TRY
+        GarantirClasse("Formsigrem3s")
+        loForm = CREATEOBJECT("Formsigrem3s")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar Impress" + CHR(227) + "o da Ficha Modelo 3" + CHR(13) + ;
+                        "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir Impress" + CHR(227) + "o da Ficha Modelo 3:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSIGREMCD - Abre Relatorio de Movimentacao de Conta Diario (SIGREMCD)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSIGREMCD()
+    LOCAL loForm, loException
+
+    TRY
+        GarantirClasse("FormSIGREMCD")
+        loForm = CREATEOBJECT("FormSIGREMCD")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar Relat" + CHR(243) + "rio de Movimenta" + CHR(231) + CHR(227) + ;
+                        "o de Conta Di" + CHR(225) + "rio" + CHR(13) + ;
+                        "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir Relat" + CHR(243) + "rio de Movimenta" + CHR(231) + CHR(227) + ;
+                     "o de Conta Di" + CHR(225) + "rio:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSIGREMGR - Abre Relatorio de Movimentacao por Grupo (SIGREMGR)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSIGREMGR()
+    LOCAL loForm, loException
+
+    TRY
+        GarantirClasse("FormSIGREMGR")
+        loForm = CREATEOBJECT("FormSIGREMGR")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar Relat" + CHR(243) + "rio de Movimenta" + CHR(231) + CHR(227) + ;
+                        "o por Grupo" + CHR(13) + ;
+                        "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir Relat" + CHR(243) + "rio de Movimenta" + CHR(231) + CHR(227) + ;
+                     "o por Grupo:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
 * AbrirFormSigOpDmp - Abre Cadastro de Demonstrativos de Balanco (SigPrDmo)
 *
 * GarantirClasse ANTES do CREATEOBJECT: desde 2026-10-28 os Forms e BOs sao
@@ -13368,7 +13771,666 @@ PROCEDURE AbrirFormsigmefis()
 ENDPROC
 
 *------------------------------------------------------------------------------
+* AbrirFormSigIdVfn - Abre o formulario de Conferencia de Encerramento
+* (Baixa de Etiquetas por leitura de codigo de barras)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigIdVfn()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigIdVfn")
+        loForm = CREATEOBJECT("FormSigIdVfn")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Confer" + CHR(234) + ;
+                       "ncia de Encerramento" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Confer" + CHR(234) + ;
+                     "ncia de Encerramento:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigAtAop - Cadastros > Operacoes do Departamento (SIGATAOP)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigAtAop()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigAtAop")
+        loForm = CREATEOBJECT("FormSigAtAop")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Opera" + CHR(231) + CHR(245) + ;
+                       "es do Departamento" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Opera" + CHR(231) + CHR(245) + ;
+                     "es do Departamento:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigAtCla - Cadastros > Classificacoes de Atendimento (SIGATCLA)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigAtCla()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigAtCla")
+        loForm = CREATEOBJECT("FormSigAtCla")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Classifica" + CHR(231) + CHR(227) + ;
+                       "o de Atendimento" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Classifica" + CHR(231) + CHR(227) + ;
+                     "o de Atendimento:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormsigatsac - Cadastros > Atendimento (SIGATSAC)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormsigatsac()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("Formsigatsac")
+        loForm = CREATEOBJECT("Formsigatsac")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Atendimento" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Atendimento:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSIGCFMQF - Abre o cadastro de Maquina de Fundicao (SigCfMqf)
+* Show() FORA do TRY (CLAUDE.md #29: Show de form modal dentro de TRY faz a
+* tela fechar a cada erro de runtime). GarantirClasse antes do CREATEOBJECT
+* (carga sob demanda - config.prg nao carrega Form/BO).
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSIGCFMQF()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSIGCFMQF")
+        loForm = CREATEOBJECT("FormSIGCFMQF")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de M" + CHR(225) + ;
+                       "quina de Fundi" + CHR(231) + CHR(227) + "o" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de M" + CHR(225) + ;
+                     "quina de Fundi" + CHR(231) + CHR(227) + "o:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSIGFIRLG - Abre o cadastro de Relatorio Gerencial (SigFiRlg)
+* Show() FORA do TRY (CLAUDE.md #29: Show de form modal dentro de TRY faz a
+* tela fechar a cada erro de runtime). GarantirClasse antes do CREATEOBJECT
+* (carga sob demanda - config.prg nao carrega Form/BO).
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSIGFIRLG()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSIGFIRLG")
+        loForm = CREATEOBJECT("FormSIGFIRLG")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Relat" + CHR(243) + ;
+                       "rio Gerencial" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Relat" + CHR(243) + ;
+                     "rio Gerencial:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSIGFITBB - Abre o cadastro de Tabela de Tributos (SigFiTri)
+* Show() FORA do TRY (CLAUDE.md #29: Show de form modal dentro de TRY faz a
+* tela fechar a cada erro de runtime). GarantirClasse antes do CREATEOBJECT
+* (carga sob demanda - config.prg nao carrega Form/BO).
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSIGFITBB()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSIGFITBB")
+        loForm = CREATEOBJECT("FormSIGFITBB")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Tabela de Tributos" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Tabela de Tributos:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigIdIsc - Abre formulario de cadastro de Indice de Diluicao de
+* Servicos (SigCdSvc)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigIdIsc()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigIdIsc")
+        loForm = CREATEOBJECT("FormSigIdIsc")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de " + CHR(205) + "ndice de Dilui" + CHR(231) + CHR(227) + "o de Servi" + CHR(231) + "os" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de " + CHR(205) + "ndice de Dilui" + CHR(231) + CHR(227) + "o de Servi" + CHR(231) + "os:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigIdIsp - Abre formulario de cadastro de Indice de Diluicao de
+* Servicos Polidor
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigIdIsp()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigIdIsp")
+        loForm = CREATEOBJECT("FormSigIdIsp")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de " + CHR(205) + "ndice de Dilui" + CHR(231) + CHR(227) + "o - Servi" + CHR(231) + "os Polidor" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de " + CHR(205) + "ndice de Dilui" + CHR(231) + CHR(227) + "o - Servi" + CHR(231) + "os Polidor:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigIdIsr - Abre formulario de cadastro de Series de RPS (SigCdSrp)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigIdIsr()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigIdIsr")
+        loForm = CREATEOBJECT("FormSigIdIsr")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de S" + CHR(233) + "ries de RPS" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de S" + CHR(233) + "ries de RPS:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
 * NOTA: Este arquivo contem apenas procedimentos
 * A chamada de CriarMenuPrincipal() e READ EVENTS deve ser feita
 * no programa principal (main.prg)
 *------------------------------------------------------------------------------
+
+*------------------------------------------------------------------------------
+* AbrirFormSigLcNv2 - Abre formulario de Cadastro de Nivel de Localizacao
+* Migrado de SIGLCNV2.SCX (frmcadastro / tabela SigLcNv2)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigLcNv2()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigLcNv2")
+        loForm = CREATEOBJECT("FormSigLcNv2")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigLcNv3 - Abre formulario de Cadastro de Nivel de Localizacao
+* Migrado de SIGLCNV3.SCX (frmcadastro / tabela SigLcNv3)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigLcNv3()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigLcNv3")
+        loForm = CREATEOBJECT("FormSigLcNv3")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigLcNv4 - Abre formulario de Cadastro de Nivel de Localizacao
+* Migrado de SIGLCNV4.SCX (frmcadastro / tabela SigLcNv4)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigLcNv4()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigLcNv4")
+        loForm = CREATEOBJECT("FormSigLcNv4")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de N" + CHR(237) + "vel de Localiza" + CHR(231) + CHR(227) + "o:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigLcPes - Abre formulario de cadastro de Pesagem
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigLcPes()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigLcPes")
+        loForm = CREATEOBJECT("FormSigLcPes")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Pesagem" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Pesagem:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigmdemp - Abre o formulario de Muda Empresa de Destino (SIGMDEMP)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigmdemp()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigmdemp")
+        loForm = CREATEOBJECT("FormSigmdemp")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Muda Empresa de Destino" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Muda Empresa de Destino:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSIGMDVLR - Abre o formulario de Muda Valor (SIGMDVLR)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSIGMDVLR()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSIGMDVLR")
+        loForm = CREATEOBJECT("FormSIGMDVLR")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Muda Valor" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Muda Valor:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSIGMDVND - Abre o formulario de Muda Vendedor (SIGMDVND)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSIGMDVND()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSIGMDVND")
+        loForm = CREATEOBJECT("FormSIGMDVND")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Muda Vendedor" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Muda Vendedor:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigMdMll - Abre o formulario de Selecao Manual de Mailing (SigMlItn)
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigMdMll()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigMdMll")
+        loForm = CREATEOBJECT("FormSigMdMll")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio de Sele" + CHR(231) + CHR(227) + "o Manual de Mailing" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio de Sele" + CHR(231) + CHR(227) + "o Manual de Mailing:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC
+
+*------------------------------------------------------------------------------
+* AbrirFormSigNfcCt - Abre o formulario Executa Processos NFCe (SIGPRRSS)
+*
+* Dialogo modal que reenvia ao SEFAZ os documentos NFC-e emitidos em
+* contingencia offline (*.CTG do diretorio fiscal) atraves da biblioteca
+* DarumaFramework. O Init do form aceita UM parametro caractere opcional
+* (LParameters pParam no legado): com ele a tela se auto-processa no Activate
+* (execucao em lote). Aberto pelo menu, nenhum parametro eh passado - o
+* operador aciona "Processar" manualmente.
+*------------------------------------------------------------------------------
+PROCEDURE AbrirFormSigNfcCt()
+    LOCAL loForm, loException
+    loForm = .NULL.
+
+    TRY
+        GarantirClasse("FormSigNfcCt")
+        loForm = CREATEOBJECT("FormSigNfcCt")
+
+        IF VARTYPE(loForm) <> "O"
+            MostrarErro("Erro ao criar formul" + CHR(225) + "rio Executa Processos NFCe" + CHR(13) + ;
+                       "VARTYPE retornou: " + VARTYPE(loForm), "Erro")
+        ENDIF
+
+    CATCH TO loException
+        LOCAL lcMensagem
+        lcMensagem = "Erro ao abrir formul" + CHR(225) + "rio Executa Processos NFCe:" + CHR(13) + CHR(13) + ;
+                     "Erro: " + loException.Message + CHR(13) + ;
+                     "Linha: " + TRANSFORM(loException.LineNo) + CHR(13) + ;
+                     "Procedure: " + loException.Procedure
+
+        MostrarErro(lcMensagem, "Erro Detalhado")
+        loForm = .NULL.
+    ENDTRY
+
+    IF VARTYPE(loForm) = "O"
+        *-- NAO chamar loForm.Release() - FormBase cuida disso
+        loForm.Show()   && FORA do TRY (CLAUDE.md #29)
+    ENDIF
+ENDPROC

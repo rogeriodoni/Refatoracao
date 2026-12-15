@@ -1,0 +1,59 @@
+=== COMPILACAO ===
+BO.FXP   = .T.
+BO.ERR   = .F.
+FORM.FXP = .T.
+FORM.ERR = .F.
+
+=== INSTANCIACAO ===
+VARTYPE(loForm) = [O]  (esperado O)
+
+--- propriedades do FORM (dump: 718x195) ---
+BaseClass    = [Form]
+Caption      = [Muda Vendedor]
+Width/Height = 718/195
+BorderStyle  = 2
+AutoCenter   = .T.
+WindowType   = 0  (0 em ModoTeste)
+DataSession  = 1
+TitleBar     = 0
+ControlBox   = .F.
+MaxButton    = .F.
+MinButton    = .F.
+Closable     = .T.  (nao declarado - esperado .T.)
+Picture      = [c:\4c\vbmp\new_background.jpg]
+ControlCount = 1
+BO VARTYPE   = [O]
+BO.this_cTabela      = [SigMvCab]
+BO.this_cCampoChave  = [EmpDopNums]
+BO chave 3+20+6      = [001MALOTE                   3]
+LEN(chave)           = 29  (esperado 29)
+
+--- cabecalho (cnt_4c_Sombra) ---
+cnt Top/Left/W/H  = 0/0/718/80
+cnt BackColor     = 6579300  (RGB(100,100,100)=6579300)
+cnt BackStyle     = 1
+cnt Visible       = .T.
+cnt ControlCount  = 2
+lblSombra Cap/T/L/W/H/Fore/Vis = [Muda Vendedor] 18/10/698/40/0/.T.
+lblSombra AutoSize/WordWrap    = .F./.T.
+lblTitulo Cap/T/L/W/H/Fore/Vis = [Muda Vendedor] 17/10/698/46/16777215/.T.
+lblTitulo AutoSize/WordWrap    = .F./.T.
+
+--- layout FLAT ---
+pgf_4c_Paginas existe = .F.  (esperado .F.)
+Controls(1).Name      = [CNT_4C_SOMBRA]
+
+--- visibilidade (PEMSTATUS attr 2 = PROTECTED) ---
+ValidarParametros          PROTECTED = .F.  (esperado .F.)
+CarregarParametrosSistema  PROTECTED = .F.  (esperado .F.)
+TornarControlesVisiveis    PROTECTED = .F.  (esperado .F.)
+BO.CarregarParametros      PROTECTED = .F.  (esperado .F.)
+
+--- chamada externa dos metodos PUBLIC ---
+ValidarParametros()         = .T.
+CarregarParametrosSistema() = .T.
+TornarControlesVisiveis()   = .T.
+
+Release OK
+
+FIM

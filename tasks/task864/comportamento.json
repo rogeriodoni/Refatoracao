@@ -1,0 +1,140 @@
+{
+  "resumo": {
+    "totalMetodos": 7,
+    "metodosComSQL": 4,
+    "metodosComValidacao": 4,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fwBuscaSel", "For Empty"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGIDRPR",
+      "evento": "Init",
+      "linhas": 37,
+      "codigoOriginal": "Private pIds\n\nThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\npIds = Replicate(Chr(254), 20)\n\nlcQryEest = [Select * From SigMvCab Where cIdChaves = ?pIds]\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDataMgr\n\t\t\t.AddCursor('SigMvCab',  'cIdChaves', 'crSigMvCab')\n\t\t\t.AddCursor('SigMvItn', 'cIdChaves', 'crSigMvItn')\n\t\t\t.AddCursor('SigMvHst',   'cIdChaves', 'crSigMvHs... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "Get_Data",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGIDRPR",
+      "evento": "Procedure",
+      "linhas": 15,
+      "codigoOriginal": "=fConfigGeral()\n\nCreate Cursor TmpEnc (Dopps c(20), Numps n(10))\nIndex On Dopps + Str(Numps, 10) Tag TmpEnc\nSet Order To \nAppend Blank \n\nCreate Cursor TmpBaixa (CodBarra n(8), CPros c(14), Dopes c(20), Numes n(6), Qtde n(12,3), ;\n\t\t\t\t\t\tQtdeLido n(12,3), Nops n(10), Grupods c(10), Contads c(10))\nIndex On Grupods + Contads Tag GruConta\nIndex On CodBarra Tag CodBarra\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDRPR",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDRPR.GradeEncerra.Column1.Text1",
+      "evento": "Valid",
+      "linhas": 69,
+      "codigoOriginal": "If Not Empty(This.Value)\n\t_Oper = Left(Alltrim(This.Value), 2) \n\tSelect crSigCdOpd\n\tIf IsDigit(Left(_Oper, 1)) And IsDigit(Right(_Oper, 1)) And Len(Alltrim(This.Value)) = 12\n\t\tSet Order To NDopps\n\t\t_Chave = _Oper\n\t\t_Numes = Val(Right(Alltrim(This.Value), 10))\n\tElse\n\t\tSet Order To Dopps\n\t\t_Chave = This.Value\n\t\t_Numes = 0\n\tEndIf\n\n\tIf Not Seek(_Chave) \n\t\tloBrowse = CreateObject('fwBuscaSel', 'crSigCdOpd', 'Dopps', This.Value, 'Movimentações de produção')\n\t\tloBrowse.AddColuna('Dopps', '', 'Movimenta... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaSel",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDRPR.GradeEncerra.Column2.Text1",
+      "evento": "Valid",
+      "linhas": 44,
+      "codigoOriginal": "If Not Empty(This.Value)\n\tThisForm.poDataMgr.CursorQuery('SigCdNec', 'crSigCdNec', 'EmpDNps', _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps, 10))\n\tSelect crSigCdNec\n\tIf Eof()\n\t\t=Messagebox('Operação Não Cadastrada!!!', 32, '')\n\t\tReturn 0\n\tEndIf\n\n\tIf (Dtos(crSigCdNec.Datas) > Dtos(ThisForm.Get_Data.Value))\n\t\t=Messagebox('Data do Encerramento Maior Que a Data Informada!!!', 32, '')\n\t\tReturn 0\n\tEndIf\n\n\tSelect TmpEnc\n\tlnRecno = Recno()\n\tSet Order to TmpEnc\n\t_Numes = TmpEnc.Numps\n\t=Seek(crSigCdOpd.Dopps + ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "Get_Data",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDRPR.Processar",
+      "evento": "Click",
+      "linhas": 15,
+      "codigoOriginal": "Select TmpEnc\nDelete All For Empty(Dopps) Or Empty(Numps)\nGo Top\nIf Eof()\n\t=Messagebox('Ao Menos Uma Operação Deve Ser Informada!!!', 32, '')\n\tAppend Blank\n\tThisForm.GradeEncerra.Column1.Text1.SetFocus\n\tReturn 0\nEndIf\n\nThisForm.Enabled = .f.\n\nDo Form SigPrCpr with ThisForm\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "For Empty",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGIDRPR.Sair",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Release",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGIDRPR.Init",
+      "queryOriginal": "lcQryEest = [Select * From SigMvCab Where cIdChaves = ?pIds]",
+      "tabelas": "SigMvCab",
+      "colunas": "cIdChaves",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigMvCab"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

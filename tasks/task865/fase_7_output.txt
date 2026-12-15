@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da. `FormSIGIMPFU.prg` atualizado (1267 ÔåÆ 1620 linhas).
+
+## O que foi entregue
+
+Os **quatro** bot├Áes do `SIGIMPFU.SCX` agora t├¬m evento, transcritos linha a linha do dump:
+
+| Legado | Migrado | Handler |
+|---|---|---|
+| `cntBotoes.btnImprime` | `cmg_4c_Acoes.Buttons(2)` | `BtnImprimirClick` |
+| `cntBotoes.btnSair` | `cmg_4c_Acoes.Buttons(1)` | `BtnEncerrarClick` |
+| `SelTudo` | `cmd_4c_SelTudo` | `BtnInserirLinhaClick` |
+| `apaga` | `cmd_4c_Apaga` | `BtnExcluirLinhaClick` |
+
+Mais `VincularEventosBotoes()` (PROTECTED), chamado **uma vez** no fim de `ConfigurarBotoes` ÔÇö religar empilharia o handler e um clique dispararia a a├º├úo duas vezes.
+
+**Decis├Áes que merecem destaque:**
+
+- **N├úo existem `BtnIncluir/Alterar/Visualizar/ExcluirClick`**: o SCX herda de `form` PURO ÔÇö sem `frmcadastro`, sem `Grupo_Op`, sem `pcEscolha`, e n├úo grava em tabela nenhuma (monta lista em cursor local e manda imprimir etiqueta). Cri├í-los seria inventar bot├úo (PILAR 1) ou entregar m├®todo vazio. Nomes seguem a **a├º├úo**: `SelTudo` n├úo seleciona tudo, acrescenta *uma* linha em branco; o par Inserir/Excluir age sobre a **linha** da grade, da├¡ o sufixo.
+- **`Refresh` direto em Inserir/Excluir, n├úo `RepintarGrade`**: o funil faz `GO TOP`, e no Inserir o ponteiro tem de *ficar* na linha em branco ÔÇö ├® nela que o `SetFocus` p├Áe o usu├írio. Rebobinar faria ele digitar por cima da primeira conta. No Imprimir, a├¡ sim o funil ├® o certo (o `COUNT` e o `LABEL FORM` deixam o ponteiro em EOF).
+- **`LABEL FORM SigImpFu` na forma BARE**, como o legado: `gcCaminhoReports` est├í no `SET PATH` do `config.prg` (medido, Erro380). A forma com caminho entre par├¬nteses, usada em `REPORT FORM`, n├úo tem equivalente medido em `LABEL FORM`. Quem d├í a mensagem ├║til quando o `.lbx` falta ├® o guard `ObterCaminhoLabel()`, que devolve o caminho completo. `NOCONSOLE` ├® v├ílido porque o modo ├® `TO PRINTER PROMPT` (em `LABEL FORM` ele ├® incompat├¡vel com `PREVIEW`, Erro383). Isolamento de locale restaurado **fora** do TRY.
+- **Diverg├¬ncia do legado transcrita de prop├│sito**: o guard conta `!Empty(iclis)`, mas o `.lbx` s├│ imprime com `!Empty(idconta)` (medi no `.LBT`). Linha com c├│digo digitado e sem c├│digo de barras entra na contagem e n├úo sai na etiqueta ÔÇö documentado para ningu├®m "consertar" depois.
+
+## Verifica├º├úo
+
+- **Compila├º├úo limpa**: `FormSIGIMPFU.FXP` e `SIGIMPFUBO.FXP` regerados (apaguei os antigos antes), **zero `.err`**.
+- Blocos balanceados: 26 `PROCEDURE`/26 `ENDPROC`, 11 `TRY`/`CATCH`/`ENDTRY`, `WITH`/`IF`/`FOR`/`CASE` em zero.
+- Nenhum `RETURN` dentro de TRY/CATCH; nenhum literal acentuado; nenhum `PUBLIC PROCEDURE`; nenhum m├®todo vazio ou TODO.
+- Os 4 m├®todos do BO que o form chama (`ContarContas`, `ObterCaminhoLabel`, `AdicionarLinhaConta`, `ExcluirLinhaAtual`) s├úo PUBLIC e n├úo s├úo sombreados por declara├º├úo PROTECTED na `BusinessBase` (regra #51); os 4 handlers de BINDEVENT s├úo PUBLIC (regra #3).
+- **Gate da Fase 7**: passa. Medi tamb├®m o caminho honesto da exce├º├úo, sem depender do coment├írio: `legadoSemCrud = True` (zero `frmcadastro`, `Grupo_Op`, `pcEscolha`, `X.Verbo.Click`) e `nHandlers = 4 ÔëÑ minHandlersF7 = 2`.
+
+Uma ressalva que prefiro declarar: o gate tamb├®m ├® satisfeito *trivialmente* porque o coment├írio da se├º├úo cita os quatro nomes CRUD ao explicar por que eles n├úo existem ÔÇö o conhecido falso-positivo de "coment├írio citando nome satisfaz gate". Mantive o coment├írio por ser documenta├º├úo que se paga, j├í que confirmei por medi├º├úo que o caminho leg├¡timo passa igual. N├úo consegui exercitar a tela em runtime: o VFP9 desta sess├úo compila mas pendura ao executar.

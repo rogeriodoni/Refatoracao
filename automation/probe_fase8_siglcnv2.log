@@ -1,0 +1,26 @@
+SMOKE_OK
+CARGA: OK
+VARTYPE(loF) = O
+BaseClass = [Form]  Caption = [Cadastro de Nível de Localização]
+PageCount = 2
+--- escopo (attr 2: .T. = PROTECTED = QUEBRA) ---
+CarregarLista        prot=.F.
+AlternarPagina       prot=.F.
+AjustarBotoesPorModo prot=.F.
+BtnIncluirClick      prot=.F.
+BtnCancelarClick     prot=.F.
+BtnSalvarClick       prot=.F.
+FormParaBO           prot=.T.
+BOParaForm           prot=.T.
+--- TabIndex efetivo Page2 ---
+Codigo=1 Descricao=2 Grade=3 Botoes=4
+Col1.Text1.ReadOnly=.T. Col2.Text1.ReadOnly=.T. Col3.CurrentControl=[CHK_4C_CHECK1]
+LISTA: Incluir=.T. Visualizar=.F. Alterar=.F. Excluir=.F. Buscar=.T.
+       Encerrar=.T. Confirmar=.T. Cancelar=.T.
+INCLUIR: Incluir=.F. Buscar=.F. Confirmar=.T. Grade.ReadOnly=.F. Col3.ReadOnly=.F.
+VISUALIZAR: Confirmar=.F. Cancelar=.T. Col3.ReadOnly=.T.
+FUNIL AlternarPagina(1): Modo=[LISTA] ActivePage=1 Incluir=.T. Buscar=.T. Confirmar=.T.
+LimparCampos: Cod=[] Desc=[]
+HabilitarCampos(ALTERAR): Cod.Enabled=.F. Desc.Enabled=.T.
+HabilitarCampos(BUSCAR) : Cod.Enabled=.T. Desc.Enabled=.F.
+HabilitarCampos(VISUAL): Cod.Enabled=.F. Desc.Enabled=.F.

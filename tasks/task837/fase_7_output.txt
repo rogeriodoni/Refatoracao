@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 executada.
+
+## O que foi feito
+
+**`projeto/app/forms/relatorios/FormSigAtCrt.prg`** (1296 ÔåÆ 1492 linhas)
+
+Este ├® um form **REPORT** (`frmrelatorio`): o dump do legado n├úo tem `frmcadastro` nem `Grupo_Op`, logo n├úo existe barra CRUD ÔÇö os "eventos principais dos bot├Áes" s├úo os 4 do `btnReport` herdado do framework. Transcrevi o `btnReport.Click` do framework (`docs/FRAMEWORK_class_codigo_fonte.txt`) e os m├®todos `visualizacao`/`impressao`/`documento` do SCX:
+
+| Bot├úo | Handler | Legado |
+|---|---|---|
+| Buttons(1) Visualizar | `BtnVisualizarClick` | `Processamento()` + `Report Form SigAtCrt Preview` |
+| Buttons(2) Imprimir | `BtnImprimirClick` | `Processamento()` + `... To Printer Prompt Noconsole` |
+| Buttons(3) Arquivos Email | `BtnExcelClick` | `DocumentoExcel()` = `Copy To (arq) Type Xl5` / delimitado `;` |
+| Buttons(4) Encerrar | `BtnEncerrarClick` | `ThisForm.Release` |
+
+- `ValidarFiltros()` transcreve o guard do topo do `processamento` legado (datas obrigat├│rias; final ÔëÑ inicial), com `MsgInfo` (= `MESSAGEBOX(...,64)` do legado) e `SetFocus` sempre na data inicial.
+- `BINDEVENT` dos 4 bot├Áes adicionado ao fim de `ConfigurarBotoes`; handlers PUBLIC (regra #3), nenhum `RETURN` dentro de `TRY` (regra #1), sem literais acentuados, `CATCH` com `Message`+`LineNo`+`Procedure`.
+
+**`projeto/app/classes/SigAtCrtBO.prg`** (fora do arquivo da fase, mas necess├írio): `Visualizar`/`Imprimir`/`ImprimirSilencioso` chamavam `ReportFormIsolado` sem nenhum guard ÔÇö preview em branco quando o filtro n├úo casa nada, e `File does not exist` sem dizer qual arquivo. Os tr├¬s agora delegam a `EmitirRelatorio(par_cModo)`, que reproduz a ordem do legado (`Processamento()` ÔåÆ `Used() And Not Eof()` ÔåÆ relat├│rio) e acrescenta: FRX existe, cursor populado, e `SELECT (this_cCursorDados) / GO TOP` ÔÇö o FRX l├¬ `Detalhe`/`Tipo` **sem qualificar** o alias (contrato de alias).
+
+## Provas
+
+- **Compila├º├úo** (`automation/CompilarF7SigAtCrt837.prg`): `BO FXP=SIM ERR=NAO` / `FORM FXP=SIM ERR=NAO`.
+- **Instancia├º├úo real** (`automation/ProbeF7Crt837.prg`, com SQL conectado, `gnConnHandle=1`): form `VARTYPE=O`, `ButtonCount=4`, os 4 m├®todos existem e `protected=.F.`, e cada `Buttons(N)` tem 1 binding resolvendo para `BTNVISUALIZARCLICK`/`BTNIMPRIMIRCLICK`/`BTNEXCELCLICK`/`BTNENCERRARCLICK`. Com as datas zeradas, `BtnVisualizarClick` registra `"Data inicial e final devem ser informadas"` e volta sem tentar o relat├│rio.
+- Gate da Fase 7: `BtnVisualizarClick` presente + 4 handlers `PROCEDURE Btn*Click` (piso 2 para legado sem CRUD).
+
+## Dois pontos que medi e que divergem da documenta├º├úo
+
+- **VFP9 FAZ short-circuit em `AND` e `OR`.** Medido no VFP9 agora: `.F. AND f()` e `.T. OR f()` n├úo chamam `f()`, e `!USED("inexistente") OR RECCOUNT("inexistente")=0` n├úo estoura. A afirma├º├úo contr├íria aparece na regra #27 do CLAUDE.md e em coment├írios do projeto (p.ex. `FormSigAtCrt.prg:756`, `messages.prg`); n├úo alterei esses arquivos ÔÇö o c├│digo em volta deles est├í correto, s├│ a justificativa ├® que est├í errada. Mantive meus guards aninhados (igual ao can├┤nico `FormSIGMVDOC`) e tirei a frase falsa dos coment├írios que eu havia escrito.
+- **Harness: as flags de teste t├¬m de ser setadas DEPOIS de `ConfigurarAmbiente()`.** Declaradas antes do `DO config.prg`, `gb_4c_ModoTeste`/`gc_4c_ArquivoErroTeste` se perdem, o `MsgInfo` cai no `MESSAGEBOX` e o processo VFP fica **bloqueado em di├ílogo modal** (foi o que aconteceu na primeira execu├º├úo da probe ÔÇö tive de matar o PID). A probe j├í est├í corrigida.

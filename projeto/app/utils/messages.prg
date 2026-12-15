@@ -55,7 +55,16 @@ FUNCTION EscreverErroParaArquivo(pcMensagem, pcTitulo)
         loc_nHandle = FCREATE(loc_cArquivo)
     ENDIF
 
-    IF loc_nHandle > 0
+    *-- ZERO eh handle VALIDO: FOPEN/FCREATE devolvem -1 em caso de ERRO, e o
+    *-- primeiro handle de baixo nivel da sessao eh 0. Medido no VFP9 em
+    *-- 2026-12-10, com o ambiente do sistema ja carregado (config.prg +
+    *-- ConfigurarAmbiente): FOPEN -> 0 e FCREATE -> 0, e com "> 0" o bloco era
+    *-- PULADO - a mensagem era descartada em silencio E o handle VAZAVA (o
+    *-- arquivo ficava aberto), de modo que o FILETOSTR seguinte TRAVAVA o VFP.
+    *-- Isto eh, o guard errado produzia exatamente o TIMEOUT que esta funcao
+    *-- existe para evitar (ver cabecalho). Com ">= 0" a linha eh gravada e o
+    *-- handle fechado.
+    IF loc_nHandle >= 0
         =FSEEK(loc_nHandle, 0, 2)
         =FPUTS(loc_nHandle, loc_cLinha)
         =FCLOSE(loc_nHandle)

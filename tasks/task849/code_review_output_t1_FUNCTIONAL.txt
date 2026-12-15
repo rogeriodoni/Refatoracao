@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Reviewed all 10 flagged items against the actual code (not just the excerpt) before changing anything:
+
+**8 METODO-INEXISTENTE findings ÔÇö false positives, no change made.** Verified each method actually exists:
+- `ConexaoDisponivel`, `BuscarExato`, `TemAcessoGrupo`, `TemAcessoConta`, `UsuarioCorrente`, `FiltroGrupoConta`, `ValidarEtiquetasConferencia` are all defined in this same file (`FormSigIdVfn.prg:1187-1618`), just outside the line ranges the review tool was given.
+- `AbrirLookupCanonico` is defined and PUBLIC in `FormBase.prg:393`, inherited by this form.
+
+The review tool's static check apparently didn't account for FormBase inheritance or the full file ÔÇö this matches a known false-positive pattern already in memory (`metodo_inexistente_nao_checa_formbase`). "Implementing" or "removing" these calls would have broken working, correctly-scoped code.
+
+**2 NULL-CURSOR findings ÔÇö fixed.** Wrapped both `CREATE CURSOR` statements in `CriarCursores()` with `SET NULL ON` / `SET NULL OFF`, matching the project's established convention (e.g. `ACEBO.prg:227-229`):
+- `cursor_4c_Enc` (line 416-421)
+- `cursor_4c_Dados` (line 423-432)
+
+Note: neither cursor is actually a target of `APPEND FROM` in this file (confirmed via grep ÔÇö only `APPEND BLANK` + `REPLACE`, and `INSERT INTO ... VALUES` with `TratarNulo()`-guarded values), so this was inert defensively rather than fixing a live bug ÔÇö but it's zero-risk and satisfies the flagged pattern.
+
+File saved to `C:\4c\projeto\app\forms\operacionais\FormSigIdVfn.prg`.

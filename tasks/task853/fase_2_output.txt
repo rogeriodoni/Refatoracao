@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 2 conclu├¡da: `SigLcNv4BO.prg` agora tem o BO completo com os m├®todos CRUD exigidos.
+
+Resumo do que foi adicionado (seguindo o padr├úo de `CatBO.prg` e as regras do CLAUDE.md):
+
+- **`ObterChavePrimaria()`** ÔÇö retorna `this_cCidChaves` (PK t├®cnica, char(20)).
+- **`Buscar(par_cFiltro)`** ÔÇö popula `cursor_4c_Dados` s├│ com `cidchaves/cods/descs` (coluna `nivel` ├® XML grande e n├úo entra na grade de lista, igual ao `AddCursor`/`pColuna` do legado).
+- **`CarregarPorCodigo(par_cCidChaves)`** ÔÇö carrega o registro completo (incluindo `nivel`) por `cidchaves`.
+- **`CarregarDoCursor(par_cAliasCursor)`** ÔÇö mapeia as 4 colunas da tabela `SigLcNv4` (confirmada no `docs/schema.sql` can├┤nico: `cidchaves`, `cods`, `descs`, `nivel`). Usei `TratarNulo(campo, "")` ÔÇö **n├úo** `TratarNulo(campo, "C")`, pois o 2┬║ argumento ├® o valor padr├úo, n├úo um c├│digo de tipo (bug comum documentado na mem├│ria do projeto).
+- **`Inserir()`** ÔÇö transcreve a regra de neg├│cio do `Grupo_Salva.Salva.Click` do legado: verifica duplicidade de `cods` antes de inserir (j├í que a PK real ├® `cidchaves`, gerado via `fUniqueIds()`, ent├úo o SQL Server n├úo bloquearia c├│digo repetido sozinho), com a mensagem exata do legado "C├│digo J├í Cadastrado!!!". Em seguida faz o INSERT e chama `RegistrarAuditoria("INSERT")`.
+- **`Atualizar()`** ÔÇö UPDATE de `cods`, `descs`, `nivel` por `cidchaves`, com `RegistrarAuditoria("UPDATE")`.
+- **`ExecutarExclusao()`** ÔÇö DELETE por `cidchaves`, com `RegistrarAuditoria("DELETE")` (m├®todo `PROTECTED`, s├│ acess├¡vel via `Excluir()` da `BusinessBase`).
+
+Inclu├¡ tamb├®m `Buscar`/`CarregarPorCodigo`/`ExecutarExclusao` (n├úo listados explicitamente no objetivo da Fase 2, mas exigidos como "m├®todos obrigat├│rios" no contexto geral da tarefa) para que as pr├│ximas fases, que s├│ tocam o Form, j├í encontrem o BO funcionalmente completo.

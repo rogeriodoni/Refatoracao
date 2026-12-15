@@ -1,0 +1,46 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 6 is done. Here's what was wrong and what I changed.
+
+## Why the gate failed
+
+The Fase 6 gate (`OrquestradorMigracao.ps1:11912+`, FLAT branch) requires, for an OPERACIONAL form without PageFrame:
+
+```
+semPageFrame Ô£ô  temBindEvent Ô£ô  temMetodoLookup Ô£ù  legadoSemLookup Ô£ù
+```
+
+`legadoSemLookup` was `$false` because the dump matches `Acesso(Contab|Contas)\s*\(` ÔÇö the legacy *does* have lookups. So the gate demanded a `PROCEDURE AbrirLookup*|AbrirBusca*`, and the previous attempt had none: it called `fAcessoContab`/`fAcessoContas` *as* the lookup UX. That is also exactly what CLAUDE.md forbids ÔÇö in that mode those functions run `SEEK` under `SET NEAR ON` and write the **nearest** record into the field even when the user picked nothing.
+
+## What I implemented
+
+Canonical split, per field pair (Grupo de Estoque ÔåÆ `SigCdGcr`, Conta de Estoque ÔåÆ `SigCdCli`):
+
+- `Validar<X>` ÔÇö thin `LostFocus` wrapper (regra #47) that sets/releases the reentrancy flag, so an early `RETURN` in the body can't leave the flag stuck and kill the lookup (regra #37).
+- `Validar<X>Exec` ÔÇö exact match ÔåÆ fill both fields; miss ÔåÆ open the picker with what was typed as prefix. It **never** erases the typed code and never says "not found" (regra #50).
+- `AbrirBuscaGrEstoque` / `AbrirBuscaEstoque` ÔÇö `AbrirLookupCanonico` (FormBase), i.e. Pattern A of `FormBuscaAuxiliar`.
+- `fAcessoContab`/`fAcessoContas` kept, but called **without** the TextBox arguments ÔÇö their no-UI check mode. That preserves the legacy permission restriction (the canonical picker lists the whole table, so without this gate the migration would *widen* permissions). Legacy's literal `"Acesso Negado !!"` + clearing both fields is kept for the Conta field, which is where the legacy has it.
+
+Also fixed two Fase-5 fidelity gaps found while wiring this: `MaxLength` was `3` on the grupo code (dump and `SigCdGcr.codigos` say **10**) and `50` on the conta description (dump says **40**) ÔÇö rule #19, and comments pointed at the wrong table (`SigCdGrp` instead of `SigCdGcr`).
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Fase 6 gate logic, re-run on the file | `temMetodoLookup=True` ÔåÆ **temLayoutFlat=True** |
+| `COMPILE` | `.fxp` gerado, **sem `.err`** |
+| Instantiation (`TestFormWrapper`) | **SUCESSO**, 690x463, form shows |
+| Exact-match query returns a **row** | `SigCdGcr [11101]` ÔåÆ 1 row; `SigCdCli [1110100001]` ÔåÆ 1 row |
+| Prefix query (picker's 1st query) | `codigos LIKE '1%'` ÔåÆ 11 rows |
+| `fAcessoContab`/`fAcessoContas` check mode | `.T.` for valid, `.F.` for `ZZZZZZZZZZ`, **no modal opened** (script exited inside timeout) |
+| Balance / `RETURN` inside `TRY` / literal accents / `this_*.Value` | 26 PROCEDURE=26 ENDPROC, 6 FUNCTION=6 ENDFUNC, 0 RETURN-in-TRY, 0 accents, 0 |
+| Every `THIS.<member>` resolves (form + FormBase) | OK |
+| Audits: FuncoesNaoDefinidas, LookupEmKeyPress, PropriedadesInexistentes, MetodoProtegido, FormBuscaAuxiliar, Format/InputMask, ValidadorSQLSchema | all clean for this form (`ALTA=0 MEDIA=0 BAIXA=0`) |
+| TODO/stub/placeholder | none |
+
+One thing worth recording, because it nearly sent me the wrong way: I suspected `AbrirLookupCanonico` would hand `FormBuscaAuxiliar` (no `DataSession` ÔåÆ default) a cursor created in this form's private `DataSession = 2`, giving an empty picker. My first probe seemed to confirm it (`.F.`) ÔÇö but that probe created the child from **root scope**, so it joined session 1. Measured on the real call path, a default-datasession form created from inside a `DataSession = 2` method **inherits session 2** (`picker.DataSessionId = 2`) and sees the caller's cursor with all 3 rows. That also explains why the 356 other `DataSession = 2` forms using `FormBuscaAuxiliar` work.
+
+Not in scope and still unwired: `cmd_4c_Ok`'s click ÔÇö the transaction writing `SigMvCab`/`SigMvItn`/`SigMvHst` ÔÇö which belongs to a later phase of this task's split.

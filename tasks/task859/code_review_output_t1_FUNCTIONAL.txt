@@ -1,0 +1,31 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+I reviewed all 13 flagged problems against the actual file content and verified each one against the real code (not just the excerpted trechos). **All 13 are false positives from the automated detector.** No changes were made ÔÇö here's the verification:
+
+## [BUSCA-CURSOR] ÔÇö false positive
+`AbrirLookupVendedorNovo()` calls `loc_oBusca.DefinirCursor(loc_cCursor, "Iclis", "Rclis", "Vendedores")`. I checked `FormBuscaAuxiliar.prg:508-527` ÔÇö `DefinirCursor` itself does `THIS.this_cCursorDestino = par_cCursor` internally. The detector apparently only looks for a direct `this_cCursorDestino = ...` assignment in the caller's file and doesn't trace that `DefinirCursor` sets it. The call is correct Modo-2/Pattern-A usage (matches `[[formbuscaauxiliar_pattern_b_broken]]` memory ÔÇö this file already uses the canonical pattern).
+
+## [METODO-INEXISTENTE] x12 ÔÇö all false positives
+I grepped the full 2566-line file for every flagged method/property and confirmed:
+
+| Flagged as missing | Reality |
+|---|---|
+| `ValidarParametros` | Defined at line 331 (`FUNCTION ValidarParametros()`), called at line 382 |
+| `CarregarParametrosSistema` | Defined at line 428, called at line 413 |
+| `ConexaoAtiva` | Defined at line 1240, called 7x internally |
+| `ObterUsuarioLogado` | Defined at line 1251, called 3x internally |
+| `ObterFiltroAcessoEmpresa` | Defined at line 1262, called at 1438/1502 |
+| `ObterFiltroAcessoMovimento` | Defined at line 1347, called at 1580/1634 |
+| `MontarSQLVendedores` | Defined at line 1669, called at 1757/1825 |
+| `ObterNumeroInformado` | Defined at line 1908, called at line 2208 (`FormParaBO`) |
+| `ValidarCamposObrigatorios` | Defined at line 1861, called at 2354/2411 |
+| `THIS.Value()` | Never exists as a call ÔÇö every occurrence of `This.Value`/`THIS.Value` in the file is either a **property access** (`.Value = ...`, no parens) or a quote of legacy VFP code inside a documentation comment |
+| `THIS.Width()` | Same ÔÇö only `.Width` property reads (`THIS.Width`, `THIS.Width - 20`), never `()` |
+| `THIS.this_cGrupoPadraoVendedores()` | It's a declared **property** (line 284), always accessed/assigned without parens ÔÇö never called |
+
+I grepped specifically for `(` immediately after `Value`, `Width`, and `this_cGrupoPadraoVendedores` across the whole file ÔÇö zero matches. The detector was almost certainly tripped up by the large doc-comment blocks that transcribe legacy VFP source (e.g. `fAcessoEmpresa(Usuar, 'C', This.Value, This)`), reading `This.Value` next to an unrelated `(` and flagging it as a method call.
+
+No edits applied to `FormSIGMDVND.prg` or `SIGMDVNDBO.prg` ÔÇö the code is already correct as written.

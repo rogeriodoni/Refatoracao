@@ -1,0 +1,41 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da em `C:\4c\projeto\app\forms\operacionais\FormSigmdemp.prg`.
+
+## O que havia de fato pendente
+
+A Fase 8 estava sendo re-executada (opus) porque a execu├º├úo anterior (sonnet) **terminou com exit 0 sem tocar no form** ÔÇö o guard de NO-OP do `OrquestradorMigracao.ps1` n├úo tem exce├º├úo para a Fase 8 (s├│ 4/5/6/7), ent├úo for├ºou retry. Medi o gate standalone antes de mexer em qualquer coisa: o `case 8` **j├í passava** com o form do disco (ramo *fluxo-├║nico* dispensa `BOParaForm`/`CarregarLista`). Ou seja, n├úo faltava nome nenhum ÔÇö faltava trabalho real.
+
+Auditei ent├úo o form contra o dump do legado e os validadores do projeto, e achei tr├¬s coisas leg├¡timas:
+
+**1. `BOParaForm()` ÔÇö o sentido BO ÔåÆ tela n├úo tinha casa** (o hook can├┤nico, que a Fase 8 pede). No legado ele existe: o fim de `btnCarregar.Click` faz `getEmpAnt.Value = LocalMvCab.EmpDs`. No migrado isso estava escrito solto dentro do `BtnCarregarClick`, e o *fallback* de `FormParaBO` lia a mesma property por outro caminho ÔÇö duas c├│pias do mesmo mapeamento. Extra├¡ para `BOParaForm()`, com atribui├º├úo **incondicional** como o legado (`SigMvCab.EmpDs` ├® `char(3) NOT NULL` e pode estar em branco; guardar com `IF !EMPTY` deixaria a tela mostrando o destino do movimento anterior).
+
+**2. `FormParaBO` tinha o retorno DESCARTADO** ÔÇö `THIS.FormParaBO()` solto, seguido de `IF loc_oBO.Salvar()`. ├ë exatamente o defeito do Erro147 / CorretorAutomatico #187: FormParaBO que falha e deixa o fluxo seguir manda `Salvar()` gravar o BO pela metade, **registro parcial sem erro na tela**. Virou `FUNCTION` e o `ProcessarAlteracaoExec` agora aborta.
+
+**3. Os dois m├®todos do SCX n├úo portados** (`Load` ÔåÆ `fConfigGeral()`, `Release` ÔåÆ `=DoDefault()`) n├úo estavam documentados em lugar nenhum ÔÇö conven├º├úo que `FormSigMvExp`/`FormSigAtAcs` seguem. Documentei por qu├¬ (o wrapper `utils\fconfiggeral.prg` ├® no-op e o pr├│prio cabe├ºalho dele diz que c├│digo nosso nunca o chama).
+
+## Uma armadilha que o pr├│prio coment├írio criou
+
+Ao documentar quais nomes CRUD *n├úo* se aplicam, citei `CarregarLista`/`BtnSalvarClick` inteiros ÔÇö e o gate casa esses nomes como **texto no arquivo todo**. Resultado: o gate passou a aprovar pelo **coment├írio**, e a mensagem que diz qual ramo de exce├º├úo reconheceu o layout sumiu. Reescrevi como `Carregar<Lista>`, `Btn<Salvar>Click` etc. (com o porqu├¬ registrado no pr├│prio coment├írio). O gate volta a medir o c├│digo: `CarregarLista presente = False`, dispensado pelo ramo fluxo-├║nico, com o diagn├│stico intacto.
+
+## Verifica├º├úo
+
+| Checagem | Resultado |
+|---|---|
+| Compila├º├úo VFP9 (form + BO) | `FXP=SIM`, `ERR=(nenhum)` nos dois; `.fxp` removidos depois |
+| Gate real da Fase 8 (corpo do `case 8`, por ├óncora) | `VALIDADO = True`, `FALTANTES = (nenhum)` |
+| Completude (TODO/stub/pend├¬ncia/procedure vazia) | 0 / 0 / 0 nos dois arquivos |
+| `ValidadorSQLSchema` | 683 tabelas, PASSOU ÔÇö nenhuma coluna inv├ílida |
+| `VerificarFuncoesNaoDefinidas` / `PropriedadesInexistentes` / `MetodoProtegidoChamadoDeFora` | zero achados |
+| `SigMdEmp` NOT NULL vs INSERT do BO | 6/6 colunas cobertas; `empdopnums char(29)` = 3+20+6 Ô£ô |
+| Fim de linha | LF preservado (0 CRLF) ÔÇö editei via Perl, n├úo com Edit |
+
+Harnesses tempor├írios apagados; nada de `_tmp_*` ficou em `automation\`.
+
+Duas observa├º├Áes que **n├úo** mexi, por serem fora do escopo da fase e exigirem decis├úo sua:
+
+- `SigmdempBO.CarregarMovimento` faz `IF loc_nResultado >= 0 AND RECCOUNT("cursor_4c_Movimento") > 0` sem `USED()`. Como VFP9 n├úo garante short-circuit em `AND`, com SQLEXEC falhando o `RECCOUNT` sobre alias inexistente estoura ÔÇö cai no `CATCH` e `this_cMensagemErro` recebe o erro cru em vez de "A Opera├º├úo Informada N├úo foi localizada!!!". N├úo quebra a tela, s├│ degrada a mensagem.
+- O legado **n├úo valida** a Empresa de Destino NOVA no `btnConfirmar.Click`, ent├úo um `EmpNew` vazio grava `EmpDs` em branco. Transcri├º├úo fiel; acrescentar valida├º├úo seria inventar regra (PILAR 1).

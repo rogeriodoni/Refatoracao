@@ -1,0 +1,40 @@
+COLUNAS NO CURSOR: 39
+--- (A) LINHA COM DADOS: retorno=.T.
+  Emps=[001] Titulos=[TIT000123]
+  Vencs=25/05/2026 (VARTYPE=D) Datas=01/05/2026 DtConfs=20/05/2026
+  Valors=1500.50 ValPags=500.25 VlPagar=1000.25 Valocurs=1500.50
+  Moedas=[BRL] CidChaves=[CHV0000000000000001]
+  EmpDopNcs=[001DOPC-COBRANCA           42] len=29
+  bGrupos=[GRP001] bContas=[DEPTO01] Tipos=[ ] Pagos=[N]
+  Flags=0 TitCancs=0 Nopers=77 NoperCancs=0
+  Dias=-13 Juros=2.50 LancCCEs=1
+  Rclis=[EMITENTE LTDA] Rcli2s=[CONTA RAZAO LTDA] Emissor=[EMITENTE LTDA]
+  UsuConfs=[CONFER01] UsuAlts=[USUORIG01] NComps=[NOME COMPLETO DO USUARIO] rContas=[RESP01]
+  TitBans=[TITBANC0001] Hist2s=[HISTORICO COMPLEMENTAR] Jobs=[JOB001]
+  Dopcs=[DOPC-COBRANCA] Numcs=42 Dopes=[DOPE-EMISSAO] Numes=99
+  Tipo=[P] VOpers=[0010000042] len=10 LEFT3=[001]
+
+--- (B) LINHA TODA NULL: retorno=.T.
+  Emps=[] Titulos=[]
+  Vencs=  /  /     (VARTYPE=D) Datas=  /  /     DtConfs=  /  /    
+  Valors=0 ValPags=0 VlPagar=0 Valocurs=0
+  Moedas=[] CidChaves=[]
+  EmpDopNcs=[                             ] len=29
+  bGrupos=[] bContas=[] Tipos=[ ] Pagos=[ ]
+  Flags=0 TitCancs=0 Nopers=0 NoperCancs=0
+  Dias=0 Juros=0 LancCCEs=0
+  Rclis=[] Rcli2s=[] Emissor=[]
+  UsuConfs=[] UsuAlts=[] NComps=[] rContas=[]
+  TitBans=[] Hist2s=[] Jobs=[]
+  Dopcs=[] Numcs=0 Dopes=[] Numes=0
+  Tipo=[] VOpers=[          ] len=10 LEFT3=[   ]
+
+--- (C) EOF: retorno=.F. (esperado .F.) | Emps apos limpeza=[] (esperado vazio)
+--- (D) ALIAS INEXISTENTE: retorno=.F. (esperado .F.)
+--- (E) PARAMETRO OMITIDO: retorno=.T. | Emps=[001] (esperado 001)
+--- (F) ObterChavePrimaria com CidChaves=[CHV0000000000000001]
+    sem CidChaves, cai no EmpDopNcs=[001DOPC-COBRANCA           42]
+    sem os dois, monta posicional=[001DOPC-COBRANCA           42] len=29 (esperado 29)
+--- (G) alias corrente antes=[CURSOR_4C_OUTRO] depois=[CURSOR_4C_OUTRO] (tem de ser igual)
+
+NENHUM ERRO CAPTURADO

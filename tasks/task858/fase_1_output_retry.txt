@@ -1,0 +1,31 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 1/8 conclu├¡da: **`C:\4c\projeto\app\classes\SIGMDVLRBO.prg`** (156 linhas, ASCII/CRLF).
+
+## Por que a tentativa anterior falhou
+
+N├úo foi defeito de c├│digo ÔÇö **o prompt nunca chegou ao Claude CLI**. O `fase_1_output.txt` tem 2234 bytes gastos em 5 avisos de permission-rule do `.claude\settings.local.json`, a linha truncada `No ...claude.ps1:12` e a resposta *"no actual request yet in your message"*. O log registrou `Exit Code: 0` + `SUCESSO` e nenhum arquivo foi criado. ├ë a **3┬¬ ocorr├¬ncia** do mesmo defeito (task824 Fase 3 ÔåÆ task834 Fase 1 ÔåÆ task858 Fase 1), com assinatura id├¬ntica; registrei na mem├│ria. Enquanto as 5 regras com `*` antes do resto do comando n├úo forem trocadas pelo valor exato, qualquer fase pode "reprovar" sem defeito no `.prg`.
+
+## O que foi gerado
+
+11 propriedades, todas conferidas no `docs/schema.sql` can├┤nico (682 tabelas, lido com `Get-Content -Raw` ÔÇö regra #14):
+
+- **7 colunas de `SigMdVlr`** (a tabela inteira, nenhuma de fora): `this_cCidChaves`, `this_cEmpDopNums`, `this_cMotivo`, `this_cUsuars`, `this_nValorAnt`, `this_nValorNew`, `this_dData` ÔÇö nomes espelhando as colunas reais para evitar o mismatch Form├ùBO
+- **3 componentes da chave posicional** (`SigMvCab.emps`/`dopes`/`numes`), necess├írios para os UPDATE em `SigMvCab`/`SigMvItp`/`SigMvPar`
+- **1 par├ómetro** `this_cOpConsLJs` (`SigCdPam.opconsljs char(20)`, confirmada no schema) ÔÇö a opera├º├úo padr├úo que o `Init` legado carrega em `getDopes`
+
+Al├®m de `Init()`, inclu├¡ dois m├®todos completos ligados ├á identidade do registro: `MontarChaveEmpDopNums()` e `ObterChavePrimaria()`. O primeiro ├® deliberado ÔÇö `empdopnums` ├® a chave **posicional** da regra #42, e ela j├í quebrou em produ├º├úo; deix├í-la montada corretamente agora (com coment├írio mandando a Fase 2 reusar) ├® mais barato que esperar o acerto depois.
+
+## Verificado no VFP9, n├úo presumido
+
+- **Compila limpo** ÔÇö `.fxp` gerado, nenhum `.err`
+- **Instancia** ÔÇö `VARTYPE` = `O`, logo `Init` retorna `.T.` e n├úo mata o form
+- **`this_dData` ├® DATETIME** (`VARTYPE` = `T`), batendo com a coluna `datetime` ÔÇö por isso o tipo ├® fixado no `Init` em vez de ficar `{}` (DATE), que ├® a origem do erro 11 da regra #16
+- **Chave = 29 chars exatos**, `[001MALOTE                   3]`, igual ao `Padr(,3)+Padr(,20)+Str(,6)` do legado e ├á largura de `empdopnums char(29)`; id├¬ntica pelos par├ómetros e pelas propriedades
+- **Escopos corretos** ÔÇö `MontarChaveEmpDopNums` PUBLIC (cham├ível pelo form), `ObterChavePrimaria` PROTECTED como a base (regra #51)
+- **Gates de completude** ÔÇö rodei as regexes reais do `05d_validarCompletude` contra o arquivo: 0 marcadores TODO, 0 "implementar depois/pendente", 0 procedures vazias. Sem `PUBLIC FUNCTION` em `DEFINE CLASS`, sem `RETURN` dentro de `TRY`, sem acento literal (arquivo ASCII puro), sem `ALLTRIM` nas partes da chave
+
+O `.fxp` foi apagado ao final, para a Fase 2 n├úo rodar c├│digo velho. Nada foi adicionado ao `config.prg` ÔÇö a carga ├® sob demanda via `indice_classes.txt`, que se regenera sozinho.

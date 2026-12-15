@@ -1,0 +1,19 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo
+
+Verifiquei os 8 achados `[METODO-INEXISTENTE]` reportados para `FormSigIdVfn.prg` e **todos s├úo falso positivo**, confirmados por leitura direta do arquivo:
+
+| M├®todo | Realidade |
+|---|---|
+| `ConexaoDisponivel`, `BuscarExato`, `TemAcessoGrupo`, `TemAcessoConta`, `UsuarioCorrente`, `FiltroGrupoConta`, `ValidarEtiquetasConferencia` | Todos definidos no pr├│prio arquivo como `[PROTECTED ]FUNCTION <nome>(...)` / `ENDFUNC` (linhas 1333, 1207, 1266, 1286, 1313, 1191, 1573), com corpo real e chamados via `THIS.` de dentro da mesma classe |
+| `AbrirLookupCanonico` | Definido em `formbase.prg:393` como `PROCEDURE` **PUBLIC**; `FormSigIdVfn` herda de `FormBase` (`DEFINE CLASS FormSigIdVfn AS FormBase`, linha 8) |
+
+Isso ├® exatamente o padr├úo j├í catalogado na mem├│ria do projeto: o detector do pass FUNCTIONAL s├│ reconhece `PROCEDURE <nome>` como defini├º├úo v├ílida (perde `FUNCTION <nome>`, sin├┤nimo v├ílido em VFP9) e n├úo sobe a cadeia de heran├ºa at├® `FormBase`. Ambos os padr├Áes j├í t├¬m dezenas de reincid├¬ncias documentadas.
+
+Como a regra do pass ├® "Corrigir APENAS os problemas listados, NAO alterar logica de negocio", e todos os 8 "problemas" s├úo c├│digo j├í correto, **n├úo fiz nenhuma altera├º├úo no arquivo** ÔÇö for├ºar uma "corre├º├úo" (duplicar m├®todo, remover chamada) quebraria c├│digo funcional.
+
+Registrei as duas reincid├¬ncias na mem├│ria (`feedback_metodo_inexistente_funcao_nao_reconhecida.md` e `feedback_metodo_inexistente_nao_checa_formbase.md`) para refor├ºar o padr├úo j├í conhecido.

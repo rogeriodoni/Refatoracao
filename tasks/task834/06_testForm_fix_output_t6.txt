@@ -1,0 +1,30 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Conclus├úo: erro de infraestrutura, n├úo de c├│digo
+
+O erro reportado (C├│digo 1526, DBNETLIB "SQL Server inexistente ou acesso negado") acontece na **ETAPA 1B** do `TestFormWrapper.prg` ÔÇö um pr├®-flight gen├®rico que faz `SQLSTRINGCONNECT` **antes** de qualquer `CREATEOBJECT` do `FormSigAtAcs`/`SigAtAcsBO`. O form/BO nunca chegam a ser instanciados.
+
+Isso ├® exatamente o padr├úo j├í documentado extensivamente na mem├│ria do projeto (`project_sqlserver_200_10_inalcancavel_maquina_pipeline.md`): o SQL Server em `192.168.200.10:1433` fica intermitentemente inalcan├º├ível desta m├íquina do pipeline desde 2026-11-05, com dezenas de confirma├º├Áes em mais de 15 forms diferentes.
+
+**Esta ├® a tentativa 6/10 da task834**, e esta j├í ├® a 6┬¬ revis├úo independente de `FormSigAtAcs.prg`/`SigAtAcsBO.prg` contra o checklist do CLAUDE.md:
+- RETURN sempre fora de TRY/CATCH Ô£ô
+- Todos os handlers BINDEVENT s├úo PUBLIC Ô£ô
+- Form nunca chama m├®todo PROTECTED do BO (`ObterChavePrimaria` fica interno) Ô£ô
+- CATCH sempre chama MsgErro Ô£ô
+- EscaparSQL/FormatarDataSQL sem aspas extras Ô£ô
+- Guards USED() antes de USE IN, sem TABLEREVERT cru Ô£ô
+- Ordem `ColumnCount -> RecordSource -> ControlSource -> Width` em `CarregarDados` (o fix aplicado na Tentativa 4 continua presente e n├úo regrediu) Ô£ô
+
+**Nenhum defeito novo encontrado ÔÇö nada foi editado.** Confirmei a conectividade agora mesmo:
+
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded : False
+```
+
+5┬¬ confirma├º├úo consecutiva de falha de rede nesta mesma task834. Editar c├│digo correto s├│ para "satisfazer" esse gate seria dano, n├úo corre├º├úo (regra expl├¡cita j├í registrada na mem├│ria do projeto).
+
+**Recomenda├º├úo**: dar exce├º├úo ao gate `06_testForm` para erro 1526/conectividade nesta task, em vez de consumir as 4 tentativas autom├íticas restantes ÔÇö um retry contra uma falha de rede n├úo vai convergir por si s├│. Registrei esta ocorr├¬ncia na mem├│ria do projeto para continuidade entre sess├Áes.

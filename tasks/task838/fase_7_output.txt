@@ -1,0 +1,23 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Resumo da Fase 7
+
+Implementei os 4 eventos principais de `Formsigatsac.prg` (Incluir/Alterar/Visualizar/Excluir) e as depend├¬ncias que eles exigem para funcionar de verdade, n├úo apenas compilar:
+
+**Form (`Formsigatsac.prg`)**
+- `BtnIncluirClick`, `BtnAlterarClick`, `BtnVisualizarClick`, `BtnExcluirClick` ÔÇö ligados por `BINDEVENT` aos bot├Áes j├í criados na Fase 4 (eram estruturais, sem handler).
+- `BOParaForm` ÔÇö al├®m dos campos que `SigCdSos` guarda, reconsulta as descri├º├Áes que v├¬m de outras tabelas (cliente, departamento, produto, etc.), j├í que `CarregarPorCodigo` s├│ traz colunas da pr├│pria tabela (PILAR 2).
+- `CarregarDescricaoCliente` / `ObterDescricaoPorCodigo` ÔÇö helpers de apoio ao `BOParaForm`.
+- `HabilitarCampos`, `LimparCampos`, `AjustarBotoesPorModo` ÔÇö necess├írios para Incluir/Alterar/Visualizar funcionarem (campo OS s├│ edit├ível no Incluir; campos "When=.F." do legado como Ddd/Tel/Cpf/DtAbert ficam sempre travados).
+- `Destroy` passou a fechar os cursores auxiliares novos.
+
+**BO (`sigatsacBO.prg`)** ÔÇö precisavam existir para os 4 eventos n├úo estourarem "Property is not found":
+- `CarregarPorCodigo(par_nCodigo)` ÔÇö SELECT por `numos`.
+- `ExecutarExclusao()` ÔÇö DELETE por `numos` (PROTECTED, nunca chamado direto do Form, s├│ via `Excluir()` herdado).
+
+Validei compilando os dois arquivos no VFP9 real (`vfp9.exe -T`) ÔÇö `COMPILE_OK`, sem erros, e removi os artefatos `.FXP`/script tempor├írio gerados pelo teste.
+
+Pr├│xima fase (8) ainda precisa de: `BtnBuscarClick`, `BtnEncerrarClick`, `BtnSalvarClick`/`BtnCancelarClick`, `FormParaBO`, e os bot├Áes "Cancelar Encerramento"/navega├º├úo para cadastro de cliente que ficaram marcados como pendentes nos coment├írios do c├│digo.

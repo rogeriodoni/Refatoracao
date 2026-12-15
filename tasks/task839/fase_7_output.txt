@@ -1,0 +1,33 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 7 conclu├¡da em `C:\4c\projeto\app\forms\cadastros\FormSIGCFMQF.prg`.
+
+## O que entrou
+
+**Os 4 eventos principais** (todos PUBLIC ÔÇö regra #3), transcritos do `Pagina.Lista.Grupo_op.Click` do legado, cujo `Do Case` mapeia `pcEscolha` ÔåÆ foco:
+
+| Handler | Modo (pcEscolha legado) | Comportamento |
+|---|---|---|
+| `BtnIncluirClick` | INCLUIR (`'INSERIR'`) | `NovoRegistro()` ÔåÆ limpa ÔåÆ modo **antes** de `HabilitarCampos` (Problema 19) ÔåÆ Page2 ÔåÆ foco no C├│digo |
+| `BtnVisualizarClick` | VISUALIZAR (`'CONSULTAR'`) | l├¬ `cursor_4c_Dados.codigos` ÔåÆ `CarregarPorCodigo` ÔåÆ `BOParaForm` ÔåÆ somente leitura |
+| `BtnAlterarClick` | ALTERAR | + `EditarRegistro()`; PK bloqueada (o `When` do `get_Cod` e o UPDATE do BO s├│ gravam `tubos`) ÔåÆ foco no Qtde. Tubos |
+| `BtnExcluirClick` | EXCLUIR | `MsgConfirma` (l├│gico, regra #7) ÔåÆ `Excluir()` PUBLIC ÔåÆ recarrega a lista; sem `ELSE` (regra #20) |
+
+**Mais os dois handlers que j├í estavam com `BINDEVENT` feito na Fase 4 e n├úo existiam** ÔÇö sem eles o bind estoura e a tela n├úo abria: `BtnBuscarClick` e `BtnEncerrarClick`.
+
+`BtnBuscarClick` ├® **busca por exemplo**, n├úo picker: o legado tem `PROCEDURE msv_procurar` e trata `'PROCURAR'` junto com `'INSERIR'`. O `LocateCursor('csSigCfMqf','Codigos',...)` ficou em `LocalizarNaLista()` (exato, depois por prefixo, como o `SEEK`+`SET NEAR ON` do legado, com `Refresh` da grade ÔÇö regra #21); a Fase 8 s├│ precisa cham├í-lo no Confirmar depois do `AlternarPagina(1)`.
+
+**Auxiliares**: `BOParaForm`, `LimparCampos`, `HabilitarCampos` (PK digit├ível s├│ em INCLUIR/BUSCAR, exatamente o `When` do `get_Cod`), `AjustarBotoesPorModo` e `PosicionarFocoPorModo`. A chamada de `AjustarBotoesPorModo` foi para dentro de `AlternarPagina` (regra #40 ÔÇö sen├úo a Lista volta com os 5 bot├Áes cinza). Confirmar/Cancelar s├úo da Fase 8, por isso os dois acessos a eles v├¬m sob guard `TYPE()="O"`.
+
+## Verifica├º├úo
+
+Compilou sem `.err`, e um probe (`automation\Probe839F7.prg`) instanciou o form e exercitou tudo ÔÇö **todos os valores medidos bateram com o esperado**: abre em LISTA/Page1, os 7 `BINDEVENT` resolvem para os handlers certos, os guards com lista vazia devolvem `.F.` sem mexer no modo, INCLUIR vai para Page2 com `NovoRegistro=.T.` e os 5 CRUD em `.F.`, o retorno ├á Lista os reabilita, BUSCAR deixa C├│digo habilitado e Tubos n├úo, e o `LocalizarNaLista` acerta RECNO em exato e em prefixo. Auditorias de propriedade inexistente, fun├º├úo ├│rf├ú e m├®todo PROTECTED chamado de fora: limpas.
+
+O ├║nico `.F.` "esperado" ├® o Visualizar com registro real ÔÇö `Connection handle is invalid`, porque o SQL Server 192.168.200.10 n├úo ├® alcan├º├ível nesta m├íquina; o handler degrada certo (volta `.F.`, mant├®m LISTA/Page1, sem crash). Grava├º├úo de verdade s├│ se prova com banco.
+
+## Um desvio que corrigi fora do escopo da fase
+
+O `spn_4c_Tubos` (Fase 6) estava com limites inventados ÔÇö `0..99`, `Value=0`, sem `Format`/`InputMask`/`ForeColor`. O dump do SCX declara `SpinnerLowValue=1`, `High=24`, `Keyboard 1..24`, `Value=1`, `Format="K"`, `InputMask="99"`, `ForeColor=0,0,160`. Os limites 1..24 s├úo regra de neg├│cio do legado (regra #17), e a Fase 7 depende deles (`LimparCampos` volta para 1). Transcrevi do dump. Se preferir que fases anteriores fiquem intocadas, ├® s├│ avisar e eu reverto esse bloco.

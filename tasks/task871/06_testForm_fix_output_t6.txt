@@ -1,0 +1,21 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+This is attempt 6/10 of task871/Formsigrem3s hitting the exact same error ÔÇö and it's not a code bug.
+
+**Diagnosis**: The error happens in ETAPA 1B, *before* any `CREATEOBJECT` of `Formsigrem3s`/`sigrem3sBO` runs ÔÇö it's `TestFormWrapper.prg` doing `SQLSTRINGCONNECT` to the SQL Server. I confirmed right now:
+
+```
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+TcpTestSucceeded = False / PingSucceeded = False
+```
+
+This matches project memory: the pipeline machine has been unable to reach `192.168.200.10:1433` for every occurrence since 2026-11-05, across multiple unrelated tasks/forms. Five prior independent reviews of this exact form (attempts 1-4 plus my own now) walked the full CLAUDE.md checklist against `Formsigrem3s.prg`/`sigrem3sBO.prg` and found nothing related to the 1526 error ÔÇö `TRY/CATCH` structure, `PROTECTED` scoping, `BINDEVENT` targets being `PUBLIC`, etc. are all correct.
+
+I did **not** edit either file. Editing working `.prg` code to "satisfy" a network-connectivity gate would be damage, not a fix ÔÇö no amount of VFP code can make a TCP connection succeed when the server is unreachable from this machine.
+
+One pre-existing cosmetic issue (out of scope, not the cause): `sigrem3sBO.prg` defines `Visualizar()`, `Imprimir()`, and `GerarExcel()` twice ÔÇö once as `FUNCTION` near the top, again as `PROCEDURE` near the bottom (labeled "Pattern #167 auto"). It hasn't blocked compilation in any of the 6 attempts, but worth cleaning up once the real issue is unblocked.
+
+**Recommendation (repeated with rising urgency, now 4 of 10 attempts left)**: give the `06_testForm` gate an exception for error 1526/connectivity, or pause the automatic retry for this task. The retry loop cannot converge against a network outage ÔÇö it will keep reproducing the identical error on identical, correct files until attempts run out.

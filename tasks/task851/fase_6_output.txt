@@ -1,0 +1,19 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Both icons exist. Phase 6 implementation is complete. Summary of what was added:
+
+**`SigLcNv2BO.prg`:**
+- `LimparDados()` override ÔÇö clears entity properties on new/cancel so a previous Alterar/Visualizar doesn't leak into the next Incluir.
+- `MontarXMLNiveis()` ÔÇö serializes `cursor_4c_Niveis` (with schema, per regra #27) into `this_cNivel`, called from `Inserir()`/`Atualizar()`.
+- `CarregarGradeNiveis()` ÔÇö builds `cursor_4c_Niveis` from all `SigLcNv1` rows and overlays the marks stored in the existing XML (transcribed from `montagradenivel` + `Grupo_op.Click`).
+
+**`FormSigLcNv2.prg`:**
+- Added the `grd_4c_Dados` grid (Localiza├º├úo/C├│digo/checkbox columns) to Page2, with the checkbox built via `AddObject`+`CurrentControl` (regra #18) and toggle handlers (`ChkNivel*`) mirroring the `FormSigOpLcl` precedent for the same "XML-backed marking grid" pattern.
+- Added Confirmar/Cancelar buttons inside `cnt_4c_BotoesAcao`.
+- Added `CarregarGradeNiveis()`, `FormParaBO()`, `BOParaForm()`, `LimparCamposDados()`, `HabilitarCamposDados()`, `BtnSalvarClick()`, `BtnCancelarClick()`, wiring them into the existing `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`.
+- `Destroy()` now closes `cursor_4c_Niveis`.
+
+Structural checks (PROCEDURE/ENDPROC, WITH/ENDWITH, TRY/ENDTRY, FOR/ENDFOR, SCAN/ENDSCAN, DEFINE CLASS/ENDDEFINE) all balance in both files, and the icon files referenced exist in `vbmp\`. I don't have a VFP9 runtime here to actually instantiate and click through the form, so this hasn't been exercised live ÔÇö that verification will need to happen in the VFP9 environment.

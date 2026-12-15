@@ -1,0 +1,34 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 1 entregue: `C:\4c\projeto\app\classes\SigLcPesIBO.prg` (146 linhas, CRLF, ASCII puro, compila limpo no VFP9 ÔÇö `COMPILE` gerou o `.fxp` sem `.err`).
+
+## O que o dump "vazio" realmente era
+
+A tentativa anterior parou porque `SigLcPesI_form_codigo_fonte.txt` tem 4 registros, zero controles e zero m├®todos. Isso est├í correto, mas n├úo ├® falha de extra├º├úo nem troca de arquivo ÔÇö ├® o dado real, e ele tem explica├º├úo:
+
+```
+sigmen.prg:993   If fChecaAcesso('SigLcPesI')
+sigmen.prg:996       Define Bar ... Prompt 'Lan├ºa Peso Simples' Skip For WExist('SigLcPesI')
+sigmen.prg:997       On Selection Bar ... Do Form SigLcPes With .t.
+```
+
+`SigLcPesI` **n├úo tem tela pr├│pria**. O nome serve s├│ como (a) chave de permiss├úo em `fChecaAcesso()` e (b) nome de janela em `WExist()`. A tela que abre ├® `SigLcPes` (task854), com o par├ómetro `.T.` ÔåÆ `Lparameters pCheckOS` ÔåÆ `ThisForm.PulaCheckos`, que desliga a resolu├º├úo da O.S. contra `SigCdNec` nos `Valid` de `GetOP` e `getPesoFab` (os dois la├ºos guardados por `If Not Empty(crSigCdPam.DopEnvels) And Not ThisForm.PulaCheckOS`). Da├¡ o r├│tulo "Simples".
+
+O `SigLcPesI.SCX` em disco ├® um template em branco de 2020 ÔÇö id├¬ntico (1469/917 bytes) em **todas** as 8 c├│pias do acervo (`FortyusMC`, `_refatorado`, `_teste`, `WorkSpace`, ÔÇª) ÔÇö que o sistema legado nunca abre.
+
+## O BO
+
+Portanto a entidade n├úo foi inventada: ├® a mesma de `SigLcPes`, lida do schema can├┤nico (`docs/schema.sql`, UTF-16 via `Get-Content -Raw`, 682 tabelas):
+
+- **`SigCdPsc`** (cabe├ºalho, `this_cTabela`, PK `cidchaves`) ÔÇö 8 colunas, `procbals` como `this_lProcbals` (bitÔåÆl├│gico)
+- **`SigCdPsi`** (itens, `this_cTabelaItens`) ÔÇö 12 colunas com prefixo `this_cItem*`/`this_nItem*` para n├úo colidir com as hom├┤nimas do cabe├ºalho (`cidchaves`/`emps`/`codigos` existem nas duas)
+- `this_lPulaCheckOS = .T.` ÔÇö o modo que **├®** o SigLcPesI
+- filtro da Lista (empresa + per├¡odo, defaults do `Init` legado), par├ómetros de `SigCdPam`/`SigCdPac` lidos no `Init`, `this_cCproAnt`, e as descri├º├Áes de lookup `getDsGrupo`/`getDsConta`
+- `this_cItemMercs` marcado como coluna **s├│ de cursor** (`'   ' as Mercs` do `xPesaI`), fora de INSERT/UPDATE
+
+Nada de `Inserir`/`Atualizar`/`CarregarDoCursor` (escopo da Fase 2). Sem `SET PROCEDURE` no `config.prg` ÔÇö a carga sob demanda regenera o `indice_classes.txt` sozinha.
+
+Uma nota para a Fase 2: o dump do legado n├úo tem `TABLEUPDATE` nem `.AddCursor(` **neste arquivo** (ele ├® vazio), ent├úo a exce├º├úo fail-closed de "BO somente-leitura" do gate da Fase 2 vai liberar `Inserir`/`Atualizar` herdados ÔÇö o que seria **errado** aqui, porque a grava├º├úo real existe e est├í no `Salva.Click` de `SigLcPes` (`Update('crSigCdPsc')` + `Update('crSigCdPsi')` + `Commit()`, com `Delete From SigCdPsi` em ALTERAR/EXCLUIR e `cIdChaves With fUniqueIds()`). A Fase 2 deve transcrever isso de `tasks\task854\SigLcPes_form_codigo_fonte.txt`, n├úo confiar no gate.

@@ -1,0 +1,42 @@
+﻿{
+    "arquivo":  "C:\\4c\\projeto\\app\\forms\\relatorios\\FormSigAtCrt.prg",
+    "timestamp":  "2026-12-08T18:55:47",
+    "correcoes":  [
+                      {
+                          "Tipo":  "WARN-74-LOSTFOCUS-LOOKUP",
+                          "Linha":  742,
+                          "Original":  "BINDEVENT(loc_oPagina.txt_4c_Tecnico, \"LostFocus\", THIS, \"ValidarTecnico\")",
+                          "Corrigido":  "(nao mutado - LostFocus em lookup eh desenho, regras #35/#37)",
+                          "Descricao":  "Pattern #74 WARNING: BINDEVENT LostFocus em handler de lookup ValidarTecnico. NAO trocado para KeyPress: o handler nao declara (par_nKeyCode, par_nShiftAltCtrl) e estouraria em runtime a cada tecla (regra #3). LostFocus em lookup eh o desenho das regras #35/#37 (com guarda de reentrancia) - conferir se ha a guarda, nao trocar o evento. Rebaixado a WARNING no sweep do Erro501 (2026-10-06), depois de desfazer os consertos do Formgpd e do FormProduto."
+                      },
+                      {
+                          "Tipo":  "WARN-74-LOSTFOCUS-LOOKUP",
+                          "Linha":  746,
+                          "Original":  "BINDEVENT(loc_oPagina.txt_4c_Cliente, \"LostFocus\", THIS, \"ValidarCliente\")",
+                          "Corrigido":  "(nao mutado - LostFocus em lookup eh desenho, regras #35/#37)",
+                          "Descricao":  "Pattern #74 WARNING: BINDEVENT LostFocus em handler de lookup ValidarCliente. NAO trocado para KeyPress: o handler nao declara (par_nKeyCode, par_nShiftAltCtrl) e estouraria em runtime a cada tecla (regra #3). LostFocus em lookup eh o desenho das regras #35/#37 (com guarda de reentrancia) - conferir se ha a guarda, nao trocar o evento. Rebaixado a WARNING no sweep do Erro501 (2026-10-06), depois de desfazer os consertos do Formgpd e do FormProduto."
+                      },
+                      {
+                          "Tipo":  "WARN-74-LOSTFOCUS-LOOKUP",
+                          "Linha":  750,
+                          "Original":  "BINDEVENT(loc_oPagina.txt_4c_NomCli, \"LostFocus\", THIS, \"ValidarNomCli\")",
+                          "Corrigido":  "(nao mutado - LostFocus em lookup eh desenho, regras #35/#37)",
+                          "Descricao":  "Pattern #74 WARNING: BINDEVENT LostFocus em handler de lookup ValidarNomCli. NAO trocado para KeyPress: o handler nao declara (par_nKeyCode, par_nShiftAltCtrl) e estouraria em runtime a cada tecla (regra #3). LostFocus em lookup eh o desenho das regras #35/#37 (com guarda de reentrancia) - conferir se ha a guarda, nao trocar o evento. Rebaixado a WARNING no sweep do Erro501 (2026-10-06), depois de desfazer os consertos do Formgpd e do FormProduto."
+                      },
+                      {
+                          "Tipo":  "WARN-74-LOSTFOCUS-LOOKUP",
+                          "Linha":  754,
+                          "Original":  "BINDEVENT(loc_oPagina.txt_4c_Class, \"LostFocus\", THIS, \"ValidarClass\")",
+                          "Corrigido":  "(nao mutado - LostFocus em lookup eh desenho, regras #35/#37)",
+                          "Descricao":  "Pattern #74 WARNING: BINDEVENT LostFocus em handler de lookup ValidarClass. NAO trocado para KeyPress: o handler nao declara (par_nKeyCode, par_nShiftAltCtrl) e estouraria em runtime a cada tecla (regra #3). LostFocus em lookup eh o desenho das regras #35/#37 (com guarda de reentrancia) - conferir se ha a guarda, nao trocar o evento. Rebaixado a WARNING no sweep do Erro501 (2026-10-06), depois de desfazer os consertos do Formgpd e do FormProduto."
+                      },
+                      {
+                          "Tipo":  "WARN-201-LABEL-ALIGNMENT-SOBRE-CONTROLE",
+                          "Linha":  438,
+                          "Original":  ".Alignment = 1 / .Width = 15 em lbl_4c_Label5",
+                          "Corrigido":  "(nao mutado - legado nao conferido)",
+                          "Descricao":  "Pattern #202 WARNING: o label \u0027à\u0027 tem Alignment = 1 com Width = 15, o que encosta o texto na borda direita da caixa - e essa borda cai DENTRO de txt_4c_DtFinal (Left = 201). Como o label eh criado antes, o controle desenha por cima e corta o fim da legenda. NAO foi mutado porque o Say correspondente nao foi encontrado no dump do legado (TaskDir ausente ou Caption divergente). Conferir em tasks\\\u003ctask\u003e\\*_form_codigo_fonte.txt: se o Say NAO declara Width nem Alignment, ele eh da classe \u0027say\u0027 (AutoSize = .T., Alignment = 0) e o conserto eh .Alignment = 0; se declara, o right-align eh legitimo e a divergencia esta no Left/Width. Origem: Erro160 (2026-09-16, FormCES)."
+                      }
+                  ],
+    "totalCorrecoes":  5
+}

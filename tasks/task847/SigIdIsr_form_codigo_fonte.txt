@@ -1,0 +1,834 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigIdIsr.SCX
+* Data/Hora: 09/12/2026 05:17:10
+* Total de registros: 20
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGIDISR
+  Parent: (raiz)
+  Class: frmcadastro
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label1
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+Objeto: Label2
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+Objeto: Label3
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+Objeto: getTipos
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getSeries
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label4
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+Objeto: Label5
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+Objeto: getProxRps
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDescs
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getEmps
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDEmps
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label6
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+Objeto: getOperRets
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label7
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+Objeto: getOperEnts
+  Parent: SIGIDISR.pagina.dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label8
+  Parent: SIGIDISR.pagina.dados
+  Class: label
+  BaseClass: label
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 0
+  Height = 0
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR
+------------------------------------------------------------
+  DataSession = 2
+  Height = 600
+  Width = 1000
+  DoCreate = .T.
+  Caption = "Cadastro de Séries de RPS"
+  Name = "SIGIDISR"
+  pagina.ErasePage = .T.
+  pagina.lista.cntSombra.lblSombra.Name = "lblSombra"
+  pagina.lista.cntSombra.lblTitulo.Name = "lblTitulo"
+  pagina.lista.cntSombra.Top = 1
+  pagina.lista.cntSombra.Left = -1
+  pagina.lista.cntSombra.Width = 1008
+  pagina.lista.cntSombra.Height = 80
+  pagina.lista.cntSombra.Name = "cntSombra"
+  pagina.lista.grade.FontName = "Tahoma"
+  pagina.lista.grade.Height = 470
+  pagina.lista.grade.Left = 12
+  pagina.lista.grade.Top = 121
+  pagina.lista.grade.Width = 971
+  pagina.lista.grade.ForeColor = 0,0,0
+  pagina.lista.grade.GridLineColor = 238,238,238
+  pagina.lista.grade.Name = "grade"
+  pagina.lista.grupo_op.AutoSize = .T.
+  pagina.lista.grupo_op.inserir.Top = 5
+  pagina.lista.grupo_op.inserir.Left = 5
+  pagina.lista.grupo_op.inserir.Name = "inserir"
+  pagina.lista.grupo_op.consultar.Top = 5
+  pagina.lista.grupo_op.consultar.Left = 80
+  pagina.lista.grupo_op.consultar.Name = "consultar"
+  pagina.lista.grupo_op.alterar.Top = 5
+  pagina.lista.grupo_op.alterar.Left = 155
+  pagina.lista.grupo_op.alterar.Name = "alterar"
+  pagina.lista.grupo_op.excluir.Top = 5
+  pagina.lista.grupo_op.excluir.Left = 230
+  pagina.lista.grupo_op.excluir.Name = "excluir"
+  pagina.lista.grupo_op.procurar.Top = 5
+  pagina.lista.grupo_op.procurar.Left = 305
+  pagina.lista.grupo_op.procurar.Name = "procurar"
+  pagina.lista.grupo_op.Height = 85
+  pagina.lista.grupo_op.Left = 543
+  pagina.lista.grupo_op.Top = -1
+  pagina.lista.grupo_op.Width = 385
+  pagina.lista.grupo_op.Name = "grupo_op"
+  pagina.lista.grupo_saida.sair.Top = 5
+  pagina.lista.grupo_saida.sair.Left = 5
+  pagina.lista.grupo_saida.sair.Name = "sair"
+  pagina.lista.grupo_saida.Left = 918
+  pagina.lista.grupo_saida.Top = -1
+  pagina.lista.grupo_saida.Name = "grupo_saida"
+  pagina.lista.cntFiltros.Top = 96
+  pagina.lista.cntFiltros.Left = 779
+  pagina.lista.cntFiltros.Name = "cntFiltros"
+  pagina.lista.Picture = ..\framework\imagens\new_background.jpg
+  pagina.lista.Name = "lista"
+  pagina.dados.grupo_salva.AutoSize = .T.
+  pagina.dados.grupo_salva.salva.Top = 5
+  pagina.dados.grupo_salva.salva.Left = 5
+  pagina.dados.grupo_salva.salva.Name = "salva"
+  pagina.dados.grupo_salva.cancelar.Top = 5
+  pagina.dados.grupo_salva.cancelar.Left = 81
+  pagina.dados.grupo_salva.cancelar.Name = "cancelar"
+  pagina.dados.grupo_salva.Height = 85
+  pagina.dados.grupo_salva.Left = 837
+  pagina.dados.grupo_salva.Top = -5
+  pagina.dados.grupo_salva.Width = 161
+  pagina.dados.grupo_salva.TabIndex = 17
+  pagina.dados.grupo_salva.Name = "grupo_salva"
+  pagina.dados.Picture = ..\framework\imagens\new_background.jpg
+  pagina.dados.Name = "dados"
+  pagina.Width = 1003
+  pagina.Name = "pagina"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Empresa :"
+  Height = 15
+  Left = 259
+  Top = 149
+  Width = 50
+  TabIndex = 1
+  ForeColor = 90,90,90
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Tipo :"
+  Height = 15
+  Left = 280
+  Top = 175
+  Width = 29
+  TabIndex = 4
+  ForeColor = 90,90,90
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Série :"
+  Height = 15
+  Left = 276
+  Top = 201
+  Width = 33
+  TabIndex = 6
+  ForeColor = 90,90,90
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getTipos
+------------------------------------------------------------
+  ControlSource = "crSigCdSrp.Tipos"
+  Format = "K!"
+  Left = 313
+  MaxLength = 5
+  SpecialEffect = 1
+  TabIndex = 5
+  Top = 171
+  Width = 45
+  ForeColor = 0,0,0
+  Name = "getTipos"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getSeries
+------------------------------------------------------------
+  ControlSource = "crSigCdSrp.Series"
+  Format = "K!"
+  Left = 313
+  MaxLength = 5
+  SpecialEffect = 1
+  TabIndex = 7
+  Top = 197
+  Width = 45
+  ForeColor = 0,0,0
+  Name = "getSeries"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label4
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Descrição :"
+  Height = 15
+  Left = 254
+  Top = 227
+  Width = 55
+  TabIndex = 8
+  ForeColor = 90,90,90
+  Name = "Label4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label5
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Nº Próximo RPS :"
+  Height = 15
+  Left = 225
+  Top = 253
+  Width = 84
+  TabIndex = 10
+  ForeColor = 90,90,90
+  Name = "Label5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getProxRps
+------------------------------------------------------------
+  ControlSource = ""
+  Format = "K!"
+  Left = 313
+  MaxLength = 12
+  SpecialEffect = 1
+  TabIndex = 11
+  Top = 249
+  Width = 100
+  ForeColor = 0,0,0
+  Name = "getProxRps"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getDescs
+------------------------------------------------------------
+  ControlSource = "crSigCdSrp.Descs"
+  Format = "K!"
+  InputMask = ""
+  Left = 313
+  MaxLength = 40
+  SpecialEffect = 1
+  TabIndex = 9
+  Top = 223
+  Width = 290
+  ForeColor = 0,0,0
+  Name = "getDescs"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getEmps
+------------------------------------------------------------
+  ControlSource = "crSigCdSrp.Emps"
+  Height = 23
+  Left = 313
+  SpecialEffect = 1
+  TabIndex = 2
+  Top = 145
+  Width = 31
+  ForeColor = 0,0,0
+  ZOrderSet = 19
+  plprocurar = .T.
+  Name = "getEmps"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getDEmps
+------------------------------------------------------------
+  ControlSource = ""
+  Height = 23
+  Left = 347
+  SpecialEffect = 1
+  TabIndex = 3
+  Top = 145
+  Width = 290
+  ForeColor = 0,0,0
+  ZOrderSet = 19
+  plprocurar = .T.
+  Name = "getDEmps"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label6
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Operação de Retorno :"
+  Height = 15
+  Left = 196
+  Top = 279
+  Width = 113
+  TabIndex = 12
+  ForeColor = 90,90,90
+  Name = "Label6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getOperRets
+------------------------------------------------------------
+  ControlSource = "crSigCdSrp.OperRets"
+  Format = "K!"
+  Left = 313
+  MaxLength = 20
+  SpecialEffect = 1
+  TabIndex = 13
+  Top = 275
+  Width = 150
+  ForeColor = 0,0,0
+  Name = "getOperRets"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label7
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Operação de Entrada :"
+  Height = 15
+  Left = 197
+  Top = 305
+  Width = 112
+  TabIndex = 14
+  ForeColor = 90,90,90
+  Name = "Label7"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.getOperEnts
+------------------------------------------------------------
+  ControlSource = "crSigCdSrp.OperEnts"
+  Format = "K!"
+  Left = 313
+  MaxLength = 20
+  SpecialEffect = 1
+  TabIndex = 15
+  Top = 301
+  Width = 150
+  ForeColor = 0,0,0
+  Name = "getOperEnts"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISR.pagina.dados.Label8
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "(Serviço Tomado)"
+  Height = 15
+  Left = 466
+  Top = 305
+  Width = 86
+  TabIndex = 16
+  ForeColor = 90,90,90
+  Name = "Label8"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGIDISR
+* Classe: frmcadastro (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LParameters lcAcesso
+
+With ThisForm
+	.LockScreen = .T.
+	.poDatamgr = CreateObject('fSqlConector',ThisForm.Name)
+	If (.poDataMgr.pnIdconn > 0)
+		With .poDatamgr
+			lcQuery = [Select * from SigCdSrp]
+			.AddCursor('SigCdSrp','EmpTipoSer','crSigCdSrp','',ThisForm.pagina.lista.grade,lcQuery)
+			.pfSqlTabela(1).pColuna('Emps','',''		,'Emp'	,031,.T.)
+			.pfSqlTabela(1).pColuna('Tipos'  ,'','',	'Tipo'	,45,.T.)
+			.pfSqlTabela(1).pColuna('Series','',''	,'Série'	,45,.T.)						
+			.pfSqlTabela(1).pColuna('Descs'  ,'','',	'Descrição',220,.T.)
+			.pfSqlTabela(1).pColuna('OperRets','','', 'Operação de Retorno', 150,.T.)
+			.pfSqlTabela(1).pColuna('OperEnts','','', 'Operação de Entrada', 150, .T.)
+		EndWith
+		= DoDefault()
+	Else
+		=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+	.LockScreen = .F.	
+EndWith
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE msv_procurar
+------------------------------------------------------------
+PROCEDURE msv_procurar
+Local laCampos(1,2), iTam
+
+iTam = 1
+With ThisForm.Pagina.Dados
+	If !Empty(.getEmps.Value)
+		laCampos(iTam,1) = 'Emps'
+		laCampos(iTam,2) = .getEmps.Value
+		iTam = iTam + 1
+	EndIf
+	If !Empty(.getTipos.Value)
+		If( iTam > 1 ) 
+			Dimension laCampos(iTam,2)
+		Endif			
+		laCampos(iTam,1) = 'Tipos'
+		laCampos(iTam,2) = .getTipos.Value
+		iTam = iTam + 1
+	EndIf
+	If !Empty(.getSeries.Value)
+		If( iTam > 1 ) 
+			Dimension laCampos(iTam,2)
+		Endif			
+		laCampos(iTam,1) = 'Series'
+		laCampos(iTam,2) = .getSeries.Value		
+	Endif
+EndWith 
+
+ThisForm.podatamgr.LocateCursor('crSigCdSrp',@laCampos)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE pagina.lista.grupo_op.Click
+------------------------------------------------------------
+PROCEDURE pagina.lista.grupo_op.Click
+Lparameters lnOpcao
+
+lnOpcao = Iif(Type("lnOpcao")=='N',lnOpcao,This.Value)
+
+If !dodefault( lnOpcao )
+	ThisForm.mAtivapagina1
+	Return
+Endif
+
+ThisForm.Pagina.Dados.getDEmps.Value = ''
+If InList(ThisForm.pcEscolha, 'ALTERAR', 'CONSULTAR', 'EXCLUIR')
+	ThisForm.poDataMgr.CursorQuery('SigCdEmp', 'crSigCdEmp', 'Cemps', crSigCdSrp.Emps)
+	ThisForm.Pagina.Dados.getDEmps.Value = crSigCdEmp.Razas
+EndIf
+
+ThisForm.Pagina.Dados.getProxRps.Value = 0
+If (ThisForm.pcEscolha <> 'INSERIR') and (ThisForm.pcEscolha <> 'PROCURAR')
+	lcChave = crSigCdSrp.Emps + 'RPS' + crSigCdSrp.Series
+	If ThisForm.podatamgr.cursorquery('SigSySeq','csAutoriza','Valor', lcChave)
+		ThisForm.Pagina.Dados.getProxRps.Value = csAutoriza.Conteudo + 1
+		ThisForm.Pagina.Dados.getProxRps.Refresh() 
+	Else
+		ThisForm.Pagina.Dados.getProxRps.Value = 1
+	EndIf
+Endif
+
+Do Case 
+	Case INLIST(ThisForm.pcEscolha,'INSERIR','PROCURAR')
+		ThisForm.Pagina.Dados.getEmps.SetFocus
+
+	Case ThisForm.pcEscolha=='ALTERAR'
+		ThisForm.Pagina.Dados.getDescs.SetFocus
+
+	Case INLIST(ThisForm.pcEscolha,'CONSULTAR','EXCLUIR')
+		This.Parent.Parent.dados.grupo_salva.salva.SetFocus 
+EndCase
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE pagina.dados.grupo_salva.salva.Click
+------------------------------------------------------------
+PROCEDURE pagina.dados.grupo_salva.salva.Click
+*Faz Validacao dos Campos, nas Seguinte Operacoes
+If InList(ThisForm.pcEscolha,'INSERIR','ALTERAR')
+	If Empty(crSigCdSrp.Emps)
+		Messagebox( 'A empresa precisa ser informada...', 48, '' )
+		ThisForm.Pagina.Dados.GetEmps.SetFocus
+		Return
+	EndIf
+	If Empty(crSigCdSrp.Tipos)
+		Messagebox( 'O tipo da RPS precisa ser informado...', 48, '' )
+		ThisForm.Pagina.Dados.getTipos.SetFocus
+		Return
+	EndIf
+	If Empty(crSigCdSrp.Series)
+		Messagebox( 'A série da RPS percisa ser informada...', 48, '' )
+		ThisForm.Pagina.Dados.getSeries.SetFocus
+		Return
+	EndIf
+	If Empty(crSigCdSrp.OperRets)
+		Messagebox( 'A operação de retorno deve ser informada...', 48, '')
+		ThisForm.Pagina.Dados.getOperRets.SetFocus
+		Return 
+	EndIf
+	If Empty(crSigCdSrp.OperEnts)
+		Messagebox( 'A operação de entrada (serviço tomado) deve ser informada...', 48, '')
+		ThisForm.Pagina.Dados.getOperEnts.SetFocus
+		Return
+	Endif	
+		
+	If( crSigCdSrp.OperRets == crSigCdSrp.OperEnts )
+		Messagebox( 'A operação de entrada (serviço tomado) não pode ser igual a operação de retorno (serviço prestado)...', 48, '')
+		ThisForm.Pagina.Dados.getOperEnts.SetFocus
+		Return
+	Endif	
+		
+	lcChave = crSigCdSrp.Emps+crSigCdSrp.Tipos+crSigCdSrp.Series
+	
+	If ThisForm.pcEscolha = 'INSERIR' And ThisForm.poDataMgr.ChkRegister('SigCdSrp','EmpTipoSer',lcChave)
+		Messagebox( 'Série já cadastrada!', 48, '' )
+		ThisForm.Pagina.Dados.getSeries.SetFocus
+		Return
+	EndIf
+	
+	Replace EmpTipoSer with lcChave in crSigCdSrp
+
+	** Nº Último RPS
+	If( (ThisForm.Pagina.Dados.getProxRPS.Value-1) < 0 )
+		ThisForm.Pagina.Dados.getProxRPS.Value = 1 
+	EndIf
+	lcChave = crSigCdSrp.Emps + 'RPS' + crSigCdSrp.Series
+	
+	If ThisForm.poDataMgr.CursorQuery('SigSySeq','csAutoriza','Valor', lcChave)
+		lcQuery = [Update SigSySeq Set Conteudo=]+Str(ThisForm.Pagina.Dados.getProXRPS.Value - 1)+;
+												+[ Where Valor = ']+lcChave+[']
+    ELSE
+		lcQuery = [INSERT INTO SigSySeq (Valor, Conteudo, DIGCHECKS) VALUES ('] + lcChave +[', ] + ;
+                            Alltrim(Str(ThisForm.Pagina.Dados.getProXRPS.Value - 1))+[, 0)]
+	EndIf
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, '') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csAutoriza)')
+		Return 0
+	EndIf	
+Endif
+
+= DoDefault()
+ThisForm.mAtivaPagina1
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE pagina.dados.grupo_salva.cancelar.Click
+------------------------------------------------------------
+PROCEDURE pagina.dados.grupo_salva.cancelar.Click
+
+= DoDefault()
+If ThisForm.plCancelar
+	ThisForm.LockScreen = .t.
+	ThisForm.mAtivapagina1
+	ThisForm.LockScreen = .f.
+EndIf 
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getTipos
+* Classe: fwget (Base: textbox)
+* Registro: 7
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'PROCURAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getSeries
+* Classe: fwget (Base: textbox)
+* Registro: 8
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'PROCURAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getProxRps
+* Classe: fwget (Base: textbox)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getDescs
+* Classe: fwget (Base: textbox)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR'))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getEmps
+* Classe: fwget (Base: textbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.Pagina.Dados.getEmps, ThisForm.Pagina.Dados.getDEmps)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(InList(ThisForm.pcescolha,'INSERIR','PROCURAR')) 
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getDEmps
+* Classe: fwget (Base: textbox)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.Pagina.Dados.getEmps, ThisForm.Pagina.Dados.getDEmps)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.Pagina.Dados.getEmps.Value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getOperRets
+* Classe: fwget (Base: textbox)
+* Registro: 16
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoMovmto(Usuar, This.Value, This)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISR.pagina.dados.getOperEnts
+* Classe: fwget (Base: textbox)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoMovmto(Usuar, This.Value, This)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, 'INSERIR', 'ALTERAR')
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 17
+================================================================================

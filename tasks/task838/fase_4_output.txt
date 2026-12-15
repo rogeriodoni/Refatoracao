@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 is complete. Summary of what was done:
+
+**`Formsigatsac.prg`** (`ConfigurarPaginaLista`):
+- Added `cnt_4c_Botoes` with the 5 CRUD buttons (Incluir, Visualizar, Alterar, Excluir, Buscar), transcribed from the legacy `Grupo_op` (Inserir/Consultar/Alterar/Excluir/Procurar), using canonical icons/positions.
+- Added `cnt_4c_Saida` + `cmd_4c_Encerrar` per CLAUDE.md regra #10 (canonical Left=917, prevails over the legacy `Grupo_Saida`).
+- Added `grd_4c_Lista` with the 10 columns taken from the legacy `Init`'s `AddCursor`/`pColuna` calls (Numos/DtAberts/Cpfs/Rclis/Atends/CodDeps/Class/ChkOpe/Priors/UltAtends), not the SCX-drawn headers (regra #35b).
+- Added `CarregarLista()` (PUBLIC, binds the grid after `RecordSource`, per regras #2/#48) and `AlternarPagina()` (PUBLIC, reloads the list on returning to Page1).
+- Wired `InicializarForm()` to call `CarregarLista()` guarded by `gb_4c_ValidandoUI`.
+- Button Click handlers intentionally **not** bound yet ÔÇö per this pipeline's phase split, those land in Fases 7/8.
+
+**`sigatsacBO.prg`**: added a `Buscar(par_cFiltro)` override (missing from Fase 2) that populates `cursor_4c_Dados` with the join against `SigCdCli` the grid needs. Without a filter it reproduces the legacy's own default behavior: the legacy `Init` only returns rows when `pcFiltro = "0"`, but starts `pcFiltro = "1"` ÔÇö i.e. the list opens **empty on purpose** until the user searches (regra #35a). I used `WHERE 1 = 0` to match that, and left `par_cFiltro` as the hook later phases (filter fields) will feed.
+
+All schema column names were verified against `docs/schema.sql` (`SigCdSOs`, `SigCdCli`), and all six button icons were confirmed present in `vbmp/`.

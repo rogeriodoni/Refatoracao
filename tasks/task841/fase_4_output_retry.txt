@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 j├í estava entregue e **est├í correta** ÔÇö a reprova├º├úo n├úo era defeito do `.prg`.
+
+## Entreg├ível (j├í presente em `FormSigCOMM.prg`)
+
+| M├®todo | Conte├║do |
+|---|---|
+| `ConfigurarLista()` | `obj_4c_LstCommand` ÔÇö ListBox do hist├│rico de comandos, geometria do dump, `RowSourceType = 0` |
+| `ConfigurarBotoes()` | `cmd_4c_BtnSair` ÔÇö ├║nico bot├úo do legado, `Themes = .F.`, `Cancel = .T.`, Picture conferida em `vbmp\` |
+| `CarregarLista(par_cComando)` | PUBLIC, funil ├║nico: `AddItem` + `ListIndex = ListCount` + `Visible` + `Refresh` (regra #21) |
+
+O prompt da fase pede "Grid + 6 bot├Áes CRUD + `AlternarPagina`", e **nenhum dos tr├¬s existe no legado** (`SIGCOMM.SCX`: zero `BaseClass: grid`, zero `pageframe`, um ├║nico `CommandButton`). Esta tela n├úo cadastra nada ÔÇö cri├í-los violaria o PILAR 1 e "NUNCA inventar".
+
+## Por que o gate reprovou
+
+Dos 9 ramos do `case 4`, s├│ o FLAT era satisfaz├¡vel e falhava em **um** termo (`temGrade`, isto ├®, `grd_4c_*`). Os ramos de dispensa ca├¡am porque `Test-LegadoListBoxLigaLista` acusa "tem lista" por fail-closed ÔÇö o dump n├úo declara `RowSourceType`. **A prova de que o ramo se aplica derrubava o pr├│prio ramo.**
+
+A sess├úo anterior j├í corrigiu isso no harness: o ramo **LISTA EM LISTBOX** est├í no `OrquestradorMigracao.ps1` (linha 11205), fail-closed em 5 portas, aditivo por `-or`.
+
+## Verifica├º├úo feita agora (medida, n├úo inspecionada)
+
+- **Gate standalone** com o orquestrador em disco: `VALIDADO=True`, `FALTANTES=(nenhum)`, reconhecido pelo ramo *layout lista em listbox*. Predicados: `temGrade=False`, `temBotoes=True`, `temCarga=True`, `temListaListBoxMigrada=True`.
+- **Dump**: `BaseClass: listbox` presente; zero `grid|pageframe`, zero API de n├│s, zero `AddCursor/pColuna/Grade` ÔÇö o carve-out se aplica.
+- **VFP9**: smoke test passou (`SAIDA=True`, ent├úo a execu├º├úo ├® real nesta sess├úo); `COMPILE` deu `FORM_FXP=SIM FORM_ERR=NAO` / `BO_FXP=SIM BO_ERR=NAO`.
+- **Probe instanciando**: `VARTYPE=O`; ListBox em `207/345/290/261` com `RowSourceType=0`; bot├úo em `Top=3 Left=637 W=75`, `Cancel=.T.`, `Themes=.F.`, Picture existente; `CarregarLista` ├® **PUBLIC** (`PEMSTATUS(...,2)=.F.`) e funciona chamada de fora ÔÇö `LISTCOUNT=2 LISTINDEX=2 ITEM1=[DISPLAY STATUS]`, e a chamada vazia s├│ repinta.
+- `Test-CompletudeCodigo` OK no form e no BO; CRLF ├¡ntegro (CR=LF=522).
+
+## Dois pontos que precisam de voc├¬
+
+1. **O patch n├úo vale para a execu├º├úo em curso.** O `RunLoop.ps1` (PID 20220) subiu ├ás 13:08 e o orquestrador foi gravado ├ás 23:28 ÔÇö PowerShell l├¬ o script uma vez. Este retry ├® exatamente o ciclo queimado por isso. Precisa de **commit + restart do loop**; nada foi commitado (o orquestrador est├í `M`, o form e o BO s├úo novos/untracked).
+2. **A Fase 5 vai reprovar pela mesma raiz.** O ramo FLAT do `case 5` exige `.ControlSource =`, e este legado n├úo tem tabela nem cursor (`metodosComSQL = 0`, `totalQueries = 0`) ÔÇö n├úo h├í `ControlSource` honesto a escrever. O ramo que cabe ├® o CAPTURA, bloqueado pelo mesmo `temListaEstritaF5` que o ListBox levanta.
+
+Removi os artefatos tempor├írios de prova e os `.fxp` gerados (stale `.fxp` faz harness rodar c├│digo antigo).

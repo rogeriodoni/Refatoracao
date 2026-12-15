@@ -1,0 +1,1128 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigAtAcs.SCX
+* Data/Hora: 08/12/2026 13:08:57
+* Total de registros: 21
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGATACS
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: Grid1
+  Parent: SIGATACS
+  Class: grid
+  BaseClass: grid
+
+Objeto: GetEnInicial
+  Parent: SIGATACS
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: GetAbFinal
+  Parent: SIGATACS
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: GetAbInicial
+  Parent: SIGATACS
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: GetEnFinal
+  Parent: SIGATACS
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label1
+  Parent: SIGATACS
+  Class: label
+  BaseClass: label
+
+Objeto: getClass
+  Parent: SIGATACS
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label2
+  Parent: SIGATACS
+  Class: label
+  BaseClass: label
+
+Objeto: Say1
+  Parent: SIGATACS
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say6
+  Parent: SIGATACS
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Optiongroup1
+  Parent: SIGATACS
+  Class: optiongroup
+  BaseClass: optiongroup
+
+Objeto: Label3
+  Parent: SIGATACS
+  Class: label
+  BaseClass: label
+
+Objeto: Label4
+  Parent: SIGATACS
+  Class: label
+  BaseClass: label
+
+Objeto: cntSombra
+  Parent: SIGATACS
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGATACS.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGATACS.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: Commandgroup1
+  Parent: SIGATACS
+  Class: commandgroup
+  BaseClass: commandgroup
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 220
+  Left = 1
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 500
+  Width = 684
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  Caption = "Acompanhamento do Sac"
+  ControlBox = .F.
+  TitleBar = 0
+  Name = "SIGATACS"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Grid1
+------------------------------------------------------------
+  ColumnCount = 0
+  FontName = "Tahoma"
+  DeleteMark = .F.
+  Height = 315
+  Left = 28
+  TabIndex = 7
+  Top = 160
+  Width = 627
+  ForeColor = 90,90,90
+  Name = "Grid1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.GetEnInicial
+------------------------------------------------------------
+  Left = 407
+  MaxLength = 10
+  TabIndex = 5
+  Top = 129
+  Width = 80
+  ZOrderSet = 2
+  Name = "GetEnInicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.GetAbFinal
+------------------------------------------------------------
+  Left = 219
+  MaxLength = 10
+  TabIndex = 4
+  Top = 129
+  Width = 80
+  ZOrderSet = 2
+  Name = "GetAbFinal"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.GetAbInicial
+------------------------------------------------------------
+  Left = 122
+  MaxLength = 10
+  TabIndex = 3
+  Top = 129
+  Width = 80
+  ZOrderSet = 2
+  Name = "GetAbInicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.GetEnFinal
+------------------------------------------------------------
+  Left = 504
+  MaxLength = 10
+  TabIndex = 6
+  Top = 129
+  Width = 80
+  ZOrderSet = 2
+  Name = "GetEnFinal"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Classificação :"
+  Height = 15
+  Left = 44
+  Top = 105
+  Width = 70
+  TabIndex = 9
+  ForeColor = 90,90,90
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.getClass
+------------------------------------------------------------
+  ControlSource = ""
+  Left = 122
+  TabIndex = 1
+  Top = 102
+  Width = 150
+  Name = "getClass"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Situação :"
+  Height = 15
+  Left = 288
+  Top = 105
+  Width = 50
+  TabIndex = 10
+  ForeColor = 90,90,90
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "à"
+  Left = 491
+  Top = 132
+  TabIndex = 12
+  ForeColor = 90,90,90
+  ZOrderSet = 10
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Say6
+------------------------------------------------------------
+  Caption = "à"
+  Left = 206
+  Top = 132
+  TabIndex = 11
+  ZOrderSet = 10
+  Name = "Say6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Optiongroup1
+------------------------------------------------------------
+  ButtonCount = 3
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 1
+  Height = 25
+  Left = 347
+  SpecialEffect = 1
+  Top = 101
+  Width = 308
+  TabIndex = 2
+  BorderColor = 136,189,188
+  Name = "Optiongroup1"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "OSs Abertas"
+  Option1.Value = 1
+  Option1.Height = 15
+  Option1.Left = 5
+  Option1.Top = 4
+  Option1.Width = 78
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "OSs Encerradas"
+  Option2.Height = 15
+  Option2.Left = 98
+  Option2.Top = 4
+  Option2.Width = 94
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Todas"
+  Option3.Height = 17
+  Option3.Left = 215
+  Option3.Top = 4
+  Option3.Width = 55
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Abertura :"
+  Height = 15
+  Left = 62
+  Top = 132
+  Width = 52
+  TabIndex = 13
+  ForeColor = 90,90,90
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Label4
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Encerramento :"
+  Height = 15
+  Left = 316
+  Top = 132
+  Width = 76
+  TabIndex = 14
+  ForeColor = 90,90,90
+  Name = "Label4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 18
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 17
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGATACS.Commandgroup1
+------------------------------------------------------------
+  AutoSize = .T.
+  ButtonCount = 3
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 1
+  Height = 85
+  Left = 453
+  SpecialEffect = 1
+  Top = -2
+  Width = 235
+  TabIndex = 8
+  BorderColor = 136,189,188
+  Name = "Commandgroup1"
+  Command1.Top = 5
+  Command1.Left = 5
+  Command1.Height = 75
+  Command1.Width = 75
+  Command1.FontBold = .T.
+  Command1.FontItalic = .T.
+  Command1.FontName = "Comic Sans MS"
+  Command1.FontSize = 8
+  Command1.WordWrap = .T.
+  Command1.Picture = ..\framework\imagens\relatorio_excel_26.jpg
+  Command1.Caption = "E\<xcel"
+  Command1.TabIndex = 2
+  Command1.PicturePosition = 13
+  Command1.ForeColor = 90,90,90
+  Command1.BackColor = 255,255,255
+  Command1.Themes = .F.
+  Command1.Name = "Command1"
+  Command2.Top = 5
+  Command2.Left = 80
+  Command2.Height = 75
+  Command2.Width = 75
+  Command2.FontBold = .T.
+  Command2.FontItalic = .T.
+  Command2.FontName = "Comic Sans MS"
+  Command2.FontSize = 8
+  Command2.WordWrap = .T.
+  Command2.Picture = ..\framework\imagens\geral_procura_60.jpg
+  Command2.Caption = "Consulta"
+  Command2.TabIndex = 1
+  Command2.PicturePosition = 13
+  Command2.ForeColor = 90,90,90
+  Command2.BackColor = 255,255,255
+  Command2.Themes = .F.
+  Command2.Name = "Command2"
+  Command3.Top = 5
+  Command3.Left = 155
+  Command3.Height = 75
+  Command3.Width = 75
+  Command3.FontBold = .T.
+  Command3.FontItalic = .T.
+  Command3.FontName = "Comic Sans MS"
+  Command3.FontSize = 8
+  Command3.WordWrap = .T.
+  Command3.Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Command3.Cancel = .T.
+  Command3.Caption = "Encerrar"
+  Command3.TabIndex = 3
+  Command3.PicturePosition = 13
+  Command3.ForeColor = 90,90,90
+  Command3.BackColor = 255,255,255
+  Command3.Themes = .F.
+  Command3.Name = "CmdSair"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGATACS
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE transmtoh
+------------------------------------------------------------
+PROCEDURE transmtoh
+Parameters pMinutos
+
+	If pMinutos = 0
+		lcHoras = "000:00:00"
+	Else 
+	
+		nSegundos = Int((pMinutos - Int(pMinutos)) * 60)
+		
+		If pMinutos < 0
+			lnMinRound = Round(pMinutos/60 + 0.5,0)
+		Else 
+			lnMinRound = Round(pMinutos/60 - 0.5,0)
+		EndIf 
+		
+		lnDIfMin = pMinutos - lnMinRound*60
+		
+		If lnDifMin < 0 .OR. lnMinRound < 0
+		
+			lnDifMina = lnDifMin
+			lnMinRounda = lnMinRound
+			
+			If lnDifMina < 0
+		 		lnDifMina = lnDifMina*(-1)
+			EndIf
+			
+			If lnMinRounda < 00
+		 		lnMinRounda = (-1)*lnMinRounda
+			EndIf
+			
+			pMinutosa = pMinutos
+			
+			If pMinutos < 0
+				pMinutosa = pMinutos * -1
+			EndIf 	
+			
+			If  lnDifMin > -10
+			
+	 			If pMinutosa >= 600 OR lnMinRound >= -10
+	 				lcHoras = "-"+Padl(Alltrim(Str(lnMinRounda,2)),3,'0')+":0"+Str(lnDifMina,1)
+	 			Else
+	 				lcHoras = "-"+Str(lnMinRounda,1)+":0"+Str(lnDifMina,1)
+	 			EndIf 
+	 				
+			Else
+			
+				If pMinutosa >= 600 OR lnMinRound >= -10
+	 				lcHoras = "-"+Padl(Alltrim(Str(lnMinRounda,2)),3,'0')+":"+Str(lnDifMina,2)
+	 			Else 
+	 				lcHoras = "-"+Str(lnMinRounda,1)+":"+Str(lnDifMina,2)
+	 			EndIf
+	 			
+			EndIf 
+			
+		Else
+		
+			lcTMinutos=Transform(lnDifMin,"@L 99")
+			lcTHoras=Transform(lnMinRound,"@L 9999")
+			
+			If pMinutos < 60000
+				lcTHoras=Transform(lnMinRound,"@L 999")
+			EndIf 
+			
+			lcHoras = lcThoras + [:] + lcTMinutos
+			
+		EndIf 
+		
+		lcHoras = lcHoras + [:] + Transform(nSegundos,"@L 99")
+		
+	EndIf
+	
+	lnDias  = Int(Val(Left(lcHoras,At(':',lcHoras)-1))/24)
+	lnHoras = Val(Left(lcHoras,At(':',lcHoras)-1))-(lnDias*24)
+	lcHoras = Transform(lnDias,'@L 999') + 'D ' + Transform(lnHoras,'@L 99') + Substr(lcHoras,At(':',lcHoras))
+	
+	Return  lcHoras
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
+ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
+
+WITH Thisform
+	.poDatamgr = CreateObject('fSqlConector',ThisForm.Name)
+
+	If Not .poDatamgr.pnIdconn>0
+		Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),goSistema.TituloSistema)
+		Return(.f.)
+	Endif
+
+Endwith	
+
+ThisForm.GetAbInicial.Value = Ctod('')
+ThisForm.GetAbFinal.Value   = Ctod('')
+ThisForm.GetEnInicial.Value = Ctod('')
+ThisForm.GetEnFinal.Value   = Ctod('')
+
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATACS.GetEnInicial
+* Classe: fwget (Base: textbox)
+* Registro: 5
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(InList(Thisform.Optiongroup1.Value,2,3))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATACS.GetEnFinal
+* Classe: fwget (Base: textbox)
+* Registro: 8
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(InList(Thisform.Optiongroup1.Value,2,3))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATACS.getClass
+* Classe: fwget (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+lcQuery = [Select Distinct Codigos, Descs, Prazos ] + ;
+		    [From SigCdSCl ] + ;
+		   [Order By Codigos, Descs, Prazos]
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crListaRemota') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crListaRemota)')
+	Return 0
+EndIf
+Select crListaRemota
+Index On Codigos Tag Codigos
+Index On Descs + Codigos Tag Descs
+
+If Not Empty(This.Value)
+	Set Near On
+	If Not Seek(This.Value, 'crListaRemota', 'Codigos')
+		m.loBrowse = CreateObject('fwBuscaSel', 'crListaRemota', 'Codigos', This.Value, 'Situações')
+		m.loBrowse.AddColuna('Codigos', '', 'Código',     .t., 'Codigos')
+		m.loBrowse.AddColuna('Descs',   '', 'Descrição',  .t., 'Descs')
+		m.loBrowse.AddColuna('Prazos',  '99999', 'Prazo')
+		m.loBrowse.Show
+	Endif
+	Set Near Off
+
+	This.Value = Iif(Lastkey()=27, '', crListaRemota.Codigos)
+	Use In crListaRemota
+EndIf
+This.Refresh
+* Fim **************************************************************************************
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGATACS.Commandgroup1
+* Classe: commandgroup (Base: commandgroup)
+* Registro: 20
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Command1.Click
+------------------------------------------------------------
+PROCEDURE Command1.Click
+If not Used('TmpSacOsN')
+	MessageBox('Não há nenhum dado selecionado!',16,'')
+	Return	
+Endif
+
+Select TmpSacOsN
+Go Top
+
+m.lcArqExcel1 = PutFile([Nome da Planilha],[],[XLS;TXT])
+
+If fVerificaPasta(m.lcArqExcel1,2)
+	If Lower(Alltrim(JustExt(m.lcArqExcel1)))=='xls'
+		Copy To (m.lcArqExcel1) Type Xl5
+	Else 
+		Copy To (m.lcArqExcel1) Delimited With "" With Character ';'
+	EndIf 
+	If File(m.lcArqExcel1)
+		= MessageBox('Planilha Gerada Com Sucesso.',(0+48+32),'')
+	EndIf
+Else
+	= MessageBox('Erro na Geração da Planilha,'+Chr(10)+'Verificar Diretório ou Planilha Já Aberta.',(0+48+32),'')
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Command2.Click
+------------------------------------------------------------
+PROCEDURE Command2.Click
+lcClasse = ThisForm.GetClass.Value
+lnSituas = ThisForm.Optiongroup1.Value 
+ldAbInis = Iif(!Empty(ThisForm.GetAbInicial.Value),fDtoSQL(ThisForm.GetAbInicial.Value),[])
+ldAbFins = Iif(!Empty(ThisForm.GetAbFinal.Value),fDtoSQL(ThisForm.GetAbFinal.Value,'23:59:59'),[])
+ldEnInis = Iif(!Empty(ThisForm.GetEnInicial.Value),fDtoSQL(ThisForm.GetEnInicial.Value),[])
+ldEnFins = Iif(!Empty(ThisForm.GetEnFinal.Value),fDtoSQL(ThisForm.GetEnFinal.Value,'23:59:59'),[])
+
+ThisForm.Grid1.RecordSource = ''
+
+lcQrySacCl  = [Select cSubClas, 0 As Sel From SigCdSCl Where Codigos = ?lcClasse Order By cSubClas]
+ThisForm.poDatamgr.SqlExecute(lcQrySacCl,'crSigCdSCl')
+
+lcCampos = [NumOs c(40), DtAberts D, Atendent c(10), DtEncs D, UsuarEncs c(10), Dias n(5,2), TAberts n(12,2),]
+
+lnSubc = 0
+Scan 
+	lnSubc = lnSubc + 1
+	lcCampos = lcCampos + [cSubClas] + Alltrim(Str(lnSubc)) + [ n(10,2), ]
+EndScan
+
+lcCampos = lcCampos+' Total n(12,2)'
+
+Create Cursor TmpSacOs (&lcCampos)
+
+Declare laTotais[lnSubc+1,2]
+For lnPos = 1 to Alen(laTotais,1)
+	laTotais[lnPos,1]=0
+	laTotais[lnPos,2]=0
+EndFor
+lnTotDias = 0
+
+If InList(lnSituas,1,3)
+
+	If Empty(ldAbInis) 
+		MessageBox('Data Inicial Invalida !!!',16,'')
+		Return
+	Endif
+
+	If Empty(ldAbFins) 
+		MessageBox('Data Final Invalida !!!',16,'')
+		Return
+	Endif
+
+	If ldAbInis > ldAbFins
+		MessageBox('Data Final Deve ser Maior que Inicial !!! (Data Abertura)',16,'')
+		Return
+	Endif
+		
+	If ! Empty(ldEnInis) And ! Empty(ldEnFins) And ldEnInis > ldEnFins
+		MessageBox('Data Final Deve ser Maior que Inicial !!! (Data Encerramento)',16,'')
+		Return
+	Endif
+		
+	lcQrySacOs = [Select * from SigCdSOs Where Class = ?lcClasse ] + ; 
+	             [And DtAberts Between ?ldAbInis And ?ldAbFins ] + ;
+	             Iif(lnSituas = 1,[And DtEncs is Null],Iif(! Empty(ldEnInis) And ! Empty(ldEnFins),[And DtEncs Between ?ldEnInis And ?ldEnFins],[]))
+Else
+
+	If Empty(ldEnInis) 
+		MessageBox('Data Inicial Invalida !!!',16,'')
+		Return
+	Endif
+
+	If Empty(ldEnFins) 
+		MessageBox('Data Final Invalida !!!',16,'')
+		Return
+	Endif
+
+	If ldEnInis > ldEnFins
+		MessageBox('Data Final Deve ser Maior que Inicial !!! (Data Encerramento)',16,'')
+		Return
+	Endif
+		
+	If ! Empty(ldAbInis) And ! Empty(ldAbFins) And ldAbInis > ldAbFins
+		MessageBox('Data Final Deve ser Maior que Inicial !!! (Data Abertura)',16,'')
+		Return
+	Endif
+		
+	lcQrySacOs = [Select * from SigCdSOs Where Class = ?lcClasse ] + ; 
+	             [And DtEncs Between ?ldEnInis And ?ldEnFins ] + ;
+	             Iif(! Empty(ldAbInis) And ! Empty(ldAbFins),[And DtAberts Between ?ldAbInis And ?ldAbFins ],[])
+EndIf
+
+ThisForm.poDatamgr.SqlExecute(lcQrySacOs,'crSigCdSOs')
+
+Scan
+	lcQrySacOi = [Select * from SigCdSOi Where NumOs = ]+Alltrim(Str(crSigCdSOs.NumOs))+[ Order By NumOs,DtAtends,HrAtends]
+	ThisForm.poDatamgr.SqlExecute(lcQrySacOi,'crSigCdSOi')
+	Select TmpSacOs
+	Append Blank
+	Replace NumOs     With Alltrim(Str(crSigCdSOs.Numos))
+	Replace DtAberts  With crSigCdSOs.DtAberts
+	Replace DtEncs    With Iif(!IsEmpty(crSigCdSOs.DtEncs),crSigCdSOs.DtEncs,Ctod(''))
+	Replace Dias      With Iif(!IsEmpty(crSigCdSOs.DtEncs),Ttod(crSigCdSOs.DtEncs)-Ttod(crSigCdSOs.DtAberts),0)
+	Replace Atendent  With crSigCdSOs.Atends
+	Replace UsuarEncs With crSigCdSOs.atdencs 
+	lnTotDias = lnTotDias + Iif(!IsEmpty(crSigCdSOs.DtEncs),Ttod(crSigCdSOs.DtEncs)-Ttod(crSigCdSOs.DtAberts),0)
+	ldDHIni = Ctot(Dtoc(Ttod(crSigCdSOs.DtAberts))+[ ]+crSigCdSOs.HrAberts)
+	Select crSigCdSOi
+	lcClass = ''
+	Scan 
+		If ! Empty(cSubClas)
+			ldDHFim = Ctot(Dtoc(Ttod(crSigCdSOi.DtAtends))+[ ]+crSigCdSOi.HrAtends)
+			If Empty(lcClass)
+				Select TmpSacOs
+				Replace TAberts With TAberts + Int((ldDHFim-ldDHIni)/60+0.001)
+				laTotais[1,1] = laTotais[1,1] + Int((ldDHFim-ldDHIni)/60+0.001)
+				laTotais[1,2] = laTotais[1,2] + 1
+			Else
+				Select crSigCdSCl
+				Locate For cSubClas = lcClass
+				If Found()
+					lcCampos = [cSubClas] + Alltrim(Str(Recno()))
+					Select TmpSacOs
+					If &lcCampos = 0
+						laTotais[Recno('crSigCdSCl')+1,2] = laTotais[Recno('crSigCdSCl')+1,2] + 1
+					Endif
+					Replace &lcCampos With &lcCampos + Int((ldDHFim-ldDHIni)/60+0.001)
+					laTotais[Recno('crSigCdSCl')+1,1] = laTotais[Recno('crSigCdSCl')+1,1] + Int((ldDHFim-ldDHIni)/60+0.001)
+				EndIf
+			EndIf 
+			lcClass = crSigCdSOi.cSubClas
+			ldDHIni = ldDHFim
+		Endif
+	EndScan
+	If ! IsEmpty(crSigCdSOs.dtEncs)
+		ldDHFim = Ctot(Dtoc(Ttod(crSigCdSOs.DtEncs))+[ ]+crSigCdSOs.HrEncs)
+		Select crSigCdSCl
+		Locate For cSubClas = lcClass
+		If Found()
+			lcCampos = [cSubClas] + Alltrim(Str(Recno()))
+			Select TmpSacOs
+			If &lcCampos = 0
+				laTotais[Recno('crSigCdSCl')+1,2] = laTotais[Recno('crSigCdSCl')+1,2] + 1
+			Endif
+			Replace &lcCampos With &lcCampos + Int((ldDHFim-ldDHIni)/60+0.001)
+			laTotais[Recno('crSigCdSCl')+1,1] = laTotais[Recno('crSigCdSCl')+1,1] + Int((ldDHFim-ldDHIni)/60+0.001)
+		EndIf
+	Endif		
+EndScan
+
+lnTotGer = laTotais[1,1]
+
+Select TmpSacOs
+
+If Reccount() = 0
+	MessageBox('Nenhum Registro Selecionado !!!',16,'')
+	Return
+Endif
+
+Append Blank
+Replace NumOs    With 'TOTAIS'
+Replace Dias     With lnTotDias
+Replace TAberts With laTotais[1,1]
+For lnPos = 1 to Alen(laTotais,1)-1
+	lcCampos = [cSubClas] + Alltrim(Str(lnPos))
+	Replace &lcCampos With laTotais[lnPos+1,1]
+	lnTotGer = lnTotGer + laTotais[lnPos+1,1]
+EndFor
+
+Replace Total With lnTotGer
+
+Select TmpSacOs
+Append Blank
+Replace NumOs    With 'MEDIA'
+Replace TAberts With laTotais[1,1]/laTotais[1,2]
+For lnPos = 1 to Alen(laTotais,1)-1
+	lcCampos = [cSubClas] + Alltrim(Str(lnPos))
+	Replace &lcCampos With Iif(laTotais[lnPos+1,2]=0,0,laTotais[lnPos+1,1]/laTotais[lnPos+1,2])
+EndFor
+
+Select TmpSacOs
+Replace Total With lnTotGer/(Reccount()-2)
+
+Select TmpSacOs
+Append Blank
+Replace NumOs    With 'TOTAL OSs'
+Replace Dias     With Reccount()-3
+
+Go Top
+
+lcCampo1 = [NumOs c(40), DtAberts c(12), Atendent c(10), DtEncs c(12), UsuarEncs c(10), Dias c(6), TAberts c(13),]
+
+lnSubc = 0
+lnSub1 = 0
+Select crSigCdSCl
+Scan
+ 
+	lnSubc   = lnSubc + 1
+	lcCampos = [cSubClas] + Alltrim(Str(lnSubc))
+	
+	lnTotal = 0
+	Select TmpSacOs
+	Go Top
+	Scan
+		If Val(NumOs) <> 0
+			lnTotal = lnTotal + &lcCampos
+		EndIf
+	EndScan
+
+	If lnTotal > 0
+		lnSub1 = lnSub1 + 1
+		lcCampo1 = lcCampo1 + [cSubClas] + Alltrim(Str(lnSub1)) + [ c(20), ]
+		Select crSigCdSCl
+		Replace Sel With 1
+	EndIf
+	
+EndScan
+
+lcCampo1 = lcCampo1 + ' Total c(20)'
+
+Create Cursor TmpSacOsN (&lcCampo1)
+
+Select TmpSacOsN
+Append Blank
+Replace NumOs     With 'O.S.'
+Replace DtAberts  With 'Dt. Abetura'
+Replace Atendent  With 'Atendente'
+Replace DtEncs    With 'Dt. Encer.'
+Replace UsuarEncs With 'Usua.Encer'
+Replace Dias      With 'Dias'
+Replace TAberts   With 'Abertura'
+
+lnSubc = 0
+
+Select crSigCdSCl
+Scan
+	If Sel = 1
+		lnSubc = lnSubc + 1
+		lcCampos = [cSubClas] + Alltrim(Str(lnSubc))
+		Select TmpSacOsN
+		Replace &lcCampos With crSigCdSCl.cSubClas 			
+	EndIf
+EndScan
+
+Select TmpSacOsN
+Replace Total With 'Total Geral'
+
+Select TmpSacOs
+
+Scan
+
+	Select TmpSacOsN
+	Append Blank
+	Replace NumOs     With TmpSacOs.NumOs
+	Replace DtAberts  With Dtoc(TmpSacOs.DtAberts)
+	Replace Atendent  With TmpSacOs.Atendent
+	Replace DtEncs    With Dtoc(TmpSacOs.DtEncs)
+	Replace UsuarEncs With TmpSacOs.UsuarEncs
+	Replace Dias      With Str(TmpSacOs.Dias,4,2)
+	Replace TAberts   With Str(TmpSacOs.TAberts,10,2)
+
+	lnSubc = 0
+	lnSub1 = 0
+
+	lnTotal = 0
+
+	Select crSigCdSCl
+	Scan
+
+		lnSubc = lnSubc + 1
+		If Sel = 1
+			lnSub1 = lnSub1 + 1
+			lcCampos = [TmpSacOs.cSubClas] + Alltrim(Str(lnSubc))
+			lcCampo1 = [cSubClas] + Alltrim(Str(lnSub1))
+			Select TmpSacOsN
+			Replace &lcCampo1 With ThisForm.TransMtoH(&lcCampos)
+			lnTotal = lnTotal + &lcCampos
+		EndIf
+
+	EndScan
+	
+	Select TmpSacOsN
+	If Upper(TmpSacOs.numos) <> 'MEDIA'
+		Replace Total With ThisForm.TransMtoH(lnTotal)
+	Else
+		Replace Total With ThisForm.TransMtoH(TmpSacOs.Total)
+	Endif
+
+EndScan
+
+Select TmpSacOsN
+Go Top
+
+ThisForm.LockScreen = .t.
+
+ThisForm.Grid1.ColumnCount = lnSubc + 8
+
+ThisForm.Grid1.RecordSource = 'TmpSacOsN'
+
+ThisForm.Grid1.HeaderHeight = 0
+
+ThisForm.Grid1.Column1.Width = 60
+ThisForm.Grid1.Column1.Movable = .F.
+ThisForm.Grid1.Column1.Resizable = .F.
+ThisForm.Grid1.Column1.ControlSource = 'TmpSacOsN.Numos'
+*!*	ThisForm.Grid1.Column1.Header1.alignment = 2
+*!*	ThisForm.Grid1.Column1.Header1.Caption = 'O.S.'
+*!*	ThisForm.Grid1.Column2.Header1.Caption = 'Dt. Abetura'
+ThisForm.Grid1.Column2.Width = 70
+ThisForm.Grid1.Column2.Movable = .F.
+ThisForm.Grid1.Column2.Resizable = .F.
+ThisForm.Grid1.Column2.ControlSource = 'TmpSacOsN.DtAberts'
+*!*	ThisForm.Grid1.Column2.Header1.alignment = 2
+*!*	ThisForm.Grid1.Column3.Header1.Caption = 'Atendente'
+ThisForm.Grid1.Column3.Width = 70
+ThisForm.Grid1.Column3.Movable = .F.
+ThisForm.Grid1.Column3.Resizable = .F.
+ThisForm.Grid1.Column3.ControlSource = 'TmpSacOsN.Atendent'
+*!*	ThisForm.Grid1.Column3.Header1.alignment = 2
+*!*	ThisForm.Grid1.Column4.Header1.Caption = 'Dt. Encer.'
+ThisForm.Grid1.Column4.Width = 70
+ThisForm.Grid1.Column4.Movable = .F.
+ThisForm.Grid1.Column4.Resizable = .F.
+ThisForm.Grid1.Column4.ControlSource = 'TmpSacOsN.DtEncs'
+*!*	ThisForm.Grid1.Column4.Header1.alignment = 2
+*!*	ThisForm.Grid1.Column5.Header1.Caption = 'Usua.Encer'
+ThisForm.Grid1.Column5.Width = 70
+ThisForm.Grid1.Column5.Movable = .F.
+ThisForm.Grid1.Column5.Resizable = .F.
+ThisForm.Grid1.Column5.ControlSource = 'TmpSacOsN.UsuarEncs'
+*!*	ThisForm.Grid1.Column5.Header1.alignment = 2
+*!*	ThisForm.Grid1.Column6.Header1.Caption = 'Dias'
+ThisForm.Grid1.Column6.Width = 45
+ThisForm.Grid1.Column6.Movable = .F.
+ThisForm.Grid1.Column6.Resizable = .F.
+ThisForm.Grid1.Column6.ControlSource = 'TmpSacOsN.Dias'
+*!*	ThisForm.Grid1.Column6.Header1.alignment = 2
+*!*	ThisForm.Grid1.Column7.Header1.Caption = 'Abertura'
+ThisForm.Grid1.Column7.Width = 75
+ThisForm.Grid1.Column7.Movable = .F.
+ThisForm.Grid1.Column7.Resizable = .F.
+ThisForm.Grid1.Column7.ControlSource = 'TmpSacOsN.tAberts'
+*!*	ThisForm.Grid1.Column7.Header1.alignment = 2
+Select crSigCdSCl
+lnSubc = 8
+Scan
+	If Sel = 1
+*!*		lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Header1.Caption]
+*!*		&lcColumn = Proper(Alltrim(cSubClas))
+		lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Width]
+		&lcColumn = Len(Alltrim(cSubClas))*7+25
+		lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.ControlSource]
+		&lcColumn = [TmpSacOsn.cSubClas] + Alltrim(Str(lnSubc-7)) 
+		lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.alignment]
+		&lcColumn = 2
+		lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Movable]
+		&lcColumn = .F.
+		lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Resizable]
+		&lcColumn = .F.
+		lnSubc = lnSubc + 1
+	Endif
+EndScan
+
+*!*	lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Header1.Caption]
+*!*	&lcColumn = 'Total Geral'
+lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Width]
+&lcColumn = 85
+lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Movable]
+&lcColumn = .F.
+lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.Resizable]
+&lcColumn = .F.
+lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.ControlSource]
+&lcColumn = 'TmpSacOsn.Total'
+lcColumn  = [ThisForm.Grid1.Column]+Alltrim(Str(lnSubc))+[.alignment]
+&lcColumn = 2
+
+ThisForm.LockScreen = .f.
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE CmdSair.Click
+------------------------------------------------------------
+PROCEDURE CmdSair.Click
+Release Windows
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGATACS
+RESERVED3 (ClassInfo): podatamgr
+*transmtoh 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 9
+================================================================================

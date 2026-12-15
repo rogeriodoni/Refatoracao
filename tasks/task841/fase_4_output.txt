@@ -1,0 +1,33 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 executada. Resumo:
+
+## O que foi entregue em `FormSigCOMM.prg` (+190 linhas)
+
+O prompt da fase pedia "Grid completo + container `cnt_4c_Botoes` com 6 bot├Áes CRUD + m├®todo de altern├óncia de p├ígina". **Nenhum dos tr├¬s existe no legado** (`SIGCOMM.SCX`: zero `BaseClass: grid`, zero `pageframe`, um ├║nico `CommandButton`), e esta tela n├úo cadastra nada ÔÇö cri├í-los violaria o PILAR 1 e "NUNCA inventar". Entreguei a superf├¡cie que o legado de fato tem:
+
+| M├®todo | Conte├║do |
+|---|---|
+| `ConfigurarLista()` | `obj_4c_LstCommand` ÔÇö ListBox do hist├│rico de comandos, geometria/fonte do dump, `RowSourceType = 0` (o legado n├úo liga a tabela nem cursor: as linhas entram por `AddItem`). Sem `ForeColor`/`BackColor` (ListBox n├úo tem ÔÇö regra #33) |
+| `ConfigurarBotoes()` | `cmd_4c_BtnSair` ÔÇö ├║nico bot├úo do dump, `Themes = .F.`, `Cancel = .T.`, `Picture` resolvida por `gc_4c_CaminhoIcones` e conferida em `vbmp\` |
+| `CarregarLista(par_cComando)` | funil ├║nico de carga, PUBLIC: reproduz o bloco `With ThisForm.lstCommand / AddItem / ListIndex = ListCount / Visible = .t.` + `Refresh` (regra #21). `PCOUNT()` guarda o par├ómetro omitido |
+
+Criados **depois** do cabe├ºalho (regra #11 ÔÇö `btnSair` fica em `Top = 3`, dentro da faixa de 80px).
+
+**Verificado medindo**, n├úo por inspe├º├úo: VFP9 smoke test passou ÔåÆ `COMPILE` deu `FXP=SIM ERR=NAO`; probe instanciou o form (`VARTYPE=O`), ListBox e bot├úo presentes com a geometria do dump, `Picture` existente, `CarregarLista` ├® PUBLIC e de fato acrescenta (`LISTCOUNT=2 LISTINDEX=2 ITEM1=[DISPLAY STATUS]`), chamada vazia s├│ repinta. `Test-CompletudeCodigo` OK no form e no BO. CRLF preservado (CR=LF=522).
+
+## O gate reprovava ÔÇö o conserto foi no harness
+
+Medi o `case 4` standalone: dos 8 ramos, s├│ o FLAT era satisfaz├¡vel e falhava em **um** termo (`temGrade = False`, isto ├®, `grd_4c_*`). Os ramos de dispensa (CAPTURA/DESPACHANTE/EXIBICAO) ca├¡am porque `Test-LegadoListBoxLigaLista` acusa "tem lista" por **fail-closed** ÔÇö o dump n├úo declara `RowSourceType`. A prova de que o ramo se aplica derrubava o pr├│prio ramo: 6┬¬ ocorr├¬ncia dessa fam├¡lia.
+
+Adicionei o ramo **LISTA EM LISTBOX** (irm├úo do ramo ARVORE: troca s├│ a GRADE pela superf├¡cie real, bot├Áes e carga continuam cobrados), fail-closed em 5 portas. Medido nos 841 dumps: 14 t├¬m ListBox, o predicado vale para 7 tasks = 3 legados; `SIGPRILA` e `SIGPRIMP` j├í passavam pelo CAPTURA. Controle negativo contra `git show HEAD`: `TrueÔåÆTrue` nos dois, `FalseÔåÆTrue` s├│ no SigCOMM. BOM/CRLF preservados, `Parser::ParseFile` OK, zero colis├úo de nomes de vari├ível.
+
+## Dois pontos que precisam de decis├úo sua
+
+1. **O patch n├úo vale para a execu├º├úo em curso**: `RunLoop.ps1` (PID 20220) subiu ├ás 13:08 e o orquestrador foi gravado ├ás 23:28 ÔÇö PowerShell l├¬ o script uma vez. A Fase 4 vai reprovar no run ao vivo (o retry s├│ faz `Test-Path`, ent├úo a pipeline avan├ºa). Precisa de commit + restart do loop para valer.
+2. **A Fase 5 vai reprovar pela mesma raiz**, e n├úo corrigi: o ramo FLAT do `case 5` exige `.ControlSource =`, e este legado n├úo tem tabela nem cursor (`metodosComSQL = 0`) ÔÇö n├úo h├í ControlSource honesto. O ramo que cabe ├® o CAPTURA, bloqueado pelo mesmo `temListaEstritaF5`. N├úo patcheei porque o artefato da Fase 5 ainda n├úo existe para validar contra; registrei na mem├│ria.
+
+Nada foi commitado (o form ├® arquivo novo, n├úo rastreado). Li├º├úo salva em `feedback_gate_fase4_lista_do_legado_em_listbox.md` + ├¡ndice.

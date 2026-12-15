@@ -1,0 +1,24 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+No duplicate method names ÔÇö everything appears unique and balanced. Phase 8 is complete.
+
+## Summary
+
+Completed FASE 8/8 for `FormSigIdIsp` (Cadastro de ├ìndice de Dilui├º├úo de Servi├ºos Polidor):
+
+**`SigIdIspBO.prg`** ÔÇö added `ValidarDados()`, transcribing the two checks from the legacy `Grupo_Salva.Salva.Click`: Grupo Financeiro obrigat├│rio, and duplicate Grupo+Conta check (INSERIR only, via `SELECT ... WHERE grupos/contas`).
+
+**`FormSigIdIsp.prg`** ÔÇö added:
+- `FormParaBO()` / `BOParaForm()` (all 6 BO properties)
+- `CarregarDescricoes()` ÔÇö equivalent to legacy `iniciadesc`, resolving Grupo/Grupo Financeiro (`SigCdGcr`), Conta (`SigCdCli`), Moeda (`SigCdMoe`) descriptions
+- `HabilitarCampos()`, `LimparCampos()`, `AjustarBotoesPorModo()`
+- `BtnBuscarClick()` / `BtnSalvarClick()` / `BtnCancelarClick()` / `BtnEncerrarClick()`, plus helpers `ConfirmarGravacao()` and `ExecutarBusca()`
+
+For `BtnBuscarClick`, I checked the actual legacy source (`msv_procurar` + the `Grupo_op.Click` dispatcher) rather than guessing: PROCURAR mode opens Page2 like Incluir, and Confirmar executes the search (`Set Near On` + `Seek` on `grupos+contas`) ÔÇö it positions the list on the closest match rather than filtering it, which I replicated via `LOCATE ... >=` on the already-ordered `cursor_4c_Dados`.
+
+**`menu.prg`** ÔÇö registered `AbrirFormSigIdIsp()` (with `GarantirClasse`) and wired it to a new `DEFINE BAR 209 OF popCadastros` / `ON SELECTION`, since it wasn't present yet.
+
+Verified: PROCEDURE/ENDPROC, WITH/ENDWITH, TRY/ENDTRY all balanced in both files; no duplicate method names; column names (`SigCdGcr.codigos/descrs`, `SigCdCli.iclis/rclis`, `SigCdMoe.cmoes/dmoes`) confirmed against `docs/schema.sql`.

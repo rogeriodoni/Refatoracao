@@ -1,0 +1,16 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 3/8 conclu├¡da: criei `C:\4c\projeto\app\forms\cadastros\FormSigLcNv2.prg` com a estrutura base, seguindo o padr├úo can├┤nico do `FormCor.prg`:
+
+- `DEFINE CLASS FormSigLcNv2 AS FormBase` com propriedades visuais (Height/Width/Caption EXATOS, Caption via `CHR()` para os acentos, consistente com as mensagens j├í usadas em `SigLcNv2BO.prg`).
+- `Init()` apenas com `RETURN DODEFAULT()` (sem chamada duplicada a `InicializarForm`).
+- `InicializarForm()` cria o `SigLcNv2BO`, chama `ConfigurarPageFrame()`, ativa a Page1 e seta `this_cModoAtual = "LISTA"` ÔÇö sem chamar `CarregarLista()` ainda, pois o grid s├│ existe a partir da Fase 4.
+- `ConfigurarPageFrame()` cria o PageFrame com `Top = -29`, `Tabs = .F.`, Page1="Lista" e Page2="Dados" (Picture/BackColor padr├úo), delegando para `ConfigurarPaginaLista()`/`ConfigurarPaginaDados()`.
+- `ConfigurarPaginaLista()`: cria apenas os containers vazios `cnt_4c_Cabecalho` (Top=31) e `cnt_4c_Botoes` (Left=542/Top=29, posi├º├úo can├┤nica do lado direito).
+- `ConfigurarPaginaDados()`: cria apenas o container vazio `cnt_4c_BotoesAcao` (Left=842/Top=33).
+- `Destroy()` no padr├úo (libera BO e `cursor_4c_Dados`).
+
+Nada de grid, bot├Áes, labels do cabe├ºalho ou campos de dados foi inclu├¡do ÔÇö isso fica para as Fases 4-6, como instru├¡do. Pr├│ximo passo seria a Fase 4 (grid da Lista + bot├Áes CRUD).

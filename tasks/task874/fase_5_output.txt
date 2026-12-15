@@ -1,0 +1,32 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 5/8 conclu├¡da em `projeto\app\forms\relatorios\FormSIGREMGR.prg`.
+
+## O que foi entregue
+
+`ConfigurarPaginaDados()` ÔÇö a **segunda metade** dos campos de filtro, chamado no `InicializarForm()` logo ap├│s `ConfigurarPaginaLista()`. Como o `SIGREMGR` ├® um `frmrelatorio` **FLAT** (`analise.json: "temGrid": false`), n├úo existe Page de Dados: os dois m├®todos povoam a mesma `pgf_4c_Paginas.Page1` ÔÇö a divis├úo ├® s├│ das fases da migra├º├úo.
+
+| Bloco | Controles do legado | Objetos migrados | Top (legado ÔêÆ80) |
+|---|---|---|---|
+| Conta de Estoque | `lbl_estoque` / `get_cd_estoque` / `get_ds_estoque` | `lbl_4c_Lbl_estoque` / `txt_4c__cd_estoque` / `txt_4c__ds_estoque` | 115 / 110 |
+| Grupo de Produto | `lbl_grupo` / `get_grupo` / `get_grupo_desc` | `lbl_4c_Lbl_grupo` / `txt_4c__grupo` / `txt_4c__grupo_desc` | 142 / 137 |
+| Fornecedor | `Say3` / `getFornecedor` / `getDesFornecedor` | `lbl_4c_Label3` / `txt_4c_Fornecedor` / `txt_4c_DesFornecedor` | 167 / 164 |
+| Pre├ºo | `Say2` / `fwoption1` (3 op├º├Áes) | `lbl_4c_Label2` / `obj_4c_Fwoption1` | 192 / 188 |
+
+Pontos cuidados: `Format`/`MaxLength`/`FontSize`/`Alignment`/`BackStyle`/`BorderStyle`/`SpecialEffect` transcritos do dump controle a controle (override vazio `InputMask = ""` **n├úo** transcrito); `AutoSize = .F.` com `Width`/`Height` expl├¡citos nos labels (regra #23); `ForeColor` dos labels em `RGB(90,90,90)` (regra #12); `ButtonCount` antes de qualquer `Buttons(N)`, `ForeColor` **s├│** nos bot├Áes (OptionGroup n├úo tem ÔÇö regra #33) e `Value = 1` no grupo, nunca `Buttons(N).Value`; captions do OptionGroup literais (`\<Custo` / `\<Venda` / `Valor \<M├®dio`), porque a **ordem** ├® o `TipVal` que o `processamento` usa em `Iif(TipVal=1,b.pcuss,Iif(TipVal=2,b.pvens,a.unitmeds))`.
+
+## Fora do escopo estrito da fase (e por qu├¬)
+
+Os 6 campos da Fase 4 estavam **sem `Format` e sem `MaxLength`** ÔÇö regra #49, defeito que compila limpo e s├│ aparece na tela (o Per├¡odo aceitaria qualquer coisa, Moeda/Empresa aceitariam min├║scula e c├│digo mais curto que `char(3)`). Como eu j├í estava no arquivo, transcrevi os pares do dump tamb├®m nesses campos, mais `FontSize = 9` em `get_cd_moeda` e `Alignment = 3` nas duas datas (classe `fweditdata`). Est├í documentado no cabe├ºalho da FASE 5/8. Se o pipeline preferir que a Fase 4 permane├ºa como foi gerada, isso se reverte isoladamente.
+
+## Verifica├º├úo
+
+- **Compila limpo** no VFP9 (`.fxp` gerado, nenhum `.err`).
+- **Instanciado headless** (`gb_4c_ModoTeste`): forma abre sem exce├º├úo, `Page1.ControlCount = 24` ÔÇö exatamente os 24 controles de filtro do SCX, todos `Visible = .T.`, geometria conferida um a um contra o dump; `obj_4c_Fwoption1` fecha em 188+25 = **213**, dentro dos 220px ├║teis da Page.
+- Cruzamento com `mapeamento.json`: nenhum objeto de filtro ausente. S├│ sobra `obj_4c_Dataenvironment`, que ├® o Dataenvironment legado ÔÇö substitu├¡do pelo BO/`SQLEXEC` na nova arquitetura, sem contrapartida visual.
+- Zero `AddObject` duplicado, `WITH`/`ENDWITH` (35/35) e `PROCEDURE`/`ENDPROC` (9/9) balanceados, arquivo 100% ASCII (acentos por `CHR()`), sem TODO/stub.
+
+Pendente por fase, como planejado: lookups `fAcessoContas`/`fwBuscaExt` + `BINDEVENT` de `LostFocus` ÔåÆ Fase 6; `FormParaRelatorio` ÔåÆ Fase 7.

@@ -1,0 +1,294 @@
+{
+  "resumo": {
+    "totalMetodos": 17,
+    "metodosComSQL": 4,
+    "metodosComValidacao": 9,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fChecaAcesso", "fDtoSQL", "fAcessoEmpresa", "fAcessoContas"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGREMCD",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Do SigReMcd With ThisForm.Campo, ThisForm.Titulo, ThisForm.SubTit, 'PRINT', 0, ThisForm.Empresa, .t.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD",
+      "evento": "Init",
+      "linhas": 65,
+      "codigoOriginal": "LParameters pSNT,lcNomeFrm1\n\nLocal llChecar\n\nWith ThisForm\n\tlcNomeFrm1 = Iif(Type('lcNomeFrm1')=='C' And Not Empty(lcNomeFrm1),lcNomeFrm1,.Name)\n\t.Name = lcNomeFrm1\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tllChecar = .t.\n\t\tIf Type('pSNT') = 'C'\n\t\t\tllChecar = (pSNT # 'CONTABIL')\n\t\tEndif\n\t\tIf llChecar\n\t\t\tllChecar = fChecaAcesso(ThisForm.Name,'CONTABIL')\n\t\tEndif\n\t\t.Op_SNT.Visible  = llChecar\n\t\t.lbl_SNA.Visible = llChecar\n\n\t\t.getCdEmpresa.Value   = S... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "Sqlexecute",
+        "controlesReferenciados": "option1,option2,option3",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREMCD",
+      "evento": "Procedure",
+      "linhas": 104,
+      "codigoOriginal": "Private pDtI, pDtF, pBrc\nLocal lcEmp, lcGru, lcCon, llSNA, ldDtIni, ldDtFin, lcDbCr, lcCond, lnDec, lnFix\n\nlcEmp   = Padr(ThisForm.getCdEmpresa.Value, 3)\nlcCon   = Padr(ThisForm.getCdEstoque.Value, 10)\nllSNA   = Iif(ThisForm.Op_SNT.Visible, ThisForm.Op_SNT.Value, 3)\nldDtIni = ThisForm.getDataI.Value\nldDtFin = ThisForm.getDataF.Value\nlcDbCr  = Iif(ThisForm.optSelecao.Value=1, 'C', Iif(ThisForm.optSelecao.Value=2, 'D', ''))\nllUni   = (ThisForm.ChkUnificar.Value = 1)\n\nThisForm.poDataMgr.CursorQuery... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "Value=1, 'C', Iif,CursorQuery,Empresa = _Empr + Iif,SubTit = 'Período: ' + Dtoc,SqlExecute",
+        "controlesReferenciados": "optSelecao,ChkUnificar",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "Do SigReMcd With ThisForm.Campo, ThisForm.Titulo, ThisForm.SubTit, 'PREVIEW', 0, ThisForm.Empresa, .t.\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD",
+      "evento": "Click",
+      "linhas": 29,
+      "codigoOriginal": "If (This.Value <> 3) && Se Não Clicou em Saída\n\tIf Empty(ThisForm.getDataI.value)\n\t\t=Messagebox('Data Inicial Inválida!!!', 0+48, '')\n\t\tThisForm.getDataI.SetFocus\n\t\tReturn 0\n\tEndIf\n\n\tIf Empty(ThisForm.getDataF.value)\n\t\t=Messagebox('Data Final Inválida!!!', 0+48, '')\n\t\tThisForm.getDataF.SetFocus\n\t\tReturn 0\n\tEndIf\n\n\tIf (ThisForm.getDataF.value < ThisForm.getDataI.value)\n\t\t=Messagebox('A Data Final Não Pode Ser Menor Que a Inicial!!!', 0+48, '')\n\t\tThisForm.getDataF.SetFocus\n\t\tReturn 0\n\tEndIf\n\n\tIf N... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": true,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.getDsEmpresa",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.GetCdEmpresa, ThisForm.GetDsEmpresa)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.getDsEmpresa",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getCdEmpresa.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.getCdEmpresa",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.GetCdEmpresa, ThisForm.GetDsEmpresa)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.getDsEstoque",
+      "evento": "Valid",
+      "linhas": 18,
+      "codigoOriginal": "Local llRetorno\n\nllRetorno = .t.\nIf Not Empty(This.Value)\n\tllRetorno = (fAcessoContas(Usuar,,'D',This.Value,ThisForm.getCdEstoque,ThisForm.getDsEstoque))\nEndIf\n\nIf Not llRetorno\n\t=MessageBox('Conta Inválida!!! Acesso Negado!!!', 16, '')\n\tThisForm.getCdEstoque.Value = ''\n\tThisForm.getDsEstoque.Value = ''\n\tThisForm.getCdEstoque.Refresh\n\tThisForm.getDsEstoque.Refresh\nEndIf\n\nReturn(llRetorno)\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.getDsEstoque",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getCdEstoque.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.getCdEstoque",
+      "evento": "Valid",
+      "linhas": 18,
+      "codigoOriginal": "Local llRetorno\n\nllRetorno = .t.\nIf Not Empty(This.Value)\n\tllRetorno = (fAcessoContas(Usuar,,'C',This.Value,ThisForm.getCdEstoque,ThisForm.getDsEstoque))\nEndIf\n\nIf Not llRetorno\n\t=MessageBox('Conta Inválida!!! Acesso Negado!!!', 16, '')\n\tThisForm.getCdEstoque.Value = ''\n\tThisForm.getDsEstoque.Value = ''\n\tThisForm.getCdEstoque.Refresh\n\tThisForm.getDsEstoque.Refresh\nEndIf\n\nReturn(llRetorno)\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.getDatai",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.getDataf.Value = Iif(This.Value>ThisForm.getDataf.Value, This.Value, ThisForm.getDataf.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value = Iif",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.DesmarcarDisp",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select crGrdGccr\nReplace All Marca With 0\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.MarcarDisp",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "Select crGrdGccr\nReplace All Marca With 1\nGo Top\nThisForm.Refresh",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMCD.grdGrupos.Column2.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .f.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREMCD.grdGrupos.Column3.Text1",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .f.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

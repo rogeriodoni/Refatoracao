@@ -1,0 +1,30 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 executada. Resumo do que aconteceu e do que mudou:
+
+## Diagn├│stico primeiro (n├úo mexi no form ├ás cegas)
+
+A Fase 7 pede `BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick` ÔÇö a barra CRUD do `frmcadastro`. `SIGCOPCP` ├® `frmrelatorio`: o dump tem **zero** `frmcadastro`, `Grupo_Op`, `pcEscolha` ou verbo CRUD. Criar esses nomes exigiria inventar bot├úo (PILAR 1) ou m├®todo vazio (regra de completude).
+
+Rodei o gate do `case 7` standalone (fun├º├Áes via AST, corpo do `case` recortado por ├óncora): **`VALIDADO=True / FALTANTES=`** j├í antes de eu editar nada, tanto no disco quanto no `HEAD`. Logo o gate de conte├║do **n├úo** era a causa da escalada sonnetÔåÆopus. A causa ├® o **guard de NO-OP** (`OrquestradorMigracao.ps1:10270`): a exce├º├úo `$faseSemTrabalhoNoLegado` ├® gated em `FormType -eq "OPERACIONAL"`, ent├úo form REPORT nunca a alcan├ºa ÔÇö a tentativa anterior concluiu certo, mexeu s├│ em `menu.prg` + FRX, o hash do form n├úo mudou e o retry foi for├ºado.
+
+## Trabalho real encontrado (2 defeitos, nenhum churn)
+
+Auditei o despacho dos 4 bot├Áes contra `frmrelatorio.btnReport.Click` em `docs/FRAMEWORK_class_codigo_fonte.txt:16200-16255`:
+
+1. **Bot├úo 3 imprimia em sil├¬ncio.** `BtnEmailClick` (caption `\<Arquivos Email`, ├¡cone `geral_envelope_32.jpg`) chamava `ImprimirDireto()` ÔåÆ `REPORT FORM ... TO PRINTER`. O `PROCEDURE documento` do SCX, de onde isso foi transcrito, ├® **c├│digo ├│rf├úo**: o framework despacha o bot├úo 3 para `DocumentoExcel()`/`fGerPDFCreator`, e todas as chamadas a `ThisForm.Documento()` est├úo comentadas (`*!*`). Clicar no envelope mandava o relat├│rio para a impressora sem aviso. Agora chama `SigCoPcpBO.GerarExcel()` (novo), que gera o arquivo sobre o cursor do relat├│rio via `ReportFormIsolado(..., "ASCII", ...)` e informa o caminho. `ImprimirDireto()` ficou no BO com a diverg├¬ncia registrada em coment├írio, desligado de qualquer bot├úo.
+
+2. **`par_nKeyCode = 115` comentado como "F4"** nos 4 `*LookupKeyPress`. 115 ├® a letra **"s"** (F4 = ÔêÆ3): o picker modal abria a cada "s" digitado nos campos de descri├º├úo de Material e Moeda, impedindo o usu├írio de terminar de digitar ÔÇö mesma fam├¡lia da regra #47. Corrigido para `-3` nos 4 handlers (`-3` j├í ├® a forma corrigida em uso em `FormCrt`/`FormUSA`).
+
+Os demais eventos conferi e est├úo fi├®is: valida├º├úo de per├¡odo roda nos bot├Áes 1/2/3 e n├úo no 4 (legado `If (This.value <> 4)`), bot├úo 4 s├│ encerra.
+
+## Verifica├º├úo
+
+`FormSigCoPcp.prg` e `SigCoPcpBO.prg` compilam limpos (`FXP=SIM ERR=NAO` nos dois), provado com **smoke test** (`SMOKE_OK` gravado antes dos COMPILE, isto ├®, o script executou e n├úo s├│ compilou) e **controle negativo** no mesmo run (`.prg` com `PUBLIC PROCEDURE` em `DEFINE CLASS` ÔåÆ `.err` presente, logo o harness enxerga erro). Gate da Fase 7 re-rodado: `VALIDADO=True`, e o hash do form mudou, ent├úo o NO-OP guard n├úo dispara.
+
+Um aviso sobre o percurso: o primeiro harness de compila├º├úo que escrevi usava `FSIZE()` com 2 argumentos (├® fun├º├úo de campo, n├úo de arquivo) e sem `ON ERROR` ÔÇö pendurou dois VFP9 num di├ílogo modal, que eu matei. Isso imita exatamente o sintoma de "VFP compila e sai sem executar"; registrei na mem├│ria como distinguir os dois (mtime do `.FXP` do alvo vs `.prg`, e processo ainda vivo).
+
+Duas mem├│rias atualizadas no lugar (sem duplicar): a exce├º├úo do NO-OP guard n├úo cobrir REPORT, e a armadilha do harness sem `ON ERROR`.

@@ -1,0 +1,78 @@
+=== 1. ABERTURA ===
+  VARTYPE(loF)        = O (esperado O)
+  modo inicial        = [LISTA] (esperado LISTA)
+  ActivePage          = 1 (esperado 1)
+  cursor_4c_Dados     = .T. (esperado .T.)
+  PROTECTED? (todos esperados .F.)
+    BtnIncluirClick      = .F.
+    BtnVisualizarClick   = .F.
+    BtnAlterarClick      = .F.
+    BtnExcluirClick      = .F.
+    BtnBuscarClick       = .F.
+    BtnEncerrarClick     = .F.
+    AjustarBotoesPorModo = .F.
+    LocalizarNaLista     = .F.
+
+=== 2. BINDEVENT dos 6 botoes + grade ===
+  Incluir    binds=1 ev=CLICK dg=BTNINCLUIRCLICK
+  Visualizar binds=1 ev=CLICK dg=BTNVISUALIZARCLICK
+  Alterar    binds=1 ev=CLICK dg=BTNALTERARCLICK
+  Excluir    binds=1 ev=CLICK dg=BTNEXCLUIRCLICK
+  Buscar     binds=1 ev=CLICK dg=BTNBUSCARCLICK
+  Encerrar   binds=1 ev=CLICK dg=BTNENCERRARCLICK
+  Grade      binds=1 ev=DBLCLICK dg=BTNVISUALIZARCLICK
+
+=== 3. GUARDS com a lista VAZIA ===
+  RECCOUNT(cursor) = 0
+  Visualizar -> .F. (esperado .F.)
+  Alterar    -> .F. (esperado .F.)
+  Excluir    -> .F. (esperado .F.)
+  modo apos guards = [LISTA] (esperado LISTA)
+  ActivePage       = 1 (esperado 1)
+
+=== 4. MODO INCLUIR ===
+  Incluir -> .T. (esperado .T.)
+  modo              = [INCLUIR] (esperado INCLUIR)
+  ActivePage        = 2 (esperado 2)
+  txt_4c_Codigo.Val = [] (esperado vazio)
+  txt Enabled       = .T. (esperado .T.)
+  spn_4c_Tubos.Val  = 1 (esperado 1)
+  spn Enabled       = .T. (esperado .T.)
+  BO novoRegistro   = .T. (esperado .T.)
+  CRUD desabilitado (todos esperados .F.):
+    Incluir    = .F.
+    Visualizar = .F.
+    Alterar    = .F.
+    Excluir    = .F.
+    Buscar     = .F.
+  Encerrar continua = .T. (esperado .T.)
+
+=== 5. VOLTA PARA A LISTA (regra #40) ===
+  AlternarPagina(1) -> .T. (esperado .T.)
+  modo             = [LISTA] (esperado LISTA)
+  CRUD reabilitado (todos esperados .T.):
+    Incluir    = .T.
+    Visualizar = .T.
+    Alterar    = .T.
+    Excluir    = .T.
+    Buscar     = .T.
+
+=== 6. MODO BUSCAR (msv_procurar) ===
+  Buscar -> .T. (esperado .T.)
+  modo        = [BUSCAR] (esperado BUSCAR)
+  ActivePage  = 2 (esperado 2)
+  txt Enabled = .T. (esperado .T. - get_Cod digitavel em PROCURAR)
+  spn Enabled = .F. (esperado .F. - fora do LocateCursor)
+
+=== 7. LocalizarNaLista (LocateCursor) ===
+  RECCOUNT = 3 (esperado 3)
+  exato MQ02     -> .T. (esperado .T.) RECNO=2 (esperado 2) codigos=[MQ02]
+  prefixo MQ0    -> .T. (esperado .T.) RECNO=1 (esperado 1)
+  inexistente    -> .F. (esperado .F.)
+  vazio          -> .F. (esperado .F.)
+
+=== 8. VISUALIZAR com registro selecionado ===
+  Visualizar -> .F. (.F. esperado SEM banco: CarregarPorCodigo falha)
+  modo = [LISTA]  ActivePage = 1
+
+=== FIM ===

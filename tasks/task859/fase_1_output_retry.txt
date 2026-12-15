@@ -1,0 +1,33 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**Fase 1 conclu├¡da** ÔÇö `C:\4c\projeto\app\classes\SIGMDVNDBO.prg` criado (7.863 bytes, 22 propriedades, ASCII/CRLF).
+
+O que a tentativa anterior fez: o CLI voltou em 12,8 s dizendo *"I don't see an actual task or question in your message yet"* com exit code 0 e **nenhum arquivo escrito** ÔÇö o no-op do Erro178, n├úo um erro de gera├º├úo.
+
+## O que foi gerado
+
+**Propriedades (22)**, extra├¡das do dump do legado e conferidas coluna a coluna no `docs/schema.sql` (lido com `Get-Content -Raw`, regra #14):
+
+| Grupo | Propriedades |
+|---|---|
+| Campos da tela | `this_cEmps` (SigMvCab.emps char(3)), `this_cDopes` (char(20)), `this_nNumes` (numeric(6,0)), `this_cVendedorAnterior`, `this_cVendedorNovo` (vends char(10)) |
+| Derivados | `this_cEmpDopNums`, `this_cGrupoPadraoVendedores` (SigCdPam.grpadvens), `this_cRazaoVendedorNovo`, `this_cMensagemLog` |
+| Larguras do schema | `this_nTamEmps/Dopes/Numes/Chave` = 3/20/6/29 |
+| Estado | `this_lVendedorAnteriorCarregado`, `this_lParametrosCarregados` |
+| Cursores | `cursor_4c_Pam`, `cursor_4c_MvCab`, `cursor_4c_Vendedores`, `cursor_4c_Historico` |
+| Tabelas secund├írias | SigMvHst, SigCdPam, SigCdCli |
+
+`Init()` faz `DODEFAULT()` + `this_cTabela = "SigMvCab"` + `this_cCampoChave = "EmpDopNums"` e **nunca retorna `.F.`** ÔÇö as recusas do `Init` legado (sem conex├úo, `GrPadVens` vazio) s├úo condi├º├úo de ambiente/dado e derrubariam a instancia├º├úo do Form.
+
+## Verifica├º├úo executada no VFP9
+
+- **Compila limpo**: `.fxp` gerado, nenhum `.err`.
+- **Instancia**: `VARTYPE = "O"`, `this_cTabela`/`this_cCampoChave` corretos.
+- **Chave posicional (regra #42)**: `MontarChaveEmpDopNums()` devolve **29 chars**, byte-id├¬ntica ├á montagem do legado ÔÇö `[001MALOTE                   3]` contra `PADR("001",3)+PADR("MALOTE",20)+STR(3,6)`, compara├º├úo `==` ÔåÆ `SIM`. Soma das larguras = 29 = `SigMvCab.empdopnums char(29)`. Usa `PADR`, nunca `ALLTRIM` nas partes (as duas men├º├Áes a ALLTRIM no arquivo s├úo coment├írios de proibi├º├úo).
+- **Escopo (regra #51)**: `MontarChaveEmpDopNums` ├® PUBLIC (o Form vai cham├í-la); `ObterChavePrimaria` ├® PROTECTED (s├│ a base chama) ÔÇö medido com `PEMSTATUS(obj, m, 2)`.
+- Sem tokens de completude (TODO/stub/"nao implement"), sem `PUBLIC FUNCTION` dentro de `DEFINE CLASS`, sem acento literal, `.fxp` apagado para n├úo deixar c├│digo velho rodando.
+
+Duas notas para as fases seguintes: o `analise.json` aponta `tabela: SigMvHst`, mas o `UPDATE` do legado ├® em **SigMvCab** (`Update SigMvCab Set Vends = ... Where EmpDopNums = ...`) ÔÇö o `SigMvHst` s├│ aparece no `AddCursor` do `Init` e nunca ├® usado; por isso `this_cTabela = "SigMvCab"`. E a coluna de empresa em `SigMvCab` ├® `emps` **sem C** (confirmado no schema, regra #48).

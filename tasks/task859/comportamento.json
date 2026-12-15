@@ -1,0 +1,236 @@
+{
+  "resumo": {
+    "totalMetodos": 13,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 5,
+    "totalQueries": 1,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fGravarLog", "fAcessoMovmto", "fAcessoEmpresa", "fwBuscaInt"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGMDVND",
+      "evento": "Init",
+      "linhas": 35,
+      "codigoOriginal": "ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\nWith ThisForm\n\t.poDataMgr = CreateObject([fSqlConector], .Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\tWith .poDataMgr\n\t\t\t.Addcursor('SigMvHst', 'CidChaves',  'CqSigMvHst', '', '')\n\t\tEndWith \n\t\t=DoDefault()\n\t\t\n\t\t.getEmps.Value = []\n\t\t.getDopes.Value = []\n\t\t.getNumes.Value = 0\n\t\t.getVndAnt.Value = []\n\t\t.getVndNew.Value = []\n\t\t\n\t\t.getEmps.SetFocus\n\tElse\n\t\t=Messagebox([Impossível Efetuar Conexã... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGMDVND",
+      "evento": "Procedure",
+      "linhas": 1,
+      "codigoOriginal": "=fConfigGeral()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=DoDefault()\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.cntBotoes",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Release",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.cntBotoes",
+      "evento": "Click",
+      "linhas": 64,
+      "codigoOriginal": "Local llOk\n\nlcEmps   = ThisForm.getEmps.Value \nlcDopes  = ThisForm.getDopes.Value\nlnNumes  = ThisForm.getNumes.Value\nlcVndAnt = ThisForm.getVndAnt.Value\nlcVndNew = ThisForm.getVndNew.Value\n\nllOk = .T.\n_pData \t= Datetime()\n\nIf Empty(ThisForm.getEmps.Value)\n\t=MessageBox('A Empresa Não Foi Informada!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getEmps.SetFocus\n\tReturn 0\nEndIf\n\nIf Empty(ThisForm.getDopes.Value)\n\t=MessageBox('A Operação Não Foi Informada!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getDo... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fGravarLog",
+        "metodosFormChamados": "Value, 3) + Padr,SqlExecute,Commit,Rollback",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGMDVND.getDopes",
+      "evento": "InteractiveChange",
+      "linhas": 3,
+      "codigoOriginal": "ThisForm.getNumes.Value = 0\nThisForm.getVndAnt.Value = []\nThisForm.getVndNew.Value = []",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.getDopes",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoMovmto(Usuar, This.Value, This)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoMovmto",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.getEmps",
+      "evento": "InteractiveChange",
+      "linhas": 4,
+      "codigoOriginal": "ThisForm.getDopes.Value = []\nThisForm.getNumes.Value = 0\nThisForm.getVndAnt.Value = []\nThisForm.getVndNew.Value = []",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.getEmps",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, This)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.getNumes",
+      "evento": "InteractiveChange",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.getVndAnt.Value = []\nThisForm.getVndNew.Value = []",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.getVndAnt",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return .F.",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGMDVND.getVndNew",
+      "evento": "Valid",
+      "linhas": 38,
+      "codigoOriginal": "Local loLista\nlcEmps = ThisForm.getEmps.Value \n\nIf !Empty(This.Value)\n\tlcSql = [Select a.iclis,a.rclis,a.grupos,a.situas,a.Cpfs,a.inativas,a.ContaMats,a.Emps ] + ;\n\t\t\t[From SigCdCli a ] + ;  \n\t\t\t[Inner Join SigCdGcr b On a.Grupos = b.Codigos  ] + ;\n\t\t\t[And (Not b.Coletors = 10 Or (b.Coletors = 10  ] + ;\n\t\t\t[And a.IClis Not In (Select Distinct c.Jobs From SigCdAcJ c ] + ;\n\t\t\t\t\t\t\t\t\t[Where c.Jobs Not In (Select Distinct d.Jobs From SigCdAcJ d Where d.Usuars = ']+This.Value+[')))) ] + ;\n\t\t\t[And a.gr... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaInt",
+        "metodosFormChamados": "Sqlexecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDVND.btnCarregar",
+      "evento": "Click",
+      "linhas": 31,
+      "codigoOriginal": "If Empty(ThisForm.getEmps.Value)\n\t=MessageBox('A Empresa Não Foi Informada!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getEmps.SetFocus\n\tReturn 0\nEndIf\n\nIf Empty(ThisForm.getDopes.Value)\n\t=MessageBox('A Operação Não Foi Informada!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getDopes.SetFocus\n\tReturn 0\nEndIf\n\nIf Empty(ThisForm.getNumes.Value)\n\t=MessageBox('O Código Não Foi Informado!!!', 0+48, 'Dados Incompletos') \n\tThisForm.getNumes.SetFocus\n\tReturn 0\nEndIf\n\nlcEdn = Padr(ThisForm.getEmps.Value, 3) ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value, 3) + Padr,CursorQuery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGMDVND.getVndNew.Valid",
+      "queryOriginal": "\tlcSql = [Select a.iclis,a.rclis,a.grupos,a.situas,a.Cpfs,a.inativas,a.ContaMats,a.Emps ] + ; \t\t\t[From SigCdCli a ] + ; \t\t\t[Inner Join SigCdGcr b On a.Grupos = b.Codigos  ] + ; \t\t\t[And (Not b.Coletors = 10 Or (b.Coletors = 10  ] + ; \t\t\t[And a.IClis Not In (Select Distinct c.Jobs From SigCdAcJ c ] + ; \t\t\t\t\t\t\t\t\t[Where c.Jobs Not In (Select Distinct d.Jobs From SigCdAcJ d Where d.Usuars = ']+This.Value+[')))) ] + ; \t\t\t[And a.gr... [TRUNCADO]",
+      "tabelas": "SigCdAcJ,SigCdGcr",
+      "colunas": "iclis,rclis,grupos,situas,Cpfs,inativas,ContaMats,Jobs,Usuars,Value+[",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigCdAcJ", "SigCdGcr"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

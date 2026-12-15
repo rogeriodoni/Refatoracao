@@ -1,0 +1,20 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+I checked the legacy dump (`tasks\task837\SigAtCrt_form_codigo_fonte.txt`) before touching anything, and all 8 "SQL-FILTRO-INVENTADO" findings are false positives ÔÇö none of them should be removed:
+
+| Coluna acusada | Onde aparece no migrado | Confirmado no legado |
+|---|---|---|
+| `CEMPS` | lookup `SigCdEmp` para nome da empresa no cabe├ºalho | linha 473: `CursorQuery('SigCdEmp','crSigCdEmp','cEmps', _Empr)` |
+| `ATENDS` | `csCond` da query principal (filtro Atendente) | linha 516: `csCond = csCond + [And (a.Atends = '...]` dentro de bloco `If` |
+| `CLASS` | `csCond` da query principal (filtro Classifica├º├úo) | linha 519: mesmo padr├úo, bloco `If !IsEmpty(lcClassifica)` |
+| `USUARIOS` | valida├º├úo do t├®cnico (`SigCdUsu`) | linha 921: `fwBuscaExt(...,'SigCdUsu',...,'Usuarios',...)` |
+| `ICLIS`/`RCLIS` | valida├º├úo cliente/nome (`SigCdCli`) | `getCliente.Valid`/`getNomCli.Valid` ÔåÆ `fAcessoContas` (chave `Iclis`/`Rclis`) |
+| `GRUPOS` | filtro de grupo padr├úo em cima do lookup de cliente | `lcGrupo = crSigCdPam.grpadclis` usado no `fAcessoContas` |
+| `CODIGOS` | valida├º├úo de classifica├º├úo (`SigCdSCl`) | linha 999: `CursorQuery('SigCdSCl','crSigCdSCl','Codigos', This.Value)` |
+
+A causa ├® o pr├│prio extrator do pass: a refer├¬ncia "LINHAS SQL DO CODIGO ORIGINAL" s├│ capturou as linhas `Select.../From...` do legado e perdeu as linhas `csCond = csCond + [...]` dentro dos blocos `If` (que ficam depois), al├®m de confundir qualquer `WHERE` em consultas de lookup contra outras tabelas (`SigCdUsu`, `SigCdCli`, `SigCdSCl`, `SigCdEmp`) com a query principal. Isso j├í ├® um padr├úo documentado em mem├│ria (`sql_filtro_inventado_lookup_outra_tabela`, `sqlfiltro_iif_concat_falso_positivo`); registrei a variante nova (bloco `If` de linha inteira, em vez de `Iif()` inline) numa mem├│ria pr├│pria.
+
+Removendo essas condi├º├Áes eu quebraria: o filtro real de Atendente/Classifica├º├úo do relat├│rio, a restri├º├úo de grupo padr├úo e a valida├º├úo de cliente/t├®cnico/classifica├º├úo ÔÇö regress├Áes reais introduzidas para "corrigir" um falso positivo. N├úo fiz nenhuma altera├º├úo nos arquivos.

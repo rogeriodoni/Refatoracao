@@ -1,0 +1,909 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigIdIsp.SCX
+* Data/Hora: 09/12/2026 04:32:40
+* Total de registros: 19
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGIDISP
+  Parent: (raiz)
+  Class: frmcadastro
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Desc_Gru
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Label1
+  Parent: SIGIDISP.Pagina.Dados
+  Class: label
+  BaseClass: label
+
+Objeto: Say4
+  Parent: SIGIDISP.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say8
+  Parent: SIGIDISP.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say5
+  Parent: SIGIDISP.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGIDISP.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Grufins
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Grupos
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Contas
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Cmoeds
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Desc_GruFin
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Coefs
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_CoefR
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Desc_Con
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Desc_Moe
+  Parent: SIGIDISP.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 83
+  Left = 68
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP
+------------------------------------------------------------
+  DoCreate = .T.
+  Caption = "Cadastro de Serviços Polidor"
+  placalterar = .T.
+  placexcluir = .T.
+  placinserir = .T.
+  Name = "SIGIDISP"
+  Pagina.ErasePage = .T.
+  Pagina.Lista.cntSombra.lblSombra.Name = "lblSombra"
+  Pagina.Lista.cntSombra.lblTitulo.Name = "lblTitulo"
+  Pagina.Lista.cntSombra.Name = "cntSombra"
+  Pagina.Lista.Grade.FontName = "Tahoma"
+  Pagina.Lista.Grade.Left = 29
+  Pagina.Lista.Grade.Top = 119
+  Pagina.Lista.Grade.ForeColor = 90,90,90
+  Pagina.Lista.Grade.Name = "Grade"
+  Pagina.Lista.Grupo_op.AutoSize = .T.
+  Pagina.Lista.Grupo_op.Inserir.Top = 5
+  Pagina.Lista.Grupo_op.Inserir.Left = 5
+  Pagina.Lista.Grupo_op.Inserir.Name = "Inserir"
+  Pagina.Lista.Grupo_op.Consultar.Top = 5
+  Pagina.Lista.Grupo_op.Consultar.Left = 80
+  Pagina.Lista.Grupo_op.Consultar.Name = "Consultar"
+  Pagina.Lista.Grupo_op.Alterar.Top = 5
+  Pagina.Lista.Grupo_op.Alterar.Left = 155
+  Pagina.Lista.Grupo_op.Alterar.Name = "Alterar"
+  Pagina.Lista.Grupo_op.Excluir.Top = 5
+  Pagina.Lista.Grupo_op.Excluir.Left = 230
+  Pagina.Lista.Grupo_op.Excluir.Name = "Excluir"
+  Pagina.Lista.Grupo_op.procurar.Top = 5
+  Pagina.Lista.Grupo_op.procurar.Left = 305
+  Pagina.Lista.Grupo_op.procurar.Name = "procurar"
+  Pagina.Lista.Grupo_op.Left = 341
+  Pagina.Lista.Grupo_op.Top = -1
+  Pagina.Lista.Grupo_op.Name = "Grupo_op"
+  Pagina.Lista.Grupo_Saida.SAIR.Top = 5
+  Pagina.Lista.Grupo_Saida.SAIR.Left = 5
+  Pagina.Lista.Grupo_Saida.SAIR.Name = "SAIR"
+  Pagina.Lista.Grupo_Saida.Name = "Grupo_Saida"
+  Pagina.Lista.cntFiltros.Top = 49
+  Pagina.Lista.cntFiltros.Left = 95
+  Pagina.Lista.cntFiltros.Name = "cntFiltros"
+  Pagina.Lista.Name = "Lista"
+  Pagina.Dados.Grupo_Salva.Salva.Top = 5
+  Pagina.Dados.Grupo_Salva.Salva.Left = 5
+  Pagina.Dados.Grupo_Salva.Salva.Name = "Salva"
+  Pagina.Dados.Grupo_Salva.Cancelar.Top = 5
+  Pagina.Dados.Grupo_Salva.Cancelar.Left = 80
+  Pagina.Dados.Grupo_Salva.Cancelar.Name = "Cancelar"
+  Pagina.Dados.Grupo_Salva.Left = 619
+  Pagina.Dados.Grupo_Salva.Top = 15
+  Pagina.Dados.Grupo_Salva.TabIndex = 11
+  Pagina.Dados.Grupo_Salva.ZOrderSet = 3
+  Pagina.Dados.Grupo_Salva.Name = "Grupo_Salva"
+  Pagina.Dados.Name = "Dados"
+  Pagina.Name = "Pagina"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Desc_Gru
+------------------------------------------------------------
+  Value = 
+  Format = "K"
+  InputMask = ""
+  Left = 301
+  TabIndex = 2
+  Top = 152
+  Width = 150
+  ForeColor = 0,0,0
+  ZOrderSet = 16
+  Name = "Get_Desc_Gru"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Label1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Processo : Grupo / Conta"
+  Height = 15
+  Left = 217
+  Top = 136
+  Width = 141
+  TabIndex = 12
+  ForeColor = 90,90,90
+  ZOrderSet = 21
+  Name = "Label1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Say4
+------------------------------------------------------------
+  Caption = "Moeda : "
+  Left = 170
+  Top = 217
+  TabIndex = 13
+  ZOrderSet = 5
+  Name = "Say4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Say8
+------------------------------------------------------------
+  Caption = "Grupo Financeiro : "
+  Height = 15
+  Left = 121
+  Top = 296
+  TabIndex = 16
+  ZOrderSet = 6
+  Name = "Say8"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Say5
+------------------------------------------------------------
+  Caption = "Coeficiente : "
+  Height = 15
+  Left = 148
+  Top = 244
+  TabIndex = 14
+  ZOrderSet = 7
+  Name = "Say5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Say2
+------------------------------------------------------------
+  Caption = "Coef. Retrabalho : "
+  Height = 15
+  Left = 119
+  Top = 271
+  TabIndex = 15
+  ZOrderSet = 7
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Grufins
+------------------------------------------------------------
+  Value = 
+  ControlSource = "crSigCdSpl.grufins"
+  Format = "K"
+  InputMask = ""
+  Left = 217
+  TabIndex = 9
+  Top = 293
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 8
+  Name = "Get_Grufins"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Grupos
+------------------------------------------------------------
+  Value = 
+  ControlSource = "crSigCdSpl.Grupos"
+  Format = "K"
+  InputMask = ""
+  Left = 219
+  TabIndex = 1
+  Top = 152
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 10
+  Name = "Get_Grupos"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Contas
+------------------------------------------------------------
+  Value = 
+  ControlSource = "crSigCdSpl.Contas"
+  Format = "K"
+  InputMask = ""
+  Left = 219
+  TabIndex = 3
+  Top = 178
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 11
+  Name = "Get_Contas"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Cmoeds
+------------------------------------------------------------
+  Value = 
+  ControlSource = "crSigCdSpl.Cmoeds"
+  Format = "K"
+  InputMask = ""
+  Left = 217
+  TabIndex = 5
+  Top = 214
+  Width = 31
+  ForeColor = 0,0,0
+  ZOrderSet = 12
+  Name = "Get_Cmoeds"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Desc_GruFin
+------------------------------------------------------------
+  Value = 
+  Format = "K"
+  InputMask = ""
+  Left = 299
+  TabIndex = 10
+  Top = 293
+  Width = 150
+  ForeColor = 0,0,0
+  ZOrderSet = 13
+  Name = "Get_Desc_GruFin"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Coefs
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  ControlSource = "crSigCdSpl.Coefs"
+  Format = "RK"
+  Height = 23
+  InputMask = "999.9999"
+  Left = 217
+  TabIndex = 7
+  Top = 242
+  Width = 70
+  ForeColor = 0,0,0
+  ZOrderSet = 14
+  Name = "Get_Coefs"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_CoefR
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  ControlSource = "crSigCdSpl.Coefretrs"
+  Format = "RK"
+  Height = 23
+  InputMask = "999.9999"
+  Left = 217
+  TabIndex = 8
+  Top = 268
+  Width = 70
+  ForeColor = 0,0,0
+  ZOrderSet = 14
+  Name = "Get_CoefR"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Desc_Con
+------------------------------------------------------------
+  Value = 
+  Format = "K"
+  InputMask = ""
+  Left = 301
+  TabIndex = 4
+  Top = 178
+  Width = 252
+  ForeColor = 0,0,0
+  ZOrderSet = 17
+  Name = "Get_Desc_Con"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDISP.Pagina.Dados.Get_Desc_Moe
+------------------------------------------------------------
+  Value = 
+  Format = "K"
+  InputMask = ""
+  Left = 251
+  TabIndex = 6
+  Top = 214
+  Width = 115
+  ForeColor = 0,0,0
+  ZOrderSet = 18
+  Name = "Get_Desc_Moe"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGIDISP
+* Classe: frmcadastro (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE iniciadesc
+------------------------------------------------------------
+PROCEDURE iniciadesc
+Chave = crSigCdSpl.Grupos
+If not IsEmpty(Chave)
+	thisform.podatamgr.cursorquery('SigCdGcr','crCursorPesq','Codigos',Chave)
+	thisform.pagina.dados.get_Desc_Gru.value = crCursorPesq.DesCrs
+Else
+	thisform.pagina.dados.get_Desc_Gru.value = ''
+EndIf
+
+Chave = crSigCdSpl.GruFins
+If not IsEmpty(Chave)
+	thisform.podatamgr.cursorquery('SigCdGcr','crCursorPesq','Codigos',Chave)
+	thisform.pagina.dados.get_Desc_GruFin.value = crCursorPesq.DesCrs
+Else
+	thisform.pagina.dados.get_Desc_GruFin.value = ''
+EndIf
+
+Chave = crSigCdSpl.Contas
+If not IsEmpty(Chave)
+	thisform.podatamgr.cursorquery('SigCdCli','crCursorPesq','iclis',Chave)
+	thisform.pagina.dados.get_Desc_Con.value = crCursorPesq.rclis
+Else
+	thisform.pagina.dados.get_Desc_Con.value = ''
+EndIf
+
+Chave = crSigCdSpl.Cmoeds
+If not IsEmpty(Chave)
+	thisform.podatamgr.cursorquery('SigCdMoe','crCursorPesq','CMoes',Chave)
+	thisform.pagina.dados.get_Desc_Moe.value = crCursorPesq.dmoes
+Else
+	thisform.pagina.dados.get_Desc_Moe.value = ''
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+lcQrySer = [Select * From SigCdSpl ]
+
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		With .poDataMgr
+			.AddCursor('SigCdSpl', 'cIdChaves', 'crSigCdSpl', '', ThisForm.Pagina.Lista.Grade, lcQrySer)
+			.pfSqlTabela(1).pColuna('grupos', '', '', 'Grupo', 80, .t.)
+			.pfSqlTabela(1).pColuna('contas', '', '', 'Conta', 80, .t.)
+			.pfSqlTabela(1).pColuna('GruFins', '', '', 'Grupo Fin', 80)
+			.pfSqlTabela(1).pColuna('cmoeDs', '', '', 'Moe', 30)
+			.pfSqlTabela(1).pColuna('Coefs', '', '', 'Coef.', 70)
+			.pfSqlTabela(1).pColuna('CoefretRs', '', '', 'Coef.Retrab.', 70)
+		EndWith
+
+		=DoDefault()
+
+		Select crSigCdSpl
+		Index On grupos+contas tag CcGruCon
+		ThisForm.Pagina.Lista.Grade.Column1.SetFocus
+	Else
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+* Fim **************************************************************************************
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+=DoDefault()
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE msv_procurar
+------------------------------------------------------------
+PROCEDURE msv_procurar
+Set Near On
+With ThisForm.pagina.dados
+	Chave=.get_Grupos.Value+.get_Contas.Value
+EndWith
+Select crSigCdSpl
+Index On grupos+contas tag CcGruCon
+Set Order To CcGruCon
+Seek Chave
+Set Near Off
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.podatamgr.Release
+=DoDefault()
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Lista.Grupo_op.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Lista.Grupo_op.Click
+LPARAMETERS opcao
+If !dodefault( Opcao )
+	ThisForm.mAtivapagina1
+	Return
+Endif
+
+Do Case
+	Case Inlist( ThisForm.pcEscolha, 'INSERIR', 'PROCURAR', 'ALTERAR')
+		thisform.pagina.dados.Get_Grupos.SetFocus	
+	Case Inlist( ThisForm.pcEscolha, 'CONSULTAR', 'EXCLUIR' )
+		thisform.pagina.dados.grupo_salva.salva.setfocus
+Endcase
+
+If ThisForm.pcescolha <> 'INSERIR'
+	ThisForm.iniciadesc()
+EndIf
+
+Select crSigCdSpl
+ThisForm.Pagina.Dados.Refresh
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+If Inlist( ThisForm.pcEscolha, 'INSERIR', 'ALTERAR' )
+	If IsEmpty(ThisForm.Pagina.Dados.Get_GruFins.Value)
+   	   MessageBox( 'Obrigatório Informar o Grupo Financeiro.', 48, '' )
+	   ThisForm.Pagina.Dados.Get_GruFins.SetFocus
+	   Return
+    Endif
+
+	If ThisForm.pcEscolha = 'INSERIR'
+		lcQuery = [Select grupos,contas ] + ;
+			    [From SigCdSpl ] + ;
+			    [ where grupos=']+ThisForm.Pagina.Dados.Get_Grupos.Value+[']+;
+			    [ and  contas=']+ThisForm.Pagina.Dados.Get_Contas.Value+[']
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'TmpPesqSer') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (TmpPesqSer)')
+			Return 0
+		EndIf
+		Select TmpPesqSer
+		Go Top
+		If not Eof()
+			MessageBox( 'Já existe um registro com este grupo e conta.', 48, '' )
+			ThisForm.Pagina.Dados.Get_Grupos.SetFocus
+			Return
+		EndIf
+		Replace cIdChaves With fUniqueIds() in crSigCdSpl
+	EndIf
+EndIf
+Select crSigCdSpl
+=DoDefault()
+ThisForm.mAtivapagina1
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+=DoDefault()
+If ThisForm.plCancelar
+	ThisForm.mAtivapagina1
+Endif
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Desc_Gru
+* Classe: fwget (Base: textbox)
+* Registro: 4
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(this.value)
+	fAcessoContab(Usuar,'D',this.value,thisform.pagina.dados.get_Grupos,This)
+Else
+	thisform.pagina.dados.get_Grupos.value = ''
+	thisform.pagina.dados.get_Grupos.refresh
+endif
+select crSigCdSpl
+return(.t.)
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(Thisform.pagina.dados.get_grupos.value) AND ;
+       Inlist(ThisForm.pcEscolha, "INSERIR", "ALTERAR", "PROCURAR"))
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Grufins
+* Classe: fwget (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(this.value)
+	fAcessoContab(Usuar,'C',this.value,This,thisform.pagina.dados.get_Desc_GruFin)
+Else
+	thisform.pagina.dados.get_Desc_GruFin.value = ''
+	thisform.pagina.dados.get_Desc_GruFin.refresh
+endif
+select crSigCdSpl
+return(.t.)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, "INSERIR", "PROCURAR", "ALTERAR")
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Grupos
+* Classe: fwget (Base: textbox)
+* Registro: 11
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(this.value)
+	fAcessoContab(Usuar,'C',this.value,This,This.Parent.Get_Desc_Gru)
+Else
+	This.Parent.Get_Desc_Gru.value = ''
+	This.Parent.Get_Desc_Gru.refresh
+endif
+select crSigCdSpl
+return(.t.)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, "INSERIR", "PROCURAR", "ALTERAR")
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Contas
+* Classe: fwget (Base: textbox)
+* Registro: 12
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+grupo = thisform.pagina.dados.Get_Grupos.value
+If !IsEmpty(this.value)
+	If !fAcessoContas(Usuar,grupo,'C',this.value,This,thisform.pagina.dados.get_Desc_Con)
+		Messagebox('Acesso Negado !!',0+48,'')
+		This.Value=''
+		This.Refresh
+		thisform.pagina.dados.get_Desc_Con.Value = ''
+		thisform.pagina.dados.get_Desc_Con.Refresh
+		select crSigCdSpl
+		return 0 
+	Endif
+Else
+	thisform.pagina.dados.get_Desc_Con.Value = ''
+	thisform.pagina.dados.get_Desc_Con.Refresh
+	select crSigCdSpl
+	return(.t.)
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Inlist(ThisForm.pcEscolha, "INSERIR", "PROCURAR", "ALTERAR")
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Cmoeds
+* Classe: fwget (Base: textbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+if not IsEmpty(this.value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;
+						   'crListaRemota', 'CMOES', This.Value, 'Seleção', .T.)
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('CMOES', '', 'Código')
+		loLista.mAddColuna('DMOES', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	If Lastkey() = 27
+		This.Value = ''
+		thisform.pagina.dados.get_Desc_Moe.value = ''
+	Else
+		this.value = crListaRemota.Cmoes
+		thisform.pagina.dados.get_Desc_Moe.value = crListaRemota.DMoes
+	Endif
+	Use In crListaRemota
+	This.Refresh
+	thisform.pagina.dados.get_Desc_Moe.Refresh
+Else
+	This.Value = ''
+	thisform.pagina.dados.get_Desc_Moe.value = ''
+	This.Refresh
+	thisform.pagina.dados.get_Desc_Moe.Refresh
+EndIf
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Desc_GruFin
+* Classe: fwget (Base: textbox)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(this.value)
+	fAcessoContab(Usuar,'D',this.value,thisform.pagina.dados.get_GruFins,this)
+Else
+	thisform.pagina.dados.get_GruFins.value = ''
+	thisform.pagina.dados.get_GruFins.refresh
+endif
+select crSigCdSpl
+return(.t.)
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(Thisform.pagina.dados.get_gruFins.value) AND ;
+       Inlist(ThisForm.pcEscolha, "INSERIR", "ALTERAR", "PROCURAR"))
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Desc_Con
+* Classe: fwget (Base: textbox)
+* Registro: 17
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+grupo = thisform.pagina.dados.Get_Grupos.value
+If !IsEmpty(this.value)
+	If !fAcessoContas(Usuar,grupo,'D',this.value,thisform.pagina.dados.get_Contas,this)
+		Messagebox('Acesso Negado !!',0+48,'')
+		This.Value=''
+		This.Refresh
+		thisform.pagina.dados.get_Contas.Value = ''
+		thisform.pagina.dados.get_Contas.Refresh
+		select crSigCdSpl
+		return 0 
+	Endif
+Else
+	thisform.pagina.dados.get_Contas.Value = ''
+	thisform.pagina.dados.get_Contas.Refresh
+	select crSigCdSpl
+	return(.t.)
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(Thisform.pagina.dados.get_contas.value) AND ;
+       Inlist(ThisForm.pcEscolha, "INSERIR", "ALTERAR", "PROCURAR"))
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDISP.Pagina.Dados.Get_Desc_Moe
+* Classe: fwget (Base: textbox)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+if not IsEmpty(this.value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;
+						   'crListaRemota', 'DMOES', This.Value, 'Seleção', .T.)
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('DMOES', '', 'Descrição')
+		loLista.mAddColuna('CMOES', '', 'Código')
+		loLista.Show()
+	EndIf
+	If Lastkey() = 27
+		This.Value = ''
+		thisform.pagina.dados.get_Cmoeds.value = ''
+	Else
+		this.value = crListaRemota.DMoes
+		thisform.pagina.dados.get_Cmoeds.value = crListaRemota.Cmoes
+	Endif
+	Use In crListaRemota
+	This.Refresh
+	thisform.pagina.dados.get_Cmoeds.Refresh
+Else
+	This.Value = ''
+	thisform.pagina.dados.get_Cmoeds.value = ''
+	This.Refresh
+	thisform.pagina.dados.get_Cmoeds.Refresh
+EndIf
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(Thisform.pagina.dados.get_CMoeds.value) AND ;
+       Inlist(ThisForm.pcEscolha, "INSERIR", "ALTERAR"))
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGIDISP
+RESERVED3 (ClassInfo): *iniciadesc 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 23
+================================================================================

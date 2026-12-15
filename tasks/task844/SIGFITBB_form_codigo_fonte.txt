@@ -1,0 +1,474 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SIGFITBB.SCX
+* Data/Hora: 09/12/2026 03:07:04
+* Total de registros: 14
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGFITBB
+  Parent: (raiz)
+  Class: frmcadastro
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGFITBB.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGFITBB.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say3
+  Parent: SIGFITBB.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say4
+  Parent: SIGFITBB.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_ordem
+  Parent: SIGFITBB.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_tipo
+  Parent: SIGFITBB.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_aliquota
+  Parent: SIGFITBB.Pagina.Dados
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say5
+  Parent: SIGFITBB.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say6
+  Parent: SIGFITBB.Pagina.Dados
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Cmb_Imp
+  Parent: SIGFITBB.Pagina.Dados
+  Class: fwcombo
+  BaseClass: combobox
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 220
+  Left = 1
+  Width = 520
+  Height = 200
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB
+------------------------------------------------------------
+  DataSession = 2
+  DoCreate = .T.
+  Caption = "Tabela de Tributos"
+  Name = "SIGFITBB"
+  Pagina.ErasePage = .T.
+  Pagina.Lista.cntSombra.lblSombra.Name = "lblSombra"
+  Pagina.Lista.cntSombra.lblTitulo.Name = "lblTitulo"
+  Pagina.Lista.cntSombra.Name = "cntSombra"
+  Pagina.Lista.Grade.FontName = "Tahoma"
+  Pagina.Lista.Grade.FontSize = 8
+  Pagina.Lista.Grade.RowHeight = 16
+  Pagina.Lista.Grade.ForeColor = 90,90,90
+  Pagina.Lista.Grade.Name = "Grade"
+  Pagina.Lista.Grupo_op.Inserir.Top = 5
+  Pagina.Lista.Grupo_op.Inserir.Left = 33
+  Pagina.Lista.Grupo_op.Inserir.Name = "Inserir"
+  Pagina.Lista.Grupo_op.Consultar.Top = 5
+  Pagina.Lista.Grupo_op.Consultar.Left = 109
+  Pagina.Lista.Grupo_op.Consultar.Name = "Consultar"
+  Pagina.Lista.Grupo_op.Alterar.Top = 5
+  Pagina.Lista.Grupo_op.Alterar.Left = 185
+  Pagina.Lista.Grupo_op.Alterar.Name = "Alterar"
+  Pagina.Lista.Grupo_op.Excluir.Top = 5
+  Pagina.Lista.Grupo_op.Excluir.Left = 261
+  Pagina.Lista.Grupo_op.Excluir.Name = "Excluir"
+  Pagina.Lista.Grupo_op.Procurar.Top = 5
+  Pagina.Lista.Grupo_op.Procurar.Left = 337
+  Pagina.Lista.Grupo_op.Procurar.Name = "Procurar"
+  Pagina.Lista.Grupo_op.Height = 85
+  Pagina.Lista.Grupo_op.Left = 311
+  Pagina.Lista.Grupo_op.Top = -1
+  Pagina.Lista.Grupo_op.Width = 415
+  Pagina.Lista.Grupo_op.Name = "Grupo_op"
+  Pagina.Lista.Grupo_Saida.Sair.Top = 5
+  Pagina.Lista.Grupo_Saida.Sair.Left = 5
+  Pagina.Lista.Grupo_Saida.Sair.Name = "Sair"
+  Pagina.Lista.Grupo_Saida.Left = 719
+  Pagina.Lista.Grupo_Saida.Top = -1
+  Pagina.Lista.Grupo_Saida.Name = "Grupo_Saida"
+  Pagina.Lista.cntFiltros.Name = "cntFiltros"
+  Pagina.Lista.Name = "Lista"
+  Pagina.Dados.Grupo_Salva.Salva.Top = 5
+  Pagina.Dados.Grupo_Salva.Salva.Left = 5
+  Pagina.Dados.Grupo_Salva.Salva.Name = "Salva"
+  Pagina.Dados.Grupo_Salva.Cancelar.Top = 5
+  Pagina.Dados.Grupo_Salva.Cancelar.Left = 88
+  Pagina.Dados.Grupo_Salva.Cancelar.Name = "Cancelar"
+  Pagina.Dados.Grupo_Salva.TabIndex = 10
+  Pagina.Dados.Grupo_Salva.ZOrderSet = 1
+  Pagina.Dados.Grupo_Salva.Name = "Grupo_Salva"
+  Pagina.Dados.Name = "Dados"
+  Pagina.Name = "Pagina"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Say1
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Ordem : "
+  Left = 224
+  Top = 174
+  TabIndex = 3
+  ForeColor = 36,84,155
+  ZOrderSet = 2
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Say2
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Tipo : "
+  Left = 239
+  Top = 200
+  TabIndex = 5
+  ForeColor = 36,84,155
+  ZOrderSet = 3
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Say3
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Alíquota : "
+  Left = 217
+  Top = 226
+  TabIndex = 8
+  ForeColor = 36,84,155
+  ZOrderSet = 4
+  Name = "Say3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Say4
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "(T / S / I / N / F)"
+  Left = 300
+  Top = 200
+  TabIndex = 6
+  ForeColor = 36,84,155
+  ZOrderSet = 5
+  Name = "Say4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Get_ordem
+------------------------------------------------------------
+  ControlSource = "crSigFiTri.ordems"
+  InputMask = "99"
+  Left = 275
+  TabIndex = 2
+  Top = 171
+  Width = 24
+  ZOrderSet = 6
+  plprocurar = .T.
+  Name = "Get_ordem"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Get_tipo
+------------------------------------------------------------
+  Value = 
+  ControlSource = "crSigFiTri.tipos"
+  Format = "M"
+  InputMask = ",T,S,I,F,N"
+  Left = 275
+  TabIndex = 4
+  ToolTipText = "T - Tributável / S - Serviços / I - Isento - / N - Não Tributável / F - Substituição Tributária"
+  Top = 197
+  Width = 17
+  ZOrderSet = 7
+  Name = "Get_tipo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Get_aliquota
+------------------------------------------------------------
+  ControlSource = "crSigFiTri.aliqs"
+  InputMask = "999.99"
+  Left = 275
+  TabIndex = 7
+  Top = 222
+  Width = 52
+  ZOrderSet = 8
+  Name = "Get_aliquota"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Say5
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "%"
+  Left = 332
+  Top = 226
+  TabIndex = 9
+  ForeColor = 36,84,155
+  ZOrderSet = 9
+  Name = "Say5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Say6
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Caption = "Impressora : "
+  Left = 197
+  Top = 149
+  TabIndex = 11
+  ForeColor = 36,84,155
+  Name = "Say6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGFITBB.Pagina.Dados.Cmb_Imp
+------------------------------------------------------------
+  RowSourceType = 0
+  RowSource = ""
+  Value = 
+  ControlSource = "crSigFiTri.imps"
+  Height = 24
+  Left = 275
+  TabIndex = 1
+  Top = 145
+  Width = 105
+  Name = "Cmb_Imp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGFITBB
+* Classe: frmcadastro (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE msv_procurar
+------------------------------------------------------------
+PROCEDURE msv_procurar
+Local lcBusca
+
+If .Not.IsEmpty(ThisForm.Pagina.Dados.Get_ordem.Value)
+	ThisForm.poDataMgr.LocateCursor('crSigFiTri','ordems',ThisForm.Pagina.Dados.Get_ordem.Value)
+Endif
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LPARAMETERS lcacesso
+
+With ThisForm
+	.poDatamgr = CreateObject('fSqlConector')
+	With .poDatamgr
+		.AddCursor('SigFiTri','cidchaves','crSigFiTri','',ThisForm.pagina.lista.grade)
+		.pfSqlTabela(1).pColuna('imps','','','Impressora',160,.t.)
+		.pfSqlTabela(1).pColuna('ordems','','','Ordem',80,.t.)
+		.pfSqlTabela(1).pColuna('tipos','','','Tipo',80,.t.)
+		.pfSqlTabela(1).pColuna('aliqs','','','Alíquota',80,.t.)
+	EndWith
+	= DoDefault()
+	.LockScreen = .f.
+	With ThisForm.Pagina.Dados.Cmb_Imp
+		.Clear
+		.AddItem( 'DATAREGIS ' )
+		.AddItem( 'SWEDA     ' )
+		.AddItem( 'BEMATECH  ' )
+		.AddItem( 'BEMA8501  ' )
+		.AddItem( 'NDATAREGIS' )
+		.AddItem( 'EPSON     ' )
+		.AddItem( 'DARUMA    ' )
+		.AddItem( 'NSWEDA    ' )
+		.AddItem( 'Em Branco ' )
+	Endwith
+
+EndWith
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Lista.Grupo_op.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Lista.Grupo_op.Click
+lparameters opcao
+select CrSigFiTri
+If !dodefault( Opcao )
+	ThisForm.mAtivapagina1
+	Return
+Endif
+
+Do Case
+	Case Inlist( thisform.pcEscolha, 'INSERIR', 'PROCURAR' )
+		ThisForm.Pagina.Dados.cmb_Imp.SetFocus
+	Case thisform.pcEscolha = 'ALTERAR'
+		ThisForm.Pagina.Dados.Get_Tipo.SetFocus
+	Case Inlist( thisform.pcEscolha, 'CONSULTAR', 'EXCLUIR' )
+		ThisForm.Pagina.Dados.Grupo_Salva.Salva.SetFocus
+Endcase
+Select CrSigFiTri
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Salva.Click
+Local lacampos(2,2)
+
+Select crSigFiTri
+
+If Inlist( thisform.pcEscolha, 'INSERIR')
+
+	lcImp = ThisForm.Pagina.Dados.Cmb_Imp.Value
+	lnOrd = ThisForm.Pagina.Dados.Get_ordem.Value
+	lnTip = ThisForm.Pagina.Dados.Get_tipo.Value
+	
+	If InList(lcImp,'SWEDA','NSWEDA')
+		lcSql = [Select * From SigFiTri Where Imps=']+lcImp+[' And Ordems = ]+Alltrim(Str(lnOrd))+[ And Tipos = ']+lnTip+[']
+		If ThisForm.PodataMgr.SqlExecute(lcSql,'CrTrib') > 0 And Reccount('CrTrib') > 0
+			Messagebox( 'Impressora/Ordem/Tipo já cadastrada !', 48, '' )
+				Thisform.pagina.dados.get_ordem.setfocus
+			Return
+		Endif
+		
+	Else		
+
+		lcSql = [Select * From SigFiTri Where Imps=']+lcImp+[' And Ordems = ]+Alltrim(Str(lnOrd))
+		If ThisForm.PodataMgr.SqlExecute(lcSql,'CrTrib') > 0 And Reccount('CrTrib') > 0
+			Messagebox( 'Impressora / Ordem já cadastrada !', 48, '' )
+			thisform.pagina.dados.get_ordem.setfocus
+			Return
+		Endif
+
+	Endif
+	
+	Select CrSigFiTri
+	Replace cidchaves with fUniqueIds()
+
+endif
+=DoDefault()
+
+ThisForm.Refresh
+Thisform.mAtivapagina1
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+------------------------------------------------------------
+PROCEDURE Pagina.Dados.Grupo_Salva.Cancelar.Click
+DoDefault()
+
+ThisForm.Refresh
+
+if thisform.plCancelar
+	thisform.mAtivapagina1
+endif
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGFITBB.Pagina.Dados.Get_ordem
+* Classe: fwget (Base: textbox)
+* Registro: 8
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+LOCAL RET
+
+RET=DoDefault()
+IF THISFORM.pcEscolha='ALTERAR'
+	RET=.F.
+ENDIF
+RETURN(RET)
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 6
+================================================================================

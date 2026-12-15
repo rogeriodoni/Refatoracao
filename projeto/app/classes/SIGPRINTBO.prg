@@ -22,7 +22,13 @@ DEFINE CLASS SIGPRINTBO AS BusinessBase
         TRY
             DODEFAULT()
             THIS.this_cTabela     = "SigOpIns"
-            THIS.this_cCampoChave = "cods"
+            *-- Chave = cidchaves, NAO cods. No banco a PK eh
+            *-- sigopins_cidchaves (unique) e o indice de cods eh NAO-UNICO; o
+            *-- legado chaveia igual: .AddCursor('SigOpIns','CidChaves',
+            *-- 'crSigOpIns','Cods',.f.) - CidChaves eh a chave, Cods eh so a
+            *-- ordem da grade. Com "cods" aqui, Alterar/Excluir/Visualizar do
+            *-- form (que passam cidchaves) nao achavam o registro (erro407).
+            THIS.this_cCampoChave = "cidchaves"
             loc_lResultado = .T.
         CATCH TO loException
             MsgErro(loException.Message, "Erro")
@@ -34,7 +40,7 @@ DEFINE CLASS SIGPRINTBO AS BusinessBase
     * ObterChavePrimaria - Retorna valor da PK para auditoria
     *--------------------------------------------------------------------------
     FUNCTION ObterChavePrimaria()
-        RETURN THIS.this_cCodigo
+        RETURN THIS.this_cCidChaves
     ENDFUNC
 
     *--------------------------------------------------------------------------
@@ -75,14 +81,16 @@ DEFINE CLASS SIGPRINTBO AS BusinessBase
     *--------------------------------------------------------------------------
     * CarregarPorCodigo - Carrega registro pelo codigo (cods)
     *--------------------------------------------------------------------------
-    FUNCTION CarregarPorCodigo(par_cCodigo)
+    *-- par_cChave eh o CIDCHAVES (PK), nao o cods: eh o que o form entrega em
+    *-- ObterChaveSelecionada() lendo a linha marcada da grade.
+    FUNCTION CarregarPorCodigo(par_cChave)
         LOCAL loc_lResultado, loc_cSQL, loc_nResult
         loc_lResultado = .F.
 
         TRY
             loc_cSQL = "SELECT cods, descrs, mensas, tipos, cidchaves" + ;
                        " FROM SigOpIns" + ;
-                       " WHERE cods = " + EscaparSQL(ALLTRIM(par_cCodigo))
+                       " WHERE cidchaves = " + EscaparSQL(ALLTRIM(par_cChave))
 
             IF USED("cursor_4c_Carrega")
                 USE IN cursor_4c_Carrega
@@ -157,7 +165,10 @@ DEFINE CLASS SIGPRINTBO AS BusinessBase
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * Atualizar - UPDATE em SigOpIns (PK = cods)
+    * Atualizar - UPDATE em SigOpIns (PK = cidchaves)
+    * O cods nao entra no SET: o legado bloqueia o campo Codigo em ALTERAR
+    * (getCods.When) e o form faz o mesmo (HabilitarCampos libera txt_4c_Codigo
+    * so em INCLUIR/BUSCAR).
     *--------------------------------------------------------------------------
     PROTECTED PROCEDURE Atualizar()
         LOCAL loc_lResultado, loc_cSQL, loc_nResult
@@ -168,7 +179,7 @@ DEFINE CLASS SIGPRINTBO AS BusinessBase
                        " descrs = " + EscaparSQL(LEFT(ALLTRIM(THIS.this_cDescricao), 76)) + ", " + ;
                        " mensas = " + EscaparSQL(THIS.this_cMensagem) + ", " + ;
                        " tipos = "  + FormatarNumeroSQL(THIS.this_nTipo) + ;
-                       " WHERE cods = " + EscaparSQL(ALLTRIM(THIS.this_cCodigo))
+                       " WHERE cidchaves = " + EscaparSQL(ALLTRIM(THIS.this_cCidChaves))
 
             loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL)
             IF loc_nResult > 0
@@ -185,7 +196,9 @@ DEFINE CLASS SIGPRINTBO AS BusinessBase
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * ExecutarExclusao - DELETE em SigOpIns (PK = cods)
+    * ExecutarExclusao - DELETE em SigOpIns (PK = cidchaves)
+    * Por cods o DELETE apagaria TODAS as linhas de mesmo codigo (o indice de
+    * cods eh nao-unico) - por cidchaves apaga exatamente a linha escolhida.
     *--------------------------------------------------------------------------
     PROTECTED PROCEDURE ExecutarExclusao()
         LOCAL loc_lResultado, loc_cSQL, loc_nResult
@@ -193,7 +206,7 @@ DEFINE CLASS SIGPRINTBO AS BusinessBase
 
         TRY
             loc_cSQL = "DELETE FROM SigOpIns" + ;
-                       " WHERE cods = " + EscaparSQL(ALLTRIM(THIS.this_cCodigo))
+                       " WHERE cidchaves = " + EscaparSQL(ALLTRIM(THIS.this_cCidChaves))
 
             loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL)
             IF loc_nResult > 0

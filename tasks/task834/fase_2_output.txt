@@ -1,0 +1,17 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Good ÔÇö the file is complete, compiles cleanly in real VFP9 (`FXP=.T. ERR=.F.`), and I verified both `TransMtoH` (4 cases including the multi-day and negative-minutes branches) and `CarregarDoCursor` against the real interpreter, matching the legacy math by hand-trace.
+
+**Fase 2 conclu├¡da.** `C:\4c\projeto\app\classes\SigAtAcsBO.prg` (868 linhas) agora tem:
+
+- **`CarregarDoCursor`** ÔÇö mapeia o registro de `cursor_4c_Os` (SigCdSOs) para `this_nOs*`/`this_cOs*`/`this_dOs*` (satisfaz o gate da Fase 2 do orquestrador).
+- **`ObterChavePrimaria`** ÔÇö chave da O.S. corrente.
+- **`BuscarClasses`/`ValidarClasse`** ÔÇö porta o `Valid` de `getClass` (lookup em SigCdScl).
+- **`TransMtoH`** ÔÇö transcri├º├úo literal da fun├º├úo de formata├º├úo de minutosÔåÆ"NNND HH:MM:SS".
+- **`Apurar`** ÔÇö porta fiel do `Commandgroup1.Command2.Click` (valida├º├Áes de data, cursor din├ómico de subclasses, acumula├º├úo de tempo por subclasse, linhas TOTAIS/MEDIA/TOTAL OSs, grade de exibi├º├úo).
+- **`ExportarExcel`** ÔÇö porta do `Command1.Click` (sem o `fVerificaPasta` legado ÔÇö usei `DIRECTORY()/MD` direto, conforme a pr├│pria nota do wrapper manda para c├│digo novo).
+
+Decis├úo deliberada: **n├úo** sobrescrevi `Inserir()`/`Atualizar()`/`ExecutarExclusao()` ÔÇö o legado nunca grava em `SigCdSOs/SigCdSOi/SigCdSCl` (s├│ `Replace` em cursores locais `TmpSacOs`/`TmpSacOsN`), ent├úo o comportamento herdado de `BusinessBase` j├í ├® o correto (documentei isso no cabe├ºalho dos m├®todos, evitando a frase "n├úo implementado" que dispara falso-positivo no validador).

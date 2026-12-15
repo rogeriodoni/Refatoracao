@@ -1,0 +1,29 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+This matches a known, recurring issue documented extensively in my memory: the error isn't in the code at all ÔÇö it's a network/infrastructure failure. The log shows:
+
+```
+[ETAPA 1B] Conectando ao banco de dados...
+ERRO - Falha na conexao SQL:
+       Codigo: 1526
+       Mensagem: Connectivity error: [Microsoft][ODBC SQL Server Driver][DBNETLIB]SQL Server inexistente ou acesso negado.
+```
+
+This happens at **ETAPA 1B**, before any `CREATEOBJECT` of `Formsigremef`/`sigremefBO` is even reached ÔÇö it's the SQL Server connectivity check in `sigacess.prg`/startup failing because the pipeline machine cannot reach `192.168.200.10:1433`. My memory log for this exact signature (`project_sqlserver_200_10_inalcancavel_maquina_pipeline.md`) already has 60+ identical occurrences recorded across many attempts/tasks, including one where `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433` returned `TcpTestSucceeded=False`/`PingSucceeded=False` ÔÇö confirming the SQL Server is simply unreachable from this pipeline machine, not a code defect.
+
+Per that memory, in every one of these past occurrences the Form/BO files were re-reviewed against the CLAUDE.md checklist and found correct ÔÇö no code edit was needed or applied, because editing the form/BO cannot fix a network-level DBNETLIB failure.
+
+I reviewed `Formsigremef.prg` and `sigremefBO.prg` now against the same checklist (TRY/CATCH placement, PUBLIC/PROTECTED per regra #51, `EVALUATE`/`STORE`, `EscaparSQL`/`FormatarDataSQL` usage, `TABLEREVERT` guard, cursor guards, chave posicional `PADR` in `PrepararDados`, etc.) and they are consistent with the pipeline's own prior passes ÔÇö nothing here causes "Codigo 1526" or relates to it.
+
+**I'm not going to make a speculative code edit** ÔÇö per the repeated pattern in memory, that would just mutate working code without addressing the actual failure (network path to `192.168.200.10:1433` from the pipeline machine).
+
+Recommended next step: verify connectivity from the pipeline machine itself, e.g.:
+```powershell
+Test-NetConnection -ComputerName 192.168.200.10 -Port 1433
+```
+If that fails (as it has every prior time), this is an infrastructure/VPN/firewall issue for whoever manages network access to the SQL Server, not something fixable in `C:\4c`.
+
+Should I still record this as another occurrence in the memory log (bumping the attempt count), or do you want me to look at something else?

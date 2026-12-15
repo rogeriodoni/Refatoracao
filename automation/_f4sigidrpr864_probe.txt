@@ -1,0 +1,30 @@
+FXP gerado: .T.
+ERR: (nenhum)
+VARTYPE(form)=O
+Form 514x342 DataSessionId=2
+Caption=[Conferência e Reserva de Produção]
+grd_4c_Dados existe=.T.
+  Top/Left/W/H=132/137/240/156
+  ColumnCount=2 RecordSource=[cursor_4c_Operacoes] RowHeight=17 Visible=.T.
+  Col1 CS=[cursor_4c_Operacoes.Dopps] W=142 Hdr=[Operação] HdrFont=Verdana
+  Col2 CS=[cursor_4c_Operacoes.Numps] W=65 Hdr=[Número] HdrFont=Verdana
+  RecordMark=.F. DeleteMark=.F. ReadOnly=.F. Panel=1
+cmd_4c_Processar existe=.T.
+  T/L/W/H=3/361/75/75 Cap=[\<Processar]
+  Picture existe=.T. [c:\4c\vbmp\geral_processar_60.jpg]
+cmd_4c_Sair existe=.T.
+  T/L/W/H=3/436/75/75 Cap=[Encerrar] Cancel=.T.
+  Picture existe=.T. [c:\4c\vbmp\cadastro_sair_60.jpg]
+ControlCount=6
+  [1] CNT_4C_SOMBRA
+  [2] GRD_4C_DADOS
+  [3] CMD_4C_PROCESSAR
+  [4] CMD_4C_SAIR
+  [5] LBL_4C_LABEL2
+  [6] TXT_4C_DATA
+cursor=[cursor_4c_Operacoes] USED=.T. RECCOUNT=1
+CarregarDados()=.T.
+VincularGradeOperacoes()=.T.
+  apos rebind: Col1.W=142 Col2.W=65 Hdr1=[Operação] Hdr2=[Número]
+apos Processar(grade vazia): RECCOUNT=2 Enabled=.T. Processando=.F.
+RESULTADO: OK

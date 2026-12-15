@@ -1,0 +1,214 @@
+{
+  "resumo": {
+    "totalMetodos": 12,
+    "metodosComSQL": 0,
+    "metodosComValidacao": 2,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": []
+  },
+  "metodos": [
+    {
+      "objeto": "SIGCOMM",
+      "evento": "Procedure",
+      "linhas": 7,
+      "codigoOriginal": "Parameters _Numero, _Mensagem\n\n=MessageBox('O Comando Digitado Ocasionou o Seguinte Erro : ' + Chr(13) + Chr(13) + ;\n\t\t\t'Erro Número : ' + Str(Error()) + Chr(13) + ;\n\t\t\t'Mensagem : '    + Message()    + Chr(13) + Chr(13) + ;\n\t\t\t'Verifique o Comando Por Favor e Tente Executá-lo Novamente!!!', 0+48, 'Atenção!!!')\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM",
+      "evento": "Procedure",
+      "linhas": 10,
+      "codigoOriginal": "This.lblCommand.Visible = .f.\nThis.getCommand.Visible = .f.\nThis.lstCommand.Visible = .f.\n\nWait Window [Pressione <ENTER>...]\n\nThis.lblCommand.Visible = .t.\nThis.getCommand.Visible = .t.\nThis.lstCommand.Visible = .t.\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM",
+      "evento": "Procedure",
+      "linhas": 8,
+      "codigoOriginal": "Push Key Clear\nPublic pcCommand\npcCommand = This\n\nOn Key Label F11 pcCommand.Resultado\n\n=DoDefault()\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM",
+      "evento": "Procedure",
+      "linhas": 16,
+      "codigoOriginal": "With ThisForm\n\t.getCommand.Width  = Int(.Width / 2) - 10\n\t.getCommand.Left   = Int(.Width / 2)\n\n\t.lstCommand.Width  = .getCommand.Width\n\t.lstCommand.Left   = .getCommand.Left\n\t.lstCommand.Height = .Height - 125\n\n\t.lblCommand.Left   = .getCommand.Left\n\n\t.btnSair.Top \t   = .lstCommand.Top  + .lstCommand.Height + 5\n\t.btnSair.Left \t   = .lstCommand.Left + .lstCommand.Width - 29\n\n\t.Refresh\nEndWith\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM",
+      "evento": "Procedure",
+      "linhas": 4,
+      "codigoOriginal": "Pop Key\nRelease pcCommand\nOn Key Label F11\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM",
+      "evento": "Init",
+      "linhas": 2,
+      "codigoOriginal": "ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM.lstCommand",
+      "evento": "Click",
+      "linhas": 4,
+      "codigoOriginal": "ThisForm.getCommand.Value = This.Value\nThisForm.getCommand.SetFocus\nThisForm.Refresh\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM.lstCommand",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "This.Click()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM.lstCommand",
+      "evento": "KeyPress",
+      "linhas": 6,
+      "codigoOriginal": "Lparameters nKeyCode, nShiftAltCtrl\n\nIf (nkeyCode = 13)\n\tThis.Click()\nEndIf\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM.getCommand",
+      "evento": "KeyPress",
+      "linhas": 11,
+      "codigoOriginal": "Lparameters nKeyCode, nShiftAltCtrl\n\nIf (nkeyCode = 27)\n\tThis.Value = []\nEndIf\n\nIf (nkeyCode = 13)\n\tNoDefault\n\tThis.Valid\nEndIf\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM.getCommand",
+      "evento": "Valid",
+      "linhas": 52,
+      "codigoOriginal": "Local lcCom, lcErr\n\nIf Not Empty(This.Value) And (Lastkey() = 13)\n\tlcCom = This.Value\n\tSet Talk On\n\tSet Console On\n\tSet Talk Window SigComm\n\n\tDo Case\n\t\tCase Inlist(Left(Upper(lcCom), 4), [EXIT], [RESU], [CANC], [QUIT])\n\t\t\tThisForm.Release\n\n\t\tCase Inlist(Left(Upper(lcCom), 4), [CLEA], [CLOS]) And (Len(Alltrim(lcCom)) > 5)\n\t\t\t=Messagebox([Não é Possível Executar Este Comando Através Deste Sistema!!!], 0+48, 'Atenção!!!')\n\t\t\n\t\tOtherwise\n\t\t\tThis.Visible = .F.\n\t\t\tThisForm.lblCommand.Visible = .f.\n\t\t\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGCOMM.btnSair",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.Release",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

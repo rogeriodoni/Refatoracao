@@ -1,0 +1,40 @@
+=== PROBE Fase 6 - FormSigReLec (task869) ===
+[1] Setup concluido
+[2] Form instanciado OK - cursor=[cursor_4c_Enc] aberto=.T. linhas=1 (esperado: aberto .T., 1 linha em branco)
+[3] ValidarCelulaGrade           existe=.T. protected=.F. esperado=PUBLIC
+[3] ValidarCelulaOperacao        existe=.T. protected=.F. esperado=PUBLIC
+[3] ValidarCelulaNumero          existe=.T. protected=.F. esperado=PUBLIC
+[3] AbrirLookupOperacao          existe=.T. protected=.F. esperado=PUBLIC
+[3] RepintarGrade                existe=.T. protected=.F. esperado=PUBLIC
+[3] CarregarListaOperacoes       existe=.T. protected=.F. esperado=PUBLIC
+[3] CarregarCursoresReferencia   existe=.T. protected=.F. esperado=PUBLIC
+[3] InstalarCelulasGrade         existe=.T. protected=.T. esperado=PROTECTED
+[3] AbrirLookupOperacaoExec      existe=.T. protected=.T. esperado=PROTECTED
+[3] GarantirLinhaEmBranco        existe=.T. protected=.T. esperado=PROTECTED
+[3b] BO.CarregarParametros           existe=.T. protected=.F. esperado=PUBLIC
+[3b] BO.CarregarOperacao             existe=.T. protected=.F. esperado=PUBLIC
+[3b] BO.OperacaoValidaParaEtiqueta   existe=.T. protected=.F. esperado=PUBLIC
+[3b] BO.CarregarListaBuscaOperacao   existe=.T. protected=.F. esperado=PUBLIC
+[3b] BO.CarregarNecessidade          existe=.T. protected=.F. esperado=PUBLIC
+[3b] BO.OperacaoJaDigitada           existe=.T. protected=.F. esperado=PUBLIC
+[3b] BO.GravarOperacaoNaGrade        existe=.T. protected=.F. esperado=PUBLIC
+[3b] BO.LimparOperacaoDaGrade        existe=.T. protected=.F. esperado=PUBLIC
+[4] Column1 existe_celula=.T. classe=[Textboxoperacaolec_4c] campo=[Dopps] tipoValue=C Format=[!] MaxLength=20 CurrentControl=[TXT_4C_CELULA] Sparse=.F. ReadOnly=.F. ControlSource=[cursor_4c_Enc.Dopps] Width=142
+[4] Column2 existe_celula=.T. classe=[Textboxoperacaolec_4c] campo=[Numps] tipoValue=N Format=[] MaxLength=0 CurrentControl=[TXT_4C_CELULA] Sparse=.F. ReadOnly=.F. ControlSource=[cursor_4c_Enc.Numps] Width=65
+[4] esperado: classe TextBoxOperacaoLec_4c, campos Dopps/Numps, tipoValue C/N, Format ! na Col1, MaxLength 20 na Col1, CurrentControl txt_4c_Celula, Sparse .F., ReadOnly .F., Width 142/65
+[5] CarregarDados x2 -> retorno=.T. Col1.CurrentControl=[TXT_4C_CELULA] Col1.Sparse=.F. Col2.CurrentControl=[TXT_4C_CELULA] Col1.Width=142 Col1.Header=[Operação] (esperado: .T., txt_4c_Celula nas duas, Sparse .F., Width 142)
+[6] Column1 vazia -> retorno=.T. (esperado .T.)
+[7] Column2 zerada -> retorno=.T. (esperado .T.)
+[8] Column1 sem banco (_Numes=0) -> retorno=.F. valor=[XX-NAO-EXISTE] flagLookup=.F. (esperado: .F., valor PRESERVADO, flag .F.)
+[8b] reentrancia -> retorno=.F. flag=.T. (esperado: .F. e flag .T. - o wrapper nao limpa flag de outro)
+[8c] apos liberar -> retorno=.F. flag=.F. (esperado: .F. e flag .F. - a flag TEM de voltar a .F.)
+[8d] Column1 codigo 12 pos -> retorno=.F. chave=[12] numero=7 porNumero=.T. valor=[120000000007] (esperado: .F., chave 12, numero 7, porNumero .T., valor PRESERVADO)
+[9] cursor: linhas=1 recno=1
+[9] duplicata ignorando a propria linha=.F. recno_apos=1 (esperado: .F. e recno REPOSTO em 1)
+[9] duplicata com outro recno=.T. msg=[Operação Já Digitada!!!] (esperado: .T. + Operacao Ja Digitada)
+[9] gravou: Dopps=[PROBE-OPER] Numps=7 len_Dopps=20 (esperado: PROBE-OPER / 7 / 20)
+[9] apos limpar: Dopps=[] Numps=0 (esperado: vazio / 0)
+--- DIALOGS CAPTURADOS ---
+[14/12/2026 10:27:35 PM] Atenção: Conexão com o banco de dados indisponível.
+
+=== FIM ===

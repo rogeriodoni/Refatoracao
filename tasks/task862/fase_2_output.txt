@@ -1,0 +1,23 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+The file closes correctly. The BO is complete. Let me give a final summary.
+
+## Summary
+
+I completed Phase 2 of `sigparamBO.prg` by adding the four required CRUD methods, building on Phase 1's properties:
+
+- **`ObterChavePrimaria()`** ÔÇö returns the shared `cidchaves` key used by both `SigCdPam`/`SigCdPaC`.
+- **`CarregarDoCursor(par_cAliasCursor)`** ÔÇö reads all ~315 mapped properties from a merged cursor, using `TratarNulo(col, <valor_real>)` (not the common codebase bug of passing `"C"`/`"N"` as a fake type code ÔÇö confirmed via memory lesson and verified zero bad occurrences).
+- **`Inserir()`** / **`Atualizar()`** ÔÇö single `SQLEXEC` batches per method wrapping both tables' INSERT/UPDATE in a T-SQL `SAVE TRANSACTION`/`BEGIN TRY/CATCH` block (per the documented lesson that `BEGIN`/`COMMIT` sent as separate `SQLEXEC` calls don't actually protect anything on this connection).
+
+Before writing any SQL I verified every property against `docs/schema.sql` (UTF-16, read via `Get-Content -Raw`) rather than trusting Phase 1's comments:
+- Confirmed the 5 columns Phase 1 flagged as "ausente" (`chkopncsh`, `cpfgrpdpl`, `dopaceped`, `etqendfix`, `logopncsh`) are genuinely absent from `SigCdPaC` ÔÇö excluded them from all SQL, kept as in-memory-only properties with explanatory comments.
+- Found ~90 real NOT-NULL columns in both tables with no UI-bound property at all; included them in `Inserir()` with schema-safe literal defaults (never in `Atualizar()`, so saving never clobbers real data in untracked columns).
+- Found `calccusts` is a duplicate column name present in **both** tables (like `tpcbars`) ÔÇö initially wired into `SigCdPaC` only; caught and fixed via automated parity check.
+
+I then ran several PowerShell-based structural checks (not guesses) against the actual file: INSERT column-list vs values-list counts match exactly (252/252 and 249/249), no duplicate columns in any INSERT/UPDATE, every `CarregarDoCursor` field reference resolves to a real schema column, and every `THIS.this_X` reference resolves to a declared property.
+
+One thing I can't verify from here: actual VFP9 compilation (no interpreter available in this sandbox) ÔÇö the structural/schema checks are strong evidence but not a substitute for running it.
