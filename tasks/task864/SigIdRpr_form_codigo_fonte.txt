@@ -1,0 +1,593 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigIdRpr.SCX
+* Data/Hora: 14/12/2026 13:10:18
+* Total de registros: 16
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGIDRPR
+  Parent: (raiz)
+  Class: form
+  BaseClass: form
+
+Objeto: Label2
+  Parent: SIGIDRPR
+  Class: label
+  BaseClass: label
+
+Objeto: Get_Data
+  Parent: SIGIDRPR
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: GradeEncerra
+  Parent: SIGIDRPR
+  Class: fwgrade
+  BaseClass: grid
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Header1
+  Parent: SIGIDRPR.GradeEncerra.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIDRPR.GradeEncerra.Column1
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGIDRPR.GradeEncerra.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGIDRPR.GradeEncerra.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: cntSombra
+  Parent: SIGIDRPR
+  Class: container
+  BaseClass: container
+
+Objeto: lblSombra
+  Parent: SIGIDRPR.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: lblTitulo
+  Parent: SIGIDRPR.cntSombra
+  Class: label
+  BaseClass: label
+
+Objeto: Processar
+  Parent: SIGIDRPR
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Sair
+  Parent: SIGIDRPR
+  Class: fwbtng
+  BaseClass: commandbutton
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 51
+  Left = 45
+  Width = 360
+  Height = 145
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 342
+  Width = 514
+  DoCreate = .T.
+  AutoCenter = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  Caption = "Conferência e Reserva de Produção"
+  ControlBox = .F.
+  Closable = .F.
+  ClipControls = .F.
+  TitleBar = 0
+  ContinuousScroll = .F.
+  Name = "SIGIDRPR"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Data : "
+  Height = 15
+  Left = 141
+  Top = 298
+  Width = 35
+  TabIndex = 1
+  ForeColor = 90,90,90
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.Get_Data
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Height = 23
+  InputMask = ""
+  Left = 178
+  SpecialEffect = 1
+  TabIndex = 3
+  Top = 295
+  Width = 80
+  Name = "Get_Data"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.GradeEncerra
+------------------------------------------------------------
+  ColumnCount = 2
+  FontName = "Arial"
+  FontSize = 8
+  Height = 156
+  Left = 137
+  Panel = 1
+  RecordSource = "TmpEnc"
+  RowHeight = 17
+  TabIndex = 2
+  Top = 132
+  Width = 240
+  Name = "GradeEncerra"
+  Column1.FontName = "Arial"
+  Column1.FontSize = 8
+  Column1.Width = 142
+  Column1.Movable = .F.
+  Column1.Resizable = .F.
+  Column1.Name = "Column1"
+  Column2.FontName = "Arial"
+  Column2.FontSize = 8
+  Column2.Width = 65
+  Column2.Movable = .F.
+  Column2.Resizable = .F.
+  Column2.Name = "Column2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.GradeEncerra.Column1.Header1
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Operação"
+  ForeColor = 36,84,155
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.GradeEncerra.Column1.Text1
+------------------------------------------------------------
+  FontName = "Arial"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.GradeEncerra.Column2.Header1
+------------------------------------------------------------
+  FontName = "Verdana"
+  FontSize = 8
+  Alignment = 2
+  Caption = "Número"
+  ForeColor = 36,84,155
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.GradeEncerra.Column2.Text1
+------------------------------------------------------------
+  FontName = "Arial"
+  FontSize = 8
+  BorderStyle = 0
+  Margin = 0
+  ForeColor = 0,0,0
+  BackColor = 255,255,255
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.cntSombra
+------------------------------------------------------------
+  Top = 0
+  Left = 0
+  Width = 800
+  Height = 80
+  BorderWidth = 0
+  BackColor = 100,100,100
+  Name = "cntSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.cntSombra.lblSombra
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  FontUnderline = .F.
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 40
+  Left = 10
+  Top = 18
+  Width = 769
+  ForeColor = 0,0,0
+  Rotation = 0
+  Name = "lblSombra"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.cntSombra.lblTitulo
+------------------------------------------------------------
+  FontBold = .T.
+  FontName = "Tahoma"
+  FontSize = 18
+  WordWrap = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Cadastro de Testes"
+  Height = 46
+  Left = 10
+  Top = 17
+  Width = 769
+  ForeColor = 255,255,255
+  ToolTipText = "Título do Relatório"
+  Rotation = 0
+  Name = "lblTitulo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.Processar
+------------------------------------------------------------
+  Top = 3
+  Left = 361
+  Picture = ..\framework\imagens\geral_processar_60.jpg
+  Caption = "\<Processar"
+  Name = "Processar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGIDRPR.Sair
+------------------------------------------------------------
+  Top = 3
+  Left = 436
+  Picture = ..\framework\imagens\cadastro_sair_60.jpg
+  Cancel = .T.
+  Caption = "Encerrar"
+  Name = "Sair"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Arial, 0, 8, 5, 14, 11, 29, 3, 0
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGIDRPR
+* Classe: form (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+Private pIds
+
+ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
+ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
+
+pIds = Replicate(Chr(254), 20)
+
+lcQryEest = [Select * From SigMvCab Where cIdChaves = ?pIds]
+
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		With .poDataMgr
+			.AddCursor('SigMvCab',  'cIdChaves', 'crSigMvCab')
+			.AddCursor('SigMvItn', 'cIdChaves', 'crSigMvItn')
+			.AddCursor('SigMvHst',   'cIdChaves', 'crSigMvHst')
+		EndWith
+
+		.Get_Data.Value = Datetime()
+
+		ThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam')
+
+		ThisForm.poDataMgr.CursorQuery('SigCdPac', 'crSigCdPac')
+
+		ThisForm.poDataMgr.CursorQuery('SigCdOpd', 'crSigCdOpd')
+		Select crSigCdOpd
+		Index On Dopps Tag Dopps
+		Index On NDopps Tag NDopps
+
+		=DoDefault()
+	Else
+		=Messagebox('Impossível Efetuar Conexão Com o Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Load
+------------------------------------------------------------
+PROCEDURE Load
+=fConfigGeral()
+
+Create Cursor TmpEnc (Dopps c(20), Numps n(10))
+Index On Dopps + Str(Numps, 10) Tag TmpEnc
+Set Order To 
+Append Blank 
+
+Create Cursor TmpBaixa (CodBarra n(8), CPros c(14), Dopes c(20), Numes n(6), Qtde n(12,3), ;
+						QtdeLido n(12,3), Nops n(10), Grupods c(10), Contads c(10))
+Index On Grupods + Contads Tag GruConta
+Index On CodBarra Tag CodBarra
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDRPR.GradeEncerra.Column1.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 8
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	_Oper = Left(Alltrim(This.Value), 2) 
+	Select crSigCdOpd
+	If IsDigit(Left(_Oper, 1)) And IsDigit(Right(_Oper, 1)) And Len(Alltrim(This.Value)) = 12
+		Set Order To NDopps
+		_Chave = _Oper
+		_Numes = Val(Right(Alltrim(This.Value), 10))
+	Else
+		Set Order To Dopps
+		_Chave = This.Value
+		_Numes = 0
+	EndIf
+
+	If Not Seek(_Chave) 
+		loBrowse = CreateObject('fwBuscaSel', 'crSigCdOpd', 'Dopps', This.Value, 'Movimentações de produção')
+		loBrowse.AddColuna('Dopps', '', 'Movimentação', .t., 'Dopps')
+		loBrowse.Show()
+		This.Value = crSigCdOpd.Dopps
+	
+		If crSigCdOpd.Etiqs <> 1
+			=Messagebox('Operação Inválida!!!', 32, '')
+			Return 0
+		ENDIF
+	EndIf
+
+	If (_Numes <> 0)
+		Select TmpEnc
+		lnRecno = Recno()
+		Replace Dopps With crSigCdOpd.Dopps, ;
+				Numps With _Numes In TmpEnc
+		Set Order To TmpEnc
+		=Seek(crSigCdOpd.Dopps + Str(_Numes, 10))
+		If (Recno() = lnRecno)
+			Skip
+		EndIf
+
+		If (Dopps = crSigCdOpd.Dopps) And (Numps = _Numes)
+			=Messagebox('Operação Já Digitada!!!', 32)
+			Go lnRecno
+			Replace Dopps With ' ', ;
+					Numps With 0 In TmpEnc
+			Return 0
+		EndIf
+		Set Order To
+		Go lnRecno
+
+		ThisForm.GradeEncerra.Refresh
+
+		ThisForm.poDataMgr.CursorQuery('SigCdNec', 'crSigCdNec', 'EmpDNps', _Empr + crSigCdOpd.Dopps + Str(_Numes, 10))
+
+		Select crSigCdNec
+		If Eof()
+			=Messagebox('Operação Não Cadastrada!!!', 32, '')
+			Return 0
+		EndIf
+
+		Select TmpEnc
+		Skip
+		If Eof()
+			Append Blank
+		EndIf
+		KeyBoard '{DnArrow}'
+		Return .t.
+	EndIf
+Else
+	KeyBoard '{Ctrl+Tab}'
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDRPR.GradeEncerra.Column2.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	ThisForm.poDataMgr.CursorQuery('SigCdNec', 'crSigCdNec', 'EmpDNps', _Empr + TmpEnc.Dopps + Str(TmpEnc.Numps, 10))
+	Select crSigCdNec
+	If Eof()
+		=Messagebox('Operação Não Cadastrada!!!', 32, '')
+		Return 0
+	EndIf
+
+	If (Dtos(crSigCdNec.Datas) > Dtos(ThisForm.Get_Data.Value))
+		=Messagebox('Data do Encerramento Maior Que a Data Informada!!!', 32, '')
+		Return 0
+	EndIf
+
+	Select TmpEnc
+	lnRecno = Recno()
+	Set Order to TmpEnc
+	_Numes = TmpEnc.Numps
+	=Seek(crSigCdOpd.Dopps + Str(_Numes, 10))
+	If (Recno() = lnRecno)
+		Skip
+	EndIf
+
+	If (Dopps = crSigCdOpd.Dopps) And (Numps = _Numes)
+		=Messagebox('Operação Já Digitada!!!', 32)
+		Go lnRecno
+		Replace Dopps With ' ', ;
+				Numps With 0 In TmpEnc
+		Return 0
+	EndIf
+	Set Order to 
+	Go lnRecno
+
+	If (Lastkey() = 13)
+		Select TmpEnc
+		Skip
+		If Eof()
+			Append Blank
+		EndIf
+		Keyboard '{DnArrow}'
+		Return 1
+	EndIf
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDRPR.Processar
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Select TmpEnc
+Delete All For Empty(Dopps) Or Empty(Numps)
+Go Top
+If Eof()
+	=Messagebox('Ao Menos Uma Operação Deve Ser Informada!!!', 32, '')
+	Append Blank
+	ThisForm.GradeEncerra.Column1.Text1.SetFocus
+	Return 0
+EndIf
+
+ThisForm.Enabled = .f.
+
+Do Form SigPrCpr with ThisForm
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGIDRPR.Sair
+* Classe: fwbtng (Base: commandbutton)
+* Registro: 15
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+ThisForm.Release
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGIDRPR
+RESERVED3 (ClassInfo): podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 7
+================================================================================

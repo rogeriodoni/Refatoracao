@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+N├úo h├í bug de c├│digo para corrigir aqui. O erro ├® infraestrutura, n├úo `.prg`:
+
+```
+ERRO - Falha na conexao SQL:
+       Codigo: 1526
+       Mensagem: Connectivity error: [Microsoft][ODBC SQL Server Driver][DBNETLIB]SQL Server inexistente ou acesso negado.
+```
+
+Isso estoura na ETAPA 1B do `TestFormWrapper`, **antes** de qualquer `CREATEOBJECT` de `Formsigremef`/`sigremefBO` ser executado ÔÇö ou seja, o Form e o BO nem chegam a ser instanciados. Confirmei agora com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`: `TcpTestSucceeded = False` / `PingSucceeded = False` ÔÇö resposta definitiva, n├úo timeout.
+
+Esta ├® a **9┬¬ tentativa seguida** com exatamente a mesma assinatura neste mesmo task (task873/Formsigremef). Nas tentativas 1, 2, 4, 5 e 6 o Form e o BO j├í foram revisados de forma independente contra o checklist do CLAUDE.md (RETURN fora de TRY/CATCH, chave posicional com `PADR` na regra #42, guard de cursor vazio, `EscaparSQL`/`FormatarDataSQL` sem aspas extras, m├®todos PUBLIC para BINDEVENT/harness, padr├úo correto de `FormBuscaAuxiliar`) ÔÇö nenhum defeito encontrado. O SQL Server em 192.168.200.10 est├í intermitentemente inalcan├º├ível desta m├íquina desde 2026-11-05.
+
+**N├úo editei os arquivos.** Alterar um `.prg` correto s├│ para "satisfazer" o gate `06_testForm` seria dano, n├úo corre├º├úo ÔÇö a causa real ├® rede/ambiente, fora do escopo do c├│digo. Recomendo verificar a conectividade da m├íquina do pipeline com o servidor SQL (192.168.200.10:1433) antes de rodar esta etapa novamente.

@@ -11702,6 +11702,65 @@ function Invoke-MigracaoFase {
                 $temLayoutRelSemFiltroF5 = ($FormType -eq "REPORT" -and
                                             $legadoRelSemListaNemCamposF5 -and $temSuperficieRelSemFiltroF5)
 
+                # Layout REPORT COM FILTRO PROPRIO: form REPORT (frmrelatorio)
+                # cujo SCX legado TEM seus proprios campos de filtro mas NAO
+                # tem lista - irmao do ramo "SEM FILTRO PROPRIO" acima, que so
+                # serve o dialogo FILHO sem filtro nenhum (tudo delegado ao
+                # form chamador). Aqui o relatorio e' a FONTE dos proprios
+                # filtros (ex.: SIGREMEF -> Formsigremef, task873, "Rel. de
+                # Movimentacao de Estoque p/ Fornecedor": Empresa, Periodo,
+                # Grupo/Conta do Estoque, Fornecedor, Operacao e Saldo - 12
+                # controles de entrada no dump, ZERO grid/pageframe/lista).
+                #
+                # Esta fase pede "metade dos campos". Para REPORT, antes desta
+                # excecao so havia dois ramos: PAGINADO (substring literal
+                # "ConfigurarPaginaDados" - exigiria inventar uma Page2 de
+                # Dados que um relatorio FLAT nao tem, violando o PILAR 1) e
+                # SEM FILTRO PROPRIO (exige ZERO campo no legado, que nao e' o
+                # caso aqui). Os seis ramos OPERACIONAL (FLAT/DESPACHANTE/
+                # EXIBICAO/ARVORE/CAPTURA/PAGINADO-NAO-CRUD) exigem
+                # $FormType -eq "OPERACIONAL" e nunca alcancam REPORT.
+                #
+                # FAIL-CLOSED em tres portas: (1) so FormType = REPORT; (2) so
+                # com o dump PRESENTE, provando ausencia de lista pelo teste
+                # ESTRITO (FONTE UNICA - mesmos cinco helpers dos ramos
+                # irmaos CAPTURA/SEM-FILTRO) e presenca de >= 1 campo (zero
+                # campo cai no ramo SEM FILTRO PROPRIO, que ja cobre esse
+                # caso); (3) PARIDADE NUMERICA do lado migrado - metade
+                # (teto) dos controles de entrada do legado, contados como
+                # AddObject de TextBox/EditBox/ComboBox/CheckBox/OptionGroup/
+                # OptionButton/Spinner em qualquer Page do form (mesma lista
+                # de classes do ramo CAPTURA).
+                #
+                # O ramo e' puramente ADITIVO (entra por -or no veredito):
+                # nenhum form que ja passava pode regredir.
+                $legadoReportComFiltroF5  = $false
+                $nCamposReportLegadoF5    = 0
+                if ($FormType -eq "REPORT") {
+                    $dumpReportF5 = Join-Path $TaskPath "$($BaseName)_form_codigo_fonte.txt"
+                    if (Test-Path $dumpReportF5) {
+                        $txtReportF5 = Get-Content $dumpReportF5 -Raw -ErrorAction SilentlyContinue
+                        if ($txtReportF5) {
+                            $temListaEstritaReportF5 = ($txtReportF5 -match '(?im)^\s*BaseClass:\s*(grid|pageframe)\s*$') -or
+                                                       (Test-LegadoListBoxLigaLista       -TextoDump $txtReportF5) -or
+                                                       (Test-LegadoTokenGradeProprioForm  -TextoDump $txtReportF5) -or
+                                                       (Test-LegadoAddCursorLigaGrade     -TextoDump $txtReportF5) -or
+                                                       (Test-LegadoControlSourceLigaLista -TextoDump $txtReportF5)
+                            $nCamposReportLegadoF5 = ([regex]::Matches($txtReportF5, '(?im)^\s*BaseClass:\s*(textbox|editbox|combobox|checkbox|optiongroup|optionbutton|spinner)\s*$')).Count
+                            $legadoReportComFiltroF5 = (-not $temListaEstritaReportF5) -and ($nCamposReportLegadoF5 -ge 1)
+                        }
+                    }
+                }
+
+                $nCamposMigradoReportF5 = ([regex]::Matches($conteudo, 'AddObject\(\s*"[^"]+"\s*,\s*"(TextBox\w*|EditBox\w*|ComboBox\w*|CheckBox\w*|OptionGroup\w*|OptionButton\w*|Spinner\w*)"')).Count
+                $pisoCamposReportF5     = [math]::Ceiling($nCamposReportLegadoF5 / 2)
+
+                $temSuperficieReportComFiltroF5 = ($conteudo -match "InicializarForm") -and
+                                                  ($nCamposMigradoReportF5 -ge $pisoCamposReportF5)
+
+                $temLayoutReportComFiltroF5 = ($FormType -eq "REPORT" -and
+                                               $legadoReportComFiltroF5 -and $temSuperficieReportComFiltroF5)
+
                 if ($temLayoutArvoreF5 -and -not ($temPaginaDados -or $temLayoutFlat)) {
                     Write-Host "  [i] Fase 5 (layout arvore): filtros do legado nao tem ControlSource (arvore montada por SQL de chave calculada) - validado por arvore + os $nCamposLegadoF5 campos do legado reproduzidos ($nCamposMigradoF5 no migrado)" -ForegroundColor Cyan
                 }
@@ -11725,12 +11784,16 @@ function Invoke-MigracaoFase {
                 if ($temLayoutRelSemFiltroF5 -and -not ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF5 -or $temLayoutExibicaoF5 -or $temLayoutArvoreF5 -or $temLayoutCapturaF5 -or $temLayoutPagSemDadosF5)) {
                     Write-Host "  [i] Fase 5 (dialogo de relatorio sem filtro proprio): o legado nao tem lista nem campos - os filtros vem do form CHAMADOR; validado pelo funil FormParaRelatorio transferindo $nTransferenciasF5 valor(es) ao BO (piso de $pisoFiltrosF5, metade dos $nFiltrosChamadorF5 filtros lidos do chamador) + handlers Visualizar/Imprimir + BO instanciado" -ForegroundColor Cyan
                 }
-                if ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF5 -or $temLayoutExibicaoF5 -or $temLayoutArvoreF5 -or $temLayoutCapturaF5 -or $temLayoutPagSemDadosF5 -or $temLayoutRelSemFiltroF5) {
+
+                if ($temLayoutReportComFiltroF5 -and -not ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF5 -or $temLayoutExibicaoF5 -or $temLayoutArvoreF5 -or $temLayoutCapturaF5 -or $temLayoutPagSemDadosF5 -or $temLayoutRelSemFiltroF5)) {
+                    Write-Host "  [i] Fase 5 (relatorio com filtro proprio): o legado nao tem lista, tem $nCamposReportLegadoF5 campo(s) de filtro proprios - validado por paridade: piso de $pisoCamposReportF5 campos, $nCamposMigradoReportF5 no migrado" -ForegroundColor Cyan
+                }
+                if ($temPaginaDados -or $temLayoutFlat -or $temLayoutDespachanteF5 -or $temLayoutExibicaoF5 -or $temLayoutArvoreF5 -or $temLayoutCapturaF5 -or $temLayoutPagSemDadosF5 -or $temLayoutRelSemFiltroF5 -or $temLayoutReportComFiltroF5) {
                     $tamanho = [math]::Round((Get-Item $formFile).Length / 1KB, 2)
                     Write-Host "  ? Form atualizado com campos principais: $formFile ($tamanho KB)" -ForegroundColor Green
                     $validado = $true
                 } else {
-                    Write-Host "  [!] Form nao passou na Fase 5: layout paginado exige ConfigurarPaginaDados; layout flat (OPERACIONAL, sem PageFrame) exige campos com ControlSource vinculado; layout arvore (OPERACIONAL) exige dump provando lista ActiveX de arvore + campo sem ControlSource no legado + OLEControl + paridade numerica de campos; layout despachante (OPERACIONAL) exige dump provando legado sem lista e sem campos + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout captura (OPERACIONAL) exige dump provando legado sem lista (teste estrito) e com campos de ENTRADA + metade dos campos do legado reproduzidos no migrado; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) + PageFrame no migrado + metade dos campos do legado fora das colunas de grade; dialogo de relatorio sem filtro proprio (REPORT) exige dump provando legado sem lista (teste estrito) e sem campos + o funil FormParaRelatorio transferindo metade (teto) dos filtros que o legado le do form chamador + handlers Visualizar/Imprimir + InicializarForm + BO instanciado" -ForegroundColor Yellow
+                    Write-Host "  [!] Form nao passou na Fase 5: layout paginado exige ConfigurarPaginaDados; layout flat (OPERACIONAL, sem PageFrame) exige campos com ControlSource vinculado; layout arvore (OPERACIONAL) exige dump provando lista ActiveX de arvore + campo sem ControlSource no legado + OLEControl + paridade numerica de campos; layout despachante (OPERACIONAL) exige dump provando legado sem lista e sem campos + a superficie que o legado tem; layout exibicao (OPERACIONAL) exige dump provando legado sem lista e com todos os campos ReadOnly + o campo somente-leitura reproduzido; layout captura (OPERACIONAL) exige dump provando legado sem lista (teste estrito) e com campos de ENTRADA + metade dos campos do legado reproduzidos no migrado; layout paginado nao-CRUD (OPERACIONAL) exige dump provando PageFrame com Pages de dominio (nenhuma de Dados nem de Lista) + PageFrame no migrado + metade dos campos do legado fora das colunas de grade; dialogo de relatorio sem filtro proprio (REPORT) exige dump provando legado sem lista (teste estrito) e sem campos + o funil FormParaRelatorio transferindo metade (teto) dos filtros que o legado le do form chamador + handlers Visualizar/Imprimir + InicializarForm + BO instanciado; relatorio com filtro proprio (REPORT) exige dump provando legado sem lista (teste estrito) e com >= 1 campo + metade dos campos do legado reproduzidos no migrado" -ForegroundColor Yellow
                 }
             } else {
                 Write-Host "  ? Form N�O encontrado: $formFile" -ForegroundColor Red

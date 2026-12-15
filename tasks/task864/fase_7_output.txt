@@ -1,0 +1,43 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 conclu├¡da em `projeto\app\forms\operacionais\FormSigIdRpr.prg`.
+
+## Os quatro nomes do template n├úo existem ÔÇö e n├úo podem existir
+
+`BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick` s├úo a barra CRUD do `frmcadastro`. Medido no dump: o `SIGIDRPR.SCX` herda de `form` **puro**, tem zero ocorr├¬ncia de `frmcadastro`, `Grupo_Op` e `pcEscolha`, nenhum `<Verbo>.Click`, e declara **exatamente dois** `commandbutton` ÔÇö `Processar` e `Sair`. Criar os quatro seria inventar bot├úo (PILAR 1) ou gerar m├®todo vazio (regra de completude). Os eventos de bot├úo desta tela s├úo `BtnProcessarClick` e `BtnSairClick`, e o gate da Fase 7 tem a dispensa exata para esse caso (piso de 2 handlers, atendido).
+
+## Defeito terminal encontrado e corrigido: o Processar nunca chegava ao di├ílogo
+
+`InstalarCelulasGrade` reatribu├¡a `.Value` em **toda** passada. Como ele roda em todo `CarregarDados` ÔÇö inclusive o que `BtnProcessarClick` faz logo ap├│s `RemoverLinhasIncompletas` ÔÇö e a c├®lula ├® o `CurrentControl` da coluna (j├í com `ControlSource` ligado), a atribui├º├úo **gravava no cursor** e apagava a linha corrente. Medido no VFP9:
+
+```
+[4b] apos RemoverLinhasIncompletas: validas=1     <- antes do fix
+[4b] apos CarregarDados:            validas=0     <- a linha digitada sumia
+[4b] ValidarDados=.F. msg=[Ao Menos Uma Operacao Deve Ser Informada!!!]
+```
+
+Com uma opera├º├úo digitada o usu├írio recebia ÔÇ£Ao Menos Uma Opera├º├úo Deve Ser Informada!!!ÔÇØ **com a grade preenchida** ÔÇö sem erro e sem log. Depois do fix (`.Value` s├│ na cria├º├úo; todas as demais propriedades seguem reaplicadas):
+
+```
+[4b] apos CarregarDados: validas=1
+[4b] ValidarDados=.F. msg=[Operacao Nao Cadastrada!!!]   <- validacao real do legado
+```
+
+A Fase 6 passou no probe porque o cursor s├│ tinha a linha em branco ÔÇö sem dado n├úo h├í o que perder.
+
+## O que mais entrou
+
+- **`AbrirDialogoConferencia`** ÔÇö funil ├║nico do `ThisForm.Enabled = .f.` + `Do Form SigPrCpr with ThisForm`, que **estabelece o contrato que faltava**: passa ao `SIGPRCPRBO` o nome do cursor da grade (antes funcionava s├│ por os dois lados declararem o mesmo literal default) e confere que o alias est├í aberto nesta sess├úo antes de entregar o processamento.
+- **`FinalizarProcessamento`** ÔÇö ponto ├║nico de reset (`Enabled` + as duas flags), usado pelo retorno do Processar, pelo Encerrar e pelo Destroy. Ficar com `Enabled = .F.` aqui ├® terminal: `TitleBar = 0` / `ControlBox = .F.` / `Closable = .F.` n├úo deixam outra sa├¡da.
+- **`BtnSairClick`** ÔÇö guarda de processamento: liberar o pai no meio da confer├¬ncia deixaria o `this_oParent` do di├ílogo filho apontando para objeto morto.
+
+Hip├│tese que **descartei medindo**, antes de ÔÇ£consertarÔÇØ o que estava certo: o filho tem `DataSession = 1` e o pai `= 2`, mas criado de dentro de um m├®todo do pai ele herda a sess├úo corrente ÔÇö `DataSessionId = 2` e enxerga o cursor (probe `[9]`). N├úo havia bug ali.
+
+## Verifica├º├úo
+
+Probe `automation\ProbeF7SigIdRpr864.prg` (sa├¡da em `_f7sigidrpr864_probe.txt`): compila limpo (`FXP=.T.`, sem `.err`), form instancia, os quatro m├®todos s├úo PUBLIC, Processar com grade vazia e com linha v├ílida n├úo lan├ºa exce├º├úo e restaura o estado, as duas guardas de reentr├óncia funcionam, `FinalizarProcessamento` ├® idempotente, o funil recusa sem cursor, e o Encerrar libera o form e fecha o cursor. `VerificarMetodoProtegidoChamadoDeFora`, `VerificarFuncoesNaoDefinidas` e `VerificarLookupEmKeyPress` sem achados; zero marcador TODO/stub pelo regex do pr├│prio validador; CRLF preservado.
+
+N├úo validei contra o banco: o SQL Server 192.168.200.10 segue inalcan├º├ível nesta m├íquina, ent├úo `ValidarDados` reprova por `SigCdNec` ausente ÔÇö o que o probe confirma ├® que a linha digitada **chega** ├á valida├º├úo real, n├úo que a confer├¬ncia grava.

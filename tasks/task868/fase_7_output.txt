@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**FASE 7 conclu├¡da** ÔÇö `C:\4c\projeto\app\forms\relatorios\FormSigReLcq.prg` atualizado.
+
+## O que a fase pedia vs. o que o legado tem
+
+O template da Fase 7 cobra `BtnIncluirClick/BtnAlterarClick/BtnVisualizarClick/BtnExcluirClick` ÔÇö nomes de form **CRUD**. O `SIGRELCQ` ├® `frmrelatorio`: o dump n├úo tem `frmcadastro`, nem `Grupo_Op`, nem `pcEscolha`, nem `<X>.Click`, e os seis ├║nicos m├®todos s├úo `Destroy`, `documento`, `impressao`, `Init`, `processamento`, `visualizacao`. Criar os quatro `BtnXxxClick` exigiria inventar bot├úo (viola o PILAR 1) ou deixar m├®todo vazio (proibido pela regra de completude).
+
+**Medido**, n├úo presumido ÔÇö rodei o `case 7` real do orquestrador recortado por ├óncora (nunca dot-source do arquivo; a primeira tentativa disparou `New-Task` e foi descartada):
+
+```
+[i] Fase 7: legado sem botao CRUD algum - validado pelos 4 handler(s) de botao que o legado realmente tem
+VALIDADO=True   FALTANTES=(nenhum)
+```
+
+Os eventos principais deste form s├úo os 4 do `btnReport`, e j├í estavam completos e corretos: `BtnVisualizarClick`ÔåÆ`Visualizar()` (Preview), `BtnImprimirClick`ÔåÆ`Imprimir()` (Printer Prompt), `BtnExcelClick`ÔåÆ**`Documento()`** (o legado sobrescreve o DocExcel para `To Printer NoConsole`, impress├úo silenciosa ÔÇö n├úo ├® planilha), `BtnEncerrarClick`ÔåÆ`Release()`. Todos PUBLIC, com `TRY/CATCH` + `LineNo`/`Procedure`, guarda `IF !EMPTY(ObterMensagemErro())` e sem `RETURN` dentro do TRY.
+
+## Defeito real encontrado e corrigido
+
+`Buttons(1)` e `Buttons(2)` estavam com `Caption = "Visualizar"` / `"Imprimir"` ÔÇö **sem a barra invertida do acelerador**. O framework declara `Command1.Caption = "\<Video"`, `Command2 = "\<Impressora"`, `Command3 = "\<Arquivos Email"` e o SCX do SIGRELCQ **n├úo sobrescreve Caption nenhum** (s├│ Top/Left/Height/Width). Sem o `\<`, o VFP9 desenha um `<` literal e some o `Alt+letra` ÔÇö o ├║nico caminho de teclado para o Click, que ├® exatamente o objeto desta fase. Corrigido mantendo o texto can├┤nico do projeto (Visualizar/Imprimir); entra s├│ o acelerador. `Alt+V` / `Alt+I` / `Alt+A`, sem colis├úo.
+
+`Buttons(4)` ficou **sem** `\<` de prop├│sito: o framework tamb├®m o declara plano (`Command4.Caption = "Encerrar"`) e quem o aciona pelo teclado ├® o `Cancel = .T.` (ESC), j├í transcrito. **Ponto de aten├º├úo:** o CLAUDE.md (regra dos ├¡cones/captions de REPORT) prescreve `"\<Encerrar"`, o que **contradiz o dump do framework**; segui o dump (PILAR 1). Vale revisar essa linha do CLAUDE.md.
+
+## Verifica├º├úo
+
+- `COMPILE` do Form e do BO: `FORM_FXP=SIM`, `BO_FXP=SIM`, ambos `.ERR` limpos (via `RodarVFP789.ps1`, `-T`).
+- Gate da Fase 7 re-medido **ap├│s** a edi├º├úo: `VALIDADO=True / FALTANTES=(nenhum)`.
+- CRLF preservado (977/977); zero `TODO/FIXME/stub`; zero procedure vazia.
+- FRX `SigMvChq.frx`+`.frt` presentes em `reports\`, e o `CriarCursoresFRX` do BO cobre o contrato do FRX (`crSigChLcq`, `crSigCdOpt`, `crtmpCli`, `crSigCdCli`) al├®m do `TmpRelat`.
+- Harness e scripts tempor├írios apagados (nada deixado em `automation\`).
+
+**N├úo verificado:** n├úo instanciei o form nem gerei o relat├│rio ÔÇö depende do SQL Server 192.168.200.10, inalcan├º├ível nesta m├íquina. O token `ContaChq` aparece no `.frt` sem fun├º├úo correspondente no acervo; pela estrutura do registro parece ser *nome* de banda/objeto, n├úo express├úo (o relat├│rio legado rodava sem ela), mas s├│ a execu├º├úo real confirma.

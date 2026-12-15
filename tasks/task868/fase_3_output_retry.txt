@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 3 conclu├¡da. `C:\4c\projeto\app\forms\relatorios\FormSigReLcq.prg` criado (344 linhas).
+
+## Por que a tentativa anterior falhou
+
+N├úo foi o c├│digo: o Claude CLI respondeu *"I'm ready to help... What would you like me to work on?"* e saiu em 5,7 s com exit 0. O arquivo nunca foi criado. O output ficou tomado por 5 avisos de regra de permiss├úo com wildcard no `.claude\settings.local.json` ÔÇö vale limpar essas 5 entradas, sen├úo as pr├│ximas fases perdem tempo igual.
+
+## O que foi entregue (escopo Fase 3)
+
+| Membro | Conte├║do |
+|---|---|
+| `DEFINE CLASS FormSigReLcq AS FormBase` | Width=800 / Height=200 (exatos do SCX), DataSession=2, TitleBar=0, ControlBox=.F. |
+| `Init(par_oFormPai, par_nNumLotes, par_cCodigos, par_nNumLoteFPs)` | Todos opcionais (VARTYPE, nunca EMPTY) + `RETURN DODEFAULT()` |
+| `InicializarForm()` | LockScreen, Caption, Picture, instancia o BO, transfere contexto, desabilita o pai, chama cabe├ºalho e PageFrame |
+| `ConfigurarCabecalho()` | Faixa `RGB(100,100,100)` + sombra/t├¡tulo sobrepostos |
+| `ConfigurarPageFrame()` | 1 p├ígina ("Filtros"), Top=85, Height=115 |
+| `Destroy()` | Libera BO com `.NULL.` e **reabilita o form pai** (legado `FormParent.Enabled = .t.`) |
+
+Decis├Áes que valem registro:
+
+- **`WindowType = 1`, n├úo o `0` do SCX** ÔÇö com 0 o `Show()` retorna na hora e o di├ílogo some sem erro.
+- **Properties espelham o BO das Fases 1ÔÇô2** (`this_nNumLotes` / `this_cCodigos` / `this_nNumLoteFPs`), n├úo o `this_nNumLote` da migra├º├úo anterior (task826) ÔÇö evita o mismatch FormÔåöBO.
+- **Sem `THIS.Visible = .T.`** no form raiz: isso travaria `WindowType` como read-only e quebraria o `TestFormWrapper`.
+- O `btnReport` e o container de filtros `cntMvt1` ficam para as Fases 4ÔÇô6, conforme o escopo.
+
+## Verifica├º├Áes executadas
+
+- **Gate da Fase 3**: `temEstruturaPaginada` = **True** (rodei a l├│gica real do orquestrador; FormType=REPORT exige `ConfigurarPageFrame` + `InicializarForm`).
+- **`Test-CompletudeCodigo`**: **0 problemas** (rodei os 4 regexes reais; confirmei que "TODOS" n├úo dispara o padr├úo `TODO\b`).
+- **Compila├º├úo**: `FXP=SIM ERR=NAO` ÔÇö e, como a mem├│ria exige, rodei antes um smoke test (`STRTOFILE` gravou "VIVO"), ent├úo a prova vem do arquivo de sa├¡da, n├úo do exit code.
+- **Instancia├º├úo real**: `VARTYPE=O`, `BaseClass=Form`, Caption `Par├ómetros de Impress├úo`, 800├ù200, BO=`O`, PageFrame Top=85/Height=115/PageCount=1, `LockScreen=.F.`, e `WindowType` ainda **grav├ível** ÔÇö nenhum erro em `gc_4c_ArquivoErroTeste`.
+
+Zero acentos literais no `.prg`, nenhum `RETURN` dentro de TRY/CATCH. Apaguei o `.fxp` e os scripts tempor├írios; `task_state.json` ficou intocado para o orquestrador revalidar por conta pr├│pria.

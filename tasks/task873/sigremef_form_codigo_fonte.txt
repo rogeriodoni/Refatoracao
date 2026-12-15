@@ -1,0 +1,1217 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: sigremef.SCX
+* Data/Hora: 15/12/2026 06:53:00
+* Total de registros: 25
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGREMEF
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say6
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say7
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Ds_Estoque
+  Parent: SIGREMEF
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Get_Cd_Estoque
+  Parent: SIGREMEF
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: lbl_periodo
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_ldDtIni
+  Parent: SIGREMEF
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: lbl_periodo_a
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_ldDtFim
+  Parent: SIGREMEF
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say3
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Empresa
+  Parent: SIGREMEF
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Dempresa
+  Parent: SIGREMEF
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say2
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say4
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_Ds_GrEstoque
+  Parent: SIGREMEF
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_Cd_GrEstoque
+  Parent: SIGREMEF
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_ds_Forn
+  Parent: SIGREMEF
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_cd_Forn
+  Parent: SIGREMEF
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Say5
+  Parent: SIGREMEF
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Opcao_Operacao
+  Parent: SIGREMEF
+  Class: fwoption
+  BaseClass: optiongroup
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Opcao_Saldo
+  Parent: SIGREMEF
+  Class: fwoption
+  BaseClass: optiongroup
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 66
+  Left = 41
+  Width = 542
+  Height = 322
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF
+------------------------------------------------------------
+  DataSession = 2
+  Height = 300
+  Width = 800
+  DoCreate = .T.
+  Caption = "Rel. de Movimentação de Estoque p/ Fornecedor"
+  ControlBox = .F.
+  WindowState = 0
+  Name = "SIGREMEF"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Name = "cntSombra"
+  btnReport.Visualiza.Top = 5
+  btnReport.Visualiza.Left = 5
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 5
+  btnReport.Imprime.Left = 70
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 5
+  btnReport.DocExcel.Left = 135
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.Sair.Top = 5
+  btnReport.Sair.Left = 200
+  btnReport.Sair.Name = "Sair"
+  btnReport.Left = 530
+  btnReport.Top = 0
+  btnReport.Name = "btnReport"
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Say6
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Saldo :"
+  Height = 15
+  Left = 238
+  Top = 253
+  Width = 35
+  TabIndex = 20
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "Say6"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Say7
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Conta do Estoque :"
+  Height = 15
+  Left = 178
+  Top = 203
+  Width = 95
+  TabIndex = 18
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "Say7"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Get_Ds_Estoque
+------------------------------------------------------------
+  Comment = ""
+  FontName = "Courier New"
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  Left = 359
+  MaxLength = 40
+  TabIndex = 10
+  Top = 200
+  Width = 290
+  ZOrderSet = 3
+  Name = "Get_Ds_Estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Get_Cd_Estoque
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Courier New"
+  FontSize = 9
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  InputMask = ""
+  Left = 277
+  MaxLength = 10
+  SpecialEffect = 0
+  TabIndex = 9
+  ToolTipText = ""
+  Top = 200
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 4
+  Name = "Get_Cd_Estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.lbl_periodo
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Período :"
+  Height = 15
+  Left = 228
+  Top = 124
+  Width = 45
+  TabIndex = 19
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "lbl_periodo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.get_ldDtIni
+------------------------------------------------------------
+  Value = (Date())
+  Left = 277
+  MaxLength = 10
+  TabIndex = 3
+  Top = 121
+  Width = 80
+  ZOrderSet = 4
+  Name = "get_ldDtIni"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.lbl_periodo_a
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "à"
+  Left = 361
+  Top = 126
+  Width = 8
+  TabIndex = 21
+  ForeColor = 90,90,90
+  ZOrderSet = 5
+  Name = "lbl_periodo_a"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.get_ldDtFim
+------------------------------------------------------------
+  Value = (Date())
+  Left = 373
+  MaxLength = 10
+  TabIndex = 4
+  Top = 121
+  Width = 80
+  ZOrderSet = 6
+  Name = "get_ldDtFim"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Say3
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Empresa :"
+  Height = 15
+  Left = 223
+  Top = 99
+  TabIndex = 13
+  ForeColor = 90,90,90
+  ZOrderSet = 7
+  Name = "Say3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Get_Empresa
+------------------------------------------------------------
+  Value = (_Empr)
+  Height = 23
+  Left = 277
+  TabIndex = 1
+  Top = 96
+  Width = 33
+  ZOrderSet = 8
+  Name = "Get_Empresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Get_Dempresa
+------------------------------------------------------------
+  Height = 23
+  Left = 312
+  TabIndex = 2
+  Top = 96
+  Width = 284
+  ZOrderSet = 9
+  Name = "Get_Dempresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  Caption = " "
+  Left = 139
+  Top = 162
+  Width = 5
+  TabIndex = 15
+  ZOrderSet = 3
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Say2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Grupo  do Estoque :"
+  Height = 15
+  Left = 175
+  Top = 177
+  Width = 98
+  TabIndex = 16
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Say4
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Fornecedor :"
+  Height = 15
+  Left = 209
+  Top = 149
+  Width = 64
+  TabIndex = 17
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "Say4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.get_Ds_GrEstoque
+------------------------------------------------------------
+  FontName = "Courier New"
+  Format = "K"
+  Height = 25
+  Left = 359
+  MaxLength = 20
+  TabIndex = 8
+  Top = 173
+  Width = 150
+  ZOrderSet = 3
+  Name = "get_Ds_GrEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.get_Cd_GrEstoque
+------------------------------------------------------------
+  FontName = "Courier New"
+  Format = "K"
+  Height = 25
+  Left = 277
+  MaxLength = 10
+  TabIndex = 7
+  Top = 173
+  Width = 80
+  ZOrderSet = 4
+  Name = "get_Cd_GrEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.get_ds_Forn
+------------------------------------------------------------
+  Comment = ""
+  FontName = "Courier New"
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  Left = 359
+  MaxLength = 40
+  TabIndex = 6
+  Top = 146
+  Width = 290
+  ZOrderSet = 3
+  Name = "get_ds_Forn"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.get_cd_Forn
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Courier New"
+  FontSize = 9
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  InputMask = ""
+  Left = 277
+  MaxLength = 10
+  SpecialEffect = 0
+  TabIndex = 5
+  ToolTipText = ""
+  Top = 146
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 4
+  Name = "get_cd_Forn"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Say5
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Opção :"
+  Height = 15
+  Left = 233
+  Top = 231
+  Width = 40
+  TabIndex = 14
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "Say5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Opcao_Operacao
+------------------------------------------------------------
+  AutoSize = .T.
+  ButtonCount = 3
+  BackStyle = 0
+  BorderStyle = 0
+  Height = 28
+  Left = 277
+  Top = 227
+  Width = 195
+  TabIndex = 11
+  Name = "Opcao_Operacao"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Entrada"
+  Option1.Left = 5
+  Option1.Top = 5
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Saída"
+  Option2.Left = 72
+  Option2.Top = 5
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Ambas"
+  Option3.Height = 17
+  Option3.Left = 129
+  Option3.Top = 6
+  Option3.Width = 61
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMEF.Opcao_Saldo
+------------------------------------------------------------
+  AutoSize = .T.
+  ButtonCount = 2
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 2
+  Enabled = .F.
+  Height = 27
+  Left = 277
+  Top = 247
+  Width = 118
+  TabIndex = 12
+  Visible = .T.
+  Name = "Opcao_Saldo"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Sim"
+  Option1.Value = 0
+  Option1.Height = 17
+  Option1.Left = 5
+  Option1.Top = 5
+  Option1.Width = 41
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Não"
+  Option2.Value = 1
+  Option2.Height = 17
+  Option2.Left = 72
+  Option2.Top = 5
+  Option2.Width = 41
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Courier New, 0, 9, 7, 15, 12, 9, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGREMEF
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+If !Eof()
+	Report Form SigReMef To Printer Prompt NoConsole
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+=DoDefault()
+
+ThisForm.poDataMgr = CreateObject('fSqlConector',thisform.Name)
+
+Create Cursor CsTotUnis (cunis c(3),TEQtds n(12,3),TSQtds n(12,3),SaldAnt n(12,3),SaldFin n(12,3))
+Index On cunis Tag cunis
+
+Create Cursor csResumo (Titulo1 m(4),Titulo2 m(4),Titulo3 m(4),Titulo4 m(4),Titulo5 m(4),;
+						Campo1 m(4),Campo2 m(4),Campo3 m(4),Campo4 m(4),Campo5 m(4))
+
+Create Cursor Tempo (datas D,dopes c(20),qtds n(10,3),saldos n(10,3),opers c(1),emps c(3),numes n(6),ifors c(10),cunis c(3))
+Index On cunis tag grunids
+Index On ifors+cunis tag congrunids
+Index On datas tag datas
+
+
+lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select grupoests,contaests,grpadfors From SigCdPam ],'CrSigCdPam')
+If lnQueryOk < 1
+	MessageBox('Favor reinicializar o processo.',16,'Falha na Conexão')
+	Return(.F.)
+EndIf
+Select CrSigCdPam
+Go Top
+
+cGrupo  = CrSigCdPam.grupoests
+cConta  = CrSigCdPam.contaests
+cDGrupo = ''
+cDConta = ''
+
+lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select codigos,descrs From SigCdGcr Where codigos = ']+cGrupo+[' ],'TmpGccr')
+If lnQueryOk < 1
+	MessageBox('Favor reinicializar o processo.',16,'Falha na Conexão')
+	Return(.F.)
+EndIf
+Select TmpGccr
+Go Top
+If !Eof()
+	cDGrupo = TmpGccr.descrs
+EndIf
+
+lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select iclis,rclis From SigCdCli Where grupos = ']+cGrupo+[' And iclis = ']+cConta+[' ],'TmpCli')
+If lnQueryOk < 1
+	MessageBox('Favor reinicializar o processo.',16,'Falha na Conexão')
+	Return(.F.)
+EndIf
+Select TmpCli
+Go Top
+If !Eof()
+	cDConta = TmpCli.rclis
+EndIf
+
+ThisForm.get_cd_grestoque.Value = cGrupo
+ThisForm.get_ds_grestoque.Value = cDGrupo
+ThisForm.get_cd_estoque.Value   = cConta
+ThisForm.get_ds_estoque.Value   = cDConta
+
+ThisForm.get_cd_grestoque.Refresh
+ThisForm.get_ds_grestoque.Refresh
+ThisForm.get_cd_estoque.Refresh
+ThisForm.get_ds_estoque.Refresh
+
+If Used('TmpGccr')
+	Use In TmpGccr
+EndIf
+If Used('TmpCli')
+	Use In TmpCli
+EndIf
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Private lcDtIni, lcDtFim, lcDtAnt
+Local lnTotRegs, lnArray, lni, lnj, llCabec, lnResumo
+
+Zap In Tempo
+Zap In csResumo
+Zap In CsTotUnis
+
+Empresa    = ThisForm.get_empresa.Value
+ldDtIni    = ThisForm.get_ldDtIni.Value
+ldDtFim    = ThisForm.get_ldDtFim.Value
+lnSaldo    = ThisForm.opcao_saldo.Value
+lcOpers    = ThisForm.opcao_Operacao.Value 
+lcForn     = ThisForm.get_cd_Forn.Value
+lcdForn    = ThisForm.get_ds_Forn.Value
+lcGrupo    = ThisForm.get_cd_grestoque.Value
+lcConta    = ThisForm.get_cd_estoque.Value
+
+lcDtIni    = Evaluate([{^]+TransForm((DtoS(Max(ldDtIni,CtoD('01/01/1900')))+'000000'),'@R 9999-99-99 99:99:99')+[}])
+lcDtFim    = Evaluate([{^]+TransForm((DtoS(Max(ldDtFim,CtoD('01/01/1900')))+'235959'),'@R 9999-99-99 99:99:99')+[}])
+lcDtAnt    = Evaluate([{^]+TransForm((DtoS(Max((ldDtIni - 1),CtoD('01/01/1900')))+'235959'),'@R 9999-99-99 99:99:99')+[}])
+
+lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select cemps,razas From SigCdEmp Where cemps = ']+Empresa+[' ],'CrSigCdEmp')
+If lnQueryOk < 1
+	Return(.F.)
+EndIf
+Select CrSigCdEmp
+Go Top
+
+lcTitulo      = 'Movimentação de Estoque'
+lcNomeEmpresa = IIf(!IsEmpty(CrSigCdEmp.razas),CrSigCdEmp.razas,'')
+lcPeriodo     = 'Período: '+DtoC(ldDtIni)+' à '+DtoC(ldDtFim)
+lcFornecedor  = 'Fornecedor : ' + IIf(!IsEmpty(lcForn),lcForn + ' - ' + lcdforn,'Todos')
+
+If lnSaldo = 1
+	lcProIni = Space(14)
+	lcProFim = Replicate(Chr(254),14)
+	lcGruIni = Iif(!IsEmpty(lcGrupo),lcGrupo,Space(10))
+	lcGruFim = Iif(!IsEmpty(lcGrupo),lcGrupo,Replicate(Chr(254),10))
+	lcCntIni = Iif(!IsEmpty(lcConta),lcConta,Space(10))
+	lcCntFim = Iif(!IsEmpty(lcConta),lcConta,Replicate(Chr(254),10))
+	lcWherePro = [cpros Between ']+lcProIni+[' And ']+lcProFim+[' ]
+	If !IsEmpty(lcForn)
+		lcWherePro = lcWherePro + [And ifors = ']+lcForn+[' ]
+	EndIf
+
+	lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select cpros,dpros,ifors,cunis From SigCdPro ]+;
+			  [Where &lcWherePro. Order By cpros ],'CrSigCdPro')
+	If lnQueryOk < 1
+		Return(.F.)
+	EndIf
+
+	Select CrSigCdPro
+	Go Top
+
+	Progresso = CreateObject('fwprogressbar','Processando Saldo Anterior ...',RecCount('CrSigCdPro'))
+	Progresso.Titulo.FontBold = .T.
+	Progresso.Show
+
+	Scan
+		Progresso.Update(.T.)
+		Progresso.SubTitulo.Caption = 'Produto: ' + AllTrim(CrSigCdPro.cpros) + ' - ' + AllTrim(CrSigCdPro.dpros)
+
+		lcCodPro = CrSigCdPro.cpros
+
+		If Used('CrSigMvHst')
+			Use In CrSigMvHst
+		EndIf
+		lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select Top 1 sqtds From SigMvHst ]+;
+				  [Where empgruests = ']+Empresa+lcGruIni+lcCntIni+[' ]+;
+						[And cpros = ']+lcCodPro+[' And sqtds <> 0 And datas <= ?lcDtAnt ]+;
+			   [Order By cidchaves Desc ],'CrSigMvHst')
+		If lnQueryOk < 1
+			Return(.F.)
+		EndIf
+		Select CrSigMvHst
+		Go Top
+
+		If Eof()
+			Select CrSigCdPro
+			Loop
+		EndIf
+
+	    Select Tempo
+	    If IsEmpty(lcForn)
+	    	Set Order To grunids
+  		    =Seek(CrSigCdPro.cunis,'Tempo','grunids')
+	    Else
+	    	Set Order To congrunids
+	    	=Seek(lcForn+CrSigCdPro.cunis,'Tempo','congrunids')
+	    EndIf
+	    If Eof()
+	        Insert Into Tempo(datas,dopes,emps,cunis,ifors) Values ;
+								 (ldDtIni - 1,"Saldo Anterior",Empresa,CrSigCdPro.cunis,lcForn)
+	    EndIf
+	    Replace Tempo.qtds With Tempo.qtds + CrSigMvHst.sqtds
+	   
+	    Select CrSigCdPro
+	EndScan
+
+	Progresso.Complete
+
+EndIf
+
+lnQueryOk = ThisForm.poDataMgr.SqlExecute([Select a.emps,a.dopes,a.numes,a.datas,a.qtds,a.opers,b.cunis,b.ifors ]+;
+		   [From SigMvHst a, SigCdPro b ]+;
+		  [Where a.datas Between ?lcDtIni And ?lcDtFim And a.emps = ']+Empresa+[' ]+;
+				[And a.cpros = b.cpros ]+;
+				IIf(IsEmpty(lcForn),'',[And b.ifors = ']+lcForn+[' ])+;
+				Iif(lcOpers = 1,[And a.opers = 'E' ],Iif(lcOpers = 2,[And a.opers = 'S' ],'')),'TmpHisP')
+If lnQueryOk < 1
+	Return(.F.)
+EndIf
+
+Set Talk On
+Set Talk Window
+
+Select emps, dopes, numes, Max(datas) as datas, Sum(qtds * Iif(opers = 'S',-1,1)) As qtds, cunis, ifors ;
+  From TmpHisP ;
+ Group By 1, 2, 3, 6, 7 ;
+Having Sum(qtds * Iif(opers = 'S',-1,1)) <> 0 ;
+  Into Cursor TmpHisM ;
+ Order By 4
+
+Set Talk Off
+
+Use In TmpHisP
+
+Select TmpHisM
+Go Top
+Scan
+	Scatter MemVar
+	Select Tempo
+	Append Blank
+	Gather MemVar
+	Replace Tempo.opers With IIf(TmpHisM.qtds < 0,'S','E')
+	Replace Tempo.qtds  With Abs(TmpHisM.qtds)
+	If !Seek(TmpHisM.cunis,'CsTotUnis','cunis')
+		Insert Into CsTotUnis (cunis,TEQtds,TSQtds,SaldAnt) Values (TmpHisM.cunis,0,0,0)
+	EndIf
+	Select CsTotUnis
+	Replace CsTotUnis.TEQtds With CsTotUnis.TEQtds + IIf(TmpHisM.Qtds > 0,TmpHisM.qtds,0)
+	Replace CsTotUnis.TSQtds With CsTotUnis.TSQtds + IIf(TmpHisM.Qtds < 0,Abs(TmpHisM.qtds),0)
+	
+	Select TmpHisM
+EndScan
+
+If lnsaldo = 1
+	Select Tempo
+	Scan
+		If !Seek(Tempo.cunis,'CsTotUnis','cunis')
+			If Tempo.dopes = PadR('Saldo Anterior',20)
+				Insert Into CsTotUnis (cunis,TEQtds,TSQtds,SaldAnt,SaldFin) Values (Tempo.cunis,0,0,Tempo.qtds,Tempo.qtds)
+			EndIf
+		Else
+			If Tempo.dopes = PadR('Saldo Anterior',20)
+		        Replace CsTotUnis.SaldAnt With CsTotUnis.SaldAnt + Tempo.Qtds
+		        Replace CsTotUnis.SaldFin With (CsTotUnis.SaldFin + (CsTotUnis.SaldAnt + CsTotUnis.TEQtds)) - CsTotUnis.TSQtds
+		    EndIf
+		EndIf
+		Select Tempo
+	EndScan
+EndIf
+
+Select Tempo
+Go Top
+
+If !Eof('Tempo')
+	Vez = 0
+	SaldoAnt = 0
+	Select Tempo
+	Set Order To datas
+	Scan
+		If Vez = 0
+			Replace Tempo.saldos With SaldoAnt + IIf(Tempo.opers = 'S',-1,1) * Tempo.qtds
+			Vez = 1
+		Else
+			If Tempo.opers = 'E'
+				Replace Tempo.saldos With SaldoAnt + Tempo.qtds
+			Else
+				Replace Tempo.saldos With SaldoAnt - Tempo.qtds
+			EndIf	
+			Vez = 1
+		EndIf	
+		SaldoAnt = Tempo.saldos
+	EndScan
+
+	Create Cursor CsCabecalho (NomeEmpresa c(80),Titulo c(80),Periodo c(80),Fornecedor c(80))
+	Insert Into CsCabecalho (NomeEmpresa,Titulo,Periodo,Fornecedor);
+					 Values (lcNomeEmpresa,lcTitulo,lcPeriodo,lcfornecedor)
+
+	lnArray = IIf(ThisForm.Opcao_Operacao.Value = 3 And ThisForm.Opcao_Saldo.Value = 1,4, ;
+			  IIf(ThisForm.Opcao_Operacao.Value = 3,2,1))
+			  
+	llCabec = .T.
+	Select CsTotUnis
+	Scan
+		Select csResumo
+		Do Case
+			Case lnArray = 4
+				If llCabec
+					llCabec = .F.
+					Insert Into csResumo (Titulo1) Values ('Unidade')
+					Replace csResumo.Titulo2 With 'Saldo Anterior'
+					Replace csResumo.Titulo3 With 'Total Entradas'
+					Replace csResumo.Titulo4 With ' Total Saídas '
+					Replace csResumo.Titulo5 With '    Saldo     '
+				EndIf
+				Replace csResumo.Campo1 With csResumo.Campo1 + CsTotUnis.cunis + Chr(13) + Chr(10), ;
+				        csResumo.Campo2 With csResumo.Campo2 + Alltrim(Transf(CsTotUnis.SaldAnt,'9999,999.999')) + Chr(13) + Chr(10),;
+						csResumo.Campo3 With csResumo.Campo3 + Alltrim(Transf(CsTotUnis.TEQtds,'9999,999.999'))  + Chr(13) + Chr(10),;
+				        csResumo.Campo4 With csResumo.Campo4 + Alltrim(Transf(CsTotUnis.TSQtds,'9999,999.999'))  + Chr(13) + Chr(10),;
+				        csResumo.Campo5 With csResumo.Campo5 + Alltrim(Transf(CsTotUnis.SaldFin,'9999,999.999')) + Chr(13) + Chr(10)
+			Case lnArray = 2
+				If llCabec
+					llCabec = .F.
+					Insert Into csResumo (Titulo1) Values ('Unidade')
+					Replace csResumo.Titulo2 With 'Total Entradas'
+					Replace csResumo.Titulo3 With ' Total Saídas '
+				EndIf
+				Replace csResumo.Campo1 With csResumo.Campo1 + CsTotUnis.cunis + Chr(13) + Chr(10), ;
+				        csResumo.Campo2 With csResumo.Campo2 + Alltrim(Transf(CsTotUnis.TEQtds,'9999,999.999')) + Chr(13) + Chr(10),;
+				        csResumo.Campo3 With csResumo.Campo3 + Alltrim(Transf(CsTotUnis.TSQtds,'9999,999.999')) + Chr(13) + Chr(10)
+			OtherWise
+				If llCabec
+					llCabec = .F.
+					Insert Into csResumo (Titulo1) Values ('Unidade')
+					If ThisForm.Opcao_Operacao.Value = 1
+						Replace csResumo.Titulo2 With 'Total Entradas'
+					Else
+						Replace csResumo.Titulo2 With ' Total Saídas '
+					EndIf
+				EndIf
+				Replace csResumo.Campo1 With csResumo.Campo1 + CsTotUnis.cunis + Chr(13) + Chr(10)
+				If ThisForm.Opcao_Operacao.Value = 1
+					Replace csResumo.Campo2 With csResumo.Campo2 + AllTrim(Transform(CsTotUnis.TEQtds,'9999,999.999')) + Chr(13) + Chr(10)
+				Else
+					Replace csResumo.Campo2 With csResumo.Campo2 + AllTrim(Transform(CsTotUnis.TSQtds,'9999,999.999')) + Chr(13) + Chr(10)
+				EndIf
+		EndCase
+		
+		Select CsTotUnis
+	EndScan
+EndIf
+
+Wait Clear
+
+Select Tempo 
+Go Top
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+=DoDefault()
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+If !Eof()
+	Report Form SigReMef preview NoConsole
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.Get_Ds_Estoque
+* Classe: textbox (Base: textbox)
+* Registro: 6
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.get_Cd_GrEstoque.Value
+If !IsEmpty(This.Value)
+	If !fAcessoContas(Usuar,grupo,'D',This.Value,ThisForm.get_cd_estoque,ThisForm.get_ds_estoque)
+		MessageBox('Acesso Negado !!',0+48,'')
+		This.Value=''
+		This.Refresh
+		ThisForm.get_cd_estoque.Value = ''
+		ThisForm.get_cd_estoque.Refresh
+		Return 0 
+	EndIf
+Else
+	ThisForm.get_cd_estoque.Value = ''
+	ThisForm.get_cd_estoque.Refresh
+EndIf
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(ThisForm.get_cd_estoque.Value))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.Get_Cd_Estoque
+* Classe: textbox (Base: textbox)
+* Registro: 7
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.get_cd_grestoque.Value
+If !IsEmpty(This.Value)
+	If !fAcessoContas(Usuar,Grupo,'C',This.Value,ThisForm.get_cd_estoque,ThisForm.get_ds_estoque)
+		MessageBox('Acesso Negado !!',0+48,'')
+		This.Value = ''
+		This.Refresh
+		ThisForm.get_ds_estoque.Value = ''
+		ThisForm.get_ds_estoque.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.get_ds_estoque.Value = ''
+	ThisForm.get_ds_estoque.Refresh
+EndIf
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.Get_Empresa
+* Classe: fwget (Base: textbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar,'C',This.Value,ThisForm.get_Empresa,ThisForm.get_DEmpresa)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.Get_Dempresa
+* Classe: fwget (Base: textbox)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar,'D',This.Value,ThisForm.get_Empresa,ThisForm.get_DEmpresa)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(ThisForm.get_Empresa.Value))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.get_Ds_GrEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(This.Value)
+	fAcessoContab(Usuar,'D',This.Value,ThisForm.get_cd_grestoque,ThisForm.get_ds_grestoque)
+Else
+	ThisForm.get_cd_grestoque.Value = ''
+	ThisForm.get_cd_grestoque.refresh
+EndIf
+Return(.T.)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(ThisForm.get_cd_grestoque.Value))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.get_Cd_GrEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 19
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If !IsEmpty(This.Value)
+	fAcessoContab(Usuar,'C',This.Value,ThisForm.get_cd_grestoque,ThisForm.get_ds_grestoque)
+Else
+	ThisForm.get_ds_grestoque.Value = ''
+	ThisForm.get_ds_grestoque.Refresh
+EndIf
+Return(.T.)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.get_ds_Forn
+* Classe: textbox (Base: textbox)
+* Registro: 20
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = CrSigCdPam.grpadfors
+If !IsEmpty(This.Value)
+	If !fAcessoContas(Usuar,Grupo,'D',This.Value,ThisForm.get_cd_forn,ThisForm.get_ds_Forn)
+		MessageBox('Acesso Negado !!',0+48,'')
+		This.Value = ''
+		This.Refresh
+		ThisForm.get_cd_Forn.Value = ''
+		ThisForm.get_cd_Forn.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.get_cd_Forn.Value = ''
+	ThisForm.get_cd_Forn.Refresh
+EndIf
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return(IsEmpty(ThisForm.get_cd_forn.Value))
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.get_cd_Forn
+* Classe: textbox (Base: textbox)
+* Registro: 21
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = CrSigCdPam.grpadfors
+If !IsEmpty(This.Value)
+	If !fAcessoContas(Usuar,Grupo,'C',This.Value,ThisForm.get_cd_Forn,ThisForm.get_ds_Forn)
+		MessageBox('Acesso Negado !!',0+48,'')
+		This.Value = ''
+		This.Refresh
+		ThisForm.get_ds_Forn.Value = ''
+		ThisForm.get_ds_Forn.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.get_ds_Forn.Value = ''
+	ThisForm.get_ds_Forn.Refresh
+EndIf
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMEF.Opcao_Operacao
+* Classe: fwoption (Base: optiongroup)
+* Registro: 23
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Option1.Valid
+------------------------------------------------------------
+PROCEDURE Option1.Valid
+ThisForm.opcao_Saldo.Enabled = .F.
+ThisForm.opcao_Saldo.Value   = 2
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Option2.Valid
+------------------------------------------------------------
+PROCEDURE Option2.Valid
+ThisForm.opcao_Saldo.Enabled = .F.
+ThisForm.opcao_Saldo.Value  = 2
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Option3.Valid
+------------------------------------------------------------
+PROCEDURE Option3.Valid
+ThisForm.opcao_Saldo.Enabled = .T.
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGREMEF
+RESERVED3 (ClassInfo): podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 20
+================================================================================

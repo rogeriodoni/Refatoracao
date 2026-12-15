@@ -1,0 +1,14 @@
+SMOKE_OK
+CONFIG_OK
+SETPROC_OK
+CREATEOBJECT(real) -> VARTYPE=O
+ESCOPO: FormParaBO prot=.T. BOParaForm prot=.T. LimparCampos prot=.T. HabilitarCampos prot=.F.
+CREATEOBJECT(probe) -> VARTYPE=O
+ESTADO_INICIAL: DataI=[15/12/2026] DataF=[15/12/2026] Ordem=1 CMoeda=[] BO.DataI=[15/12/2026] BO.Ordem=1
+FORMPARABO: retorno=.T. CMoeda=[US ] len=3 DMoeda_len=15 CdEmp=[001] CdGrupo=[A1] Ordem=3
+BOPARAFORM: retorno=.T. CMoeda=[BRL] Grupo=[Z9] len=2 Ordem=1 DsGrupoEnabled=.F.
+HABILITARCAMPOS: apos(.F.) Datai=.F. DsEmpresa=.F. Processa=.F. Cancela=.T. | apos(.T.) Datai=.T. Processa=.T. DsGrupoEnabled=.F. (Grupo=[Z9])
+LIMPARCAMPOS: DataI=[15/12/2026] CMoeda=[] CdEmp=[] Grupo=[] Ordem=1 BO.CMoeda_len=3
+BTNPROCESSA_GUARDA_MOEDA: retornou sem excecao
+DESTRAVA_APOS_FALHA: apos processar-com-falha: Datai=.T. Processa=.T. Aguarde=.F.
+FIM

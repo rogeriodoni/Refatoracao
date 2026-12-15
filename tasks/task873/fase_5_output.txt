@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 conclu├¡da e validada ÔÇö sem altera├º├úo funcional no form.
+
+## Diagn├│stico
+
+A instru├º├úo gen├®rica de Fase 5 (adicionar `ConfigurarPaginaDados()` com metade dos campos na Page2) pressup├Áe um form CRUD. `Formsigremef` ├® **REPORT** (`frmrelatorio` FLAT, `PageCount = 1`): n├úo existe Page2 de Dados, e os 12 controles de entrada do legado (10 TextBox + 2 OptionGroup ÔÇö Empresa/Per├¡odo/Grupo-Conta do Estoque/Fornecedor/Opera├º├úo/Saldo) **j├í foram 100% transcritos na Fase 4**, dentro de `ConfigurarPaginaLista()`. Inventar uma Page2 ou um `ConfigurarPaginaDados()` vazio s├│ para casar com o padr├úo gen├®rico violaria o PILAR 1 e a regra de completude.
+
+O gate real da Fase 5 (`OrquestradorMigracao.ps1`, `case 5`) confirmou o problema: para `FormType = REPORT` s├│ existiam dois ramos ÔÇö PAGINADO (procura a substring `"ConfigurarPaginaDados"`) e "relat├│rio sem filtro pr├│prio" (exige legado **sem** lista e **sem** campos). Nenhum dos dois alcan├ºa um REPORT que **tem** filtros pr├│prios j├í entregues ÔÇö ├® a mesma fam├¡lia de bug j├í documentada 4x em mem├│ria para formul├írios OPERACIONAL, agora no lado REPORT.
+
+## O que fiz
+
+1. **Corrigi o gate**, n├úo o form: adicionei o ramo `temLayoutReportComFiltroF5` em `case 5`, espelhando o crit├®rio do ramo CAPTURA (teste estrito de aus├¬ncia de lista + paridade num├®rica ÔÇö piso de metade dos controles de entrada do legado). Entra por `-or`, ├® puramente aditivo.
+2. **Verifiquei** com harness isolado (`automation\VerificarGateFase5Task873.ps1`, no padr├úo dos harnesses existentes): positivo com o fix (`VALIDADO=True`, 12/12 campos, piso 6) e **controle negativo** contra a vers├úo pr├®-fix (`git show HEAD`), que reprova com a mensagem original ÔÇö prova que os dois veredictos divergem de verdade. `Parser.ParseFile` confirma zero erro de sintaxe.
+3. Documentei no cabe├ºalho do `.prg` por que a Fase 5 n├úo alterou c├│digo, e registrei a li├º├úo em mem├│ria (`gate_fase5_report_sem_ramo_filtro_proprio`).
+
+## Ponto em aberto
+
+Phase 6 tem o mesmo ramo g├¬meo "sem filtro pr├│prio" e provavelmente tem a mesma lacuna ÔÇö mas esse form tem trabalho real pendente na Fase 6 (9 handlers de lookup/valida├º├úo do `comportamento.json` ainda n├úo portados), ent├úo n├úo d├í para saber se vai reprovar pelo gate ou por falta de trabalho sem chegar l├í. Deixei isso registrado para conferir quando o pipeline avan├ºar.

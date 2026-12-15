@@ -1,0 +1,1144 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: sigrem3s.SCX
+* Data/Hora: 15/12/2026 01:51:29
+* Total de registros: 28
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGREM3S
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: MatInicial
+  Parent: SIGREM3S
+  Class: container
+  BaseClass: container
+
+Objeto: Get_produto
+  Parent: SIGREM3S.MatInicial
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_dproduto
+  Parent: SIGREM3S.MatInicial
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say_Produto
+  Parent: SIGREM3S.MatInicial
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: MatFinal
+  Parent: SIGREM3S
+  Class: container
+  BaseClass: container
+
+Objeto: Get_produto
+  Parent: SIGREM3S.MatFinal
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_dproduto
+  Parent: SIGREM3S.MatFinal
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say_Produto
+  Parent: SIGREM3S.MatFinal
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: DataInicial
+  Parent: SIGREM3S
+  Class: container
+  BaseClass: container
+
+Objeto: say_envelope
+  Parent: SIGREM3S.DataInicial
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Data
+  Parent: SIGREM3S.DataInicial
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_Ds_GrEstoque
+  Parent: SIGREM3S
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Ficha
+  Parent: SIGREM3S
+  Class: container
+  BaseClass: container
+
+Objeto: say_envelope
+  Parent: SIGREM3S.Ficha
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Ficha
+  Parent: SIGREM3S.Ficha
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: DataFinal
+  Parent: SIGREM3S
+  Class: container
+  BaseClass: container
+
+Objeto: say_envelope
+  Parent: SIGREM3S.DataFinal
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Get_Data
+  Parent: SIGREM3S.DataFinal
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_Cd_GrEstoque
+  Parent: SIGREM3S
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: ImpModP3
+  Parent: SIGREM3S
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: get_ds_estoque
+  Parent: SIGREM3S
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: get_cd_estoque
+  Parent: SIGREM3S
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Say1
+  Parent: SIGREM3S
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say_Produto
+  Parent: SIGREM3S
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 247
+  Left = 184
+  Width = 358
+  Height = 113
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S
+------------------------------------------------------------
+  Height = 400
+  Width = 800
+  DoCreate = .T.
+  Caption = "Impressão da Ficha Modelo 3"
+  ControlBox = .F.
+  ClipControls = .F.
+  ContinuousScroll = .F.
+  lacemail = .F.
+  lacexcel = .F.
+  lacpdf = .F.
+  Name = "SIGREM3S"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Name = "cntSombra"
+  btnReport.AutoSize = .T.
+  btnReport.Visualiza.Top = 5
+  btnReport.Visualiza.Left = 5
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 5
+  btnReport.Imprime.Left = 71
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 5
+  btnReport.DocExcel.Left = 137
+  btnReport.DocExcel.Enabled = .F.
+  btnReport.DocExcel.Visible = .F.
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.SAIR.Top = 5
+  btnReport.SAIR.Left = 203
+  btnReport.SAIR.Name = "SAIR"
+  btnReport.Height = 80
+  btnReport.Left = 529
+  btnReport.Top = 0
+  btnReport.Width = 273
+  btnReport.TabIndex = 14
+  btnReport.ZOrderSet = 13
+  btnReport.Name = "btnReport"
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatInicial
+------------------------------------------------------------
+  Top = 132
+  Left = 168
+  Width = 477
+  Height = 44
+  BackStyle = 0
+  BorderWidth = 0
+  SpecialEffect = 0
+  Visible = .T.
+  TabIndex = 1
+  ZOrderSet = 2
+  Name = "MatInicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatInicial.Get_produto
+------------------------------------------------------------
+  ControlSource = ""
+  Height = 23
+  Left = 4
+  Top = 16
+  Width = 108
+  ForeColor = 0,0,0
+  Name = "Get_produto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatInicial.Get_dproduto
+------------------------------------------------------------
+  Height = 23
+  Left = 114
+  Top = 16
+  Width = 362
+  ForeColor = 0,0,0
+  Name = "Get_dproduto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatInicial.Say_Produto
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Produto Inicial : "
+  Left = 6
+  Top = 2
+  Width = 80
+  TabIndex = 2
+  ForeColor = 90,90,90
+  Name = "Say_Produto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatFinal
+------------------------------------------------------------
+  Top = 172
+  Left = 168
+  Width = 477
+  Height = 44
+  BackStyle = 0
+  BorderWidth = 0
+  SpecialEffect = 0
+  Visible = .T.
+  TabIndex = 2
+  ZOrderSet = 3
+  Name = "MatFinal"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatFinal.Get_produto
+------------------------------------------------------------
+  ControlSource = ""
+  Height = 23
+  Left = 4
+  Top = 16
+  Width = 108
+  ForeColor = 0,0,0
+  Name = "Get_produto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatFinal.Get_dproduto
+------------------------------------------------------------
+  Height = 23
+  Left = 114
+  Top = 16
+  Width = 362
+  ForeColor = 0,0,0
+  Name = "Get_dproduto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.MatFinal.Say_Produto
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Produto Final : "
+  Left = 6
+  Top = 2
+  Width = 75
+  TabIndex = 2
+  ForeColor = 90,90,90
+  Name = "Say_Produto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.DataInicial
+------------------------------------------------------------
+  Top = 295
+  Left = 168
+  Width = 94
+  Height = 43
+  BackStyle = 0
+  BorderWidth = 0
+  SpecialEffect = 0
+  Visible = .T.
+  TabIndex = 10
+  ZOrderSet = 5
+  Name = "DataInicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.DataInicial.say_envelope
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Data Inicial :"
+  Left = 6
+  Top = 2
+  Width = 62
+  TabIndex = 2
+  ForeColor = 90,90,90
+  Name = "say_envelope"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.DataInicial.Get_Data
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Format = "K"
+  Height = 23
+  Left = 6
+  TabIndex = 1
+  Top = 16
+  Width = 81
+  ForeColor = 0,0,0
+  Name = "Get_Data"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.get_Ds_GrEstoque
+------------------------------------------------------------
+  FontName = "Tahoma"
+  BackStyle = 1
+  Format = "K"
+  Height = 25
+  Left = 255
+  MaxLength = 20
+  TabIndex = 6
+  Top = 229
+  Width = 150
+  ZOrderSet = 6
+  Name = "get_Ds_GrEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.Ficha
+------------------------------------------------------------
+  Top = 295
+  Left = 394
+  Width = 93
+  Height = 43
+  BackStyle = 0
+  BorderWidth = 0
+  SpecialEffect = 0
+  Visible = .T.
+  TabIndex = 12
+  ZOrderSet = 7
+  Name = "Ficha"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.Ficha.say_envelope
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Ficha Inicial :"
+  Left = 8
+  Top = 2
+  Width = 64
+  TabIndex = 2
+  ForeColor = 90,90,90
+  Name = "say_envelope"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.Ficha.Get_Ficha
+------------------------------------------------------------
+  Alignment = 3
+  Value = 0
+  Format = "K"
+  Height = 23
+  InputMask = "999999"
+  Left = 6
+  TabIndex = 1
+  Top = 16
+  Width = 55
+  ForeColor = 0,0,0
+  Name = "Get_Ficha"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.DataFinal
+------------------------------------------------------------
+  Top = 295
+  Left = 281
+  Width = 94
+  Height = 43
+  BackStyle = 0
+  BorderWidth = 0
+  SpecialEffect = 0
+  Visible = .T.
+  TabIndex = 11
+  ZOrderSet = 8
+  Name = "DataFinal"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.DataFinal.say_envelope
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "Data Final :"
+  Left = 6
+  Top = 2
+  Width = 57
+  TabIndex = 2
+  ForeColor = 90,90,90
+  Name = "say_envelope"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.DataFinal.Get_Data
+------------------------------------------------------------
+  Alignment = 3
+  Value = {}
+  Format = "K"
+  Height = 23
+  Left = 6
+  TabIndex = 1
+  Top = 16
+  Width = 81
+  ForeColor = 0,0,0
+  Name = "Get_Data"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.get_Cd_GrEstoque
+------------------------------------------------------------
+  FontName = "Tahoma"
+  BackStyle = 1
+  Format = "K"
+  Height = 25
+  Left = 173
+  MaxLength = 10
+  TabIndex = 5
+  Top = 229
+  Width = 80
+  ZOrderSet = 9
+  Name = "get_Cd_GrEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.ImpModP3
+------------------------------------------------------------
+  Top = 96
+  Left = 696
+  Height = 75
+  Width = 75
+  FontBold = .T.
+  FontItalic = .T.
+  FontName = "Comic Sans MS"
+  FontSize = 8
+  Picture = ..\framework\imagens\geral_impressora_60.jpg
+  Caption = ""
+  TabIndex = 13
+  ToolTipText = "Modelo P3"
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  ZOrderSet = 10
+  Themes = .F.
+  Name = "ImpModP3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.get_ds_estoque
+------------------------------------------------------------
+  Comment = ""
+  FontName = "Tahoma"
+  BackStyle = 1
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  Left = 255
+  MaxLength = 40
+  TabIndex = 9
+  Top = 269
+  Width = 313
+  ZOrderSet = 11
+  Name = "get_ds_estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.get_cd_estoque
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 9
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  InputMask = ""
+  Left = 173
+  MaxLength = 10
+  SpecialEffect = 0
+  TabIndex = 8
+  ToolTipText = ""
+  Top = 269
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 12
+  Name = "get_cd_estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Conta :"
+  Left = 174
+  Top = 254
+  Width = 38
+  TabIndex = 7
+  ForeColor = 90,90,90
+  ZOrderSet = 15
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREM3S.Say_Produto
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Grupo : "
+  Left = 176
+  Top = 214
+  Width = 41
+  TabIndex = 4
+  ForeColor = 90,90,90
+  ZOrderSet = 14
+  Name = "Say_Produto"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGREM3S
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+Report Form SigReM3s Preview Noconsole
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Private pDat, pFim
+Local lnTipos, lcProdi, lcProdf, ldDatai, ldDataf, lnNotai, lnNotaf, lnFicha, lcChave
+Local lnIpi, lnTotal, lcSerie, lcCfis
+
+lcProdi = ThisForm.MatInicial.Get_Produto.Value
+lcProdf = ThisForm.MatFinal.Get_Produto.Value
+ldDatai = ThisForm.DataInicial.Get_Data.Value
+ldDataf = ThisForm.DataFinal.Get_Data.Value
+lcGrupo = ThisForm.Get_Cd_GrEstoque.Value
+lcConta = ThisForm.Get_Cd_Estoque.Value
+lnFicha = ThisForm.Ficha.Get_Ficha.Value
+
+ThisForm.poDataMgr.CursorQuery('SigCdEmp', 'SigCdEmp', 'Cemps', _Empr)
+
+Create Cursor TmpRelat (Ordem n(1), Cpros c(14), Dpros c(40), Datas d, Observa c(50),;
+						Qtds n(12,3), Opers c(1), SQtds n(12,3), Notas c(6), CFis c(5),;
+						Series c(3), Valor n(14,6), CUnis c(3), Ficha n(6), Ipi n(12,2),;
+						Especie c(6), Prod c(2), ImpFicha l, Quebra c(6), Peso n(12,2)) 
+Select TmpRelat 
+Index On CPros + Str(Ordem, 1) + Dtos(Datas) Tag Ordem
+
+If Not Empty(lcGrupo + lcConta)
+	lcChave = _Empr + lcGrupo + lcConta
+Else
+	lcChave = _Empr + crSigCdPam.GrupoEsts + crSigCdPam.ContaEsts 
+EndIf
+
+lcQuery = [Select CPros, DPros, CUnis, ClFiscals, AliqIpis ] + ;
+		    [From SigCdPro ] + ;
+		   [Where CPros BetWeen '] + lcProdI + [' And '] + lcProdF + [' ] + ;
+		   [Order By CPros]
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crSigCdPro') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigCdPro)')
+	Return 0
+EndIf
+
+Select crSigCdPro
+oProg = CreateObject('fwprogressbar', 'Processando Dados do Cursor...', Reccount())
+oProg.Show
+Scan
+	oProg.Update(.t.)
+
+	pDat = fDtoSQL(ldDatai - 1, '23:59:59')
+
+	lcQuery = [Select Top 1 EmpGruEsts, Cpros, cIdChaves, Sqtds ] + ;
+			    [From SigMvHst ] + ;
+			   [Where EmpGruEsts = '] + lcChave + [' And ] + ;
+			   		 [CPros = '] + crSigCdPro.CPros + [' And ] + ;
+			   		 [Datas < ?pDat ] + ;
+			  [Order by EmpGruEsts Asc, Cpros Asc, cIdChaves Desc]
+
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crSigMvHst') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigMvHst)')
+		Return 0
+	EndIf
+
+	Select crSigMvHst
+	Go Top
+	If Not Eof('crSigMvHst')
+		Insert Into TmpRelat (Ordem, Cpros, DPros, Datas, SQtds, Observa, Cunis, Ficha, ImpFicha) ;
+					  Values (1, crSigMvHst.Cpros, crSigCdPro.DPros, ldDataI - 1, crSigMvHst.SQtds, ;
+							  'Saldo de Transporte', crSigCdPro.Cunis, lnFicha, .f.)
+	EndIf
+
+	pDat = fDtoSQL(ldDataI)
+	pFim = fDtoSQL(ldDataF, '23:59:59')
+
+	lcQuery = [Select EmpGruEsts, Cpros, cIdChaves, EmpOs, Dopes, Numes, ] + ;
+					 [UnitMeds, Qtds, Units, MoedMeds, Datas, Opers, SQtds ] + ;
+			    [From SigMvHst ] + ;
+			   [Where EmpGruEsts = '] + lcChave + [' And ] + ;
+			   		 [CPros = '] + crSigCdPro.CPros + [' And ] + ;
+			   		 [Datas BetWeen ?pDat And ?pFim ] + ;
+			  [Order by EmpGruEsts, Cpros, cIdChaves]
+
+	If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'crSigMvHst') < 1)
+		=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crSigMvHst)')
+		Return 0
+	EndIf
+
+	Select crSigMvHst
+	Scan
+		Store '' to lcCFis, lcSerie, lcEspecie, lcNota
+
+		lcEdn = crSigMvHst.EmpOs + crSigMvHst.Dopes + Str(crSigMvHst.Numes, 6)
+
+		ThisForm.poDataMgr.CursorQuery('SigMvCab', 'crSigMvCab', 'EmpDopNums', lcEdn, 'Emps, Dopes, Numes, Notas')
+		Select crSigMvCab
+		Go Top
+		If Not Eof('crSigMvCab')
+			If Not Empty(crSigMvCab.Notas)
+				lcNota = crSigMvCab.Notas
+			Else
+				* Caso a Operação Tenha Subnivel Vai Pegar a Nota Fiscal do Subnivel.
+
+				lcEdn = crSigMvCab.Emps + crSigMvCab.Dopes + Str(crSigMvCab.Numes, 6)
+				ThisForm.poDataMgr.CursorQuery('SigMvPec', 'crSigMvPec', 'EmpDopNums', lcEdn, 'Codigos, Numes')
+				
+				lnNdp = Int(Val(Substr(Str(crSigMvPec.Codigos, 10), 1, 4)))
+				ThisForm.poDataMgr.CursorQuery('SigCdOpe', 'crSigCdOpe', 'NDopes', lnNdp, 'Dopes')
+			
+				lcEdn = crSigMvCab.Emps + crSigCdOpe.Dopes + Str(Val(Substr(Str(crSigMvPec.Numes, 10), 5)), 6)
+				ThisForm.poDataMgr.CursorQuery('SigMvCab', 'crSigMvCab', 'EmpDopNums', lcEdn, 'Emps, Dopes, Numes, Notas')
+
+				lcNota = crSigMvCab.Notas
+			EndIf
+		EndIf
+
+		If Not Empty(lcNota)
+			lcEdn = crSigMvCab.Emps + crSigMvCab.Dopes + Str(crSigMvCab.Numes, 6)
+
+			ThisForm.poDataMgr.CursorQuery('SigMvNfi', 'crSigMvNfi', 'EmpDopNums', lcEdn, 'Cfis, Series, EspecieNfs')
+			If Not Eof('crSigMvNfi')
+				lcCFis 	  = crSigMvNfi.CFis
+				lcSerie   = crSigMvNfi.Series
+				lcEspecie = crSigMvNfi.EspecieNfs
+			EndIf
+		Else
+			ThisForm.poDataMgr.CursorQuery('SigCdOpe', 'crSigCdOpe', 'Dopes', crSigMvHst.Dopes, 'Dopes, Abrevs')
+			If Not Eof('crSigCdOpe')
+				lcCFis    = ''
+				lcSerie   = ''
+				lcEspecie = crSigCdOpe.Abrevs
+				lcNota    = Str(crSigMvCab.Numes, 6)
+			Else
+				lcCFis    = ''
+				lcSerie   = ''
+				lcEspecie = Substr(crSigMvHst.Dopes, 1, 2)
+				lcNota    = Str(crSigMvHst.Numes, 6)
+			EndIf
+		EndIf
+		
+		Store 0 to lnTotal, lnIpi
+
+		lnTotal = crSigMvHst.UnitMeds * crSigMvHst.Qtds
+		lnTotci = crSigMvHst.Units * crSigMvHst.Qtds
+		lnTotal = lnTotal * fBuscarCotacao(crSigMvHst.MoedMeds, crSigMvHst.Datas, ThisForm.poDataMgr)
+		
+		ThisForm.poDataMgr.CursorQuery('SigCdCfo', 'crSigCdCfo', 'Codigos', lcCfis, 'Ipis, Ndigitos')
+		If Not Eof('crSigCdCfo') And (crSigCdCfo.Ipis = 'S')
+			ThisForm.poDataMgr.CursorQuery('SigCdClf', 'crSigCdClf', 'Codigos', crSigCdPro.ClFiscals, 'AIpis')
+			If Not Eof('crSigCdClf')
+				lnIpi = lnTotci * Iif(CrSigCdPro.AliqIpis>0,CrSigCdPro.AliqIpis,crSigCdClf.AIpis) / 100
+			EndIf
+		EndIf
+		nDig = CrSigCdCfo.Ndigitos
+
+		Insert Into TmpRelat (Ordem, Cpros, DPros, Datas, Qtds, Opers, SQtds, Notas, CFis, ;
+							  Series, Valor, CUnis, Ficha, IPI, ImpFicha, Especie) ;
+					  Values (2, crSigMvHst.Cpros, crSigCdPro.DPros, crSigMvHst.Datas, crSigMvHst.Qtds, ;
+							  crSigMvHst.Opers, crSigMvHst.SQtds, lcNota, Left(lcCFis, Iif(nDig<5,5,ndig)), lcSerie, ;
+							  lnTotal, crSigCdPro.CUnis, lnFicha, lnIpi, .f., lcEspecie)
+	EndScan
+EndScan
+oProg.Complete
+
+Select TmpRelat
+Go Top
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		ThisForm.poDataMgr.CursorQuery('SigCdPam', 'crSigCdPam', .f., .f., 'GrupoEsts, ContaEsts')
+
+		=DoDefault()
+	Else
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+Report Form SigReM3s to Print Prompt Noconsole
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.MatInicial.Get_produto
+* Classe: fwget (Base: textbox)
+* Registro: 5
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;
+						   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('CPros', '', 'Código')
+		loLista.mAddColuna('DPros', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.Get_Produto.Value  = crListaRemota.CPros
+	This.Parent.Get_DProduto.Value = crListaRemota.DPros
+	Use In crListaRemota
+Else
+	This.Parent.Get_Produto.Value  = ''
+	This.Parent.Get_DProduto.Value = ''
+EndIf
+This.Parent.Get_Produto.Refresh
+This.Parent.Get_DProduto.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.MatInicial.Get_dproduto
+* Classe: fwget (Base: textbox)
+* Registro: 6
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(This.Parent.Get_Produto.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;
+						   'crListaRemota', 'DPros', This.Value, 'Seleção', 500)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('DPros', '', 'Descrição')
+		loLista.mAddColuna('CPros', '', 'Código')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.Get_Produto.Value  = crListaRemota.CPros
+	This.Parent.Get_DProduto.Value = crListaRemota.DPros
+	Use In crListaRemota
+Else
+	This.Parent.Get_Produto.Value  = ''
+	This.Parent.Get_DProduto.Value = ''
+EndIf
+This.Parent.Get_Produto.Refresh
+This.Parent.Get_DProduto.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.MatFinal.Get_produto
+* Classe: fwget (Base: textbox)
+* Registro: 9
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;
+						   'crListaRemota', 'CPros', This.Value, 'Seleção', 500)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('CPros', '', 'Código')
+		loLista.mAddColuna('DPros', '', 'Descrição')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.Get_Produto.Value  = crListaRemota.CPros
+	This.Parent.Get_DProduto.Value = crListaRemota.DPros
+	Use In crListaRemota
+Else
+	This.Parent.Get_Produto.Value  = ''
+	This.Parent.Get_DProduto.Value = ''
+EndIf
+This.Parent.Get_Produto.Refresh
+This.Parent.Get_DProduto.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.MatFinal.Get_dproduto
+* Classe: fwget (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(This.Parent.Get_Produto.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local loLista
+
+If Not Empty(This.Value)
+	loLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdPro', ;
+						   'crListaRemota', 'DPros', This.Value, 'Seleção', 500)
+
+	If Not loLista.plAchouRegistro
+		loLista.mAddColuna('DPros', '', 'Descrição')
+		loLista.mAddColuna('CPros', '', 'Código')
+		loLista.Show()
+	EndIf
+	
+	This.Parent.Get_Produto.Value  = crListaRemota.CPros
+	This.Parent.Get_DProduto.Value = crListaRemota.DPros
+	Use In crListaRemota
+Else
+	This.Parent.Get_Produto.Value  = ''
+	This.Parent.Get_DProduto.Value = ''
+EndIf
+This.Parent.Get_Produto.Refresh
+This.Parent.Get_DProduto.Refresh
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.get_Ds_GrEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 15
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.get_cd_grestoque.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(this.value)
+	=fAcessoContab(Usuar, 'D', This.Value, ThisForm.get_Cd_GrEstoque, ThisForm.get_Ds_GrEstoque)
+Else
+	ThisForm.get_Cd_GrEstoque.Value = ''
+	ThisForm.get_Cd_GrEstoque.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.get_Cd_GrEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 22
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	=fAcessoContab(Usuar, 'C', This.Value, ThisForm.get_Cd_GrEstoque, ThisForm.get_Ds_GrEstoque)
+Else
+	ThisForm.get_Ds_GrEstoque.Value = ''
+	ThisForm.get_Ds_GrEstoque.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.ImpModP3
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 23
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+* Chamada Para o Formulário de Impressão de Modelo de Livro Registro 
+* de Controle da Produção e do Estoque - RCPE - Modelo P3
+
+ThisForm.Processamento
+
+Do Form SigReM3p With ThisForm.DataSessionId, ;
+					  ThisForm.DataInicial.Get_Data.Value, ;
+					  ThisForm.DataFinal.Get_Data.Value, ;
+					  ThisForm.poDatamgr
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.get_ds_estoque
+* Classe: textbox (Base: textbox)
+* Registro: 24
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.get_cd_estoque.Value)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.get_Cd_GrEstoque.Value
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'D', This.Value, ThisForm.get_cd_estoque, ThisForm.get_ds_estoque)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		This.Refresh
+		ThisForm.get_cd_estoque.Value = ''
+		ThisForm.get_cd_estoque.Refresh
+		Return 0 
+	EndIf
+Else
+	ThisForm.get_cd_estoque.Value = ''
+	ThisForm.get_cd_estoque.Refresh
+	Return .t.
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREM3S.get_cd_estoque
+* Classe: textbox (Base: textbox)
+* Registro: 25
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ThisForm.get_Cd_GrEstoque.Value
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'C', This.Value, ThisForm.get_cd_estoque, ThisForm.get_ds_estoque)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		This.Refresh
+		ThisForm.get_ds_estoque.Value = ''
+		ThisForm.get_ds_estoque.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.get_ds_estoque.Value = ''
+	ThisForm.get_ds_estoque.Refresh
+	Return .t.
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGREM3S
+RESERVED3 (ClassInfo): podatamgr
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 18
+================================================================================

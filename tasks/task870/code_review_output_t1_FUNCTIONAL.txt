@@ -1,0 +1,18 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+## Resumo
+
+Apliquei as corre├º├Áes genu├¡nas e descartei os falsos positivos, todos confirmados contra a mem├│ria do projeto e contra o c├│digo real antes de qualquer altera├º├úo:
+
+**Corrigido (10 LOSTFOCUS-SEM-GUARDIA, reais):** adicionei `this_cUltimoValidar<X>Validado` para cada um dos 10 handlers (`ValidarCdEmpresa`, `ValidarDsEmpresa`, `ValidarCdMoeda`, `ValidarDsMoeda`, `ValidarCdGrandeGrupo`, `ValidarDsGrandeGrupo`, `ValidarCdGrupo`, `ValidarDsGrupo`, `ValidarCdSubGrupo`, `ValidarDsSubGrupo`). Cada handler agora compara o valor atual do campo com o ├║ltimo valor validado e sai sem reabrir o lookup quando n├úo mudou, atualizando a guarda ap├│s a resolu├º├úo.
+
+**N├úo alterado (falsos positivos, confirmados):**
+- `[CONTAINER-VISIVEL]` CNT_4C_SOMBRA/CNT_4C_AGUARDE ÔÇö `cnt_4c_Sombra` j├í ├® `.Visible=.T.` expl├¡cito e `cnt_4c_Aguarde` j├í est├í corretamente filtrado por nome.
+- `[BUSCA-CURSOR]` ÔÇö o c├│digo j├í segue o Pattern A can├┤nico (`DefinirCursor` + `Mostrar()`, que j├í seta `this_cCursorDestino` internamente).
+- `[METODO-INEXISTENTE]` `ValidarParametros`/`ResolverLookup` ÔÇö ambos existem no arquivo como `FUNCTION`/`ENDFUNC`; o detector s├│ reconhece `PROCEDURE`.
+- `[LAYOUT-POSITION]` x6 (Label1/Label2/Opt_Ordem) ÔÇö colis├úo de nome com os labels hom├┤nimos dentro de `cnt_4c_Aguarde`, e leitura do `.Buttons(1)` aninhado em vez do pr├│prio `obj_4c_Opt_Ordem`.
+
+Registrei a reincid├¬ncia na mem├│ria do projeto para refor├ºar o padr├úo j├í documentado.

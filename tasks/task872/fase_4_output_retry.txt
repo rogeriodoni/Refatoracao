@@ -1,0 +1,36 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 is complete and passing. 
+
+## What the gate was actually rejecting
+
+The previous run wrote the Page1 surface correctly but omitted **`AlternarPagina`**. For a REPORT form whose legado *has* a grid (`grdGrupos`) and textboxes, the orchestrator's REPORT exception branch (`legadoRelSemListaNemCampos`) doesn't apply ÔÇö the only passing path is `temLayoutPaginado = ConfigurarPaginaLista AND AlternarPagina`. All 30+ sibling REPORT forms have it, including the single-page ones.
+
+## Changes to `FormSIGREMCD.prg`
+
+**`AlternarPagina(par_nPagina)`** ÔÇö added as the single navigation funnel: validates the parameter (including *absent*, via `PCOUNT()`), clamps to the PageFrame's real range, activates, then refreshes (refresh after the page switch, per regra #21/#46). Not a shim ÔÇö I removed the direct `ActivePage = 1` from `ConfigurarPageFrame` and routed initialization through `THIS.AlternarPagina(1)` in `InicializarForm`, so there's one real call site and one source of truth for the active page.
+
+Four fidelity defects I found by diffing the existing Fase 4 code against the SCX dump:
+
+- **`lbl_4c_Label4`** had `AutoSize = .T.` and *no* Width/Height. `AutoSize` is a no-op on `AddObject`-created Labels (regra #23), so the box would default to 100px and run from Left=191 into the grid at Left=237. Transcribed the dump's `43 x 15` with `AutoSize = .F.`
+- **`Column1.Check1`** had the same `AutoSize = .T.` no-op; set `.F.`, kept the dump's 19x16, added the declared `FontName`
+- **`Column2.Text1` / `Column3.Text1`** were missing `Margin = 0`, `BorderStyle = 1` and `ForeColor = 0,0,0` from the dump (regra #54 ÔÇö these travel together)
+- **`CarregarGrupos`** closes and recreates `cursor_4c_Grupos`; closing an alias bound to a grid destroys the Column's `AddObject`'d control, so `CurrentControl = "Check1"` would have thrown *Unknown member CHECK1* on any reload. Added the defensive `PEMSTATUS` re-add guard.
+
+I left `Column2/3.ReadOnly = .T.` (the dump says `.F.` but blocks editing via `Text1.When ÔåÆ Return .f.`) ÔÇö same effective behavior, already documented in the code comment. Button `.Picture` values were already correct against the dump (`geral_sel_pasta_26.jpg` / `geral_pasta_26.jpg`, both confirmed present in `vbmp\`), and the BO's query matches the legado's `Select 1 as Marca, Codigos, Descrs From SigCdGcr Where TpCads = 2`.
+
+## Verification (measured, not assumed)
+
+Compiled clean (no `.err`), then instantiated headless. Since 192.168.200.10 is unreachable from this machine I ran under `gb_4c_ValidandoUI`; the cursor lives in the form's private datasession (`DataSession = 2`), so the second probe entered it via `SET DATASESSION TO loF.DataSessionId`:
+
+- Form builds: `PageCount=1 ActivePage=1`, grid bound with 3 columns, `Column1.CurrentControl=CHECK1`, `Sparse=.F.`, `ReadOnly=.F.`, Columns 2/3 read-only with `Margin=0`/`BorderStyle=1`
+- `AlternarPagina` is PUBLIC (`PEMSTATUS(...,2)=.F.`); called with `0`, `99`, no argument, and `"x"` ÔåÆ all clamp to page 1, no error
+- `MarcarDispClick` / `DesmarcarDispClick` actually write: both rows `marca` 0 ÔåÆ 1 ÔåÆ 0
+- `Release()` clean, no error file emitted
+
+Gate predicates re-run directly: `temLayoutPaginado = True`, and the completeness validator (its real regex `^\s*\*--\s*(TODO|FIXME|...)`) reports zero problems ÔÇö the 14 raw "TODO" substring hits are all the Portuguese word *"Todos"* mid-sentence and don't match. Probe scratch files removed.
+
+One thing worth flagging for later phases: the BO's `PrepararDados` reads `this_cGruposSelecionados`, which nothing fills yet ÔÇö that funnel belongs to `FormParaRelatorio` in Fase 7/8, so the grid's selection isn't wired to the report output until then.

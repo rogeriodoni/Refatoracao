@@ -1,0 +1,24 @@
+=== PROBE Fase 6 - FormSigIdRpr (task864) ===
+[1] Setup concluido
+[2] Form instanciado OK - cursor=[cursor_4c_Operacoes] aberto=.T. linhas=1 (esperado: aberto .T., 1 linha em branco)
+[3] ValidarCelulaGrade         existe=.T. protected=.F. esperado=PUBLIC
+[3] ValidarCelulaOperacao      existe=.T. protected=.F. esperado=PUBLIC
+[3] ValidarCelulaNumero        existe=.T. protected=.F. esperado=PUBLIC
+[3] AbrirLookupOperacao        existe=.T. protected=.F. esperado=PUBLIC
+[3] RepintarGrade              existe=.T. protected=.F. esperado=PUBLIC
+[3] InstalarCelulasGrade       existe=.T. protected=.T. esperado=PROTECTED
+[3] AbrirLookupOperacaoExec    existe=.T. protected=.T. esperado=PROTECTED
+[3] GarantirLinhaEmBranco      existe=.T. protected=.T. esperado=PROTECTED
+[4] Column1 existe_celula=.T. classe=[Textboxoperacaorpr_4c] campo=[Dopps] tipoValue=C CurrentControl=[TXT_4C_CELULA] Sparse=.F. ReadOnly=.F. ControlSource=[cursor_4c_Operacoes.Dopps] Width=142
+[4] Column2 existe_celula=.T. classe=[Textboxoperacaorpr_4c] campo=[Numps] tipoValue=N CurrentControl=[TXT_4C_CELULA] Sparse=.F. ReadOnly=.F. ControlSource=[cursor_4c_Operacoes.Numps] Width=65
+[4] esperado: classe TextBoxOperacaoRpr_4c, campos Dopps/Numps, tipoValue C/N, CurrentControl txt_4c_Celula, Sparse .F., ReadOnly .F., Width 142/65
+[5] CarregarDados x2 -> retorno=.T. Col1.CurrentControl=[TXT_4C_CELULA] Col1.Sparse=.F. Col2.CurrentControl=[TXT_4C_CELULA] Col1.Width=142 Col1.Header=[Operação] (esperado: .T., txt_4c_Celula nas duas, Sparse .F., Width 142)
+[6] Column1 vazia -> retorno=.T. (esperado .T.)
+[7] Column2 zerada -> retorno=.T. (esperado .T.)
+[8] Column1 sem banco -> retorno=.F. valor=[XX-NAO-EXISTE] flagLookup=.F. (esperado: .F., valor PRESERVADO, flag .F.)
+[8b] reentrancia -> retorno=.F. flag=.T. (esperado: .F. e flag .T. - o wrapper nao limpa flag de outro)
+[8c] apos liberar -> retorno=.F. flag=.F. (esperado: .F. e flag .F. - a flag TEM de voltar a .F.)
+[9] antes: linhas=1 recno=1
+[9] validas=1 (esperado 1)
+--- NENHUM DIALOGO CAPTURADO ---
+=== FIM ===

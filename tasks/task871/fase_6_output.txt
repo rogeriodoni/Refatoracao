@@ -1,0 +1,40 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 6 conclu├¡da em `C:\4c\projeto\app\forms\relatorios\Formsigrem3s.prg` (1382 ÔåÆ 1588 linhas), compilando limpo no VFP9.
+
+## O que foi feito
+
+**Campos restantes:** os 27 objetos do `layout.json` j├í estavam todos criados nas Fases 4 e 5 ÔÇö o SCX legado n├úo tem nenhum campo al├®m desses. Confirmei objeto a objeto antes de concluir isso. A Fase 6 ficou ent├úo integralmente nos lookups.
+
+**Lookups ÔÇö os 4 pares c├│digo/descri├º├úo**, agora completos e conferidos contra o dump legado:
+
+| Par | Tabela | Colunas | Origem legado |
+|---|---|---|---|
+| Produto Inicial / Final | `SigCdPro` | `CPros`/`DPros` | `fwBuscaExt` no `Valid` |
+| Grupo de Estoque | `SigCdGcr` | `codigos`/`descrs` | `fAcessoContab(Usuar,'C'/'D',ÔÇª)` |
+| Conta de Estoque | `SigCdCli` | `iclis`/`rclis` | `fAcessoContas(Usuar,Grupo,'C'/'D',ÔÇª)` |
+
+## Defeitos reais que a varredura exp├┤s e foram corrigidos
+
+1. **Filtro GrupoÔåÆConta descartado em sil├¬ncio** (regra #36). `AbrirBuscaEstoque` passava o filtro na **7┬¬** posi├º├úo do `CREATEOBJECT("FormBuscaAuxiliar",ÔÇª)`, que ├® `par_lBuscaExata` ÔÇö o `par_cFiltro` ├® o **9┬║**. O picker de Conta listava clientes de qualquer grupo.
+2. **Filtro inventado.** O v├¡nculo era `iclis LIKE '<grupo>%'`, palpite sem respaldo. Medido em `utils\functions.prg` (`fAcessoContas`) e em `docs/schema.sql`: o v├¡nculo real ├® `SigCdCli.grupos = PADR(grupo,10)` com `Inner Join SigCdGcr On a.Grupos = b.Codigos`. Corrigido, e o filtro agora tamb├®m entra na valida├º├úo exata de `ValidarCdEstoque`/`ValidarDsEstoque` ÔÇö antes a Conta era aceita sem conferir o Grupo, ao contr├írio do legado.
+3. **`PROCEDURE When` perdido** nos 4 campos de descri├º├úo (`Return Empty(<c├│digo>.Value)`). Reproduzido via `DescricaoBloqueada()`, seguindo o c├ónone do `Formche.prg` (guarda no handler, sem mexer em `Enabled`/`ReadOnly` ÔÇö nada muda visualmente).
+4. **`Show()` sem a guarda `this_lAchouRegistro`** (regra #37): com valor j├í v├ílido o di├ílogo subia por cima da tela preenchida.
+5. **Lado descri├º├úo usava o picker do c├│digo.** O legado consulta pela coluna de descri├º├úo e **inverte a ordem das colunas** do browse. Criados `AbrirBusca*Desc` e religados os `DblClick`/F4 correspondentes.
+6. **Sem guarda de reentr├óncia** ÔÇö `this_lEmLookup` em wrapper fino, liberada no wrapper (nunca no corpo, que tem `RETURN` antecipado).
+7. **`Refresh` dos dois campos do par** ao fim de cada resolu├º├úo, como todo `Valid` do legado.
+
+Tamb├®m consolidei a duplica├º├úo: `ResolverPar()` + `AbrirPicker()` s├úo corpo ├║nico para os 8 caminhos, ent├úo o filtro de grupo e a guarda do `Show()` existem em um lugar s├│.
+
+## Verifica├º├úo
+
+`COMPILE` sem `.err`; blocos balanceados; zero acento literal; nenhum `RETURN` dentro de `TRY`; os 16 delegates de `BINDEVENT` existem e s├úo PUBLIC; auditorias `VerificarFormBuscaAuxiliar`, `VerificarLookupEmKeyPress`, `VerificarPropriedadesInexistentes` e `VerificarMetodoProtegidoChamadoDeFora` limpas. (`VerificarFuncoesNaoDefinidas` acusou `MsgErro`/`EscaparSQL` ÔÇö falso positivo de escopo: rodada em arquivo ├║nico ela n├úo enxerga `utils\`; ambos existem.)
+
+**N├úo testei os lookups executando**: o SQL Server 192.168.200.10 n├úo ├® alcan├º├ível desta m├íquina, ent├úo a prova ├® est├ítica + compila├º├úo. Os nomes de tabela e coluna foram conferidos um a um no `docs/schema.sql` (lido com `Get-Content -Raw`, regra #14) e contra `fAcessoContab`/`fAcessoContas`.
+
+## Pend├¬ncia que deixei de fora, de prop├│sito
+
+`cmd_4c_ImpModP3` continua **sem `BINDEVENT` de Click** ÔÇö clicar n├úo faz nada. O legado roda `ThisForm.Processamento` e abre o form `SigReM3p` (Modelo P3), que **n├úo foi migrado**: n├úo existe `FormSigReM3p` no projeto nem no `indice_classes.txt`. Eventos de bot├úo s├úo escopo da Fase 7; registrei isso no cabe├ºalho do arquivo para n├úo virar aus├¬ncia silenciosa. Quando a Fase 7 chegar, a decis├úo ├® entre migrar `SigReM3p` ou deixar o clique avisando explicitamente que o modelo P3 ainda n├úo est├í dispon├¡vel ÔÇö stub mudo seria o pior dos mundos.

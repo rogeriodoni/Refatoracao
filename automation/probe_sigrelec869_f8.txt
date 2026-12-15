@@ -1,0 +1,58 @@
+=== PROBE Fase 8 - FormSigReLec (Relacao por Encerramento) ===
+1a) CREATEOBJECT() sem argumento -> VARTYPE=O
+    BO VARTYPE=O  NotEncer=.F.  Caption=[Relação por Encerramento]
+    DataSessionId do form=2  (sessao do probe=1)
+
+2) superficie visual (nove objetos do SCX):
+    todos presentes = .T.
+    titulo espelha o Caption = .T.
+    Aguarde nasce invisivel = .T.  (filhos visiveis = .T.)
+    grade: cursor=[cursor_4c_Enc] USED=.T.  RecordSource=[cursor_4c_Enc]  ColumnCount=2
+    Col1 CS=[cursor_4c_Enc.Dopps] W=142 Cap=[Operação] CurrentControl=[TXT_4C_CELULA] Sparse=.F.
+    Col2 CS=[cursor_4c_Enc.Numps] W=65 Cap=[Número] CurrentControl=[TXT_4C_CELULA] Sparse=.F.
+    grade conforme o dump = .T.
+    celula Col1 campo=[Dopps] tipo=C / Col2 campo=[Numps] tipo=N
+
+3) escopos - tem de ser PUBLIC (PROTECTED = .F.):
+    BtnVisualizarClick       existe=.T. PROTECTED=.F.
+    BtnImprimirClick         existe=.T. PROTECTED=.F.
+    BtnSairClick             existe=.T. PROTECTED=.F.
+    ExecutarSaida            existe=.T. PROTECTED=.F.
+    ValidarGradeParaSaida    existe=.T. PROTECTED=.F.
+    ValidarCelulaGrade       existe=.T. PROTECTED=.F.
+    AbrirLookupOperacao      existe=.T. PROTECTED=.F.
+    CarregarDados            existe=.T. PROTECTED=.F.
+    SincronizarOrdem         existe=.T. PROTECTED=.F.
+    HabilitarBotoesAcao      existe=.T. PROTECTED=.F.
+    FocarPrimeiraCelula      existe=.T. PROTECTED=.F.
+
+4) SET('DELETED') na datasession privada = [ON]
+
+5) grade Enabled (modo digitado) = .T.
+
+6) ValidarGradeParaSaida:
+    antes: RECCOUNT=1
+    grade so com linha em branco -> retorno=.F.  RECCOUNT depois=2  Aguarde=.F.
+    linha digitavel devolvida = .T.
+    com uma operacao informada -> retorno=.T.  RECCOUNT=2
+
+7) SincronizarOrdem (lnOrdem = Cmb_Ordem.Value):
+    RowSource=[Cód. Barra,Produto,Cliente,Pedido] ListCount=4
+    ListIndex=3 -> BO.this_nOrdem=3
+
+8) HabilitarBotoesAcao:
+    (.F.) -> Vis=.F. Imp=.F. Sair=.F.
+    (.T.) -> Vis=.T. Imp=.T. Sair=.T.
+
+9) guarda de reentrancia:
+    BtnSairClick com this_lProcessando=.T. -> .F. (form ainda vivo = .T.)
+    ExecutarSaida reentrante -> .F.
+
+1b) CREATEOBJECT(.T., 'SigReLec') - modo nao recebidos:
+    VARTYPE=O
+    NotEncer=.T.  NomeFormulario=[SigReLec]  BO.NotEncer=.T.
+    titulo do relatorio=[Encerramentos não Recebidos]
+    grade Enabled = .F.  (legado: .GradeEncerra.Enabled = .f.)
+    modo aplicado conforme o Init legado = .T.
+
+PROBE_OK

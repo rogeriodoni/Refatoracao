@@ -1,0 +1,1155 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SIGREMCD.SCX
+* Data/Hora: 15/12/2026 04:07:34
+* Total de registros: 29
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGREMCD
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: lbl_empresa
+  Parent: SIGREMCD
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDsEmpresa
+  Parent: SIGREMCD
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getCdEmpresa
+  Parent: SIGREMCD
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: chkUnificar
+  Parent: SIGREMCD
+  Class: fwcheckbox
+  BaseClass: checkbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: lbl_estoque
+  Parent: SIGREMCD
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDsEstoque
+  Parent: SIGREMCD
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getCdEstoque
+  Parent: SIGREMCD
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: optSelecao
+  Parent: SIGREMCD
+  Class: optiongroup
+  BaseClass: optiongroup
+
+Objeto: Op_SNT
+  Parent: SIGREMCD
+  Class: optiongroup
+  BaseClass: optiongroup
+
+Objeto: lbl_SNA
+  Parent: SIGREMCD
+  Class: label
+  BaseClass: label
+
+Objeto: Label3
+  Parent: SIGREMCD
+  Class: label
+  BaseClass: label
+
+Objeto: getDatai
+  Parent: SIGREMCD
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: lbl_vencimento_a
+  Parent: SIGREMCD
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDataf
+  Parent: SIGREMCD
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Label2
+  Parent: SIGREMCD
+  Class: label
+  BaseClass: label
+
+Objeto: DesmarcarDisp
+  Parent: SIGREMCD
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: MarcarDisp
+  Parent: SIGREMCD
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: Label4
+  Parent: SIGREMCD
+  Class: label
+  BaseClass: label
+
+Objeto: grdGrupos
+  Parent: SIGREMCD
+  Class: grid
+  BaseClass: grid
+
+Objeto: Header1
+  Parent: SIGREMCD.grdGrupos.Column1
+  Class: header
+  BaseClass: header
+
+Objeto: Check1
+  Parent: SIGREMCD.grdGrupos.Column1
+  Class: checkbox
+  BaseClass: checkbox
+
+Objeto: Header1
+  Parent: SIGREMCD.grdGrupos.Column2
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGREMCD.grdGrupos.Column2
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Header1
+  Parent: SIGREMCD.grdGrupos.Column3
+  Class: header
+  BaseClass: header
+
+Objeto: Text1
+  Parent: SIGREMCD.grdGrupos.Column3
+  Class: textbox
+  BaseClass: textbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 94
+  Left = 45
+  Width = 499
+  Height = 236
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD
+------------------------------------------------------------
+  DataSession = 2
+  Height = 450
+  Width = 800
+  DoCreate = .T.
+  Caption = " Relatório de Movimentação de Conta Diário "
+  FontName = "Tahoma"
+  Name = "SIGREMCD"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Name = "cntSombra"
+  btnReport.Visualiza.Top = 2
+  btnReport.Visualiza.Left = 6
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 2
+  btnReport.Imprime.Left = 72
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 2
+  btnReport.DocExcel.Left = 138
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.SAIR.Top = 2
+  btnReport.SAIR.Left = 204
+  btnReport.SAIR.Name = "SAIR"
+  btnReport.Left = 526
+  btnReport.Top = 4
+  btnReport.TabIndex = 16
+  btnReport.ZOrderSet = 1
+  btnReport.Name = "btnReport"
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.lbl_empresa
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Empresa :"
+  Left = 184
+  Top = 125
+  Width = 50
+  TabIndex = 5
+  ForeColor = 90,90,90
+  ZOrderSet = 2
+  Name = "lbl_empresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.getDsEmpresa
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Format = "K"
+  Height = 25
+  Left = 270
+  MaxLength = 40
+  TabIndex = 7
+  Top = 123
+  Width = 290
+  ZOrderSet = 3
+  Name = "getDsEmpresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.getCdEmpresa
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Alignment = 0
+  Format = "K"
+  Height = 25
+  Left = 237
+  MaxLength = 3
+  TabIndex = 6
+  Top = 123
+  Width = 31
+  ZOrderSet = 4
+  Name = "getCdEmpresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.chkUnificar
+------------------------------------------------------------
+  Top = 185
+  Left = 467
+  AutoSize = .T.
+  Alignment = 0
+  Caption = "Unificar DB/CR"
+  Value = 1
+  TabIndex = 13
+  Name = "chkUnificar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.lbl_estoque
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Conta :"
+  Left = 196
+  Top = 154
+  Width = 38
+  TabIndex = 8
+  ForeColor = 90,90,90
+  ZOrderSet = 8
+  Name = "lbl_estoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.getDsEstoque
+------------------------------------------------------------
+  Comment = ""
+  FontName = "Tahoma"
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  Left = 319
+  MaxLength = 50
+  TabIndex = 10
+  Top = 150
+  Width = 360
+  ZOrderSet = 9
+  Name = "getDsEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.getCdEstoque
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 9
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  ControlSource = ""
+  Format = "K"
+  Height = 25
+  Left = 237
+  MaxLength = 10
+  SpecialEffect = 0
+  TabIndex = 9
+  ToolTipText = ""
+  Top = 150
+  Width = 80
+  ForeColor = 0,0,0
+  ZOrderSet = 10
+  Name = "getCdEstoque"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.optSelecao
+------------------------------------------------------------
+  ButtonCount = 3
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 3
+  Height = 27
+  Left = 233
+  Top = 179
+  Width = 249
+  TabIndex = 12
+  ZOrderSet = 11
+  Name = "optSelecao"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Créditos"
+  Option1.Value = 0
+  Option1.Height = 17
+  Option1.Left = 5
+  Option1.Style = 0
+  Option1.Top = 5
+  Option1.Width = 63
+  Option1.AutoSize = .F.
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Débitos"
+  Option2.Height = 17
+  Option2.Left = 79
+  Option2.Style = 0
+  Option2.Top = 5
+  Option2.Width = 64
+  Option2.AutoSize = .F.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Ambos"
+  Option3.Value = 1
+  Option3.Height = 17
+  Option3.Left = 162
+  Option3.Style = 0
+  Option3.Top = 5
+  Option3.Width = 58
+  Option3.AutoSize = .F.
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.Op_SNT
+------------------------------------------------------------
+  ButtonCount = 3
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 3
+  Height = 27
+  Left = 233
+  Top = 203
+  Width = 261
+  TabIndex = 15
+  ZOrderSet = 11
+  Name = "Op_SNT"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Sim"
+  Option1.Value = 0
+  Option1.Height = 15
+  Option1.Left = 5
+  Option1.Style = 0
+  Option1.Top = 5
+  Option1.Width = 34
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Não"
+  Option2.Height = 15
+  Option2.Left = 80
+  Option2.Style = 0
+  Option2.Top = 5
+  Option2.Width = 37
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Ambos"
+  Option3.Value = 1
+  Option3.Height = 15
+  Option3.Left = 162
+  Option3.Style = 0
+  Option3.Top = 5
+  Option3.Width = 50
+  Option3.AutoSize = .T.
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.lbl_SNA
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Opção :"
+  Height = 15
+  Left = 194
+  Top = 207
+  Width = 40
+  TabIndex = 14
+  ForeColor = 90,90,90
+  ZOrderSet = 12
+  Name = "lbl_SNA"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.Label3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Seleção :"
+  Height = 15
+  Left = 188
+  Top = 183
+  Width = 46
+  TabIndex = 11
+  ForeColor = 90,90,90
+  ZOrderSet = 12
+  Name = "Label3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.getDatai
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Format = "K"
+  Height = 25
+  Left = 237
+  MaxLength = 10
+  TabIndex = 2
+  Top = 96
+  Width = 80
+  ZOrderSet = 13
+  Name = "getDatai"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.lbl_vencimento_a
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "à"
+  Left = 323
+  Top = 103
+  TabIndex = 3
+  ForeColor = 90,90,90
+  ZOrderSet = 14
+  Name = "lbl_vencimento_a"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.getDataf
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Format = "K"
+  Height = 25
+  Left = 336
+  MaxLength = 10
+  TabIndex = 4
+  Top = 96
+  Width = 80
+  ZOrderSet = 15
+  Name = "getDataf"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.Label2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Período :"
+  Height = 15
+  Left = 189
+  Top = 100
+  Width = 45
+  TabIndex = 1
+  ForeColor = 90,90,90
+  ZOrderSet = 16
+  Name = "Label2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.DesmarcarDisp
+------------------------------------------------------------
+  Top = 322
+  Left = 523
+  Height = 40
+  Width = 40
+  FontName = "Verdana"
+  FontSize = 8
+  WordWrap = .T.
+  Picture = ..\framework\imagens\geral_pasta_26.jpg
+  Caption = ""
+  TabIndex = 18
+  ToolTipText = "Desmarcar Todos os Grupos"
+  ForeColor = 36,84,155
+  BackColor = 255,255,255
+  ZOrderSet = 22
+  Themes = .F.
+  Name = "DesmarcarDisp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.MarcarDisp
+------------------------------------------------------------
+  Top = 282
+  Left = 523
+  Height = 40
+  Width = 40
+  FontName = "Verdana"
+  FontSize = 8
+  WordWrap = .T.
+  Picture = ..\framework\imagens\geral_sel_pasta_26.jpg
+  Caption = ""
+  TabIndex = 17
+  ToolTipText = "Selecionar Todos os Grupos"
+  ForeColor = 36,84,155
+  BackColor = 255,255,255
+  ZOrderSet = 23
+  Themes = .F.
+  Name = "MarcarDisp"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.Label4
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  BackStyle = 0
+  Caption = "Grupos :"
+  Height = 15
+  Left = 191
+  Top = 231
+  Width = 43
+  TabIndex = 15
+  ForeColor = 90,90,90
+  ZOrderSet = 20
+  Name = "Label4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.grdGrupos
+------------------------------------------------------------
+  ColumnCount = 3
+  FontName = "Tahoma"
+  AllowHeaderSizing = .F.
+  AllowRowSizing = .F.
+  DeleteMark = .F.
+  HeaderHeight = 0
+  Height = 184
+  Left = 237
+  RecordMark = .F.
+  ScrollBars = 2
+  TabIndex = 16
+  Top = 234
+  Width = 278
+  GridLineColor = 238,238,238
+  ZOrderSet = 21
+  Name = "grdGrupos"
+  Column1.FontName = "Tahoma"
+  Column1.Width = 15
+  Column1.ReadOnly = .F.
+  Column1.Sparse = .F.
+  Column1.Name = "Column1"
+  Column2.FontName = "Tahoma"
+  Column2.Width = 80
+  Column2.ReadOnly = .F.
+  Column2.Name = "Column2"
+  Column3.FontName = "Tahoma"
+  Column3.Width = 160
+  Column3.ReadOnly = .F.
+  Column3.Name = "Column3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.grdGrupos.Column1.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Caption = "Header1"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.grdGrupos.Column1.Check1
+------------------------------------------------------------
+  Top = 9
+  Left = 2
+  Height = 16
+  Width = 19
+  FontName = "Tahoma"
+  AutoSize = .T.
+  Alignment = 0
+  Caption = ""
+  Visible = .T.
+  ReadOnly = .F.
+  Name = "Check1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.grdGrupos.Column2.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Caption = "Header1"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.grdGrupos.Column2.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  BorderStyle = 1
+  Margin = 0
+  ReadOnly = .F.
+  Visible = .T.
+  ForeColor = 0,0,0
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.grdGrupos.Column3.Header1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Caption = "Header1"
+  ForeColor = 90,90,90
+  Name = "Header1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMCD.grdGrupos.Column3.Text1
+------------------------------------------------------------
+  FontName = "Tahoma"
+  Margin = 0
+  ReadOnly = .F.
+  Name = "Text1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+  Verdana, 0, 8, 6, 13, 11, 23, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGREMCD
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+Do SigReMcd With ThisForm.Campo, ThisForm.Titulo, ThisForm.SubTit, 'PRINT', 0, ThisForm.Empresa, .t.
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+LParameters pSNT,lcNomeFrm1
+
+Local llChecar
+
+With ThisForm
+	lcNomeFrm1 = Iif(Type('lcNomeFrm1')=='C' And Not Empty(lcNomeFrm1),lcNomeFrm1,.Name)
+	.Name = lcNomeFrm1
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+		llChecar = .t.
+		If Type('pSNT') = 'C'
+			llChecar = (pSNT # 'CONTABIL')
+		Endif
+		If llChecar
+			llChecar = fChecaAcesso(ThisForm.Name,'CONTABIL')
+		Endif
+		.Op_SNT.Visible  = llChecar
+		.lbl_SNA.Visible = llChecar
+
+		.getCdEmpresa.Value   = Space(03)
+		.getDsEmpresa.Value   = Space(40)
+		.getCdEstoque.Value   = Space(10)
+		.getDsEstoque.Value   = Space(40)
+		.getDataI.Value       = Date()
+		.getDataF.Value       = Date()
+		.Refresh
+
+		=DoDefault()
+
+		lcQuery = [Select 1 as Marca, Codigos, Descrs ] + ;
+				    [From SigCdGcr ] + ;
+				   [Where TpCads = 2]
+
+		If .PodataMgr.SqlExecute(lcQuery, [crGrdGccr]) < 1
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crGrdGccr)')
+			Return .f.
+		EndIf		
+		Select crGrdGccr
+		Index On Codigos Tag Codigos
+			
+		.grdGrupos.RecordSource = [crGrdGccr]	
+		.grdGrupos.column1.ControlSource = [crGrdGccr.marca]
+		.grdGrupos.column2.ControlSource = [crGrdGccr.Codigos]
+		.grdGrupos.column3.ControlSource = [crGrdGccr.Descrs]
+
+		lcSql = [Select TitOpcS, TitOpcN, TitOpcA From SigCdPac]
+		If ThisForm.Podatamgr.Sqlexecute(lcSql,'LocalParac') < 1
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (LocalParac)')
+			Return .f.
+		EndIf
+		Select LocalParac
+		Go Top
+		With ThisForm.Op_Snt
+			.option1.Caption = Iif(Not Empty(LocalParac.TitOpcs),LocalParac.TitOpcS,[Sim])
+			.option2.Caption = Iif(Not Empty(LocalParac.TitOpcn),LocalParac.TitOpcN,[Nao])
+			.option3.Caption = Iif(Not Empty(LocalParac.TitOpcA),LocalParac.TitOpcA,[Ambos])
+		EndWith
+	Else
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Private pDtI, pDtF, pBrc
+Local lcEmp, lcGru, lcCon, llSNA, ldDtIni, ldDtFin, lcDbCr, lcCond, lnDec, lnFix
+
+lcEmp   = Padr(ThisForm.getCdEmpresa.Value, 3)
+lcCon   = Padr(ThisForm.getCdEstoque.Value, 10)
+llSNA   = Iif(ThisForm.Op_SNT.Visible, ThisForm.Op_SNT.Value, 3)
+ldDtIni = ThisForm.getDataI.Value
+ldDtFin = ThisForm.getDataF.Value
+lcDbCr  = Iif(ThisForm.optSelecao.Value=1, 'C', Iif(ThisForm.optSelecao.Value=2, 'D', ''))
+llUni   = (ThisForm.ChkUnificar.Value = 1)
+
+ThisForm.poDataMgr.CursorQuery('SigCdEmp', 'crSigCdEmp', 'Cemps', _Empr, 'Razas')
+ThisForm.Empresa = _Empr + Iif(Eof('crSigCdEmp'), '', ' - ' + crSigCdEmp.Razas)
+ThisForm.Campo   = '   DATA'
+ThisForm.Titulo  = 'Relatório de Movimentação Diária Por Grupo' + ;
+				   Iif(lcDbCr='C', ' - (Créditos)', Iif(lcDbCr='D', ' - (Débitos)', ''))
+
+ThisForm.poDataMgr.CursorQuery('SigCdCli',  'crSigCdCli',  'IClis',   lcCon, 'RClis')
+ThisForm.poDataMgr.CursorQuery('SigCdEmp',  'crSigCdEmp',  'Cemps',   lcEmp, 'Razas')
+
+ThisForm.SubTit = 'Período: ' + Dtoc(ldDtIni) + ' a ' + Dtoc(ldDtFin) + ;
+				  Iif(Not Empty(lcCon), ' - Conta: '   + Alltrim(lcCon) + ' - ' + Alltrim(crSigCdCli.RClis), '') + ;
+				  Iif(Not Empty(lcEmp), ' - Empresa: ' + Alltrim(lcEmp) + ' - ' + Alltrim(crSigCdEmp.Razas), '') 
+
+Create Cursor crSigCdCli (IClis c(10), RClis c(50))
+Index On IClis Tag IClis
+
+pDtI = fDtoSQL(ldDtIni)
+pDtF = fDtoSQL(ldDtFin, '23:59:59')
+pBrc = Space(10)
+
+lcQuery = [Select Datas, cIdChaves, Contas, Opers, Valors, Cotacaos ] + ;
+		    [From SigMvCcr ] + ;
+		   [Where 0=1]
+
+If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'csSelecao') < 1)
+	=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csSelecao)')
+	Return 0
+EndIf
+
+Select crGrdGccr
+Scan
+	If (crGrdGccr.Marca = 1)
+		lcGru = crGrdGccr.Codigos
+
+		lcQuery = [Select Datas, cIdChaves, Contas, Opers, Valors, Cotacaos ] + ;
+				    [From SigMvCcr ] + ;
+				   [Where Datas BetWeen ?pDtI And ?pDtF And ] + ;
+				   		  [Grupos = '] + lcGru + ['] + ;
+				   		  Iif(Empty(lcEmp),  [], [ And Emps = ']   + lcEmp  + [']) + ;
+				   		  Iif(Empty(lcCon),  [], [ And Contas = '] + lcCon  + [']) + ;
+				   		  Iif(Empty(lcDbCr), [], [ And Opers = ']  + lcDbCr + [']) + ;
+				   		  Iif(llSNA=1, [ And Not NFs = ?pBrc], Iif(llSNA=2, [ And NFs = ?pBrc], [])) + ;
+				   [ Order By Datas, cIdChaves, Contas, Opers, Valors, Cotacaos]
+
+		If (ThisForm.poDataMgr.SqlExecute(lcQuery, 'csSelecao1') < 1)
+			=MessageBox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csSelecao1)')
+			Return 0
+		EndIf
+
+		Select csSelecao1
+		Scan
+			Scatter Memvar Memo
+			Insert Into csSelecao From Memvar
+		EndScan
+	EndIf
+EndScan
+
+Update csSelecao Set Datas = Nvl(csSelecao.Datas, Ctod(''))
+
+*!*	Select Dtos(Nvl(Datas, Ctod(''))) as Datas, ;
+*!*		   Padr(Contas, 10, '_') + Opers as Contas, ;
+*!*		   Sum(Valors * Cotacaos) * Max(Iif(Opers = 'D', -1, 1)) as Valors ;
+*!*	  From csSelecao a ;
+*!*	 Group By 2, 1 ;
+*!*	  Into Cursor csMovimento
+Select Dtos(Nvl(Datas, Ctod(''))) as Datas, ;
+	   Padr(Contas, 10, '_') + Iif(llUni, [D], Opers) as Contas, ;
+	   Sum((Valors * Cotacaos) * Iif(Opers = 'D', 1, -1)) as Valors ;
+  From csSelecao a ;
+ Group By 2, 1 ;
+  Into Cursor csMovimento
+
+Select Distinct Contas ;
+  From csSelecao ;
+  Into Cursor csContas
+  
+Select csContas
+oProg = CreateObject('fwprogressbar', 'Processando Contas...', Reccount())
+oProg.Show
+Scan
+	oProg.Update(.t.)
+
+	ThisForm.poDataMgr.CursorQuery('SigCdCli', 'TmpCli', 'IClis', csContas.Contas, 'IClis, RClis, Razaos')
+	If Not Eof('TmpCli')
+		Insert Into crSigCdCli (IClis, RClis) Values (TmpCli.IClis, Iif(Empty(TmpCli.Razaos), TmpCli.RClis, TmpCli.Razaos))
+	EndIf
+EndScan
+oProg.Complete
+
+Select csMovimento
+Go Top
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+Do SigReMcd With ThisForm.Campo, ThisForm.Titulo, ThisForm.SubTit, 'PREVIEW', 0, ThisForm.Empresa, .t.
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE btnReport.Click
+------------------------------------------------------------
+PROCEDURE btnReport.Click
+If (This.Value <> 3) && Se Não Clicou em Saída
+	If Empty(ThisForm.getDataI.value)
+		=Messagebox('Data Inicial Inválida!!!', 0+48, '')
+		ThisForm.getDataI.SetFocus
+		Return 0
+	EndIf
+
+	If Empty(ThisForm.getDataF.value)
+		=Messagebox('Data Final Inválida!!!', 0+48, '')
+		ThisForm.getDataF.SetFocus
+		Return 0
+	EndIf
+
+	If (ThisForm.getDataF.value < ThisForm.getDataI.value)
+		=Messagebox('A Data Final Não Pode Ser Menor Que a Inicial!!!', 0+48, '')
+		ThisForm.getDataF.SetFocus
+		Return 0
+	EndIf
+
+	If Not fAcessoEmpresa(Usuar, 'C', ThisForm.GetCdEmpresa.Value)
+		=Messagebox('Empresa Inválida!!!', 0+48, '')
+		ThisForm.GetCdEmpresa.setfocus
+		Return 0
+	EndIf
+EndIf
+
+frmrelatorio::btnReport.Click
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.getDsEmpresa
+* Classe: textbox (Base: textbox)
+* Registro: 5
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.GetCdEmpresa, ThisForm.GetDsEmpresa)
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.getCdEmpresa.Value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.getCdEmpresa
+* Classe: textbox (Base: textbox)
+* Registro: 6
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.GetCdEmpresa, ThisForm.GetDsEmpresa)
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.getDsEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 9
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local llRetorno
+
+llRetorno = .t.
+If Not Empty(This.Value)
+	llRetorno = (fAcessoContas(Usuar,,'D',This.Value,ThisForm.getCdEstoque,ThisForm.getDsEstoque))
+EndIf
+
+If Not llRetorno
+	=MessageBox('Conta Inválida!!! Acesso Negado!!!', 16, '')
+	ThisForm.getCdEstoque.Value = ''
+	ThisForm.getDsEstoque.Value = ''
+	ThisForm.getCdEstoque.Refresh
+	ThisForm.getDsEstoque.Refresh
+EndIf
+
+Return(llRetorno)
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.getCdEstoque.Value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.getCdEstoque
+* Classe: textbox (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Local llRetorno
+
+llRetorno = .t.
+If Not Empty(This.Value)
+	llRetorno = (fAcessoContas(Usuar,,'C',This.Value,ThisForm.getCdEstoque,ThisForm.getDsEstoque))
+EndIf
+
+If Not llRetorno
+	=MessageBox('Conta Inválida!!! Acesso Negado!!!', 16, '')
+	ThisForm.getCdEstoque.Value = ''
+	ThisForm.getDsEstoque.Value = ''
+	ThisForm.getCdEstoque.Refresh
+	ThisForm.getDsEstoque.Refresh
+EndIf
+
+Return(llRetorno)
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.getDatai
+* Classe: textbox (Base: textbox)
+* Registro: 15
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+ThisForm.getDataf.Value = Iif(This.Value>ThisForm.getDataf.Value, This.Value, ThisForm.getDataf.Value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.DesmarcarDisp
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 19
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Select crGrdGccr
+Replace All Marca With 0
+Go Top
+ThisForm.Refresh
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.MarcarDisp
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 20
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Select crGrdGccr
+Replace All Marca With 1
+Go Top
+ThisForm.Refresh
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.grdGrupos.Column2.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 26
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return .f.
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMCD.grdGrupos.Column3.Text1
+* Classe: textbox (Base: textbox)
+* Registro: 28
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return .f.
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGREMCD
+RESERVED3 (ClassInfo): campo Guarda a Descrição da Primeira Coluna Do Relatório
+empresa Empresa do Topo Do Relatório
+podatamgr
+subtit Guarda o SubTítulo do Relatório
+titulo Guarda o Título do Relatório
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 17
+================================================================================

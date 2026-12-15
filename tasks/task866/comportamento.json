@@ -1,0 +1,182 @@
+{
+  "resumo": {
+    "totalMetodos": 10,
+    "metodosComSQL": 5,
+    "metodosComValidacao": 4,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fConfigGeral", "fDecriptografar"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGMDSEN",
+      "evento": "Init",
+      "linhas": 40,
+      "codigoOriginal": "Lparameters lcTipo1, llAbreCi, pnDatSes\nPrivate pcusuario\nLocal lnErro1,lcMcrSql1\n\nIf (Type([pnDatSes])=[N])\n\tSet DataSession to pnDatSes\nEndIf\n\nWith ThisForm\n\t.LockScreen = .t.\n\t\n\t.lblTitF.Caption = goSistema.TituloSistema\n\t.lblTitT.Caption = goSistema.TituloSistema\n\t\n\t.poDatamgr1 = Createobject('fSqlConector',ThisForm.Name)\n\tm.lcTipo1 = Iif(Type('m.lcTipo1')=='C',m.lcTipo1,'1')\n\tm.lnErro1 = .poDatamgr1.pnIdconn\n\tm.pcUsuario = m.usuar\n\t.pcTipo1 = m.lcTipo1\n\t.Saida.Ok.Enabled = .f.\n\t\n\tIf m.lnErr... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=fConfigGeral()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN",
+      "evento": "Procedure",
+      "linhas": 3,
+      "codigoOriginal": "ThisForm.poDatamgr1.Release\n= DoDefault()\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN.USUARIO",
+      "evento": "Valid",
+      "linhas": 13,
+      "codigoOriginal": "Private pcUsuario\n\nm.pcUsuario = This.Value\nIf ThisForm.poDatamgr1.Requery('crSigCdUsu')>0\n\tIf Reccount('crSigCdUsu')==0\n\t\t= MessageBox('Usuário Inválido',0+48,'')\n\t\tThisForm.nsenha1.enabled=.f.\n\t\tThisForm.nsenha2.enabled=.f.\n\t\tThisForm.saida.ok.enabled=.f.\n\tEndIf \nEndIf \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Requery",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN.SENHA",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "Select crSigCdUsu\nLocate \n\nIf Padr(this.value,10) <> fCriptografar(crSigCdUsu.SENHAS)\n\t=messagebox('Senha incorreta',0+48,'')\n\tWith ThisForm.SENHA\n\t\t.value=space(10)\n\t\t.refresh\n\tendWith\n\tThisForm.nsenha1.enabled=.f.\n\tThisForm.nsenha2.enabled=.f.\n\tThisForm.saida.ok.enabled=.f.\nElse \n\tThisForm.nsenha1.enabled=.t.\n\tThisForm.nsenha2.enabled=.t.\n\tThisForm.saida.ok.enabled=.t.\nEndIf\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN.NSENHA1",
+      "evento": "When",
+      "linhas": 14,
+      "codigoOriginal": "Local RETORNO, lcUsuar\n\nRETORNO = .T.\nlcUSUAR = PADR(ThisForm.USUARIO.VALUE,10)\n\nSelect crSigCdUsu\nLocate \n\nIf Padr(ThisForm.SENHA.VALUE,10) <> fCriptografar(crSigCdUsu.SENHAS)\n\tRETORNO = .F.\nEndIf \n\nReturn (RETORNO)\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "VALUE,10) <> fCriptografar",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN.NSENHA2",
+      "evento": "When",
+      "linhas": 15,
+      "codigoOriginal": "Local RETORNO, lcUsuar\n\nRETORNO = .T.\nlcUSUAR = Padr(ThisForm.USUARIO.VALUE,10)\n\nSelect crSigCdUsu\nLocate \n\nIf Padr(ThisForm.SENHA.VALUE,10) <> fCriptografar(crSigCdUsu.SENHAS)\n\tRETORNO = .F.\nEndIf \n\nReturn (RETORNO)\n",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "VALUE,10) <> fCriptografar",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN.SAIDA",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.ENABLED = .F.\nThisForm.VISIBLE = .F.\nThisForm.RELEASE\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN.SAIDA",
+      "evento": "Click",
+      "linhas": 121,
+      "codigoOriginal": "Private ptData1s,ptData1s\nLocal RETORNO,lcUsuar,lnConexao,lnErro1,lcMcrSql1,lcSenha1,lcSenha2,lcUsuar\n\nRETORNO = .t.\nlcUsuar = padr(ThisForm.USUARIO.value,10)\nm.lnErro1 = ThisForm.poDataMgr1.pnIDconn\n\nselect crSigCdUsu\nLocate \n\nIf RETORNO\n\tRETORNO = .f.\n\n\tDO case\n\t\tCase ThisForm.NSENHA1.Value==ThisForm.Usuario.Value\n\t\t\t= MessageBox('A Nova Senha Não Pode Ser Igual ao Nome Usuario.',0+16,'')\n\n\t\tCase ThisForm.NSENHA1.value==ThisForm.Senha.Value\n\t\t\t= MessageBox('A Nova Senha Não Pode Ser Igual a Se... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fDecriptografar",
+        "metodosFormChamados": "SQLExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGMDSEN.SAIDA",
+      "evento": "Click",
+      "linhas": 10,
+      "codigoOriginal": "ThisForm.poDatamgr1.RollBack()\nThisForm.ENABLED = .F.\nThisForm.VISIBLE = .F.\nThisForm.RELEASE\n\nIf ThisForm.pcTipo1=='2'\n\tDo pEncerrar\nEndIf \n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "RollBack",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

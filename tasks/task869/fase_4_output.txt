@@ -1,0 +1,45 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 4 conclu├¡da e verificada em VFP9 real.
+
+## O que foi adicionado a `FormSigReLec.prg`
+
+| M├®todo | Origem no legado |
+|---|---|
+| `ConfigurarGrade()` | `GradeEncerra` (fwgrade) ÔåÆ `grd_4c_Dados`: 147/211/239x156, ColumnCount 2, RowHeight 17, Panel 1, TabIndex 1 + propriedades da classe `fwgrade` lidas no dump do framework |
+| `VincularGrade()` | `RecordSource = "TmpEnc"` + ControlSource/Width/Caption das 2 colunas |
+| `AjustarGradePorModo()` | `If .NotEncer / .GradeEncerra.Enabled = .f.` do `Init` |
+| `CarregarDados()` | funil ├║nico de `Go Top` + `GradeEncerra.Refresh` |
+| `RepintarGrade()` | s├│ o `Refresh` (n├úo mexe no ponteiro ÔÇö serve ├ás valida├º├Áes de c├®lula) |
+| `ConfigurarBotoesAcao()` | `Imprimir` / `Visualizar` / `Sair` ÔåÆ `cmd_4c_Imprimir` / `cmd_4c_Visualizar` / `cmd_4c_Sair` |
+
+`InicializarForm` passou a criar na ordem `Cabecalho ÔåÆ Grade ÔåÆ Botoes ÔåÆ Aguarde` (os bot├Áes t├¬m `Top = 3`, dentro da faixa, e o painel Aguarde sobrep├Áe a grade ÔÇö por isso vai por ├║ltimo) e chama `CarregarDados()` **depois** de `TornarControlesVisiveis`.
+
+## Verifica├º├úo em VFP9 (n├úo s├│ compila├º├úo)
+
+`COMPILE` limpo nos dois arquivos com **controle negativo produzindo `.err` no mesmo run**, e `CREATEOBJECT` instanciando nos dois modos:
+
+```
+VARTYPE_FORM=[O]          GRID_COLCOUNT=2      GRID_RECSRC=[cursor_4c_Enc]
+COL1_CTRLSRC=[cursor_4c_Enc.Dopps]   COL1_WIDTH=142  COL1_CAPTION=[Opera├º├úo]
+COL2_CTRLSRC=[cursor_4c_Enc.Numps]   COL2_WIDTH=65   COL2_CAPTION=[N├║mero]
+COL1_FORMAT=[!]  COL1_TXT1_FORMAT=[!]  COL1_HDR_ALIGN=2
+IMP=[Impressora] 647/3/75/75  VIS=[Video] 572/3/75/75  SAI=[Encerrar] 722/3/75/75 CANCEL=.T.
+  (os tr├¬s com PIC=.T. ÔÇö os .jpg existem em vbmp\)
+CarregarDados() 2a chamada = .T., larguras e captions SOBREVIVEM ao rev├¡nculo
+modo par_lNotEncer = .T.  ->  GRID_ENABLED=.F.   (modo padr├úo: .T.)
+sem nenhum di├ílogo suprimido  ->  nenhum erro engolido por CATCH
+```
+
+Blocos balanceados (16/16 PROCEDURE, 12/12 WITH, 4/4 TRY, 2/2 DO CASE), zero caractere n├úo-ASCII, gate FLAT da Fase 4 satisfeito (`grd_4c_`=1, `cmd_4c_`=3, `CarregarDados` presente) e nenhum token que faria o gate passar pelo ramo PAGINADO por engano.
+
+## Desvios deliberados do legado ÔÇö vale sua confer├¬ncia
+
+1. **`RecordMark = .F.`** ÔÇö `fwgrade` declara s├│ `DeleteMark`, ent├úo no legado a barra de marca├º├úo aparece. Segui a conven├º├úo do projeto e o form irm├úo desta fam├¡lia (`FormSigIdRpr`, grade id├¬ntica de Dopps/Numps). A aritm├®tica do dump (142+65+scrollbar+marca Ôëê 239) sugere que o legado a exibia; se quiser fidelidade pixel-perfect aqui, ├® uma linha.
+2. **`Sair` em 75x75**, n├úo os 80x100 da classe `fwbtng` (o SCX n├úo declara geometria): os tr├¬s `Left` v├¬m espa├ºados de 75 (572ÔåÆ647ÔåÆ722) e 722+75 = 797 cabe exato no form de 800 ÔÇö com 80 o bot├úo seria recortado.
+3. **`Themes = .T.` + `DisabledPicture`** nos tr├¬s bot├Áes (as classes dizem `.F.`): bot├úo avulso com `Picture` + `Themes=.F.` + `Enabled=.F.` n├úo desenha o ├¡cone no VFP9, e esta tela tem processamento longo.
+
+N├úo h├í PageFrame nem os seis bot├Áes CRUD: este SCX n├úo tem nenhum dos dois, e invent├í-los violaria o PILAR 1. **Sem `BINDEVENT`** ÔÇö o `Click` dos tr├¬s bot├Áes ├® das fases de eventos, e `BINDEVENT` valida o delegate no momento do bind; apontar agora para handler inexistente derrubaria o `Init`. Ficam para as Fases 5ÔÇô8 o combo `Cmb_Ordem` + r├│tulo "Ordena├º├úo :", os dois `Valid` das colunas e o `imprime`.

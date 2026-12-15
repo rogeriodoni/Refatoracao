@@ -1,0 +1,24 @@
+CK inicio
+ambiente
+CREATEOBJECT VARTYPE=O
+metodo BtnConfirmarClick              existe=T protected=F
+metodo BtnCancelarClick               existe=T protected=F
+metodo FormParaBO                     existe=T protected=T
+metodo TratarRecusaGravacao           existe=T protected=F
+metodo FecharDialogo                  existe=T protected=F
+metodo ConfigurarEventosBotoesAcao    existe=T protected=T
+fim metodos
+Buttons(1) bindings=1 ev=(Object) delegate=BTNCONFIRMARCLICK
+Buttons(2) bindings=1 ev=(Object) delegate=BTNCANCELARCLICK
+grupo bindings=0
+libera ok
+campos preenchidos
+ON-ERROR 1734 Property FORMPARABO is not found. LN=63 PROG=_PROBE866F7B
+BO N1=[] N2=[] Dig=[] Usu=[SISTEMA] Conf=F UsuOk=F
+antes BtnConfirmarClick
+apos BtnConfirmarClick VARTYPE=O
+N1=[          ] N2=[          ] N1.Ena=F OK.Ena=F Msg=[Usuário Inválido] ErrExib=T Foco=[SENHA]
+antes BtnCancelarClick
+apos BtnCancelarClick VARTYPE=X
+dialogs=[[14/12/2026 06:01:34 PM] Salvar: Usuário Inválido  ]
+FIM

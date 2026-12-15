@@ -1,0 +1,399 @@
+{
+  "resumo": {
+    "totalMetodos": 21,
+    "metodosComSQL": 5,
+    "metodosComValidacao": 14,
+    "totalQueries": 6,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fUniqueIds", "fChecaAcesso", "fDtoSQL", "fAcessoEmpresa", "fAcessoContas", "fAcessoContab"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Procedure",
+      "linhas": 53,
+      "codigoOriginal": "PRIVATE ldIni, ldFin\n\nlcArq = GetFile('xls*')\n\nIf Empty(lcArq)\n\tReturn .f.\nEndIf\n\t\t\nIf Not ImpExcelDriver(lcArq,'exportação')\n\tReturn .F.\nEndIf \nlnCelI=0\n\nlcQuery = \t[select * From SigOpFai]\nIf ThisForm.Podatamgr.Sqlexecute(lcQuery,'crSigOpFai') < 1\n\tMessagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')\n\tReturn\nEndif\nDELETE from crSigOpFai\n\nSelect * from xlResults Into Cursor localFaixa ReadWrite \nSELECT localFaixa\nGO top\n\nScan\n\tlcCod\t= fUniqueIds('FAIXA')\n\tlnVal... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fUniqueIds",
+        "metodosFormChamados": "Sqlexecute,Update,Commit",
+        "controlesReferenciados": "",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Procedure",
+      "linhas": 45,
+      "codigoOriginal": "parameters pemp, pdata\nPRIVATE ldIni, ldFim\n\n\tlcDia = '01'\n\tlcMes = Padl(Alltrim(Str(Month(pdata))),2,'0')\n\tlcAno = Alltrim(Str(Year(pdata)))\n\tldIni =Ctod(lcDia+'/'+lcMes+'/'+lcAno)\n\n*!*\t\tlcDia = Day(Gomonth(pdata,1)-1)\n*!*\t\tlcMes = Padl(Alltrim(Str(Month(pdata))),2,'0')\n*!*\t\tlcAno = Alltrim(Str(Year(pdata)))\n*!*\t\tldFim =Ctod(lcDia+'/'+lcMes+'/'+lcAno)\n\n\tldFim = CTOD(\"01\"+SUBSTR(dtoc(Gomonth(pdata,1)),3))-1\n\n\n*!*\t\tlnDia =Day(Gomonth(ldDat,1)-1)\n\tlnDia =(ldFim-ldIni)+1\t&& Mena - 11/12/2018 calcul... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "SqlExecute",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Procedure",
+      "linhas": 12,
+      "codigoOriginal": "If InList(thisform.option.value, 1)\n\tReport Form SigReMlv To Printer NoConsole\nENDIF\n\nIf InList(thisform.option.value, 2)\n\tReport Form SigReMl1 To Printer NoConsole\nEndIf\n\nIf InList(thisform.option.value, 3)\n\tReport Form SigReMl2 To Printer NoConsole\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "option",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Procedure",
+      "linhas": 14,
+      "codigoOriginal": "If InList(thisform.option.value, 1)\n\tIf InList(thisform.chkOrdem.value, 0)\n\t\tReport Form SigReMlv To Printer Prompt NoConsole\n\tELSE\n\t\tReport Form SigReMl3 To Printer Prompt NoConsole\n\tENDIF\nENDIF\nIf InList(thisform.option.value, 2)\n\tReport Form SigReMl1 To Printer Prompt NoConsole\nEndIf\nIf InList(thisform.option.value, 3)\n\tReport Form SigReMl2 To Printer Prompt NoConsole\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "option,chkOrdem",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Init",
+      "linhas": 79,
+      "codigoOriginal": "With ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\n\t\tThisForm.poDataMgr.Sqlexecute([Select * From SigCdPam ],'crSigCdPam')\n\n\t\tlcQuery = [Select Iclis, Rclis From SigCdCli Where Iclis = ']+usuar+[' and grupos = ']+crSigCdPam.GrPadVens+['] \n\t\tIf (Thisform.Podatamgr.SqlExecute(lcQuery, 'CrTmpCli') < 1)\n\t\t\t=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (CrTmpCli)')\n\t\t\tReturn 0\n\t\tEndif\n\n\t\t*** Mena - 14/12/2017 - seleciona em... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fChecaAcesso",
+        "metodosFormChamados": "Sqlexecute",
+        "controlesReferenciados": "get_vend,get_dt_inicial,get_dt_final,chkordem,Option,Option3,Option2",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Procedure",
+      "linhas": 569,
+      "codigoOriginal": "Parameters incluiEco, pGera\n\nPrivate pDtI, pDtF, lnOpt\nLocal lcCbEmp, lcTitulo, lcPeriodo, lcGru, lcVendedor, ldInicial, ldFinal, lcModa, ;\n\tlnAgru, lnAgru2, lnAgru3, lcFPubl\nLocal cheVen, cheEmp, cheProd, cheCole, cheCate, cheLstOp, cheLstOp1, lcLstOp, lcHInicial, lcHFinal, lcDataIni, lcDataFin, lcOperacao\n\nlcGru\t\t= Thisform.getCGru.Value\nlcVend\t\t= Alltrim(Thisform.get_vend.Value)\nldInicial   = Thisform.get_dt_inicial.Value\nldFinal     = Thisform.get_dt_final.Value\nlcEmp\t\t= Thisform.getEmpresa.... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "CursorQuery,SqlExecute",
+        "controlesReferenciados": "get_vend,get_dt_inicial,get_dt_final,Opt\t\t,Option,Chkordem,ChkVen\t",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV",
+      "evento": "Procedure",
+      "linhas": 15,
+      "codigoOriginal": "If InList(thisform.option.value, 1)\n\tIf InList(thisform.chkOrdem.value, 0)\n\t\tReport Form SigReMlv Preview NoConsole\n\tELSE\n\t\tReport Form SigReMl3 Preview NoConsole\n\tENDIF\nENDIF\n\nIf InList(thisform.option.value, 2)\n\tReport Form SigReML1 Preview NoConsole\nEndIf\nIf InList(thisform.option.value, 3)\n\tReport Form SigReML2 Preview NoConsole\nEndIf\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "option,chkOrdem",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getEmpresa",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.getEmpresa, ThisForm.getDesEmpresa)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getDesEmpresa",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.getEmpresa, ThisForm.getDesEmpresa)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getDesEmpresa",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getEmpresa.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getDVend",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "Grupo = ''\nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'D', This.Value, ThisForm.get_vend, ThisForm.getDVend)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.getDVend.Value = ''\n\t\tThisForm.getDVend.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.getDVend.Value = ''\n\tThisForm.getDVend.Refresh\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_vend",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getDVend",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.get_vend.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_vend",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getDGru",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If Not Empty(This.Value)\n\t=fAcessoContab(Usuar, 'D', This.Value, ThisForm.getCGru, ThisForm.getDGru)\nElse\n\tThisForm.getCGru.Value = ''\n\tThisForm.getCGru.Refresh\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getDGru",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getCGru.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.getCGru",
+      "evento": "Valid",
+      "linhas": 8,
+      "codigoOriginal": "If Not Empty(This.Value)\n\t=fAcessoContab(Usuar, 'C', This.Value, ThisForm.getCGru, ThisForm.getDGru)\nElse\n\tThisForm.getDGru.Value = ''\n\tThisForm.getDGru.Refresh\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContab",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.Option",
+      "evento": "Click",
+      "linhas": 19,
+      "codigoOriginal": "*** forca datas = mes cheio \n*!*\tIF this.Value = 3\n*!*\t\tlcDia = '01'\n*!*\t\tlcMes = PADL(ALLTRIM(STR(MONTH(thisform.get_dt_inicial.value))),2,'0')\n*!*\t\tlcAno = ALLTRIM(STR(year(thisform.get_dt_inicial.value)))\n*!*\t\tthisform.get_dt_inicial.value =CTOD(lcDia+'/'+lcMes+'/'+lcAno) \t \n*!*\t\tthisform.get_dt_final.value =GOMONTH(thisform.get_dt_inicial.value,1)-1\n*!*\t\tthisform.cntGeraArq.Visible = .t.\n*!*\tELSE\n*!*\t\tthisform.cntGeraArq.Visible = .F.\n*!*\tENDIF\n\n\nIF this.Value = 3\n\tthisform.cntGeraArq.Visibl... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.get_vend",
+      "evento": "Valid",
+      "linhas": 16,
+      "codigoOriginal": "Grupo = ''\nIf Not Empty(This.Value)\n\tIf Not fAcessoContas(Usuar, Grupo, 'C', This.Value, ThisForm.get_vend, ThisForm.getDVend)\n\t\t=Messagebox('Acesso Negado!!!', 0+48, '')\n\t\tThis.Value = ''\n\t\tThis.Refresh\n\t\tThisForm.getDVend.Value = ''\n\t\tThisForm.getDVend.Refresh\n\t\tReturn 0\n\tEndIf\nElse\n\tThisForm.getDVend.Value = ''\n\tThisForm.getDVend.Refresh\nEndIf\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoContas",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_vend",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.CntGeraArq.Command8",
+      "evento": "Click",
+      "linhas": 5,
+      "codigoOriginal": "lcDir = GetDir([], [Selecione a Pasta Ou Caminho de Rede], [Seleção de Diretórios], 2)\nIf Not IsEmpty(lcDir)\n\tThisForm.cntGeraArq.getDir.value  = lcDir\nEndIf\n* Fim **************************************************************************************",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.CntGeraArq.btncarregar",
+      "evento": "Click",
+      "linhas": 9,
+      "codigoOriginal": "local llRet\n\nllRet = thisform.ImportaPlan()\nIF llRet\n\tMessagebox('Planilha importada com sucesso.',(0+64),'Aviso')\nELSE\n\tMessagebox('A Planilha não foi importada.',(0+48),'Aviso')\nENDIF\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "ImportaPlan",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGREMLV.CntGeraArq.btnGera",
+      "evento": "Click",
+      "linhas": 370,
+      "codigoOriginal": "Local lcArq1, lcArq2, lcArq3, lnSeq\nLocal lcNomArq1,lcNomArq2,lcNomArq3\nLocal lcDia, lcMes, lcAno, ldDat, lnDia, lnQtdDF, lnQtdDU, lnQF\n\n=Thisform.processamento()\n*=Thisform.processamento(.t.)\n\nPrivate pDtI, pDtF\npDtI = fDtoSQL(Thisform.get_dt_inicial.Value)\npDtF = fDtoSQL(Thisform.get_dt_final.Value)\n\nIf Reccount('csRelatorio') = 0\n\tMessagebox('Não há dados na movimentação.',(0+64),'Aviso')\n\tReturn\nEndif\n\nlcQuery = \t[select * From SigOpFai]\nIf Thisform.Podatamgr.Sqlexecute(lcQuery,'crOpFai') < ... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "processamento,Sqlexecute",
+        "controlesReferenciados": "get_dt_inicial,get_dt_final",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+    {
+      "metodo": "SIGREMLV.Procedure",
+      "queryOriginal": "lcQuery = \t[select * From SigOpFai]",
+      "tabelas": "SigOpFai",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREMLV.Procedure",
+      "queryOriginal": "DELETE from crSigOpFai",
+      "tabelas": "crSigOpFai",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREMLV.Procedure",
+      "queryOriginal": "Select * from xlResults Into Cursor localFaixa ReadWrite",
+      "tabelas": "xlResults",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREMLV.Init",
+      "queryOriginal": "\t\tThisForm.poDataMgr.Sqlexecute([Select * From SigCdPam ],'crSigCdPam')",
+      "tabelas": "SigCdPam",
+      "colunas": "",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREMLV.Init",
+      "queryOriginal": "\t\tlcQuery = [Select Iclis, Rclis From SigCdCli Where Iclis = ']+usuar+[' and grupos = ']+crSigCdPam.GrPadVens+['] \t\tIf (Thisform.Podatamgr.SqlExecute(lcQuery, 'CrTmpCli') < 1)",
+      "tabelas": "SigCdCli",
+      "colunas": "Iclis,Rclis,grupos,GrPadVens+[],SqlExecutelcQuery,CrTmpCli",
+      "colunasInvalidas": ""
+    },
+    {
+      "metodo": "SIGREMLV.CntGeraArq.btnGera.Click",
+      "queryOriginal": "lcQuery = \t[select * From SigOpFai]",
+      "tabelas": "SigOpFai",
+      "colunas": "",
+      "colunasInvalidas": ""
+    }
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": ["SigOpFai", "crSigOpFai", "xlResults", "SigCdPam", "SigCdCli"],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

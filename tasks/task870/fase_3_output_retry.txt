@@ -1,0 +1,39 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 3 conclu├¡da. `C:\4c\projeto\app\forms\operacionais\Formsigrelpf.prg` criado (29,7 KB, 639 linhas, CRLF).
+
+## O que foi entregue
+
+Estrutura base do form **OPERACIONAL de layout FLAT** ÔÇö o SCX legado tem raiz `form` gen├®rico e **nenhum** `BaseClass: pageframe`, ent├úo n├úo h├í Page1/Page2 a reproduzir. `ConfigurarPageFrame()` existe s├│ como ponto de entrada arquitetural (conven├º├úo j├í usada em `FormSigPrItb`/`FormSigPrGf1`/`FormFop`) e **n├úo cria PageFrame nenhum**.
+
+| M├®todo | Origem no legado |
+|---|---|
+| `Init()` ÔåÆ `DODEFAULT()` | ÔÇö |
+| `ValidarParametros()` | gate `If (.poDataMgr.pnIdconn > 0) ... Else ... Return .f.` + bypass de teste |
+| `InicializarForm()` | instancia `sigrelpfBO`, monta a casca, copia `Caption` para os 2 labels, chama `CarregarCursoresCambio()` (os `CursorQuery` de SigCdCot/SigCdMoe do Init) |
+| `ConfigurarCabecalho()` | `cntSombra` + `lblSombra` + `lblTitulo` |
+| `ConfigurarMoldura()` | `Shape1` |
+| `ConfigurarAguarde()` | `cntAguarde` + 2 r├│tulos, nasce `Visible = .F.` |
+| `MostrarAguarde()` | funil ├║nico do `.cntAguarde.Visible = .t./.f.` |
+| `TornarControlesVisiveis()` / `Destroy()` | ÔÇö / `PROCEDURE Release` |
+
+Regras aplicadas explicitamente: ordem de `AddObject` = z-order (faixa antes dos bot├Áes da Fase 4, Aguarde por ├║ltimo, #11); `AutoSize = .F.` + W/H nos labels (#23); `ZOrderSet`/`ShapeType`/`ForeColor` de Shape **n├úo** transcritos (#33); `RETURN` fora de TRY (#1); sem `THIS.Visible = .T.` no Init (travaria `WindowType`); `Width/Height` 800x300 do legado (o can├┤nico 1000px ├® de CRUD); `DataSession` herdado, porque a listagem que o legado abre l├¬ estes cursores.
+
+## Verifica├º├úo
+
+Smoke test do VFP9 passou primeiro (o `.prg` de fato executa nesta sess├úo), ent├úo os resultados abaixo s├úo prova real, n├úo exit code:
+
+- **Compila limpo**: `FXP=SIM ERR=NAO` (recompilado ap├│s a ├║ltima edi├º├úo).
+- **Instancia**: probe em VFP9 (`automation\_probe870f3.prg`, log `_probe870f3.txt`) ÔÇö `CREATEOBJECT` ÔåÆ `VARTYPE=O`; `WindowType` continua grav├ível; 3 objetos de topo; `pgf_4c_Paginas` ausente; faixa cinza `6579300` em 800x80 com os dois Captions preenchidos; Aguarde oculto **com filhos vis├¡veis**; `MostrarAguarde` liga/desliga e sem argumento esconde; Shape dentro da ├írea; BO instanciado; `Release()` sem erro; arquivo de erros vazio.
+- **Gate da Fase 3** simulado com as regex do orquestrador: aprova pelos **dois** ramos (`temEstruturaPaginada` e `temEstruturaFlat`).
+- **Completude** (`Test-CompletudeCodigo`): nenhum TODO/stub/procedure vazia.
+- **Auditorias**: `VerificarPropriedadesInexistentes`, `VerificarMetodoProtegidoChamadoDeFora`, `VerificarFuncoesNaoDefinidas` e `VerificarLookupEmKeyPress` ÔÇö zero achado para `Formsigrelpf`/`sigrelpfBO`.
+
+## Um ponto que n├úo ├® meu, mas vale registrar
+
+`VerificarTableRevertSemBuffering.ps1` acusa **9 pend├¬ncias no `sigrelpfBO.prg`** (sa├¡da das Fases 1-2). Conferi site a site: os **10** `TABLEREVERT` reais do BO t├¬m `IF CURSORGETPROP("Buffering", ...) > 1` na linha imediatamente acima. S├úo **falsos positivos** ÔÇö o detector s├│ resolve alias quando ├® literal, e ali o alias ├® express├úo de property (`THIS.this_cCursorCotacao`), ent├úo ele n├úo enxerga o guard. N├úo alterei o BO.
+
+Fica para a Fase 4: os dois bot├Áes de a├º├úo (`Processa` e `Cancela`/Encerrar), entre `ConfigurarMoldura()` e `ConfigurarAguarde()` no orquestrador.

@@ -1,0 +1,39 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da. `Formsigrelpf.prg` (3185 linhas) e a integra├º├úo do menu est├úo completos e verificados.
+
+## O que a Fase 8 entregou
+
+**Quatro m├®todos de suporte, todos com conte├║do medido no legado:**
+
+| M├®todo | Origem no legado |
+|---|---|
+| `FormParaBO()` | O bloco de vari├íveis `m.*` que **abre** o `PROCEDURE processamento` (os 13 controles). Estava *inline* dentro de `Processamento()`; virou m├®todo pr├│prio porque ganhou um 2┬║ chamador |
+| `BOParaForm()` | Sentido inverso do mesmo mapa ÔÇö espelha o **estado do filtro**, n├úo registro gravado (esta tela n├úo grava nada) |
+| `LimparCampos()` | O bloco de valores iniciais do `Init` legado. Traz o `.getDatai.SetFocus` e o `.Refresh` finais, que **faltavam desde a Fase 5** |
+| `HabilitarCampos()` | Trava a tela durante a apura├º├úo ÔÇö *rep├Áe* o que o legado tinha de gra├ºa por ser mono-tarefa, j├í que o `DOEVENTS` de `MostrarAguarde` reabre a fila de mensagens |
+
+**Menu:** `DEFINE BAR 182/183` + `ON SELECTION` + `PROCEDURE AbrirFormsigrelpf` em `popRelatorios`, com `GarantirClasse` antes do `CREATEOBJECT` e `Show()` fora do `TRY` (regra #29). `config.prg` n├úo recebeu nada (carga sob demanda; o ├¡ndice j├í resolve este form).
+
+## Dois defeitos achados e corrigidos durante a verifica├º├úo
+
+1. **`FormParaBO`/`BOParaForm`/`LimparCampos` eram inalcan├º├íveis de fora.** O probe mediu `Property FORMPARABO is not found`: `FormBase` declara os tr├¬s como `PROTECTED` (formbase.prg:283/287/292) e em VFP9 a subclasse n├úo alarga escopo (regra #51). Declarei o `PROTECTED` expl├¡cito e **corrigi os coment├írios**, que afirmavam "PUBLIC... exercitado de fora" ÔÇö era falso. N├úo h├í perda: todos os chamadores s├úo internos, e nenhum probe do projeto chama esses hooks de fora (ao contr├írio de `HabilitarCampos`, que n├úo existe em `FormBase` e segue p├║blico).
+2. **O `CATCH` de `Processamento` deixava a tela travada** ÔÇö exce├º├úo dentro de `Processar()` saltaria por cima do `HabilitarCampos(.T.)` e os 13 filtros ficariam cinza pelo resto da vida da tela (regra #40). Tamb├®m movi o ramo de "nenhum registro" para dentro do `IF` de transfer├¬ncia: fora dele, uma falha de `FormParaBO` leria a flag da apura├º├úo **anterior**.
+
+## Verifica├º├úo
+
+- **Compila├º├úo limpa** (`.err` ausente nos tr├¬s arquivos), provada por **controle negativo** no mesmo run (`PUBLIC PROCEDURE` em `DEFINE CLASS` ÔåÆ `.err=.T.`).
+- **Instancia├º├úo real** via probe headless com subclasse de teste: `CREATEOBJECT` ÔåÆ `VARTYPE=O`; `PADR` aplicado (CMoeda len 3, DMoeda len 15); `ALLTRIM` na volta (`"Z9 "` ÔåÆ `"Z9"`); guarda do `Opt_Ordem` (0 ÔåÆ 1); `Cancela` **continua habilitado** durante a trava (├® a ├║nica sa├¡da ÔÇö `TitleBar=0`, `Closable=.F.`); e a tela **destrava** ap├│s `Processar()` falhar.
+- Zero bytes n├úo-ASCII, zero `MESSAGEBOX` direto, todos os `RETURN` fora de `TRY`, blocos balanceados (42/42 PROC, 37/37 WITH, 25/25 TRY).
+- Auditorias `VerificarMetodoProtegidoChamadoDeFora` e `VerificarFuncoesNaoDefinidas`: exit 0, nenhum achado.
+
+## O que **n├úo** foi escrito, e por qu├¬
+
+A fase pede ainda `Btn<Buscar>Click`, `Btn<Encerrar>Click`, `Btn<Salvar>Click`, `Btn<Cancelar>Click`, `Carregar<Lista>()` e `Ajustar<BotoesPorModo>()`. Medido no dump: **0** ocorr├¬ncias de `frmcadastro`, `Grupo_Op`, `pcEscolha`, `btn/cmd+Incluir|Alterar|Visualizar|Excluir`, `BaseClass grid/pageframe`, `AddCursor/pColuna/RecordSource`; os 4 `ControlSource` s├úo **todos string vazia** (override vazio do Form Designer em TextBox de filtro) e a ├║nica escrita ├® `Insert Into crCabecalho`, num cursor que o pr├│prio dump acabou de criar. Sem lista n├úo h├í o que carregar; sem Page2 nem modo de edi├º├úo n├úo h├í o que cancelar ou ajustar. Escrev├¬-los exigiria inventar superf├¡cie (viola o PILAR 1) ou deixar seis m├®todos vazios (proibido pela regra de completude). "Encerrar" j├í existe sob o nome do legado: o bot├úo chama-se *Cancela* e o handler ├® `BtnCancelaClick()`, da Fase 4.
+
+Isso ├® exatamente o ramo **FILTRO-DESPACHO** do gate da Fase 8 ÔÇö conferi rodando os cinco predicados de grade do orquestrador contra este dump (todos `False`), mais `EscritaSoEmCursorLocal=True`, `temDoForm=True`, `temCampos=True`. O ramo dispensa `BtnCancelarClick` e `CarregarLista` e **mant├®m** `FormParaBO`/`BOParaForm` exigidos ÔÇö que ├® precisamente o que entreguei.
+
+**Pend├¬ncia herdada (n├úo introduzida aqui):** o legado termina com `Do Form SigLstPf With Thisform`; `SigLstPf` n├úo existe no acervo migrado, ent├úo a chamada continua n├úo escrita. O resultado fica em `cursor_4c_Dados`, pronto para a listagem consumir quando ela for migrada.

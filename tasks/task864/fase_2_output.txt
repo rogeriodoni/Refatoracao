@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 2 executada. `C:\4c\projeto\app\classes\SigIdRprBO.prg` completado: 290 ÔåÆ **1.186 linhas** (54 KB), de 1 para **26 m├®todos**.
+
+## M├®todos adicionados (25)
+
+| Bloco | M├®todos | Origem no dump legado |
+|---|---|---|
+| Chave posicional | `MontarEmpDnps` | `_Empr + Dopps + Str(Numps,10)` ÔåÆ `empdnps char(33)` com `PADR` (regra #42) |
+| Acesso a dados | `ConsultarRegistro` | `poDataMgr.CursorQuery(...)` |
+| Grade (TmpEnc) | `CriarCursorOperacoes`, `LimparCursorOperacoes`, `GravarOperacaoNaGrade`, `LimparOperacaoDaGrade`, `ContarOperacoesValidas`, `RemoverLinhasIncompletas` | `Load` + `Replace ... In TmpEnc` + `Delete All For Empty(...)` do `Processar.Click` |
+| Par├ómetros | `CarregarParametros` | os dois `CursorQuery('SigCdPam'/'SigCdPac')` do `Init` |
+| Opera├º├úo (SigCdOpd) | `InterpretarValorDigitado`, `CarregarOperacaoProducao`, `CarregarListaOperacoesProducao`, `ValidarEtiquetasOperacao` | `Column1.Text1.Valid` (`_Oper`/`_Chave`/`_Numes`, `Seek`, `fwBuscaSel`, `Etiqs <> 1`) |
+| Necessidade (SigCdNec) | `CarregarNecessidade`, **`CarregarDoCursor`**, `LimparDadosNecessidade`, `ValidarDataEncerramento` | `CursorQuery('SigCdNec',...,'EmpDNps',...)` + `If Eof()` + `Dtos(Datas) > Dtos(Get_Data.Value)` |
+| Valida├º├úo / CRUD | `OperacaoJaDigitada`, `ValidarDados`, `LimparDados`, **`ObterChavePrimaria`**, **`Inserir`**, **`Atualizar`**, `ExecutarExclusao`, `Destroy` | `Processar.Click` + `Release` |
+
+## Decis├Áes que precisam ficar vis├¡veis
+
+- **`Inserir()`/`Atualizar()` RECUSAM a grava├º├úo em vez de escrever SQL.** O legado nunca grava em `SigCdNec` ÔÇö s├│ consulta por `EmpDNps` para validar cada linha; a grava├º├úo real (`SigMvCab`/`SigMvItn`/`SigMvHst` + reposicionamento em `SigOpEtq`) est├í no di├ílogo filho `SIGPRCPRBO.ConfirmarConferencia`, j├í migrado. Inventar o INSERT aqui violaria o PILAR 2. O motivo de **sobrescrever** em vez de herdar ├® a mensagem: o texto herdado de `BusinessBase` ├® de desenvolvedor e o `ExibirFalha` o levaria cru at├® o usu├írio.
+- **`RegistrarAuditoria` ficou herdado**, porque `ObterChavePrimaria` agora devolve a chave certa (`cidchaves`, com fallback para `EmpDNps`) ÔÇö ├® s├│ disso que a base precisa.
+- **`ndopps` consultado com `VAL()`**: o legado faz `Seek(_Chave)` com os 2 primeiros caracteres sobre o tag `NDopps`, mas a coluna ├® `numeric(3,0)`; a compara├º├úo num├®rica ├® a ├║nica forma com tipo correto. Documentado no m├®todo.
+- **`ValidarEtiquetasOperacao` ficou em m├®todo separado e n├úo ├® chamado pelos demais**: no legado o `Etiqs <> 1` roda **s├│** no ramo em que o `SEEK` falhou e o browse abriu ÔÇö opera├º├úo digitada com acerto exato n├úo passa por ele. A condi├º├úo que cerca a valida├º├úo tamb├®m ├® regra, ent├úo quem decide chamar ├® o caminho do browse, na Fase 6/8.
+- **`DELETE ALL` + `APPEND BLANK` em vez de `ZAP`** (ZAP trava em data session privada, e o form ├® `DataSession = 2`); `CriarCursorOperacoes` ├® idempotente para n├úo fechar o alias que vira `RecordSource` do Grid.
+
+## Verifica├º├Áes
+
+- **Compilou limpo no VFP9**: `.fxp` gerado (18.817 bytes), **nenhum `.err`**. Script de prova em `automation\CompilarF2SigIdRpr864.prg`, sa├¡da em `automation\_f2sigidrpr864_compile.txt`. O `.fxp` foi apagado depois.
+- ASCII puro (0 bytes n├úo-ASCII), CRLF; blocos balanceados (1 `DEFINE CLASS`/`ENDDEFINE`, 26 `PROCEDURE`/`ENDPROC`, 8 `TRY`/`ENDTRY`, 57 `IF`/`ENDIF`, 2 `SCAN`/`ENDSCAN`); 0 m├®todos duplicados; nenhum `PUBLIC` dentro da classe.
+- Rodei **as regexes literais do validador 05d**: 0 marcadores TODO/FIXME, 0 indicadores de pend├¬ncia, 0 procedures vazias. Zero `RETURN` dentro de `TRY/CATCH`; zero `CATCH` silencioso; nenhuma refer├¬ncia `THIS.<membro>` inexistente (conferido contra as 50 properties do BO + heran├ºa de `BusinessBase`).
+- **Todas as 25 colunas SQL conferidas uma a uma** contra `docs\schema.sql` (UTF-16, `Get-Content -Raw`, 683 tabelas): 0 ausentes.
+
+Uma ressalva: o `ValidadorSQLSchema.ps1` rodou e passou, **mas com 0 statements detectados** ÔÇö ele n├úo enxerga SQL montado por concatena├º├úo com o nome da tabela em par├ómetro (`ConsultarRegistro`), ent├úo esse "PASSOU" n├úo ├® evid├¬ncia. A evid├¬ncia das colunas ├® a confer├¬ncia manual acima.

@@ -2722,3 +2722,49 @@ DEFINE CLASS TextBoxObsPesagem_4c AS TextBox
         RETURN .T.
     ENDPROC
 ENDDEFINE
+
+
+*==============================================================================
+* TextBoxContaImpFu_4c - celulas "Codigo" (Column1/iclis) e "Nome"
+* (Column2/rclis) da grade de contas do FormSIGIMPFU (SIGIMPFU.grdCli).
+*
+* Legado: SIGIMPFU.grdCli.Column1.Text1.Valid e Column2.Text1.Valid - os dois
+* sao o MESMO algoritmo em sentidos opostos (codigo -> nome / nome -> codigo),
+* por isso UMA classe serve as duas colunas; quem distingue eh this_cPapel
+* ("COD" na Column1, "DESC" na Column2), gravado pelo InstalarCelulasGrade do
+* form. Dentro do Valid o valor digitado esta em THIS.Value e ainda NAO chegou
+* ao cursor (regra #46), e por isso o corpo recebe o proprio TextBox.
+*
+* POR QUE UMA CLASSE, e nao BINDEVENT: a validacao mora no Valid, e BINDEVENT
+* em "Valid" de TextBox dentro de Column nao dispara de forma confiavel
+* (regra #46). F4/F5 e DblClick continuam ligados por BINDEVENT pelo
+* instalador - esses eventos BINDEVENT alcanca normalmente.
+*
+* Instalada com Column.AddObject + CurrentControl + Sparse = .F. (regra #18):
+* sem o CurrentControl a coluna continua desenhando o Text1 dela e nada disto
+* roda.
+*
+* As propriedades visuais sao as que o dump declara em ColumnN.Text1
+* (BorderStyle = 0, Margin = 0, ForeColor = 0,0,0, BackColor = 255,255,255);
+* FontName/FontSize acompanham a grade (fwgrade: Tahoma 8). MaxLength NAO vem
+* daqui - eh a largura da coluna no schema (iclis char(10) / rclis char(50)) e
+* o instalador a aplica por papel (regra #19).
+*==============================================================================
+DEFINE CLASS TextBoxContaImpFu_4c AS TextBox
+    FontName    = "Tahoma"
+    FontSize    = 8
+    BorderStyle = 0
+    Margin      = 0
+    ForeColor   = RGB(0, 0, 0)
+    BackColor   = RGB(255, 255, 255)
+
+    *-- "COD" (Column1/iclis) ou "DESC" (Column2/rclis)
+    this_cPapel = "COD"
+
+    PROCEDURE Valid()
+        IF PEMSTATUS(THISFORM, "ValidarCelulaContaExec", 5)
+            RETURN THISFORM.ValidarCelulaContaExec(THIS)
+        ENDIF
+        RETURN .T.
+    ENDPROC
+ENDDEFINE

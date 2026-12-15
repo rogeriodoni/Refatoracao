@@ -1,0 +1,2146 @@
+================================================================================
+* EXTRACAO DE CODIGO - VISUAL FOXPRO
+* Arquivo Origem: SigReMLV.SCX
+* Data/Hora: 15/12/2026 10:51:48
+* Total de registros: 27
+================================================================================
+
+================================================================================
+* SECAO 1: ESTRUTURA DO FORMULARIO (ARVORE DE OBJETOS)
+================================================================================
+
+Objeto: Dataenvironment
+  Parent: (raiz)
+  Class: dataenvironment
+  BaseClass: dataenvironment
+
+Objeto: SIGREMLV
+  Parent: (raiz)
+  Class: frmrelatorio
+  BaseClass: form
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getEmpresa
+  Parent: SIGREMLV
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say4
+  Parent: SIGREMLV
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: lbl_a
+  Parent: SIGREMLV
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_dt_final
+  Parent: SIGREMLV
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_dt_inicial
+  Parent: SIGREMLV
+  Class: fweditdata
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: lbl_periodo
+  Parent: SIGREMLV
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDesEmpresa
+  Parent: SIGREMLV
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGREMLV
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: say5
+  Parent: SIGREMLV
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: getDVend
+  Parent: SIGREMLV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getDGru
+  Parent: SIGREMLV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: getCGru
+  Parent: SIGREMLV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: Option
+  Parent: SIGREMLV
+  Class: optiongroup
+  BaseClass: optiongroup
+
+Objeto: Say3
+  Parent: SIGREMLV
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: get_vend
+  Parent: SIGREMLV
+  Class: textbox
+  BaseClass: textbox
+
+Objeto: CntGeraArq
+  Parent: SIGREMLV
+  Class: container
+  BaseClass: container
+
+Objeto: Command8
+  Parent: SIGREMLV.CntGeraArq
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: Say2
+  Parent: SIGREMLV.CntGeraArq
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: Say1
+  Parent: SIGREMLV.CntGeraArq
+  Class: say
+  BaseClass: label
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: btncarregar
+  Parent: SIGREMLV.CntGeraArq
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: btnGera
+  Parent: SIGREMLV.CntGeraArq
+  Class: commandbutton
+  BaseClass: commandbutton
+
+Objeto: getDir
+  Parent: SIGREMLV.CntGeraArq
+  Class: fwget
+  BaseClass: textbox
+  ClassLoc: ..\framework\framework.vcx
+
+Objeto: chkOrdem
+  Parent: SIGREMLV
+  Class: checkbox
+  BaseClass: checkbox
+
+================================================================================
+* SECAO 2: PROPRIEDADES CUSTOMIZADAS
+================================================================================
+
+------------------------------------------------------------
+* PROPRIEDADES DE: Dataenvironment
+------------------------------------------------------------
+  Top = 56
+  Left = 23
+  Width = 329
+  Height = 96
+  DataSource = .NULL.
+  Name = "Dataenvironment"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV
+------------------------------------------------------------
+  DataSession = 2
+  BorderStyle = 2
+  Height = 400
+  Width = 800
+  DoCreate = .T.
+  Picture = ..\framework\imagens\new_background.jpg
+  Caption = "Metas por Loja e Vendedor"
+  ControlBox = .F.
+  FontSize = 9
+  ClipControls = .T.
+  Name = "SIGREMLV"
+  cntSombra.lblSombra.Name = "lblSombra"
+  cntSombra.lblTitulo.Name = "lblTitulo"
+  cntSombra.Name = "cntSombra"
+  btnReport.Visualiza.Top = 2
+  btnReport.Visualiza.Left = 6
+  btnReport.Visualiza.Name = "Visualiza"
+  btnReport.Imprime.Top = 2
+  btnReport.Imprime.Left = 72
+  btnReport.Imprime.Name = "Imprime"
+  btnReport.DocExcel.Top = 2
+  btnReport.DocExcel.Left = 138
+  btnReport.DocExcel.Name = "DocExcel"
+  btnReport.Sair.Top = 2
+  btnReport.Sair.Left = 204
+  btnReport.Sair.Name = "Sair"
+  btnReport.Left = 528
+  btnReport.Top = 3
+  btnReport.TabIndex = 12
+  btnReport.Name = "btnReport"
+  REGISTRY1.Name = "REGISTRY1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.getEmpresa
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Left = 147
+  MaxLength = 3
+  SpecialEffect = 1
+  TabIndex = 1
+  Top = 96
+  Width = 31
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  ZOrderSet = 2
+  Name = "getEmpresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.Say4
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  Caption = "Empresa :"
+  Left = 92
+  Top = 99
+  TabIndex = 20
+  ForeColor = 90,90,90
+  ZOrderSet = 3
+  Name = "Say4"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.lbl_a
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Caption = "à"
+  Left = 234
+  Top = 125
+  TabIndex = 19
+  ForeColor = 90,90,90
+  ZOrderSet = 4
+  Name = "lbl_a"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.get_dt_final
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Format = "K"
+  Left = 247
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 4
+  Top = 121
+  Width = 80
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,0
+  ZOrderSet = 5
+  Name = "get_dt_final"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.get_dt_inicial
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Format = "K"
+  Height = 23
+  Left = 147
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 3
+  Top = 121
+  Width = 80
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,0
+  ZOrderSet = 6
+  Name = "get_dt_inicial"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.lbl_periodo
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  Caption = "Periodo :"
+  Left = 97
+  Top = 124
+  Width = 45
+  TabIndex = 18
+  ForeColor = 90,90,90
+  ZOrderSet = 7
+  Name = "lbl_periodo"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.getDesEmpresa
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Height = 23
+  Left = 180
+  SpecialEffect = 1
+  TabIndex = 2
+  Top = 96
+  Width = 353
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  ZOrderSet = 4
+  Name = "getDesEmpresa"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  Caption = "Conta :"
+  Left = 104
+  Top = 172
+  Width = 38
+  TabIndex = 15
+  ForeColor = 90,90,90
+  ZOrderSet = 9
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.say5
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  Caption = "Grupo :"
+  Left = 104
+  Top = 148
+  Width = 38
+  TabIndex = 16
+  ForeColor = 90,90,90
+  ZOrderSet = 9
+  Name = "say5"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.getDVend
+------------------------------------------------------------
+  Comment = ""
+  FontName = "Tahoma"
+  FontSize = 8
+  ControlSource = ""
+  Format = "K"
+  Height = 21
+  Left = 229
+  MaxLength = 40
+  SpecialEffect = 1
+  TabIndex = 8
+  Top = 169
+  Width = 304
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,0
+  ZOrderSet = 12
+  Name = "getDVend"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.getDGru
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Format = "K"
+  Height = 21
+  Left = 229
+  MaxLength = 20
+  SpecialEffect = 1
+  TabIndex = 6
+  Top = 146
+  Width = 304
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,0
+  ZOrderSet = 12
+  Name = "getDGru"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.getCGru
+------------------------------------------------------------
+  FontName = "Tahoma"
+  FontSize = 8
+  Format = "K"
+  Height = 21
+  Left = 147
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 5
+  Top = 146
+  Width = 80
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,0
+  ZOrderSet = 13
+  Name = "getCGru"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.Option
+------------------------------------------------------------
+  AutoSize = .F.
+  ButtonCount = 3
+  BackStyle = 0
+  BorderStyle = 0
+  Value = 1
+  Height = 68
+  Left = 139
+  Top = 197
+  Width = 137
+  TabIndex = 10
+  ZOrderSet = 14
+  Name = "Option"
+  Option1.FontName = "Tahoma"
+  Option1.FontSize = 8
+  Option1.BackStyle = 0
+  Option1.Caption = "Meta Por vendedor"
+  Option1.Value = 1
+  Option1.Height = 15
+  Option1.Left = 7
+  Option1.Top = 5
+  Option1.Width = 110
+  Option1.AutoSize = .T.
+  Option1.ForeColor = 90,90,90
+  Option1.Name = "Option1"
+  Option2.FontName = "Tahoma"
+  Option2.FontSize = 8
+  Option2.BackStyle = 0
+  Option2.Caption = "Estatísticas"
+  Option2.Height = 15
+  Option2.Left = 7
+  Option2.Top = 26
+  Option2.Width = 72
+  Option2.AutoSize = .T.
+  Option2.ForeColor = 90,90,90
+  Option2.Name = "Option2"
+  Option3.FontName = "Tahoma"
+  Option3.FontSize = 8
+  Option3.BackStyle = 0
+  Option3.Caption = "Comissão"
+  Option3.Height = 17
+  Option3.Left = 7
+  Option3.Top = 47
+  Option3.Width = 104
+  Option3.ForeColor = 90,90,90
+  Option3.Name = "Option3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.Say3
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  Caption = "Tipo :"
+  Left = 113
+  Top = 202
+  TabIndex = 21
+  ForeColor = 90,90,90
+  ZOrderSet = 15
+  Name = "Say3"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.get_vend
+------------------------------------------------------------
+  Comment = ""
+  FontBold = .F.
+  FontItalic = .F.
+  FontName = "Tahoma"
+  FontSize = 8
+  FontUnderline = .F.
+  Alignment = 0
+  BackStyle = 1
+  BorderStyle = 1
+  Value = 
+  ControlSource = ""
+  Format = "K"
+  Height = 21
+  Left = 147
+  MaxLength = 10
+  SpecialEffect = 1
+  TabIndex = 7
+  ToolTipText = ""
+  Top = 169
+  Width = 80
+  ForeColor = 0,0,0
+  DisabledBackColor = 255,255,255
+  DisabledForeColor = 0,0,0
+  ZOrderSet = 13
+  Name = "get_vend"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.CntGeraArq
+------------------------------------------------------------
+  Top = 272
+  Left = 146
+  Width = 540
+  Height = 72
+  BackStyle = 0
+  Visible = .F.
+  Name = "CntGeraArq"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.CntGeraArq.Command8
+------------------------------------------------------------
+  Top = 39
+  Left = 505
+  Height = 23
+  Width = 20
+  Caption = "..."
+  TabIndex = 56
+  Name = "Command8"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.CntGeraArq.Say2
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  Caption = "Pasta de gravação :"
+  Left = 39
+  Top = 43
+  TabIndex = 21
+  ForeColor = 90,90,90
+  ZOrderSet = 15
+  Name = "Say2"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.CntGeraArq.Say1
+------------------------------------------------------------
+  AutoSize = .T.
+  FontName = "Tahoma"
+  FontSize = 8
+  Alignment = 0
+  Caption = "Processa AlterData :"
+  Left = 37
+  Top = 15
+  TabIndex = 21
+  ForeColor = 90,90,90
+  ZOrderSet = 15
+  Name = "Say1"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.CntGeraArq.btncarregar
+------------------------------------------------------------
+  AutoSize = .F.
+  Top = 9
+  Left = 374
+  Height = 26
+  Width = 124
+  FontBold = .T.
+  FontItalic = .T.
+  FontName = "Comic Sans MS"
+  FontSize = 8
+  WordWrap = .T.
+  Picture = 
+  Caption = "Carrega Faixas"
+  MousePointer = 15
+  TabIndex = 8
+  ToolTipText = "Carrega planilha com as faixas de comissão"
+  Visible = .T.
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  ZOrderSet = 4
+  Themes = .F.
+  Name = "btncarregar"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.CntGeraArq.btnGera
+------------------------------------------------------------
+  AutoSize = .F.
+  Top = 9
+  Left = 147
+  Height = 26
+  Width = 124
+  FontBold = .T.
+  FontItalic = .T.
+  FontName = "Comic Sans MS"
+  FontSize = 8
+  WordWrap = .T.
+  Picture = 
+  Caption = "Gera Arquivos"
+  MousePointer = 15
+  TabIndex = 8
+  ToolTipText = "Carrega planilha com as faixas de comissão"
+  Visible = .T.
+  ForeColor = 90,90,90
+  BackColor = 255,255,255
+  ZOrderSet = 4
+  Themes = .F.
+  Name = "btnGera"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.CntGeraArq.getDir
+------------------------------------------------------------
+  FontSize = 9
+  BorderStyle = 1
+  ControlSource = ""
+  Height = 23
+  Left = 147
+  SpecialEffect = 1
+  TabIndex = 47
+  ToolTipText = "Pasta onde serão gravados os arquivos AlterData"
+  Top = 39
+  Width = 351
+  Style = 0
+  ForeColor = 0,0,0
+  ZOrderSet = 7
+  Name = "getDir"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: SIGREMLV.chkOrdem
+------------------------------------------------------------
+  Top = 201
+  Left = 296
+  Height = 15
+  Width = 100
+  FontName = "Tahoma"
+  FontSize = 8
+  AutoSize = .T.
+  Alignment = 0
+  BackStyle = 0
+  Caption = "Inclui Ecommerce"
+  TabIndex = 61
+  ForeColor = 90,90,90
+  ZOrderSet = 63
+  Name = "chkOrdem"
+
+
+------------------------------------------------------------
+* PROPRIEDADES DE: 
+------------------------------------------------------------
+  Verdana, 0, 9, 6, 14, 12, 25, 2, 0
+  Comic Sans MS, 3, 8, 7, 15, 12, 37, 3, 0
+  Tahoma, 0, 8, 5, 13, 11, 27, 2, 0
+  Arial, 0, 9, 5, 15, 12, 32, 3, 0
+  Tahoma, 0, 9, 5, 14, 12, 29, 2, 0
+
+
+================================================================================
+* SECAO 3: METODOS E EVENTOS (CODIGO FONTE)
+================================================================================
+
+================================================================================
+* OBJETO: SIGREMLV
+* Classe: frmrelatorio (Base: form)
+* Registro: 3
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE importaplan
+------------------------------------------------------------
+PROCEDURE importaplan
+PRIVATE ldIni, ldFin
+
+lcArq = GetFile('xls*')
+
+If Empty(lcArq)
+	Return .f.
+EndIf
+		
+If Not ImpExcelDriver(lcArq,'exportação')
+	Return .F.
+EndIf 
+lnCelI=0
+
+lcQuery = 	[select * From SigOpFai]
+If ThisForm.Podatamgr.Sqlexecute(lcQuery,'crSigOpFai') < 1
+	Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+	Return
+Endif
+DELETE from crSigOpFai
+
+Select * from xlResults Into Cursor localFaixa ReadWrite 
+SELECT localFaixa
+GO top
+
+Scan
+	lcCod	= fUniqueIds('FAIXA')
+	lnValI	= VAL(strtran(STRTRAN(STRTRAN(localFaixa.faixa_inicial, '.',''),'.',''),',','.'))
+	lnValF	= VAL(strtran(STRTRAN(STRTRAN(localFaixa.faixa_final, '.',''),'.',''),',','.'))
+	lnVal	= VAL(strtran(STRTRAN(STRTRAN(localFaixa.valor, '.',''),'.',''),',','.'))
+	lcUf	= ALLTRIM(localFaixa.uf)
+		
+	Insert Into crSigOpFai (cidchaves, ufs, valIni, valfin, valresult);
+  			             Value (lcCod, lcUf, lnValI, lnValF, lnVal)
+	
+	Select Localfaixa
+Endscan
+
+llOks = .T.
+
+If Not ThisForm.poDataMgr.Update([crSigopFai])
+	=MessageBox([Favor Reinicializar o Processo!!!], 16, [Falha na Conexão (Update - crSigOpFai)])
+	llOks = .f.
+EndIf
+If llOks
+	If (ThisForm.poDataMgr.Commit() < 1)
+		=MessageBox([Favor Reinicializar o Processo!!!], 16, [Falha na Conexão (Commit)])
+		llOks = .f.
+	EndIf
+EndIf
+
+ThisForm.Refresh 
+RETURN llOks
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE fatordsr
+------------------------------------------------------------
+PROCEDURE fatordsr
+parameters pemp, pdata
+PRIVATE ldIni, ldFim
+
+	lcDia = '01'
+	lcMes = Padl(Alltrim(Str(Month(pdata))),2,'0')
+	lcAno = Alltrim(Str(Year(pdata)))
+	ldIni =Ctod(lcDia+'/'+lcMes+'/'+lcAno)
+
+*!*		lcDia = Day(Gomonth(pdata,1)-1)
+*!*		lcMes = Padl(Alltrim(Str(Month(pdata))),2,'0')
+*!*		lcAno = Alltrim(Str(Year(pdata)))
+*!*		ldFim =Ctod(lcDia+'/'+lcMes+'/'+lcAno)
+
+	ldFim = CTOD("01"+SUBSTR(dtoc(Gomonth(pdata,1)),3))-1
+
+
+*!*		lnDia =Day(Gomonth(ldDat,1)-1)
+	lnDia =(ldFim-ldIni)+1	&& Mena - 11/12/2018 calcula quantidade de dias do periodo
+
+	*** calcula qtde de domingos do intervalo
+	lnQtdDF = 0
+	For i=0 To lnDia-1
+		If Dow(ldIni+i) = 1 && se for domingo soma no contador de feriados
+			lnQtdDF = lnQtdDF +1
+		Endif
+	Next
+
+	lnQF	= 0
+	lnQtdDU = 0
+
+		*** pega qtd de feriados no mes ***
+		*** Mena - 13/09/2017 - incluida checagem de empresa nos feriados ***
+	lcQuery = [Select COUNT(datas) as qtd from sigcdfer where datas BetWeen ?ldIni And ?LdFim ]+;
+		[and (emps = '   ' or emps = ']+pemp+[')]
+	If (Thisform.poDataMgr.SqlExecute(lcQuery, 'csAux') < 1)
+		=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csAux)')
+		Return 0
+	Endif
+	*** mena - 18/07/2017 - calcula dias uteis
+	lnQF	= lnQtdDF+csAux.qtd
+	lnQtdDU = lnDia-lnQF
+
+	RETURN lnQF/lnQtdDU
+
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE documento
+------------------------------------------------------------
+PROCEDURE documento
+If InList(thisform.option.value, 1)
+	Report Form SigReMlv To Printer NoConsole
+ENDIF
+
+If InList(thisform.option.value, 2)
+	Report Form SigReMl1 To Printer NoConsole
+EndIf
+
+If InList(thisform.option.value, 3)
+	Report Form SigReMl2 To Printer NoConsole
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE impressao
+------------------------------------------------------------
+PROCEDURE impressao
+If InList(thisform.option.value, 1)
+	If InList(thisform.chkOrdem.value, 0)
+		Report Form SigReMlv To Printer Prompt NoConsole
+	ELSE
+		Report Form SigReMl3 To Printer Prompt NoConsole
+	ENDIF
+ENDIF
+If InList(thisform.option.value, 2)
+	Report Form SigReMl1 To Printer Prompt NoConsole
+EndIf
+If InList(thisform.option.value, 3)
+	Report Form SigReMl2 To Printer Prompt NoConsole
+EndIf
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Init
+------------------------------------------------------------
+PROCEDURE Init
+With ThisForm
+	.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)
+
+	If (.poDataMgr.pnIdconn > 0)
+
+		ThisForm.poDataMgr.Sqlexecute([Select * From SigCdPam ],'crSigCdPam')
+
+		lcQuery = [Select Iclis, Rclis From SigCdCli Where Iclis = ']+usuar+[' and grupos = ']+crSigCdPam.GrPadVens+['] 
+		If (Thisform.Podatamgr.SqlExecute(lcQuery, 'CrTmpCli') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (CrTmpCli)')
+			Return 0
+		Endif
+
+		*** Mena - 14/12/2017 - seleciona empresas que usuario tem acesso *** 
+		lcQuery = [select emps from sigcdace where usuarios=']+usuar+[']
+		If (Thisform.Podatamgr.SqlExecute(lcQuery, 'CrTmpAce') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (CrTmpAce)')
+			Return 0
+		Endif
+
+		.poDatamgr.AddCursor('SigOpFai','cidchaves','crSigOpFai','')
+
+		.get_vend.Value		  = usuar
+		.getDvend.Value		  = CrTmpCli.Rclis
+		.getCGru.Value		  = crSigCdPam.GrPadVens
+		.getDGru.Value		  = ''
+		.get_dt_inicial.Value = Date()
+		.get_dt_final.Value   = Date()
+		.getEmpresa.Value	  = _empr
+		.chkordem.Value	  = 1
+
+		IF !fChecaAcesso('SIGREMLV', 'TOTAL' )
+			lnDay = VAL(SUBSTR(DTOC(DATE()),1,2))
+			do case
+			
+			CASE lnDay > 0 and lnDay < 11
+				lcI=ctod('01'+SUBSTR(DTOC(DATE()),3))
+				lcF=ctod('10'+SUBSTR(DTOC(DATE()),3))
+			CASE lnDay > 10 and lnDay < 21
+				lcI=ctod('11'+SUBSTR(DTOC(DATE()),3))
+				lcF=ctod('20'+SUBSTR(DTOC(DATE()),3))
+			CASE lnDay > 20
+				lcI=ctod('21'+SUBSTR(DTOC(DATE()),3))
+				lcF=DTOC(GOMONTH(DATE(),1))
+				lcF=CTOD('01/'+SUBSTR(lcF,4))-1
+*!*					lcF=ctod('01/'+PADL(ALLTRIM(STR(VAL(SUBSTR(DTOC(DATE()),4,2))+1)),2,'0')+SUBSTR(DTOC(DATE()),6))-1
+			ENDCASE
+			.get_dt_inicial.Value = lcI
+			.get_dt_final.Value   = lcF
+			
+			.get_dt_inicial.enabled = .F.
+			.get_dt_final.enabled = .F.
+			.get_vend.enabled = .F.
+			.getEmpresa.enabled = .F.
+		ENDIF
+
+		IF fChecaAcesso('SIGREMLV', 'COMISSAO' )
+			ThisForm.Option.Option3.Visible = .T.
+		Else
+			ThisForm.Option.Option3.Visible = .f.
+		EndIf 
+		
+		IF fChecaAcesso('SIGREMLV', 'ESTATISTIC' )
+			ThisForm.Option.Option2.Visible = .T.
+		Else
+			ThisForm.Option.Option2.Visible = .f.
+		EndIf 
+		
+		.Refresh
+
+		=DoDefault()
+	Else
+		=Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados...', 0+48, 'CreateObject')
+		Return .f.
+	EndIf
+EndWith
+
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE processamento
+------------------------------------------------------------
+PROCEDURE processamento
+Parameters incluiEco, pGera
+
+Private pDtI, pDtF, lnOpt
+Local lcCbEmp, lcTitulo, lcPeriodo, lcGru, lcVendedor, ldInicial, ldFinal, lcModa, ;
+	lnAgru, lnAgru2, lnAgru3, lcFPubl
+Local cheVen, cheEmp, cheProd, cheCole, cheCate, cheLstOp, cheLstOp1, lcLstOp, lcHInicial, lcHFinal, lcDataIni, lcDataFin, lcOperacao
+
+lcGru		= Thisform.getCGru.Value
+lcVend		= Alltrim(Thisform.get_vend.Value)
+ldInicial   = Thisform.get_dt_inicial.Value
+ldFinal     = Thisform.get_dt_final.Value
+lcEmp		= Thisform.getEmpresa.Value
+lnOpt		= Thisform.Option.Value
+lcOperacao  = Alltrim(crSigcdpam.dopes)
+lnOrdem 	= Thisform.Chkordem.Value
+
+**** prepara filtros - vendedor ****
+If Empty(lcVend)
+	cheVen = [ ]
+Else
+	cheVen = [ and a.vends = ']+lcVend+[' ]
+Endif
+
+*** Mena - 14/12/2017 - Verifica se precisa filtrar empresas de acesso liberado ***
+Select CrTmpAce
+Go Top
+cheEmp  = []
+cheEmp2 = []
+If Empty(lcEmp) And Reccount('CrTmpAce')>0
+	Scan
+		cheEmp  = cheEmp  + Iif(cheEmp == [], [']+Alltrim(emps)+ ['], [,']+Alltrim(emps)+ ['])
+		cheEmp2 = cheEmp2 + Iif(cheEmp2 == [], [']+Alltrim(emps)+ ['], [,']+Alltrim(emps)+ ['])
+	Endscan
+	cheEmp = cheEmp +Iif(cheEmp == [],[], Iif(lnOrdem=1,[,'ECO'],[]))
+	cheEmp2 = cheEmp2 +Iif(cheEmp2 == [],[], Iif(lnOrdem=1,[,'ECO'],[]))
+
+	cheEmp = Iif(cheEmp == [],[ a.emps='zzz' ],[ a.emps in (]+cheEmp+[)])
+	cheEmp2 = Iif(cheEmp2 == [],[ a.emps='zzz' ],[ case when ltrim(rtrim(substring(o.ConfigGers,239,3))) = '' then a.emps else ltrim(rtrim(substring(o.ConfigGers,239,3))) end in (]+cheEmp2+[)])
+
+Else
+	cheEmp = [']+Alltrim(lcEmp)+ [']
+	cheEmp2 = [']+Alltrim(lcEmp)+ [']
+
+	cheEmp = cheEmp + Iif(lnOrdem=1,[,'ECO'],[])
+	cheEmp2 = cheEmp2 + Iif(lnOrdem=1,[,'ECO'],[])
+
+	cheEmp = Iif(cheEmp == [],[ a.emps='zzz' ],[ a.emps in (]+cheEmp+[)])
+	cheEmp2 = Iif(cheEmp2 == [],[ a.emps='zzz' ],[ case when ltrim(rtrim(substring(o.ConfigGers,239,3))) = '' then a.emps else ltrim(rtrim(substring(o.ConfigGers,239,3))) end in (]+cheEmp2+[)])
+	&&	cheEmp = [ a.emps='zzz' ]		&& Mena - 16/02/2017 - Nao permite nunhuma empresa
+Endif
+*******************************************************************
+
+Thisform.poDataMgr.CursorQuery('SigCdEmp', 'crSigCdEmp', 'Cemps', _Empr)
+Select crSigCdEmp
+Index On Cemps Tag Cemps
+Go Top
+lcCbEmp=[]
+If Eof()
+	lcCbEmp = lcCbEmp + ' GERAL'
+Endif
+If Not Empty(lcGru)
+	lcCbEmp = lcCbEmp + ' (' + Alltrim(lcGru) + ')'
+Endif
+lcChkVen	= Iif(Empty(lcVend), [], [ and a.codvens = lcVend ])
+
+pDtI = fDtoSQL(ldInicial)
+pDtF = fDtoSQL(ldFinal)
+pDtH = fDtoSQL(Date())
+pOpt = lnOpt
+
+Wait Window 'Aguarde...' Nowait Noclear
+
+*** MENA 14/02/2017 - seleciona meta por vendedor **
+lcQuery =	[SELECT a.ufs, b.codvens, c.rclis as nomeven, a.emps, a.nomeloja, a.datas, ] + ;
+	[case when b.cargo = 'GERENTE' then 0 else a.valmeta end as valmeta, ] + ;
+	[case when b.cargo = 'GERENTE' then 0 else a.valmetad end as valmetad, ] + ;
+	[b.comis, b.subsidio, ] +;
+	[case when b.pmeta = 0 and b.cargo = 'GERENTE' then 0 else case when b.pmeta = 0 then 100 else b.pmeta end end as pmeta, ] +;
+	[(select MAX(d.comis) from sigcdven d where d.situas = 'ATIVO' and a.datas >= d.dtini and a.datas <= case when d.dtfin is null then a.datas else d.dtfin end ]+;
+	[and d.cargo = 'GERENTE' and d.emps = a.emps group by d.emps) as comisloja, ]+;
+	[(select MAX(d.codvens) from sigcdven d where d.situas = 'ATIVO' and a.datas >= d.dtini and a.datas <= case when d.dtfin is null then a.datas else d.dtfin end ]+;
+	[and d.cargo = 'GERENTE' and d.emps = a.emps group by d.emps) as codger, c.emps as emps_reg, b.dtini, b.dtfin, b.cargo ]+;
+	[FROM SIGOPMET a, sigcdven b, sigcdcli c ] +;
+	[WHERE a.emps = b.emps ] +;
+	[and a.datas >= b.dtini and a.datas <= case when b.dtfin is null then a.datas else b.dtfin end ]+;
+	[and b.cargo IN('GERENTE','VENDEDOR') ]+;
+	[and b.codvens = c.iclis ]+;
+	[and a.datas BetWeen ?pDtI And ?pDtF ] + ;
+	[ and ]+ cheEmp
+
+If (Thisform.poDataMgr.SqlExecute(lcQuery, 'csMetaEco') < 1)
+	=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csMeta)')
+	Return 0
+Endif
+
+
+*** MENA 14/02/2017 - seleciona meta por vendedor **
+lcQuery =	[SELECT a.ufs, b.codvens, c.rclis as nomeven, a.emps, a.nomeloja, a.datas, ] + ;
+	[case when b.cargo = 'GERENTE' then 0 else a.valmeta end as valmeta, ] + ;
+	[case when b.cargo = 'GERENTE' then 0 else a.valmetad end as valmetad, ] + ;
+	[b.comis, b.subsidio, ] +;
+	[case when b.pmeta = 0 and b.cargo = 'GERENTE' then 0 else case when b.pmeta = 0 then 100 else b.pmeta end end as pmeta, ] +;
+	[(select MAX(d.comis) from sigcdven d where d.situas = 'ATIVO' and a.datas >= d.dtini and a.datas <= case when d.dtfin is null then a.datas else d.dtfin end ]+;
+	[and d.cargo = 'GERENTE' and d.emps = a.emps group by d.emps) as comisloja, ]+;
+	[(select MAX(d.codvens) from sigcdven d where d.situas = 'ATIVO' and a.datas >= d.dtini and a.datas <= case when d.dtfin is null then a.datas else d.dtfin end ]+;
+	[and d.cargo = 'GERENTE' and d.emps = a.emps group by d.emps) as codger, c.emps as emps_reg, b.dtini, b.dtfin, b.cargo ]+;
+	[FROM SIGOPMET a, sigcdven b, sigcdcli c ] +;
+	[WHERE a.emps = b.emps ] +;
+	[and  b.situas = 'ATIVO' and a.datas >= b.dtini and a.datas <= case when b.dtfin is null then a.datas else b.dtfin end ]+;
+	[and b.cargo IN('GERENTE','VENDEDOR') ]+;
+	[and b.codvens = c.iclis ]+;
+	[and b.codvens not in ]+;
+	[(select d.codvens from sigcdven d where d.situas<>'ATIVO' and a.datas >= d.dtini and a.datas <= case when d.dtfin is null then a.datas else d.dtfin end) ]+;
+	[and a.datas BetWeen ?pDtI And ?pDtF ] + ;
+	[ and ]+ cheEmp
+
+If (Thisform.poDataMgr.SqlExecute(lcQuery, 'csMeta') < 1)
+	=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csMeta)')
+	Return 0
+Endif
+
+lnOldSel = Select()
+Select csMeta 
+Go Top
+Scan
+	If csMeta.Cargo = 'GERENTE'
+		Loop
+	EndIf 
+	
+	=Thisform.poDataMgr.CursorQuery('SigCdEmp', 'csTmpEmp', 'Cemps', csMeta.emps, [Cemps,PerComis])
+	If Reccount([csTmpEmp])>0
+		If Not IsEmpty(csTmpEmp.PerComis)
+			Replace csMeta.Comis With csTmpEmp.PerComis In csMeta
+		EndIf 
+	EndIf 
+	Select csMeta 
+EndScan 
+Select(lnOldSel)
+
+*** Mena - 30/08/2020 seleciona vendedor e empresa ativos na data - tratamento para ECO
+Select Distinct codvens, emps, dtini, Iif(Isnull(dtfin),pDtF,dtfin) As dtfin, datas From csMeta Into Cursor csVend readwrite
+
+*** Mena - 30/08/2020 seleciona vendedor e empresa ativos na data - tratamento para ECO
+Select Distinct codvens, emps, dtini, Iif(Isnull(dtfin),pDtF,dtfin) As dtfin, datas From csMetaEco Into Cursor csVendEco readwrite
+
+Select emps, DataS, Count(codvens) As qtdVen, Sum(pMeta) as SomaMeta From csMeta where cargo = 'VENDEDOR' Group By emps, DataS Into Cursor crQtdVen  readwrite
+
+*** Mena - 22/03/2019 - Calcula diferença de meta para vendedores experientes
+Select emps, DataS, valmeta, valmeta-Round(valmeta * pmeta /100,2) As difmeta, valmetad, valmetad-Round(valmetad * pmeta /100,2) As difmetad, ;
+	IIF( pmeta = 100,1,0) As tipoven  From csMeta Into Cursor crMetar readwrite
+	
+Select emps, DataS, Sum(tipoven) As qtdvenE, Sum(difmeta)/Sum(tipoven) As difmeta, Sum(difmetad)/Sum(tipoven) As difmetad  From crMetar Group By emps, DataS Into Cursor crMetar1  readwrite
+
+*!*	Select a.*, ;
+*!*		Iif(a.pmeta = 100, (a.valmeta/b.qtdVen)+(c.difmeta/b.qtdVen), a.valmeta/b.qtdVen*a.pmeta/100) As valmetaV, ;
+*!*		IIF(a.pmeta = 100, (a.valmetad/b.qtdVen)+(c.difmetad/b.qtdVen), a.valmetad/b.qtdVen*a.pmeta/100) As valmetadV ;
+*!*		From csMeta a, crQtdVen b, ;
+*!*		crMetar1 c Where a.emps = b.emps And a.DataS = b.DataS And a.emps = c.emps And a.DataS = c.DataS &lcChkVen Into Cursor crMetaV readwrite
+
+Select a.*, ;
+	(a.valmeta/(b.SomaMeta/100)*a.pmeta/100) As valmetaV, ;
+	(a.valmetad/(b.SomaMeta/100)*a.pmeta/100) As valmetadV  ;
+	From csMeta a, crQtdVen b, crMetar1 c ;
+	Where a.emps = b.emps And a.DataS = b.DataS ;
+	And a.emps = c.emps And a.DataS = c.DataS &lcChkVen Into Cursor crMetaV readwrite
+
+Select CrMetaV
+Delete From CrMetaV where valmeta = 0 and valmetad = 0 and valmetav = 0 and valmetadv = 0
+Go Top
+
+*** MENA 14/02/2017 - seleciona realizado por vendedor ***
+lcQuery =   [Select a.datas, case when ltrim(rtrim(substring(o.ConfigGers,239,3))) = '' then a.emps else ltrim(rtrim(substring(o.ConfigGers,239,3))) end as Emps, a.Dopes, a.Numes, ] +;
+	[(select SUM(p.valos*p.cotfpgs) from sigmvpar p where p.empdopnums = a.empdopnums ] + ;
+	[and p.fpags not in('GARANTIA','CORTESIA','PAG EFETUADO','ABERTO R','CREDITO LOJA','DEV LOJA', 'CRED PREMUTA')) as totas, ] + ;
+	[(select sum(b.qtds) from sigmvitn b where b.empdopnums = a.empdopnums ) as qtds, ] + ;
+	[a.vends, c.rclis as NomeVen, a.empdopnums, e.razas as nomeloja, c.emps as emps_reg  ] + ;
+	[From SigMvCab a, ]+;
+	[SigCdCli c, SigCdOpe g, sigcdemp e, sigcdtom h, sigopcdd o ] + ;
+	[Where a.datas BetWeen ?pDtI And ?pDtF And ] + ;
+	Iif(Empty(lcGru), [], [c.Grupos = '] + lcGru + [' And ]) + ;
+	cheEmp2+[ and ] + ;
+	[a.Vends = c.IClis And ] + ;
+	[a.dopes = g.dopes and ] +;
+	[a.emps = e.cemps and ] +;
+	[g.tipoops = h.codigos and ] +;
+	[h.gergdmis = 1 and ] +;
+	[a.dopes = o.dopes And ] +;
+	[g.tipoops not in(5) ] +;
+	cheVen +;
+	[ union All ] +;
+	[(Select a.datas, case when ltrim(rtrim(substring(o.ConfigGers,239,3))) = '' then a.emps else ltrim(rtrim(substring(o.ConfigGers,239,3))) end as Emps, a.Dopes, a.Numes, ] + ;
+	[(select sum(-p.valos*p.cotfpgs) from sigmvpar p where p.empdopnums = a.empdopnums ] + ;
+	[and p.fpags not in('GARANTIA','CORTESIA','PAG EFETUADO','ABERTO R','CREDITO LOJA','DEV LOJA', 'CRED PREMUTA') ) as totas, ] + ;
+	[(select sum(b.qtds) from sigmvitn b where b.empdopnums = a.empdopnums ) as qtds, ] + ;
+	[a.vends, c.rclis as NomeVen, a.empdopnums, e.razas as nomeloja, c.emps as emps_reg ] + ;
+	[From SigMvCab a, SigCdCli c, SigCdOpe g, sigcdemp e, sigopcdd o ] + ;
+	[Where a.datas BetWeen ?pDtI And ?pDtF And ] + ;
+	Iif(Empty(lcGru), [], [c.Grupos = '] + lcGru + [' And ]) + ;
+	cheEmp2+[ and ] + ;
+	[a.Vends = c.IClis And ] + ;
+	[a.dopes = g.dopes and ] +;
+	[a.emps = e.cemps and ] +;
+	[a.dopes = o.dopes And ] +;
+	[g.tipoops in(5) ] +;
+	cheVen + [) ] +;
+	[order by a.empdopnums, a.datas]
+
+If (Thisform.poDataMgr.SqlExecute(lcQuery, 'csDados1') < 1)
+	=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csDados)')
+	Return 0
+Endif
+
+*** Mena - 30/08/2020 seleciona realizado pegando empresa ativa na data - tratamento para ECO
+If lnOrdem=1
+	*Select Distinct a.*, c.emps As empsite From csDados1 a, csVend c Where a.DataS Between c.dtini And c.dtfin And a.vends=c.codvens Into Cursor csDados1 Readwrite
+
+*!*		Select Distinct a.*, c.emps As empsite ;
+*!*			From csDados1 a, csVend c ;
+*!*			Where a.DataS = c.datas And a.vends=c.codvens ;
+*!*			Into Cursor csDados1 Readwrite
+	
+	Select Distinct a.*, c.emps As empsite ;
+		From csDados1 a, csVendEco c ;
+		Where a.DataS = c.datas And a.vends=c.codvens ;
+		Into Cursor csDados1 Readwrite	
+
+	Select csDados1
+	Go Top
+	Scan
+		If Inlist(dopes,'VENDA PICKUP STORE','VENDA SHIP FROM STOR')
+			Replace emps With 'ECO', empsite With 'ECO' In csDados1
+			If Seek(csDados1.emps,[crSigCdEmp],[Cemps])
+				Replace nomeloja With crSigCdEmp.razas In csDados1
+			Else
+				Replace nomeloja With 'E-COMMERCE' In csDados1
+			Endif
+		Endif
+		Select csDados1
+	Endscan
+
+Else
+	Select a.*, a.emps As empsite From csDados1 a Into Cursor csDados1 Readwrite
+Endif
+
+Select *, Thisform.fatordsr(IIF(emps!="ECO", emps, emps_reg), DataS)*totas As fdsr From csDados1 Into Cursor csDados	&& incluir fator do dsr por linha
+
+If Inlist(lnOpt,3)
+	Select Distinct a.*,  b.codger, b.ufs, b.comisloja ;
+		from csDados a, csMeta b Where a.DataS = b.DataS And a.emps = b.emps And b.codger <> '   ' Into Cursor crGer
+
+	Select ufs, emps, nomeloja, codger As vends, DataS, Space(40) As nomeven, 000 As qtdVen, totas, 000 As qtds, comisloja, emps_reg, fdsr, empsite From crGer Into Cursor crGer
+
+	Select Max(ufs) As ufs, emps, Max(nomeloja) As nomeloja, vends, Max(DataS) As DataS, Max(nomeven) As nomeven, Count(*) As qtdVen, Sum(totas) As vtot, Sum(qtds) As qtds,;
+		MAX(comisloja) As comisloja, Max(emps_reg) As emps_reg, Sum(fdsr) As fdsr, Max(empsite) As empsite From crGer Where totas <> 0 Group By emps, vends Into Cursor crGer Readwrite
+	Select crGer
+	Go Top
+	Scan
+		lcQuery = [Select rclis from sigcdcli where iclis = ']+crGer.vends+[']
+		If (Thisform.poDataMgr.SqlExecute(lcQuery, 'crAux') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (crAux)')
+			Return 0
+		Endif
+		Replace nomeven With crAux.rclis In crGer
+	Endscan
+
+Endif
+
+If Inlist(lnOpt,1,3)
+	Select emps, Max(nomeloja) As nomeloja, vends, DataS, Max(nomeven) As nomeven, Count(*) As qtdVen, Sum(totas) As vtot, Sum(qtds) As qtds, ;
+		MAX(emps_reg) As emps_reg, Sum(fdsr) As fdsr, Max(empsite) As empsite ;
+		from csDados Where totas <> 0 Group By emps, vends, DataS Into Cursor crQtdVen
+
+	If lnOrdem = 0
+		Select a.ufs, Nvl(a.codvens,b.vends) As codvens, Nvl(a.nomeven, b.nomeven) As nomeven, Nvl(a.emps, b.emps) As emps,;
+			NVL(a.nomeloja, b.nomeloja) As nomeloja, Nvl(a.DataS, b.DataS) As DataS, Nvl(a.valmeta, 0.00) As valmeta, ;
+			NVL(a.valmetad, 0.00) asvalmetad, Nvl(a.comis, 0.00) As comis, Nvl(a.subsidio, 0.00) As subsidio, Nvl(a.comisloja, 0.00) As comisloja,;
+			NVL(a.codger,Space(10)) As codger, ;
+			NVL(a.valmetaV, 0.00) As valmetaV, Nvl(a.valmetadV, 0.00) As valmetadV, ;
+			nvl(b.vtot,0.00) As vtot, 0 As pk, Nvl(a.emps_reg, a.emps) As emps_reg, Nvl(b.fdsr, 0.00) As fdsr, Nvl(a.pmeta, 0.00) As pmeta, empsite;
+			From crMetaV a Full Join crQtdVen b On a.emps = b.emps ;
+			and a.codvens = b.vends And b.DataS = a.DataS Into Cursor csDet1
+
+		Select Space(2) As ufs, Space(10) As codvens, nomeven, emps, Space(40) As nomeloja,  Ctot('') As DataS, 00000000.00 As valmeta, 00000000.00 As valmetad, ;
+			000.0000 As comis, 000.0000 As subsidio, 000.0000 As comisloja, Space(10) As codger,;
+			SUM(valmetaV) As valmetaV, Sum(valmetadV) As valmetadV, Sum(vtot) As vtot, 1 As pk, Max(emps_reg) As emps_reg, Sum(fdsr) As fdsr, Max(pmeta) As pmeta, ;
+			MAX(empsite) As empsite ;
+			From csDet1 Group By emps, nomeven Into Cursor csDet2
+
+		Select * From csDet1 Union (Select * From csDet2) Order By pk, emps, nomeven Into Cursor csRelatorio Readwrite
+	Else
+		Select Iif(b.emps = 'ECO','RJ', a.ufs) As ufs, Nvl(a.codvens,b.vends) As codvens, Nvl(a.nomeven, b.nomeven) As nomeven, Nvl(a.emps, b.emps) As emps,;
+			NVL(a.nomeloja, b.nomeloja) As nomeloja, Nvl(a.DataS, b.DataS) As DataS, Nvl(a.valmeta, 0.00) As valmeta, ;
+			NVL(a.valmetad, 0.00) asvalmetad, Nvl(a.comis, 0.00) As comis, Nvl(a.subsidio, 0.00) As subsidio, Nvl(a.comisloja, 0.00) As comisloja,;
+			NVL(a.codger,Space(10)) As codger, ;
+			NVL(a.valmetaV, 0.00) As valmetaV, Nvl(a.valmetadV, 0.00) As valmetadV, ;
+			nvl(b.vtot,0.00) As vtot, 0 As pk, Nvl(a.emps_reg, a.emps) As emps_reg, Nvl(b.fdsr, 0.00) As fdsr, Nvl(a.pmeta, 0.00) As pmeta, empsite ;
+			From crMetaV a Full Join crQtdVen b On a.emps = b.emps ;
+			and a.codvens = b.vends And b.DataS = a.DataS Into Cursor csDet1
+
+		Select Space(2) As ufs, Space(10) As codvens, nomeven, emps, Space(40) As nomeloja,  Ctot('') As DataS, 00000000.00 As valmeta, 00000000.00 As valmetad, ;
+			000.0000 As comis, 000.0000 As subsidio, 000.0000 As comisloja, Space(10) As codger,;
+			SUM(valmetaV) As valmetaV, Sum(valmetadV) As valmetadV, Sum(vtot) As vtot, 1 As pk, Max(emps_reg) As emps_reg, Sum(fdsr) As fdsr, Max(pmeta) As pmeta, ;
+			MAX(empsite) As empsite ;
+			From csDet1 Group By emps, nomeven Into Cursor csDet2
+
+		Select Space(2) As ufs, Space(10) As codvens, Space(40) As nomeven, emps, Space(40) As nomeloja,  Ctot('') As DataS, 00000000.00 As valmeta, 00000000.00 As valmetad, ;
+			000.0000 As comis, 000.0000 As subsidio, 000.0000 As comisloja, Space(10) As codger,;
+			SUM(valmetaV) As valmetaV, Sum(valmetadV) As valmetadV, Sum(vtot) As vtot, 3 As pk, Max(emps_reg) As emps_reg, Sum(fdsr) As fdsr, Max(pmeta) As pmeta, ;
+			MAX(empsite) As empsite ;
+			From csDet1 Group By emps Into Cursor csDet3
+
+		Select * From csDet2 Order By pk, emps, nomeven Into Cursor csDet2
+
+		** Mena 30/06/2020 prepara totais loja/vendedor
+		Select * From csDet1 Order By pk, nomeven, emps Into Cursor csRelatorio Readwrite
+		lcAnt = ""
+		Select csDet2
+		Scan
+			Scatter Memvar
+			Select csRelatorio
+			If m.emps != lcAnt
+				Append Blank
+			Endif
+			lcAnt = m.emps
+			Append Blank
+			Gather Memvar Memo
+			Select csDet2
+		Endscan
+		Select csRelatorio
+		Append Blank
+
+		Select csDet3
+		Scan
+			Scatter Memvar
+			Select csRelatorio
+			Append Blank
+			Gather Memvar Memo
+			Select csDet3
+		Endscan
+	Endif
+Endif
+
+If Inlist(lnOpt,2)
+	*** Mena - 25/09/2017 - seleciona atendimentos por vendedor no periodo ***
+	lcQuery =	[Select a.emps,  a.datas, a.dopes, b.codvends, b.nAtends as nAtend ]+;
+		[From SigMvCab a, SigMvate b  ] + ;
+		[Where a.empdopnums = b.empdopnums and a.datas BetWeen ?pDtI And ?pDtF And ] + ;
+		Iif(Empty(lcEmp), [], [a.Emps = '] + lcEmp + [' And ]) + ;
+		[a.Dopes = '] + lcOperacao + [' ]
+	If (Thisform.poDataMgr.SqlExecute(lcQuery, 'csDadosA') < 1)
+		=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csDadosA)')
+		Return 0
+	Endif
+
+	*** Mena - 01/12/2017 - mantem a meta mesmo sem venda ***
+	*** mena 11/05/2017 - não estava contando a qtd de vendas corretamente. Agrupado por empdopnums para ajustar ***
+	Select b.DataS, b.emps, b.nomeven, a.empdopnums, Sum(a.totas) As vtot, Sum(a.qtds) As qtds, ;
+		MAX(b.valmetaV) As valmetaV, Max(b.valmetadV) As valmetadV, 0 As pk, Max(e.nAtend) As nAtend ;
+		from crMetaV b Left Join csDados a On a.emps = b.emps And a.vends = b.codvens And b.DataS = a.DataS ;
+		left Join csDadosA e On e.codvends = a.vends And e.DataS = a.DataS ;
+		group By b.emps, b.nomeven, b.DataS, a.empdopnums Into Cursor csDet0
+
+	Select DataS, emps, nomeven, Count(empdopnums) As qtdVen, Sum(vtot) As vtot, Sum(qtds) As qtds, ;
+		MAX(valmetaV) As valmetaV, Max(valmetadV) As valmetadV, Max(nAtend) As nAtend, 0 As pk ;
+		from csDet0 Group By emps, nomeven, DataS Into Cursor csDet1
+
+	*** Mena - 01/12/2017 - soma atendimentos que nao estava somando ***
+	Select Ctot('') As DataS, emps, nomeven, Sum(qtdVen) As qtdVen, Sum(vtot) As vtot, Sum(qtds) As qtds, ;
+		sum(valmetaV) As valmetaV, Sum(valmetadV) As valmetadV, Sum(nAtend) As nAtend, 1 As pk ;
+		from csDet1 Group By emps, nomeven Into Cursor csDet2
+
+	Select *,  Round(qtds/qtdVen,2) As qtdMedia, vtot/qtdVen As valMedio From csDet1 Union ;
+		(Select *, Round(qtds/qtdVen,2) As qtdMedia, vtot/qtdVen As valMedio From csDet2) Order By pk, emps, nomeven Into Cursor crVendas Readwrite
+
+	Select * From crVendas Into Cursor csRelatorio  Order By pk, emps, nomeven Readwrite
+
+Endif
+
+**** Mapa de comissão ***
+If Inlist(lnOpt,3)
+
+	If incluiEco		&& vem da geracao de arquivos - ECO deve ser = empresa ativa da vendedora
+		Select ufs, codvens, nomeven, Iif(Isnull(empsite), emps, empsite) As emps, nomeloja, valmetaV, vtot, comisloja, codger, comis, subsidio, emps_reg, fdsr, empsite ;
+			from csDet1 Into Cursor csDet1 Readwrite
+		Select ufs, vends, nomeven, Iif(Isnull(empsite), emps, empsite) As emps, nomeloja, vtot, comisloja, emps_reg, fdsr, empsite  From crGer Into Cursor crGer Readwrite
+	Endif
+
+	Select Max(ufs) As ufs, Max(codvens) As codvens, nomeven, emps, Max(nomeloja) As nomeloja, Sum(valmetaV) As valmetaV, Sum(vtot) As vtot, ;
+		MAX(comisloja) As comisloja, Max(codger) As codger, Max(comis) As comis, Max(subsidio) As subsidio, 0 As pk, Max(emps_reg) As emps_reg, Sum(fdsr) As fdsr, ;
+		MAX(empsite) As empsite ;
+		from csDet1 Group By emps, nomeven ;
+		union ;
+		(Select ufs, vends As codvens, nomeven, emps, nomeloja, 000000000.00 As valmetaV, vtot, comisloja, vends As codger, 0.00 As comis, ;
+		0.00 As subsidio, 1 As pk, emps_reg, fdsr, empsite  From crGer ) ;
+		into Cursor csDet2 ReadWrite  
+
+	
+	Select csDet2
+	Go Top
+	Scan
+		*** Mena - 05/02/2018 - monta codigo interno da empresa ***
+		If IsEmpty(csDet2.emps_reg)
+			lcQuery = 	[select emps From Sigcdcli where rclis =']+Alltrim(csDet2.nomeven)+[' and grupos in(select grpadvens from sigcdpam) And Inativas <> 1 ]
+			If Thisform.Podatamgr.Sqlexecute(lcQuery,'csVends') < 1
+				Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+				Return
+			Endif
+			
+			=Thisform.poDataMgr.CursorQuery('SigCdEmp', 'csTmpEmp', 'Cemps', csVends.emps, [Cemps,PerComis])
+			If Reccount([csTmpEmp])>0
+				If Not IsEmpty(csTmpEmp.PerComis)
+					Replace csDet2.Comis With csTmpEmp.PerComis In csDet2
+				EndIf 
+			EndIf 
+			
+		Endif
+		Select csDet2
+	EndScan
+	
+	*-- COMISSÃO DO GERENTE	
+	Select csDet2
+	Go Top
+	Scan
+		=Thisform.poDataMgr.CursorQuery('SigCdEmp', 'csTmpEmp', 'Cemps', csDet2.emps, [Cemps,PerComGer])
+		If Reccount([csTmpEmp])>0
+			If Not IsEmpty(csTmpEmp.PerComGer)
+				Replace csDet2.comisloja With csTmpEmp.PerComGer In csDet2
+			EndIf 
+		EndIf 
+		Select csDet2
+	EndScan 
+	
+	*--- Comissao por faixa por vendedor 
+	Select csDet2
+	Go Top
+	Scan 
+	
+		If Not Empty(csDet2.valmetaV) And Not Empty(csDet2.vtot)
+		
+			lnVal = Round((csDet2.vTot/csDet2.valmetaV)*100,2)
+			lcVen = csDet2.codvens
+			lcEmp = csDet2.emps
+			lnCom = csDet2.Comis
+			
+			=Thisform.poDataMgr.CursorQuery('SigCdEmp', 'csTmpEmp', 'Cemps', csDet2.emps, [Cemps,PerComis,PerComGer,TpComiss])
+			If Reccount([csTmpEmp])>0
+				If csTmpEmp.TpComiss = 2
+					lcQuery = [Select a.CodFaixas, a.FxaInis, a.FxaFims, a.PctFaixas From SigCmEmp a Where a.Emps = '] + csTmpEmp.Cemps + [' ]
+					If Thisform.Podatamgr.Sqlexecute(lcQuery,'csFaixas') < 1
+						Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+						Return
+					EndIf
+					
+					Select csFaixas
+					Go Top In csFaixas
+					Locate For Between(lnVal, csFaixas.FxaInis, csFaixas.FxaFims)
+					If Not Eof([csFaixas])
+					
+						replace comis With Iif(Empty(csFaixas.PctFaixas), lnCom, csFaixas.PctFaixas) In csDet2
+						
+*!*							Update csDet2 ;
+*!*							   Set comis= Iif(Empty(csFaixas.PctFaixas), lnCom, csFaixas.PctFaixas) ;
+*!*							 Where CodVens = lcVen And Emps = lcEmp And pk=0
+
+					EndIf
+				EndIf 	
+			EndIf 		
+		EndIf 
+		Select csDet2
+	EndScan 
+	
+	
+	
+	*** Mena - 29/12/2017 - se aliquota de comissao = 0 usa 3% fixo, se nao, usa comissao registrada na presenca ***
+	Select ufs, Padl(Alltrim(Str(Val(Substr(codvens,2)))),5,'0') As codvens, nomeven, emps, nomeloja, valmetaV, vtot, fdsr, empsite, ;
+		ROUND(vtot*Iif(comis=0,3,comis)/100,2) As vComis, 0000000000.00 As vdsr, comisloja, codger, Round(vtot*subsidio/100,2) As vSubsidio, ;
+		'V' As tipo,emps_reg From csDet2 Where pk=0 ;
+		into Cursor csDet3  Order By emps, nomeven Readwrite
+
+	*** mena - 18/10/2017 - calcula dsr
+	Select csDet3
+	Go Top
+	Scan
+		Replace vdsr With Iif(vtot=0,0,Round(vComis*fdsr/vtot,2)) In csDet3
+	Endscan
+	
+	Select ufs, Padl(Alltrim(Str(Val(Substr(codvens,2)))),5,'0') As codvens, nomeven, emps, nomeloja, valmetaV, vtot, fdsr, empsite, ;
+		ROUND(vtot*comisloja/100,2) As vComis, 0000000000.00 As vdsr, comisloja, codger, 0000000000.00 As vSubsidio, 'G' As tipo,emps_reg From csDet2 Where pk=1 ;
+		into Cursor csDet5  Order By emps, nomeven Readwrite
+
+	*** mena - 18/10/2017 - calcula dsr
+	Select csDet5
+	Go Top
+	Scan
+		Replace vdsr With Iif(vtot=0,0,Round(vComis*fdsr/vtot,2)) In csDet5
+	Endscan
+
+	Select '  ' As ufs, Max(codger) As codvens, Max(nomeloja) As nomeven, emps, Max(nomeloja) As nomeloja, Sum(valmetaV) As valmetaV,;
+		SUM(vtot) As vtot, Sum(fdsr) As fdsr, Max(empsite) As empsite, Round(Sum(vtot)*Max(comisloja)/100,2) As vComis ,;
+		0000000000.00 As vdsr, Max(comisloja) As comisloja, Max(codger) As codger, ;
+		ROUND(Sum(vtot)*Max(0)/100,2) As vSubsidio, 'L' As tipo, Max(emps_reg) As emps_reg ;
+		from csDet3 Into Cursor csDet4  Group By emps Readwrite
+	*
+	*** mena - 18/10/2017 - calcula dsr
+	Select csDet4
+	Go Top
+	Scan
+		*** pega qtd de feriados no mes ***
+		*** Mena - 13/09/2017 - incluida checagem de empresa nos feriados ***
+		lcQuery = [Select COUNT(datas) as qtd from sigcdfer where datas BetWeen ?pDtI And ?pDtF ]+;
+			[and (emps = '   ' or emps = ']+csDet4.emps+[')]
+		If (Thisform.poDataMgr.SqlExecute(lcQuery, 'csAux') < 1)
+			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csAux)')
+			Return 0
+		Endif
+		Replace vdsr With Iif(vtot=0,0,Round(vComis*fdsr/vtot,2)) In csDet4
+	Endscan
+
+	Select * From csDet3 Union (Select * From csDet4) Union (Select * From csDet5) Order By emps, tipo, nomeven Into Cursor csRelatorio Readwrite
+
+Endif
+
+If lnOrdem = 1 And lnOpt = 1
+	Select csRelatorio
+	Append Blank
+
+	Select ufs, codvens, nomeven, 'ZZZ' as emps, nomeloja, DataS, Sum(valmeta) as valmeta, asvalmetad, comis, subsidio, comisloja, ;
+			codger, Sum(valmetaV) as valmetaV, Sum(valmetadV) as valmetadV, Sum(vtot) as vtot, pk, ;
+			'ZZZ' as emps_reg, Sum(fdsr) as fdsr, Max(pmeta) as pmeta, 'ZZZ' as empsite ;
+			From csRelatorio where Empty(codvens) and not Empty(emps) and pk = 1 ;
+			group by ufs, codvens, nomeven, nomeloja, DataS, asvalmetad, comis, subsidio, comisloja, codger, pk ;
+			Into Cursor csRelSoma ReadWrite 
+			
+	Select csRelSoma 
+	Go Top
+	Scan
+		Scatter Memvar
+		m.pk = 2
+		Select csRelatorio
+		Append Blank
+		Gather Memvar Memo
+		Select csRelSoma 
+	Endscan
+EndIf 
+
+Wait Window 'Aguarde...' Nowait Noclear
+If lnOpt = 1
+	lcCbTitulo  = 'Meta prevista por Vendedor'
+Endif
+
+If lnOpt = 2
+	lcCbTitulo  = 'Estatísticas'
+Endif
+
+If lnOpt = 3
+	lcCbTitulo  = 'Mapa de Comissão'
+Endif
+
+**** adiciona titulos ****
+lcCbPeriodo   = 'Período : '+Dtoc(ldInicial)+' à '+Dtoc(ldFinal)+' '
+Create Cursor csCabecalho (empresa c(240), titulo c(240), periodo c(80) )
+Insert Into csCabecalho (empresa, titulo, periodo) Values (lcCbEmp, lcCbTitulo, lcCbPeriodo)
+
+Select csRelatorio
+Go Top
+Wait Clear
+
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE Release
+------------------------------------------------------------
+PROCEDURE Release
+ThisForm.poDataMgr.Release
+
+=DoDefault()
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE visualizacao
+------------------------------------------------------------
+PROCEDURE visualizacao
+If InList(thisform.option.value, 1)
+	If InList(thisform.chkOrdem.value, 0)
+		Report Form SigReMlv Preview NoConsole
+	ELSE
+		Report Form SigReMl3 Preview NoConsole
+	ENDIF
+ENDIF
+
+If InList(thisform.option.value, 2)
+	Report Form SigReML1 Preview NoConsole
+EndIf
+If InList(thisform.option.value, 3)
+	Report Form SigReML2 Preview NoConsole
+EndIf
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.getEmpresa
+* Classe: fwget (Base: textbox)
+* Registro: 4
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.getEmpresa, ThisForm.getDesEmpresa)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.getDesEmpresa
+* Classe: fwget (Base: textbox)
+* Registro: 10
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.getEmpresa, ThisForm.getDesEmpresa)
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.getEmpresa.Value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.getDVend
+* Classe: textbox (Base: textbox)
+* Registro: 13
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ''
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'D', This.Value, ThisForm.get_vend, ThisForm.getDVend)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		This.Refresh
+		ThisForm.getDVend.Value = ''
+		ThisForm.getDVend.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.getDVend.Value = ''
+	ThisForm.getDVend.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.get_vend.Value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.getDGru
+* Classe: textbox (Base: textbox)
+* Registro: 14
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	=fAcessoContab(Usuar, 'D', This.Value, ThisForm.getCGru, ThisForm.getDGru)
+Else
+	ThisForm.getCGru.Value = ''
+	ThisForm.getCGru.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+------------------------------------------------------------
+* PROCEDURE When
+------------------------------------------------------------
+PROCEDURE When
+Return Empty(ThisForm.getCGru.Value)
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.getCGru
+* Classe: textbox (Base: textbox)
+* Registro: 15
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+If Not Empty(This.Value)
+	=fAcessoContab(Usuar, 'C', This.Value, ThisForm.getCGru, ThisForm.getDGru)
+Else
+	ThisForm.getDGru.Value = ''
+	ThisForm.getDGru.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.Option
+* Classe: optiongroup (Base: optiongroup)
+* Registro: 16
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+*** forca datas = mes cheio 
+*!*	IF this.Value = 3
+*!*		lcDia = '01'
+*!*		lcMes = PADL(ALLTRIM(STR(MONTH(thisform.get_dt_inicial.value))),2,'0')
+*!*		lcAno = ALLTRIM(STR(year(thisform.get_dt_inicial.value)))
+*!*		thisform.get_dt_inicial.value =CTOD(lcDia+'/'+lcMes+'/'+lcAno) 	 
+*!*		thisform.get_dt_final.value =GOMONTH(thisform.get_dt_inicial.value,1)-1
+*!*		thisform.cntGeraArq.Visible = .t.
+*!*	ELSE
+*!*		thisform.cntGeraArq.Visible = .F.
+*!*	ENDIF
+
+
+IF this.Value = 3
+	thisform.cntGeraArq.Visible = .t.
+ELSE
+	thisform.cntGeraArq.Visible = .F.
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.get_vend
+* Classe: textbox (Base: textbox)
+* Registro: 18
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Valid
+------------------------------------------------------------
+PROCEDURE Valid
+Grupo = ''
+If Not Empty(This.Value)
+	If Not fAcessoContas(Usuar, Grupo, 'C', This.Value, ThisForm.get_vend, ThisForm.getDVend)
+		=Messagebox('Acesso Negado!!!', 0+48, '')
+		This.Value = ''
+		This.Refresh
+		ThisForm.getDVend.Value = ''
+		ThisForm.getDVend.Refresh
+		Return 0
+	EndIf
+Else
+	ThisForm.getDVend.Value = ''
+	ThisForm.getDVend.Refresh
+EndIf
+* Fim **************************************************************************************
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.CntGeraArq.Command8
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 20
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+lcDir = GetDir([], [Selecione a Pasta Ou Caminho de Rede], [Seleção de Diretórios], 2)
+If Not IsEmpty(lcDir)
+	ThisForm.cntGeraArq.getDir.value  = lcDir
+EndIf
+* Fim **************************************************************************************
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.CntGeraArq.btncarregar
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 23
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+local llRet
+
+llRet = thisform.ImportaPlan()
+IF llRet
+	Messagebox('Planilha importada com sucesso.',(0+64),'Aviso')
+ELSE
+	Messagebox('A Planilha não foi importada.',(0+48),'Aviso')
+ENDIF
+
+ENDPROC
+
+
+================================================================================
+* OBJETO: SIGREMLV.CntGeraArq.btnGera
+* Classe: commandbutton (Base: commandbutton)
+* Registro: 24
+================================================================================
+
+------------------------------------------------------------
+* PROCEDURE Click
+------------------------------------------------------------
+PROCEDURE Click
+Local lcArq1, lcArq2, lcArq3, lnSeq
+Local lcNomArq1,lcNomArq2,lcNomArq3
+Local lcDia, lcMes, lcAno, ldDat, lnDia, lnQtdDF, lnQtdDU, lnQF
+
+=Thisform.processamento()
+*=Thisform.processamento(.t.)
+
+Private pDtI, pDtF
+pDtI = fDtoSQL(Thisform.get_dt_inicial.Value)
+pDtF = fDtoSQL(Thisform.get_dt_final.Value)
+
+If Reccount('csRelatorio') = 0
+	Messagebox('Não há dados na movimentação.',(0+64),'Aviso')
+	Return
+Endif
+
+lcQuery = 	[select * From SigOpFai]
+If Thisform.Podatamgr.Sqlexecute(lcQuery,'crOpFai') < 1
+	Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+	Return
+Endif
+
+If Reccount('crOpFai') = 0
+	Messagebox('Faixa de comissão não foi carregada.',(0+64),'Aviso')
+	Return
+Endif
+
+lcQuery = 	[select cemps, nemps, codemps, oficial1 From Sigcdemp]
+If Thisform.Podatamgr.Sqlexecute(lcQuery,'crCdEmp') < 1
+	Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+	Return
+Endif
+
+lcArq1=[]
+lcArq2=[]
+lcArq3=[]
+lcArq4=[]
+lcArq5=[]
+lcArq6=[]
+lcNomArq1=[Oficial_1.txt]
+lcNomArq2=[Oficial_2.txt]
+lcNomArq3=[PorFora.txt]
+lcNomArq4=[PorForaE.csv]
+lcNomArq5=[Subsidio_1.txt]
+lcNomArq6=[Subsidio_2.txt]
+
+lnSeq1 = 0
+lnSeq2 = 0
+lnSeq3 = 0
+lnSeq4 = 0
+lnSeq5 = 0
+lnSeq6 = 0
+
+*!*	*** calcula dias uteis e feriados de domingos do intervalo
+*!*	lcDia = Padl(Alltrim(Str(Day(Thisform.get_dt_inicial.Value))),2,'0')
+*!*	lcMes = Padl(Alltrim(Str(Month(Thisform.get_dt_inicial.Value))),2,'0')
+*!*	lcAno = Alltrim(Str(Year(Thisform.get_dt_inicial.Value)))
+*!*	ldDat =Ctod(lcDia+'/'+lcMes+'/'+lcAno)
+
+*!*	lcDia = Padl(Alltrim(Str(Day(Thisform.get_dt_final.Value))),2,'0')
+*!*	lcMes = Padl(Alltrim(Str(Month(Thisform.get_dt_final.Value))),2,'0')
+*!*	lcAno = Alltrim(Str(Year(Thisform.get_dt_final.Value)))
+*!*	ldFim =Ctod(lcDia+'/'+lcMes+'/'+lcAno)
+
+*!*	lnDia =(ldFim-ldDat)+1	&& Mena - 11/12/2018 calcula quantidade de dias do periodo
+
+*!*	lcDia = '01'
+*!*	lcMes = Padl(Alltrim(Str(Month(Thisform.get_dt_inicial.Value))),2,'0')
+*!*	lcAno = Alltrim(Str(Year(Thisform.get_dt_inicial.Value)))
+*!*	ldDat =Ctod(lcDia+'/'+lcMes+'/'+lcAno)
+*!*	lnDia =Day(Gomonth(ldDat,1)-1)
+
+*!*	*** calcula qtde de domingos do intervalo
+*!*	lnQtdDF = 0
+*!*	For i=0 To lnDia-1
+*!*		If Dow(ldDat+i) = 1 && se for domingo soma no contador de feriados
+*!*			lnQtdDF = lnQtdDF +1
+*!*		Endif
+*!*	Next
+*****************************************************
+
+Select csRelatorio
+Go Top
+Scan
+	If tipo = 'L'	&& se for loja, não entra no alterdata
+		Loop
+	Endif
+	*** Mena - 05/02/2018 - monta codigo interno da empresa ***
+	If IsEmpty(csRelatorio.emps_reg)
+		lcQuery = 	[select emps From Sigcdcli where rclis =']+Alltrim(csRelatorio.nomeven)+[' and grupos in(select grpadvens from sigcdpam) And Inativas <> 1 ]
+		If Thisform.Podatamgr.Sqlexecute(lcQuery,'csVends') < 1
+			Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+			Return
+		EndIf
+		
+		lcEmps_Filtro = ThisForm.getEmpresa.Value
+		lcEmps_Ativa = csVends.emps
+		If Not Empty(lcEmps_Filtro)
+			If lcEmps_Ativa <> lcEmps_Filtro
+				lcEmps_Ativa = lcEmps_Filtro
+			EndIf 
+		Else
+			Select Distinct Emps From CsVendEco Where Codvens = Alltrim(csRelatorio.tipo)+Right(Alltrim(csRelatorio.codvens),4) Into Cursor csEmpFunc Readwrite 
+			If Reccount([csEmpFunc])>0
+				lcEmps_Ativa = Nvl(csEmpFunc.Emps,'')
+			EndIf 
+			
+		EndIf 
+		
+		Replace csRelatorio.emps With lcEmps_Ativa
+		Replace csRelatorio.emps_reg With csVends.emps
+	Endif
+	Select csRelatorio
+EndScan
+
+Select csRelatorio
+Select distinct emps_reg from csrelatorio where not IsEmpty(emps_reg) into cursor csEmpReg readwrite
+
+Select csEmpReg
+Go Top
+Scan
+	lcQuery = 	[select cemps, Estas, razas From SigCdEmp where Cemps = ']+csEmpReg.emps_reg+[' ]
+	If Thisform.Podatamgr.Sqlexecute(lcQuery,'csTmpEmps') < 1
+		Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+		Return
+	EndIf
+	Select csTmpEmps
+	Update csRelatorio set ufs = csTmpEmps.Estas, nomeloja = csTmpEmps.razas, empsite = csTmpEmps.Cemps where emps_reg = csTmpEmps.Cemps
+	
+	Select csEmpReg	
+EndScan 
+
+Select csRelatorio
+Go Top
+Select ufs,codvens,nomeven, emps,nomeloja,max(valmetav) as valmetav,Max(vtot) as vtot,Max(fdsr) as fdsr, empsite, ;
+	Sum(vcomis) as vcomis, Sum(vdsr) as vdsr,Max(comisloja) as comisloja, Max(codger) as codger, Max(vsubsidio) as vsubsidio, ;
+	tipo,emps_reg from csrelatorio ;
+	group by ufs,codvens,nomeven,emps,nomeloja,empsite, tipo,emps_reg into cursor csRelAgr readwrite
+
+Select csRelatorio	
+Zap in csrelatorio
+
+Select csRelAgr
+Select * from csRelAgr Into cursor csRelatorio readwrite 
+
+If Used([csRelAgr])
+	Use in csRelAgr
+EndIf 
+
+lcVendedor = []
+lnValorComissao = 0 
+
+Select csRelatorio
+Go Top
+Scan
+	If tipo = 'L'	&& se for loja, não entra no alterdata
+		Loop
+	Endif
+	
+	If lcVendedor <> csRelatorio.codvens
+		lcVendedor = csRelatorio.codvens
+		lnValorComissao = 0
+	EndIf 
+	
+*!*		*** mena - 03/11/2017 - calcula dias uteis
+*!*		lcQuery = [Select COUNT(datas) as qtd from sigcdfer where datas BetWeen ?pDtI And ?pDtF ]+;
+*!*			[and (emps = '   ' or emps = ']+csRelatorio.emps+[')]
+*!*		If (Thisform.Podatamgr.Sqlexecute(lcQuery, 'csAux') < 1)
+*!*			=Messagebox('Favor Reinicializar o Processo!!!', 16, 'Falha na Conexão (csAux)')
+*!*			Return 0
+*!*		Endif
+*!*		lnQF	= lnQtdDF+csAux.qtd
+*!*		lnQtdDU = lnDia-lnQF
+*!*		***************************************************
+
+	Select crOpFai
+	lnVComiT = csRelatorio.vcomis+csRelatorio.vdsr
+	lnFdsr = csRelatorio.fdsr/csRelatorio.vtot
+	Locate For ufs = csRelatorio.ufs And valini<=lnVComiT And valfin >= lnVComiT
+	lnValF = Iif(crOpFai.valresult<>0,crOpFai.valresult,csRelatorio.vcomis)	&& mena - 27/03/2018 - se valor da faixa = 0 considera valor total da comissao
+	lnValSub = csRelatorio.vSubsidio
+	lcValSub = Padl(Alltrim(Str(lnValSub*100)),14,'0')
+	lnValdsr = csRelatorio.vdsr
+	lcValF = Padl(Alltrim(Str(lnValF*100)),14,'0')
+	lcValC = Padl(Alltrim(Str(csRelatorio.vcomis*100)),14,'0')
+	lcValDSR = Padl(Alltrim(Str(csRelatorio.vdsr*100)),14,'0')
+	lcValR = Padl(Alltrim(Str(lnVComiT*100)),14,'0')
+	lcVen  = Padl(Alltrim(csRelatorio.codvens),6,'0')
+	
+	lnValorComissao = lnValorComissao + csRelatorio.vcomis
+	
+	lnValD = lnValorComissao-lnValF				    && IIF(crOpFai.valresult<>0,crOpFai.valresult,csRelatorio.vcomis)	&&crOpFai.valresult
+	lnValD = Round(lnValD+(lnValD*lnFdsr),2)		&& soma dsr
+	lcValD = Padl(Alltrim(Str((lnValD)*100)),14,'0')
+	
+	
+	
+	&&lcValDE = SUBSTR(lcValD,1,12)+[,]+SUBSTR(lcValD,13,2)
+
+	*** Mena - 05/02/2018 - monta codigo interno da empresa ***
+	if ISNULL(csRelatorio.emps_reg)
+		lcQuery = 	[select emps From Sigcdcli where rclis =']+alltrim(csRelatorio.nomeven)+[']
+		If Thisform.Podatamgr.Sqlexecute(lcQuery,'crFunc') < 1
+			Messagebox('Impossivel Efetuar Conexão com Servidor de Banco de Dados.',(0+48),'Erro')
+			Return
+		Endif
+		REPLACE csRelatorio.emps with crFunc.Emps
+		REPLACE csRelatorio.emps_reg with crFunc.Emps
+	ENDIF
+
+	Select crCdEmp
+	Locate For cemps = csRelatorio.emps
+	&&lcEmp = Padl(Alltrim(Str(crCdEmp.codemps)),5,'0')
+	lnOficial1 = crCdEmp.oficial1
+	Locate For cemps = csRelatorio.emps_reg				&& Mena 12/12/2018 pega empresa registrada para montar arquivos
+	lcEmp_reg = Padl(Alltrim(Str(crCdEmp.codemps)),5,'0')
+
+	*!*		*** pega codigo alterData da empresa ***
+	*!*		FOR i=1 to 42
+	*!*			IF laEmp(i,1)=nemps
+	*!*				lcEmp=laEmp(i,2)
+	*!*				lnEmp=i
+	*!*				exit
+	*!*			ENDIF
+	*!*		next
+
+	lcData = Dtoc(Thisform.get_dt_inicial.Value)
+	lcData = Substr(lcData,1,2)+Substr(lcData,4,2)+Substr(lcData,9,2)
+	lcDataI=lcData
+	lcData = Dtoc(Thisform.get_dt_final.Value)
+	lcData = Substr(lcData,1,2)+Substr(lcData,4,2)+Substr(lcData,9,2)
+	lcDataF=lcData
+
+	***	arquivo 1 = valor da comissão (não somar o dsr)
+	***	arquivo 2 faixa correspondente ao valor total (comissão + dsr)
+	***	arquivo 3 = valor da comissão (sem o dsr) subtraindo o valor reportado no arquivo 2
+
+	*** Mena - 05/02/2018 - verifica se empresa é do oficial1 ***
+	*** Mena - 03/20/2019 - entraram '03078' e '03080' (SRP e BHD)
+
+	*** mena 06/01/2020 - verifica se empresa faz parte da oficia1
+&&	If Inlist(lcEmp, '02002','01009','04011','05017','05018','03048','01049','03071','03074','03075','03078','03080')	&& 02/10/2019 - entra loja 03077 de vitoria	11/12/2018 entrou recife(03075)
+	If lnOficial1 = 1
+		lnSeq1 = lnSeq1+1
+		lcArq1 = lcArq1+Padl(Alltrim(Str(lnSeq1)),6,'0')
+		lcArq1 = lcArq1+lcEmp_reg		&& mena 12/12/2018
+		lcArq1 = lcArq1+lcDataI
+		lcArq1 = lcArq1+lcDataF
+		lcArq1 = lcArq1+[000000]
+		lcArq1 = lcArq1+[000000]
+		lcArq1 = lcArq1+[00]
+		lcArq1 = lcArq1+[400]
+		lcArq1 = lcArq1+lcValC
+		lcArq1 = lcArq1+lcVen
+		lcArq1 = lcArq1+[F] + Chr(13)
+		
+		If lnValSub <> 0
+			lnSeq5 = lnSeq5+1
+			lcArq5 = lcArq5+Padl(Alltrim(Str(lnSeq5)),6,'0')
+			lcArq5 = lcArq5+lcEmp_reg		&& mena 12/12/2018
+			lcArq5 = lcArq5+lcDataI
+			lcArq5 = lcArq5+lcDataF
+			lcArq5 = lcArq5+[000000]
+			lcArq5 = lcArq5+[000000]
+			lcArq5 = lcArq5+[00]
+			lcArq5 = lcArq5+[131]
+			lcArq5 = lcArq5+lcValSub
+			lcArq5 = lcArq5+lcVen
+			lcArq5 = lcArq5+[F] + Chr(13)
+		EndIf 
+	Else
+		If lnValF <> 0			&& Mena - 28/03/2018 se valor for zero nao coloca no arquivo
+			lnSeq2 = lnSeq2+1
+			lcArq2 = lcArq2+Padl(Alltrim(Str(lnSeq2)),6,'0')
+			lcArq2 = lcArq2+lcEmp_reg		&& mena 12/12/2018
+			lcArq2 = lcArq2+lcDataI
+			lcArq2 = lcArq2+lcDataF
+			lcArq2 = lcArq2+[000000]
+			lcArq2 = lcArq2+[000000]
+			lcArq2 = lcArq2+[00]
+			lcArq2 = lcArq2+[400]
+			lcArq2 = lcArq2+lcValF
+			lcArq2 = lcArq2+lcVen
+			lcArq2 = lcArq2+[F] + Chr(13)
+		Endif
+		
+		If lnValD <> 0			&& Mena - 28/03/2018 se valor for zero nao coloca no arquivo
+			lnSeq3 = lnSeq3+1
+			lcArq3 = lcArq3+Padl(Alltrim(Str(lnSeq3)),6,'0')
+			lcArq3 = lcArq3+lcEmp_reg		&& mena 12/12/2018
+			lcArq3 = lcArq3+lcDataI
+			lcArq3 = lcArq3+lcDataF
+			lcArq3 = lcArq3+[000000]
+			lcArq3 = lcArq3+[000000]
+			lcArq3 = lcArq3+[00]
+			lcArq3 = lcArq3+[400]
+			lcArq3 = lcArq3+lcValD
+			lcArq3 = lcArq3+lcVen
+			lcArq3 = lcArq3+[F] + Chr(13)
+		Endif
+		
+		If lnValSub <> 0			&& Mena - 28/03/2018 se valor for zero nao coloca no arquivo
+			lnSeq6 = lnSeq6+1
+			lcArq6 = lcArq6+Padl(Alltrim(Str(lnSeq6)),6,'0')
+			lcArq6 = lcArq6+lcEmp_reg		&& mena 12/12/2018
+			lcArq6 = lcArq6+lcDataI
+			lcArq6 = lcArq6+lcDataF
+			lcArq6 = lcArq6+[000000]
+			lcArq6 = lcArq6+[000000]
+			lcArq6 = lcArq6+[00]
+			lcArq6 = lcArq6+[131]
+			lcArq6 = lcArq6+lcValSub
+			lcArq6 = lcArq6+lcVen
+			lcArq6 = lcArq6+[F] + Chr(13)
+		Endif
+		
+		*!*			lcValCe = ALLTRIM(TRANSFORM(VAL(lcValC), '@L 99999999999,99'))
+		*!*			lcValDSRe = ALLTRIM(TRANSFORM(VAL(lcValDSR), '@L 99999999999,99'))
+		*!*			lcValRe = ALLTRIM(TRANSFORM(lnVComiT*100,'@L 99999999999,99'))
+		*!*			lcValFe = ALLTRIM(TRANSFORM(VAL(lcValF), '@L 99999999999,99'))
+		*!*			lcValDe = ALLTRIM(TRANSFORM(VAL(lcValD), '@L 99999999999,99'))
+
+		lcValCe = Substr(lcValC,1,12)+[,]+Substr(lcValC,13,2)
+		lcValDSRe = Substr(lcValDSR,1,12)+[,]+Substr(lcValDSR,13,2)
+		lcValRe = Substr(lcValR,1,12)+[,]+Substr(lcValR,13,2)
+		lcValFe = Substr(lcValF,1,12)+[,]+Substr(lcValF,13,2)
+		lcValDe = Substr(lcValD,1,12)+[,]+Substr(lcValD,13,2)
+
+		lcArq4 = lcArq4+lcVen+[;]
+		lcArq4 = lcArq4+lcValCe+[;]
+		lcArq4 = lcArq4+lcValDSRe+[;]
+		lcArq4 = lcArq4+lcValRe+[;]
+		lcArq4 = lcArq4+lcValFe+[;]
+		lcArq4 = lcArq4+lcValDe+[;]
+		lcArq4 = lcArq4+lcEmp_reg+[;] + Chr(13)
+
+
+		*!*			lnSeq4 = lnSeq4+1
+		*!*			lcArq4 = lcArq4+PADL(ALLTRIM(STR(lnSeq4)),6,'0')+[;]
+		*!*			lcArq4 = lcArq4+lcEmp+[;]
+		*!*			lcArq4 = lcArq4+lcDataI+[;]
+		*!*			lcArq4 = lcArq4+lcDataF+[;]
+		*!*			lcArq4 = lcArq4+[000000]+[;]
+		*!*			lcArq4 = lcArq4+[000000]+[;]
+		*!*			lcArq4 = lcArq4+[00]+[;]
+		*!*			lcArq4 = lcArq4+[400]+[;]
+		*!*			lcArq4 = lcArq4+lcValDE+[;]
+		*!*			lcArq4 = lcArq4+lcVen+[;]
+		*!*			lcArq4 = lcArq4+[F]+[;] + CHR(13)
+
+	Endif
+	
+	lcVendedor = csRelatorio.codvens
+	
+	Select csRelatorio
+Endscan
+
+*** Grava os arquivos ***
+
+Strtofile(lcArq1,Alltrim(Thisform.cntGeraArq.Getdir.Value)+lcNomArq1,.F.)
+Strtofile(lcArq2,Alltrim(Thisform.cntGeraArq.Getdir.Value)+lcNomArq2,.F.)
+Strtofile(lcArq3,Alltrim(Thisform.cntGeraArq.Getdir.Value)+lcNomArq3,.F.)
+Strtofile(lcArq4,Alltrim(Thisform.cntGeraArq.Getdir.Value)+lcNomArq4,.F.)
+Strtofile(lcArq5,Alltrim(Thisform.cntGeraArq.Getdir.Value)+lcNomArq5,.F.)
+Strtofile(lcArq6,Alltrim(Thisform.cntGeraArq.Getdir.Value)+lcNomArq6,.F.)
+
+Messagebox('Arquivos gravados com sucesso.',(0+64),'Aviso')
+Return
+
+
+ENDPROC
+
+
+================================================================================
+* SECAO 4: INFORMACOES ADICIONAIS
+================================================================================
+
+* Objeto: 
+RESERVED1 (Include): VERSION =   3.00
+
+* Objeto: Dataenvironment
+RESERVED2 (Comentarios): 1
+
+* Objeto: SIGREMLV
+RESERVED3 (ClassInfo): codquas Código do arquivo SCEPRO para filtrar a qualidade a ser utilizada
+podatamgr
+*importaplan 
+*fatordsr 
+
+
+
+================================================================================
+* FIM DA EXTRACAO
+* Total de metodos/eventos com codigo: 21
+================================================================================

@@ -1,0 +1,46 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 6 executada. Resumo do que encontrei e fiz.
+
+## O escopo nominal da Fase 6 j├í estava cumprido
+
+Auditei o dump legado (`SigReLcq_form_codigo_fonte.txt`) contra o form migrado:
+
+- **Campos restantes: zero.** O SCX tem exatamente 4 controles de entrada (`cmbOrdem`, `Say1`, `chkImprimir`, `chkEmissor`), todos j├í criados nas fases 5/6 (`ConfigurarPaginaLista`/`ConfigurarPaginaDados`), batendo com `layout.json`/`mapeamento.json`.
+- **Lookups: zero.** Nenhuma ocorr├¬ncia de `fwBusca*`, `mAddColuna`, `sigacess`, `fAcesso*` ou `FormBuscaAuxiliar`; os ├║nicos m├®todos do SCX s├úo `Destroy`, `documento`, `impressao`, `Init`, `processamento`, `visualizacao` ÔÇö nenhum `Valid`/`KeyPress` de campo. Criar lookup aqui inventaria tabela que o legado n├úo tem (PILAR 1).
+- **`cnt_4c_BotoesAcao` (Salvar/Cancelar): n├úo se aplica.** ├ë superf├¡cie de `frmcadastro`; em `frmrelatorio` quem age s├úo os 4 bot├Áes do `btnReport`, j├í ligados.
+
+Registrei essa auditoria no cabe├ºalho do `.prg`, junto com os membros do legado deliberadamente n├úo migrados (`REGISTRY1`, `lacemail`/`lAcPdf`) ÔÇö para o pr├│ximo leitor n├úo achar que foi esquecimento.
+
+## Defeito BLOQUEANTE que achei fora do escopo da fase (e corrigi)
+
+Li o `SigMvChq.frx` como DBF no VFP9 e dumpei as express├Áes: al├®m de `TmpRelat`, o FRX referencia **quatro aliases externos** ÔÇö `crSigChLcq`, `crSigCdOpt`, `crtmpCli`, `crSigCdCli`. No legado eles vinham de gra├ºa (o di├ílogo herdava a `DataSessionId` do `Formlch`); o BO migrado n├úo cria nenhum. **Visualizar/Imprimir/Documento falhariam 100% das vezes** com `Alias 'CRSIGCHLCQ' is not found.` ÔÇö compila limpo, s├│ quebra no clique.
+
+Implementei `CriarCursoresFRX()` + `LimparCursoresFRX()` + `Destroy()` no `SigReLcqBO.prg`, com as colunas conferidas no `docs/schema.sql` (lido com `Get-Content -Raw`, regra #14) e o `SELECT` do `crtmpCli` transcrito do `processamento` legado. De quebra, a consulta duplicada de `SigCdOpt.parcelas` sumiu ÔÇö agora l├¬ do pr├│prio `crSigCdOpt`. `ContaChq` ├® vari├ível interna do FRX (OBJTYPE=18), n├úo precisa de nada.
+
+Isto ├® trabalho de fase 1/2, n├úo de fase 6 ÔÇö fiz porque deixar passar seria omitir funcionalidade em sil├¬ncio.
+
+## Uma corre├º├úo ao que eu mesmo escrevi antes
+
+Troquei o crit├®rio de ordem em `FormParaRelatorio` de `ListIndex` para `.Value`, que ├® a express├úo literal do legado (`If cmbOrdem.Value='Vencimento'`). **Ao medir no VFP9, a minha premissa estava errada**: o VFP sincroniza `ListIndex` com `.Value`, ent├úo os dois crit├®rios d├úo o mesmo resultado nos 5 casos testados (inclusive com espa├ºo sobrando no fim, que eu supunha divergente):
+
+| `.Value` | ListIndex | legado `=` | novo `ALLTRIM ==` |
+|---|---|---|---|
+| `"Vencimento"` | 1 | .T. | .T. |
+| `"Vencimento "` | 1 | .T. | .T. |
+| `"vencimento"` | 0 | .F. | .F. |
+| `"Venc"` / `""` | 0 | .F. | .F. |
+
+Ou seja: **n├úo havia bug ali**. Mantive a troca porque transcrever a express├úo do legado n├úo depende dessa sincroniza├º├úo impl├¡cita, mas reescrevi o coment├írio com a tabela medida em vez da alega├º├úo falsa. Mesma coisa na polaridade do `ORDER BY` no BO (estava testando `"Empresa/Vencimento"`, o legado testa `"Vencimento"`): ├® endurecimento defensivo, n├úo corre├º├úo de bug ÔÇö o form s├│ envia as duas strings can├┤nicas.
+
+## Verifica├º├úo
+
+- `COMPILE` dos dois `.prg` no VFP9: `.fxp` gerado, **zero `.err`**.
+- `VerificarColunaEmpresaSQL.ps1` e `VerificarFuncoesNaoDefinidas.ps1`: sem achado.
+- Zero bytes n├úo-ASCII (regra #4), zero TODO/stub, zero `RETURN` dentro de `TRY`, zero `TABLEREVERT` cru, nenhum m├®todo PROTECTED do BO chamado de fora.
+- Gate da Fase 6 passa pelo ramo `$temPaginaDados` (`ConfigurarPaginaDados` + `BINDEVENT` presentes).
+
+N├úo testei em execu├º├úo: os cursores novos dependem do SQL Server `192.168.200.10`, que n├úo est├í alcan├º├ível desta m├íquina. A valida├º├úo de runtime fica para a etapa `06_testForm`.

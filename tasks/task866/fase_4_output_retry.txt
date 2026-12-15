@@ -1,0 +1,43 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 4 is complete and validated.
+
+## What was wrong
+
+The previous attempt treated Phase 4 as pure documentation ("NADA A ACRESCENTAR") and added only a header comment. I measured the gate's actual predicates instead of guessing, and the diagnosis is narrow:
+
+The CAPTURA branch is satisfied on the legacy side (all measured against the dump):
+
+| predicate | value |
+|---|---|
+| `BaseClass: grid\|pageframe` | False |
+| `ListBoxLigaLista` / `TokenGradeProprioForm` | False / False |
+| `AddCursorLigaGrade` / `ControlSourceLigaLista` | False / False |
+| `temCampoCaptura` / `DialogoExibicao` | True / False |
+
+ÔåÆ `legadoCapturaF4 = True`. But the branch also requires `$temSuperficieCaptura = InicializarForm -and 'AddObject('`, and the file had **zero `AddObject(`**. The gate says so explicitly: *"A excecao NAO e' atalho para form vazio: exige o esqueleto da Fase 3 realmente construido (InicializarForm + AddObject)."* Phase 3 deferred every control, so that condition was genuinely unmet ÔÇö not a false positive.
+
+## What I did
+
+Kept the correct finding (no grid/CRUD exists ÔÇö inventing one would violate PILAR 1) and delivered the structural surface the legacy *does* have: the 4 direct children of the flat form that are neither fields (Phases 5-6) nor action buttons (Phase 7), in `ConfigurarEstruturaBase()`, transcribed from the dump:
+
+- `img_4c_ImgFigJpg` ÔÇö logo 191├ù72 @ (103,9), Stretch=1, Enabled=.F.
+- `lin_4c_Line1` ÔÇö separator 245├ù0 @ (0,165), BorderWidth=2
+- `lbl_4c_LbltitT` / `lbl_4c_LblTitF` ÔÇö "4Control" 18pt, **Visible=.F.** (the SCX itself creates them hidden, lines 349/369)
+
+Rules applied deliberately, documented inline:
+- **#33** ÔÇö dropped `ZOrderSet = 27/28` (doesn't exist at runtime; would stop the form opening). Verified Image/Line/Label property lists against `propriedades_baseclasses.txt` so no invalid property is assigned.
+- **#23** ÔÇö `AutoSize = .T.` is no-op on `AddObject` Labels and discards `.Height`; wrote `.AutoSize = .F.` with the designer's Width=99/Height=31. The probe confirms Height held at 31.
+- **#170/#25** ÔÇö `.Picture` via `gc_4c_CaminhoFramework`, never `gc_4c_CaminhoBase + "Framework\..."`, behind a `FILE()` guard with an **else-branch that warns** (exposes a missing file rather than hiding it).
+- No `TornarControlesVisiveis` ÔÇö a blanket `Visible = .T.` would erase those two faithful `Visible = .F.` flags. The form is flat, so each block sets `.Visible` explicitly.
+
+## Verification
+
+- Gate replayed with the orchestrator's own helpers: **PASSA (layout captura)**.
+- Completeness validator regexes (`TODO/FIXME` and `implementar depois|proxima fase|pendente|nao implement`): **0 matches each**.
+- Real VFP9 instantiation (not just compile): `CREATEOBJECT` returns an object, `ControlCount=4`, every Left/Top/Width/Height matches the dump, hidden labels report `Vis=.F.`, and `FILE(Picture)=.T.`.
+
+One thing worth flagging for Phase 5: the form deliberately has **no** `TornarControlesVisiveis`. If a later phase adds one by reflex, it will silently un-hide `lbl_4c_LbltitT`/`lbl_4c_LblTitF` ÔÇö the header now states this so the next phase doesn't reintroduce it.

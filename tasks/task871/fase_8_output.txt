@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 8 conclu├¡da. `Formsigrem3s.prg` est├í completo (1963 linhas) e compila limpo.
+
+## O que a Fase 8 adicionou
+
+**Nove m├®todos de suporte**, cada um com o equivalente REPORT do nome da conven├º├úo CRUD do pipeline (forms `frmrelatorio` n├úo t├¬m grade de Lista nem modos INCLUIR/ALTERAR/EXCLUIR) ÔÇö nenhum bot├úo novo foi inventado na tela:
+
+| M├®todo | Comportamento |
+|---|---|
+| `LimparCampos()` | rep├Áe os 11 filtros nos valores do SCX: datas `{}`, Ficha `0`, resto `""` |
+| `HabilitarCampos(par_lHabilitar)` | trava/destrava os 11 campos (exclui o bot├úo ├¡cone-only) |
+| `CarregarLista()` | reposiciona/repinta a p├ígina ├║nica de filtros, retorna `.T.` |
+| `AjustarBotoesPorModo()` | Visualizar/Imprimir/Encerrar ligados; `Buttons(3)` segue oculto como no legado |
+| `FormParaBO()` | funil ├║nico ÔÇö delega a `FormParaRelatorio()` |
+| `BOParaForm()` | inverso: os 11 filtros do BO de volta ├á tela |
+| `BtnBuscarClick/BtnSalvarClick/BtnCancelarClick` | Visualizar / Imprimir / limpar+refocar |
+
+Tamb├®m integrei o relat├│rio ao menu (`popRelatorios` BAR 185 "Ficha Modelo 3" + `AbrirFormsigrem3s` com `GarantirClasse`) ÔÇö ele n├úo tinha entrada, ou seja, era inalcan├º├ível.
+
+## Dois defeitos corrigidos, n├úo s├│ o escopo nominal
+
+1. **`THIS.Visible = .T.` no `InicializarForm`** (vinha da Fase 3): como `InicializarForm` roda dentro do `CREATEOBJECT`, isso exibia a tela antes do `Show()` e tornava `WindowType` *read-only* ÔÇö o `TestFormWrapper`, que faz `oForm.WindowType = 0`, falharia na etapa `06_testForm`. Removido.
+2. **`HabilitarCampos()` sem argumento desabilitava tudo**: eu havia usado `VARTYPE(par) = "L"` para detectar omiss├úo, mas par├ómetro l├│gico omitido chega como `.F.` (e `VARTYPE` j├í devolve `"L"`). Trocado por `PCOUNT()`. **Esse bug foi meu e quem o pegou foi o probe** ÔÇö n├úo a leitura do c├│digo; o padr├úo can├┤nico de `Formsigrecrf.prg` tem a mesma falha.
+
+## Verifica├º├úo
+
+Compila├º├úo limpa dos tr├¬s arquivos (form, BO, menu ÔÇö `.fxp` gerado, nenhum `.err`) e probe de instancia├º├úo (`automation\InstantiateCheckM3sF8.prg`, resultado em `_m3s_f8_resultado.txt`): form instancia, `WindowType = 0` aceito, os m├®todos chamados de fora s├úo todos PUBLIC, filtros p├│s-`Init` vazios com data tipo `D`, `HabilitarCampos` 0/11/11 nas tr├¬s formas de chamada, `BOParaForm` restaura os 11 filtros e `FormParaBO` os l├¬ de volta, `BtnCancelarClick` limpa tudo ÔÇö sem nenhum di├ílogo suprimido. Auditorias `VerificarFuncoesNaoDefinidas` e `VerificarPropriedadesInexistentes` passam, zero marcadores TODO/stub, zero procedures vazias, zero acentos literais, e os quatro tokens do gate da Fase 8 est├úo presentes como implementa├º├úo real.
+
+Duas ressalvas que **n├úo** consertei, por estarem fora do escopo da task:
+- `BtnImpModP3Click` apenas avisa: `SigReM3p` (o "Modelo P3") n├úo foi migrado ÔÇö a task871 cobre s├│ `SIGREM3S`.
+- `PrepararDados` n├úo p├┤de ser executado de ponta a ponta: o SQL Server 192.168.200.10 ├® inalcan├º├ível nesta m├íquina, ent├úo a prova de dados (cursor `TmpRelat` populado + `REPORT FORM`) ainda precisa rodar na m├íquina com banco.

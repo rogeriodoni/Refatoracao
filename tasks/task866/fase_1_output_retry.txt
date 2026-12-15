@@ -1,0 +1,35 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+**Phase 1 complete.** Created `C:\4c\projeto\app\classes\sigmdsenBO.prg` (317 lines, 24 declared properties + `Init()`).
+
+**Why the previous attempt failed:** it wasn't a code problem. The Claude CLI aborted after 5.5 s on permission-rule warnings plus a PowerShell error ÔÇö `fase_1_output.txt` contains only that error dump and the greeting "Estou pronto para ajudar", so no BO was ever written. Worth fixing those wildcard permission rules in `.claude/settings.local.json` before the next unattended run, or later phases will fail the same way.
+
+**What the form actually is:** "Mudar Senha" ÔÇö an OPERACIONAL screen where the logged-in user confirms their current password, then types a new one twice. Three tables, all verified against the canonical UTF-16 schema with `Get-Content -Raw` (rule #14):
+
+| Table | Role | Key columns |
+|---|---|---|
+| `SigCdUsu` (PK `usuarios`) | read + UPDATE | `usuarios`, `senhas`, `tdtsenhas`, `cativos` |
+| `SigCdPac` (PK `cidchaves`) | read-only policy | `ntensenhas`, `lensenha` |
+| `SigSySen` (PK `cidchaves`) | INSERT history | all 6 columns ÔÇö the 4 NOT NULL are covered (rule #22) |
+
+The generated skeleton had invented a `cods` column and `this_cCods` property; `SigCdUsu`'s PK is actually `usuarios`, so I discarded the skeleton's naming.
+
+**Verification run (not just "looks right"):**
+- `Test-CompletudeCodigo` (the pipeline's own 05d function): `[OK] nenhum TODO/stub/procedure vazia detectado`
+- VFP9 `COMPILE`: FXP generated, no `.ERR` file
+- Runtime probe: instantiates, `this_cTabela=[SigCdUsu]`, `this_cCampoChave=[usuarios]`, all 24 properties resolve with correct types, `this_cUsuMaquina` exactly 32 chars for `cusumaqs char(32)`
+- 0 non-ASCII bytes (accents via `CHR()` only), single `RETURN` outside `TRY/CATCH`, no `PUBLIC` inside `DEFINE CLASS`
+
+**One finding Phase 2 must not lose** ÔÇö I documented it prominently in the header. This screen's whole purpose is *writing* a password, and the crypto pair is asymmetric in exactly the dangerous direction:
+
+- `fCriptografar` (verify/decode) **does not exist** ÔÇö deliberately, per the project memory: it returns a hash, so any stub either authenticates the wrong people or rejects everyone silently. It throws, which is the *correct* loud failure.
+- `fDecriptografar` (encode-to-store) **does exist**, but only as a pass-through wrapper for an unrelated contract (fiscal-printer serial numbers).
+
+So a naive Phase 2 would have the write path *succeed* while storing the new password **in plaintext** ÔÇö locking the user out of their own account with no error at all. `SigOpCtsBO.AlterarSenha()` already set the precedent: verify the round-trip `fCriptografar(fDecriptografar(x)) == x` before writing, inside `TRY/CATCH` so the failure surfaces as `this_cMensagemErro`.
+
+Two smaller notes I deliberately deferred rather than silently "fixing":
+- `Init()` does **not** replicate the legacy's connection check that `Return(.f.)`s ÔÇö `gnConnHandle` is `-1` in UI-validation/test mode and a `.F.` from `Init` kills the form before it opens. The connection check belongs in the Phase 2 data methods.
+- The legacy sets `lblTitF/lblTitT.Caption = goSistema.TituloSistema`, but `TituloSistema` does **not** exist on `go_4c_Sistema` (reading it throws, rule #33). Both labels are `Visible = .F.` in the SCX, so this is harmless ÔÇö but the form phase must not blindly transcribe that line.

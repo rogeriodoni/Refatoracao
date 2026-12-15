@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 8/8 conclu├¡da. `C:\4c\projeto\app\forms\relatorios\Formsigremef.prg` ÔÇö 2128 linhas, 45 m├®todos, compila limpo (nenhum `.ERR`).
+
+## O que a Fase 8 acrescentou
+
+**Contrato do pipeline** (gate 05d + gate Fase 8 passam):
+
+| M├®todo | Escopo | Comportamento em form REPORT FLAT |
+|---|---|---|
+| `FormParaBO()` | PROTECTED | delega a `FormParaRelatorio()` (implementa├º├úo real) |
+| `BOParaForm()` | PROTECTED | inverso: BO ÔåÆ 12 controles, com guarda de data e clamp 1-based dos OptionGroup |
+| `LimparCampos()` | PROTECTED | restaura o estado em que a tela abriu |
+| `HabilitarCampos(par_l)` | PUBLIC | liga/desliga os 12 filtros e reaplica os estados derivados |
+| `CarregarLista()` | PUBLIC | recarrega o **estado derivado** da superf├¡cie de filtros, sem tocar no que foi digitado |
+| `AjustarBotoesPorModo()` | PUBLIC | mant├®m os 4 bot├Áes do `cmg_4c_Botoes` dispon├¡veis |
+| `BtnBuscarClick / BtnSalvarClick / BtnCancelarClick` | PUBLIC | Visualizar / Imprimir / limpar filtros |
+
+`LimparCampos`/`FormParaBO`/`BOParaForm` ficaram PROTECTED porque o `FormBase` j├í os declara assim e o escopo da base prevalece (regra #51) ÔÇö medido: `PEMSTATUS(...,2)` = `.T.` nesses tr├¬s e `.F.` nos chamados de fora.
+
+**Paridade funcional recuperada** ÔÇö os 4 campos de descri├º├úo estavam com `Enabled = .F.` fixo desde a Fase 4, o que descartava comportamento que o SCX tem:
+- `AtualizarEstadoDescricoes()` reproduz os 4 `PROCEDURE When` (`<descri├º├úo>.Enabled = EMPTY(<c├│digo>.Value)`), chamado no funil ÔÇö n├úo via `BINDEVENT "When"`, que n├úo dispara confiavelmente em TextBox e descarta o retorno.
+- `ValidarDempresa / ValidarDsGrEstoque / ValidarDsEstoque / ValidarDsForn` (+ `Exec`) fazem o *reverse lookup* pela descri├º├úo ÔÇö o modo `'D'` de `fAcessoEmpresa`/`fAcessoContab`/`fAcessoContas`, que n├úo foram portadas. Descri├º├úo vazia limpa o c├│digo (ramo `Else` do legado); miss abre o picker sem aviso e sem apagar o digitado (regra #50). Os filtros de `Grupos` (grupo do estoque / grupo padr├úo de fornecedores) s├úo preservados, como no lookup por c├│digo.
+- `AbrirBusca*` ganharam `par_cValor` opcional para o lookup por descri├º├úo reusar o mesmo picker.
+
+**Cache `this_cPadrao*`**: `LimparCampos` n├úo pode ler os padr├Áes de `SigCdPam` do BO, porque `FormParaRelatorio()` sobrescreve essas properties com o que o usu├írio digitou. Os valores s├úo copiados no `InicializarForm` antes de qualquer transfer├¬ncia.
+
+## Defeito encontrado ao instanciar
+
+O probe (form aberto em `gb_4c_ValidandoUI`, `gnConnHandle = -1`) mostrou `HabilitarCampos()` **sem argumento desabilitando tudo**: par├ómetro l├│gico omitido chega como `.F.`, ent├úo `VARTYPE(par_l) = "L"` ├® verdadeiro de qualquer jeito. Corrigido com `PCOUNT() >= 1`; reexecutado, agora d├í `.T.`. O mesmo padr├úo existe no `Formsigrecrf` (refer├¬ncia can├┤nica) e segue l├í ÔÇö n├úo mexi, est├í fora desta task.
+
+Probe confirmou tamb├®m: form abre 800x300, `When` das descri├º├Áes reagindo ao c├│digo, depend├¬ncia Opera├º├úoÔåÆSaldo, `CarregarLista` = `.T.`, `BtnCancelarClick` restaurando Empresa=`01`/datas=hoje/Opera├º├úo=1/Saldo=2 desabilitado, e `Release` limpo.
+
+Auditorias: `VerificarFuncoesNaoDefinidas` (1402 .prg, 0 ├│rf├ús), `VerificarMetodoProtegidoChamadoDeFora` (0), `VerificarPropriedadesInexistentes` (0), `VerificarLookupEmKeyPress` (ERRO=0, nenhum aviso neste form), `VerificarFormBuscaAuxiliar` (achados s├│ em outros forms). N├úo testei com banco: o SQL Server 192.168.200.10 ├® inalcan├º├ível nesta m├íquina, ent├úo os caminhos SQL dos novos lookups n├úo foram exercitados contra dados reais ÔÇö s├│ o ramo "descri├º├úo vazia limpa o c├│digo", que n├úo consulta.

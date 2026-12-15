@@ -1,0 +1,34 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+FASE 7 conclu├¡da.
+
+## O que a fase exigia vs. o que o legado tem
+
+Os quatro nomes CRUD da fase n├úo se aplicam: `SIGRELCL` ├® `frmrelatorio`, e o dump n├úo tem `frmcadastro`, `Grupo_Op`, `pcEscolha` nem `<X>.Click` de Incluir/Alterar/Excluir. Os bot├Áes reais s├úo os quatro do `btnReport`, e os quatro j├í tinham handler PUBLIC + BINDEVENT desde a Fase 3.
+
+**Mas os eventos n├úo funcionavam** ÔÇö os tr├¬s de sa├¡da falhavam em 100% dos cliques, por tr├¬s defeitos que compilam limpo:
+
+| # | Defeito | Efeito no clique | Corre├º├úo |
+|---|---|---|---|
+| 1 | `SigReLcl.frx`/`.frt` nunca copiados do acervo legado | `File does not exist`, sem dizer qual arquivo | copiados para `projeto\app\reports` |
+| 2 | FRX usa a PUBLIC `lcRelacao` como **Print When em 35 campos** (as colunas da Rela├º├úo Completa) e o BO nunca a declarava | `Variable 'LCRELACAO' is not found` | `PUBLIC lcRelacao` + `STR(this_nRelacao,1)` no `PrepararDados`, transcrito do `processamento` legado |
+| 3 | `Visualizar`/`Imprimir`/`Documento` emitiam sem conferir FRX nem cursor | cursor vazio abria **preview em branco, calado** | funil `PROTECTED EmitirRelatorio()` reproduzindo o `If (Used() And Not Eof())` do dispatcher legado |
+
+Achei o #2 lendo o `.frt` do FRX ÔÇö era o defeito decisivo e invis├¡vel no `.prg`.
+
+## Verifica├º├úo
+
+- **Compila├º├úo**: os dois `.prg` geram `.fxp` sem `.ERR` (`.fxp` apagados depois).
+- **Escopo (regra #51)**: medido no VFP9 ÔÇö `Visualizar`/`Imprimir`/`Documento`/`ObterMensagemErro` PUBLIC, `EmitirRelatorio` PROTECTED.
+- **Guardas**: os tr├¬s ramos exercitados headless ÔÇö sem cursor e cursor vazio retornam `.F.` sem mensagem (s├│ o aviso); FRX ausente d├í mensagem descritiva com o caminho.
+- **Mensagem obsoleta**: plantei lixo em `this_cMensagemErro`, chamei `Visualizar()` ÔåÆ o lixo some (por isso o `= ""` na entrada dos tr├¬s m├®todos; sem ele, uma falha antiga reapareceria junto com o aviso de cursor vazio).
+- **Gate da Fase 7**: `VEREDITO=PASSA`, pela dispensa real (*"legado sem botao CRUD algum ÔÇö validado pelos 4 handler(s)"*). Harness novo em `automation\VerificarGateFase7Task867.ps1`; controle negativo com um `.prg` sem handler **REPROVA**, confirmando que discrimina.
+
+Uma corre├º├úo de percurso: minha primeira vers├úo do coment├írio de cabe├ºalho grafava os tr├¬s nomes CRUD por extenso, e o gate passou **por men├º├úo em coment├írio** (`$conteudo -notmatch` varre o arquivo inteiro) sem nunca entrar no ramo da dispensa. Reescrevi sem os literais e registrei o motivo no pr├│prio coment├írio.
+
+## Deixado explicitamente fora
+
+O `Buttons(3)` do framework n├úo chama `documento` direto ÔÇö abre o form `SigPrPdf` para pedir o nome do arquivo e s├│ ent├úo decide entre `DocumentoExcel()` (xls/txt) e `fGerPDFCreator()`+`mEmail()`. Hoje o `BtnExcelClick` reproduz o `documento` do SCX (impress├úo silenciosa), que foi a decis├úo da Fase 3. Isso ├® comportamento, n├úo evento ÔÇö anotei no cabe├ºalho como pend├¬ncia da Fase 8.

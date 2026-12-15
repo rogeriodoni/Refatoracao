@@ -1,0 +1,374 @@
+{
+  "resumo": {
+    "totalMetodos": 22,
+    "metodosComSQL": 2,
+    "metodosComValidacao": 16,
+    "totalQueries": 0,
+    "colunasInvalidas": 0,
+    "funcoesExternas": ["fDtoSQL", "fConfigGeral", "fAcessoEmpresa", "fwBuscaExt"]
+  },
+  "metodos": [
+    {
+      "objeto": "SIGRELPF",
+      "evento": "Procedure",
+      "linhas": 210,
+      "codigoOriginal": "Private pDtI, pDtF, pIds, pKey, pEdn, pVal, pDat, pTip, pMoe, pEmp, pDop, pNum, pTot\nLocal lcTalk, lcMacro1, lcMacro2, lcEscape, lnDecimals, lcFixed, ldDatai, ldDataf, lcCdemp, lcDsemp, lcCdMoeda, ;\n\tlcDsMoeda, lnTiponf, lnTotas, lnUnits, lnFatDevs, lnCustDevs, lnTotalL, llGrupaAno\n\nm.lcEmpresa = _Screen.Caption\nm.ldDatai   = Thisform.getDatai.Value\nm.ldDataf   = Thisform.getDataf.Value\nm.lcCdemp   = Thisform.getCdEmpresa.Value\nm.lcDsemp   = Thisform.getDsEmpresa.Value\nm.lcCmoeda  = Padr(Thisfor... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "fDtoSQL",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "Opt_Ordem,get_cd_ggrupo,get_ds_ggrupo,get_grupo,get_grupo_desc,get_cd_sgrupo,get_ds_sgrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF",
+      "evento": "Procedure",
+      "linhas": 5,
+      "codigoOriginal": "ThisForm.poDataMgr.Release\n\n=DoDefault()\n* Fim **************************************************************************************\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF",
+      "evento": "Procedure",
+      "linhas": 2,
+      "codigoOriginal": "=fConfigGeral()\n=DoDefault()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "fConfigGeral",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF",
+      "evento": "Init",
+      "linhas": 42,
+      "codigoOriginal": "ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption\nThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption\n\nWith ThisForm\n\t.poDataMgr = CreateObject('fSqlConector', ThisForm.Name)\n\n\tIf (.poDataMgr.pnIdconn > 0)\n\t\t.getDatai.Value \t  = Date()\n\t\t.getDataf.Value \t  = Date()\n\t\t.getCdEmpresa.Value   = []\n\t\t.getDsEmpresa.Value   = []\n\t\t.Opt_Ordem.Value \t  = 1\n\t\t.get_cd_ggrupo.Value  = []\n\t\t.get_ds_ggrupo.Value  = []\n\t\t.get_grupo.Value\t  = []\n\t\t.get_grupo_desc.Value = []\n\t\t.get_cd_sgrupo.Value  = [... [TRUNCADO]",
+      "analise": {
+        "temSQL": true,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "CursorQuery",
+        "controlesReferenciados": "Opt_Ordem,get_cd_ggrupo,get_ds_ggrupo,get_grupo,get_grupo_desc,get_cd_sgrupo,get_ds_sgrupo",
+        "retornaFalso": true
+      }
+    },
+    {
+      "objeto": "SIGRELPF.Cancela",
+      "evento": "Click",
+      "linhas": 1,
+      "codigoOriginal": "Thisform.Release",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.getDatai",
+      "evento": "Valid",
+      "linhas": 1,
+      "codigoOriginal": "ThisForm.getDataf.Value = Iif(This.Value > ThisForm.getDataf.Value, This.Value, ThisForm.getDataf.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Value = Iif",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.getDsEmpresa",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getCdEmpresa.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.getDsEmpresa",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'D', This.Value, ThisForm.GetCdEmpresa, ThisForm.GetDsEmpresa, ThisForm.poDataMgr)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_ds_ggrupo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Empty(Thisform.get_cd_ggrupo.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_cd_ggrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_ds_ggrupo",
+      "evento": "Valid",
+      "linhas": 21,
+      "codigoOriginal": "If Empty(This.Value)\n\tthisform.get_cd_ggrupo.Value = ''\nElse\n\tm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdGpr','TmpGGrupo','descs',This.Value,'Grande Grupo',.T.)\n\tIf .Not.m.loLista.plAchouRegistro\n\t\tm.loLista.mAddColuna('descs','','Descrição')\n\t\tm.loLista.mAddColuna('codigos','','Código')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('TmpGGrupo')\n\t\tthisform.get_cd_ggrupo.Value = Evaluate('TmpGGrupo.codigos')\n\t\tthisform.get_ds_ggrupo.Value = Evaluate('TmpGGrup... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value = Evaluate",
+        "controlesReferenciados": "get_cd_ggrupo,get_ds_ggrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_cd_ggrupo",
+      "evento": "Valid",
+      "linhas": 25,
+      "codigoOriginal": "Local loLista\n\nIf Empty(This.Value)\n\tThisform.Get_ds_GGrupo.Value = '' \nElse\n\tm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdGpr','TmpGGrupo','codigos',This.Value,'Grande Grupo',.T.)\n\tIf .Not.m.loLista.plAchouRegistro\n\t\tm.loLista.mAddColuna('codigos','','Código')\n\t\tm.loLista.mAddColuna('descs','','Descrição')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('TmpGGrupo')\n\t\tthisform.get_cd_ggrupo.Value = Evaluate('TmpGGrupo.codigos')\n\t\tthisform.get_ds_ggrupo.Value = ... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value = Evaluate",
+        "controlesReferenciados": "Get_ds_GGrupo,get_cd_ggrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.getCdEmpresa",
+      "evento": "Valid",
+      "linhas": 2,
+      "codigoOriginal": "=fAcessoEmpresa(Usuar, 'C', This.Value, ThisForm.GetCdEmpresa, ThisForm.GetDsEmpresa, ThisForm.poDataMgr)\n",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": false,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fAcessoEmpresa",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.getDmoeda",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.getCmoeda.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.getDmoeda",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;\n\t\t\t\t\t\t   'crListaRemota', 'DMoes', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DMoes', '', 'Descrição')\n\t\tloLista.mAddColuna('CMoes', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.getCmoeda.Value = crListaRemota.Cmoes\n\tThis.Parent.getDmoeda.Value = crListaRemota.Dmoes\n\tUse In crListaRemota\nElse\n\tThis.Parent.getCmoeda.Value = ''\n\tTh... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.getCmoeda",
+      "evento": "Valid",
+      "linhas": 23,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdMoe', ;\n\t\t\t\t\t\t   'crListaRemota', 'CMoes', This.Value, 'Seleção', .t.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CMoes', '', 'Código')\n\t\tloLista.mAddColuna('DMoes', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThis.Parent.getCmoeda.Value = crListaRemota.Cmoes\n\tThis.Parent.getDmoeda.Value = crListaRemota.Dmoes\n\tUse In crListaRemota\nElse\n\tThis.Parent.getCmoeda.Value = ''\n\tTh... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.Processa",
+      "evento": "Click",
+      "linhas": 13,
+      "codigoOriginal": "If (ThisForm.getDatai.Value > ThisForm.getDataf.Value)\n    =Messagebox('Data Final Menor Que a Inicial!!!', 16, '')\t\n    ThisForm.getDataf.SetFocus\n    Return 0\nEndIf\n\nIf Empty(ThisForm.getCmoeda.Value)\n    =Messagebox('Moeda Inválida!!!', 16, '')\t\n    ThisForm.getCmoeda.SetFocus\n    Return 0\nEndIf\n\n=ThisForm.Processamento()",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": true,
+        "funcoesExternas": "",
+        "metodosFormChamados": "Processamento",
+        "controlesReferenciados": "",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_ds_sgrupo",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return(Empty(ThisForm.Get_cd_sgrupo.Value))",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "Get_cd_sgrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_ds_sgrupo",
+      "evento": "Valid",
+      "linhas": 21,
+      "codigoOriginal": "If Empty(This.Value)\n\tThisForm.Get_Cd_SGrupo.Value = ''\n\tThisForm.Get_Cd_SGrupo.Refresh\nElse\n\tm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdPsg','CrSubGrupo','Descricaos',This.Value,'Sub-Grupos',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Descricaos','XXXXXXXXXXXXXXXXXXXX','Descrição')\n\t\tm.loLista.mAddColuna('Codigos','XXXXXXXXXX','Sub-Grupo')\n\t\tm.loLista.mAddColuna('CGrus','XXXXXXXXXX','Grupo')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('C... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value = Evaluate",
+        "controlesReferenciados": "Get_Cd_SGrupo,Get_Ds_SGrupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_grupo_desc",
+      "evento": "When",
+      "linhas": 1,
+      "codigoOriginal": "Return Empty(ThisForm.get_grupo.Value)",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": false,
+        "temNavegacao": false,
+        "funcoesExternas": "",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_grupo",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_grupo_desc",
+      "evento": "Valid",
+      "linhas": 19,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdGrp', ;\n\t\t\t\t\t\t   'crListaRemota', 'DGrus', This.Value, 'Seleção', .T.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('DGrus', '', 'Descrição')\n\t\tloLista.mAddColuna('CGrus', '', 'Código')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisForm.get_grupo.Value \t  = crListaRemota.CGrus\n\tThisForm.get_grupo_desc.Value = crListaRemota.DGrus\n\tUse In crListaRemota\nElse\n\tThisForm.get_grupo.Value \t  = ''\n\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_grupo,get_grupo_desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_grupo",
+      "evento": "Valid",
+      "linhas": 20,
+      "codigoOriginal": "Local loLista\n\nIf Not Empty(This.Value)\n\tloLista = CreateObject('fwBuscaExt', ThisForm.poDataMgr.pnIdConn, 'SigCdGrp', ;\n\t\t\t\t\t\t   'crListaRemota', 'CGrus', This.Value, 'Seleção', .T.)\n\n\tIf Not loLista.plAchouRegistro\n\t\tloLista.mAddColuna('CGrus', '', 'Código')\n\t\tloLista.mAddColuna('DGrus', '', 'Descrição')\n\t\tloLista.Show()\n\tEndIf\n\t\n\tThisForm.get_grupo.Value \t  = crListaRemota.CGrus\n\tThisForm.get_grupo_desc.Value = crListaRemota.DGrus\n\tUse In crListaRemota\nElse\n\tThisForm.get_grupo.Value \t  = ''\n\t... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "",
+        "controlesReferenciados": "get_grupo,get_grupo_desc",
+        "retornaFalso": false
+      }
+    },
+    {
+      "objeto": "SIGRELPF.get_cd_sgrupo",
+      "evento": "Valid",
+      "linhas": 22,
+      "codigoOriginal": "If Empty(This.Value)\n\tThisForm.Get_Ds_sgrupo.Value = ''\n\tThisForm.Get_Ds_SGrupo.Refresh\nElse\n\tm.loLista = CreateObject('fwBuscaExt',ThisForm.poDataMgr.pnIdConn,'SigCdPsg','CrSubGrupo','Codigos',This.Value,'Sub-Grupos',.T.)\n\tIf !(m.loLista.plAchouRegistro)\n\t\tm.loLista.mAddColuna('Codigos','XXXXXXXXXX','Sub-Grupo')\n\t\tm.loLista.mAddColuna('Descricaos','XXXXXXXXXXXXXXXXXXXX','Descrição')\n\t\tm.loLista.mAddColuna('CGrus','XXXXXXXXXX','Grupo')\n\t\tm.loLista.Show()\n\tEndIf\n\tIf LastKey() <> 27 And Used('CrSu... [TRUNCADO]",
+      "analise": {
+        "temSQL": false,
+        "temValidacao": true,
+        "temLookup": true,
+        "temNavegacao": false,
+        "funcoesExternas": "fwBuscaExt",
+        "metodosFormChamados": "Value = Evaluate",
+        "controlesReferenciados": "Get_Ds_sgrupo,Get_Cd_SGrupo",
+        "retornaFalso": false
+      }
+    }
+  ],
+  "sqlQueries": [
+
+  ],
+  "validacaoSchema": {
+    "tabelasUsadas": [],
+    "colunasVerificadas": false,
+    "colunasInvalidas": [],
+    "avisos": []
+  },
+  "colunaTipos": {}
+}

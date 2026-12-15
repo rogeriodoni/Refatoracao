@@ -1,0 +1,618 @@
+*==============================================================================
+* FormSigReLec.PRG
+* Tela "Relacao por Encerramento" (SIGRELEC)
+*
+* Herda de: FormBase
+* BO:       SigReLecBO (projeto\app\classes\SigReLecBO.prg)
+* Origem:   SigReLec.SCX
+* Tipo:     OPERACIONAL - layout FLAT
+*
+*------------------------------------------------------------------------------
+* POR QUE NAO HA PAGEFRAME NESTA TELA
+*------------------------------------------------------------------------------
+* O objeto raiz do SCX legado eh um "form" GENERICO (Class: form / BaseClass:
+* form), NAO frmcadastro nem frmrelatorio, e a arvore de objetos do dump nao
+* declara nenhum "BaseClass: pageframe". Logo nao existe Page1=Lista /
+* Page2=Dados a reproduzir: todos os controles penduram direto na Form, dentro
+* de dois containers (cntSombra e Aguarde). Criar um PageFrame aqui inventaria
+* estrutura que o legado nao tem e violaria o PILAR 1.
+*
+*------------------------------------------------------------------------------
+* O QUE A TELA FAZ
+*------------------------------------------------------------------------------
+* O usuario digita uma ou mais OPERACOES de encerramento na grade de duas
+* colunas (Operacao / Numero), escolhe a ordenacao no combo e manda Visualizar
+* (video) ou Imprimir. O metodo "imprime" do legado monta o cursor de saida a
+* partir dessas operacoes e o REPORT FORM consome.
+*
+* DOIS MODOS, escolhidos pelo parametro _NotEncer recebido no Init:
+*   this_lNotEncer = .F. -> "Relacao por Encerramento": usa as operacoes
+*                           digitadas na grade.
+*   this_lNotEncer = .T. -> "Encerramentos nao Recebidos": a grade fica
+*                           DESABILITADA e a consulta eh unica.
+*
+*------------------------------------------------------------------------------
+* ESTRUTURA ENTREGUE NESTA FASE (3 de 8)
+*------------------------------------------------------------------------------
+*   - DEFINE CLASS + propriedades visuais transcritas do SCX + estado
+*   - Init(par_lNotEncer, par_cNomeForm) -> DODEFAULT()
+*   - ValidarParametros() - gate de conexao do legado, com bypass de teste
+*   - InicializarForm()   - instancia o BO, cria os cursores locais e os
+*                           containers de topo
+*   - ConfigurarCabecalho() / ConfigurarAguarde()
+*   - CriarCursoresLocais() - porte do "PROCEDURE Load" legado
+*   - MostrarAguarde()      - liga/desliga o painel flutuante
+*   - TornarControlesVisiveis() / TornarVisivelRecursivo()
+*   - Destroy()
+* A grade, o combo e os botoes entram nas Fases 4 a 8.
+*
+*------------------------------------------------------------------------------
+* O QUE FICA DE FORA DE PROPOSITO
+*------------------------------------------------------------------------------
+* (1) "=fConfigGeral()" do PROCEDURE Load legado: no Fortyus era inicializacao
+*     GLOBAL da aplicacao (SETs, variaveis publicas); na nova arquitetura isso
+*     eh papel do start\config.prg, que ja rodou antes desta tela abrir.
+* (2) ".Name = lcNomeFrm1" do Init legado: servia para dar nome unico a conexao
+*     do fSqlConector ('fSqlConector', ThisForm.Name). A nova arquitetura usa a
+*     conexao unica gnConnHandle, entao renomear o objeto em runtime nao teria
+*     efeito nenhum e quebraria as referencias por nome de classe. O valor
+*     recebido fica guardado em this_cNomeFormulario.
+* (3) "poDataMgr" (fSqlConector) e seu Release: substituidos por gnConnHandle +
+*     o BO, conforme a arquitetura em camadas (PILAR 3).
+*==============================================================================
+
+DEFINE CLASS FormSigReLec AS FormBase
+
+    *==========================================================================
+    * PROPRIEDADES VISUAIS - transcritas do SCX legado (PILAR 1)
+    *==========================================================================
+    Width        = 800
+    Height       = 400
+    AutoCenter   = .T.
+    BorderStyle  = 2
+    TitleBar     = 0
+    ControlBox   = .F.
+    Closable     = .F.
+    MaxButton    = .F.
+    MinButton    = .F.
+    ClipControls = .F.
+    ShowTips     = .T.
+    DataSession  = 2
+
+    *-- O SCX nao declara WindowType/ShowWindow; vale o canonico do projeto
+    *-- para tela operacional aberta pelo menu (modal, em janela propria).
+    WindowType   = 1
+    ShowWindow   = 1
+
+    Caption      = "Rela" + CHR(231) + CHR(227) + "o por Encerramento"
+
+    *==========================================================================
+    * ESTADO
+    *==========================================================================
+
+    *-- Parametro _NotEncer do Init legado (ThisForm.NotEncer).
+    *-- .F. = relacao pelas operacoes digitadas na grade (grade habilitada);
+    *-- .T. = encerramentos nao recebidos (grade DESABILITADA, consulta unica).
+    this_lNotEncer = .F.
+
+    *-- Valor recebido em lcNomeFrm1. Guardado apenas para rastreio: ver item
+    *-- (2) do cabecalho - o form NAO eh renomeado em runtime.
+    this_cNomeFormulario = ""
+
+    *-- Empresa corrente (_Empr do legado), propagada ao BO
+    this_cEmpresa = ""
+
+    *-- Guarda de reentrancia do processamento: o Visualizar/Imprimir eh longo
+    *-- e o painel "Aguarde" fica visivel durante ele; sem esta flag um duplo
+    *-- clique dispararia duas vezes a mesma montagem de cursor.
+    this_lProcessando = .F.
+
+    *==========================================================================
+    * INIT
+    *
+    * Legado: "Parameters _NotEncer, lcNomeFrm1".
+    *
+    * Os DOIS parametros sao OPCIONAIS aqui: o harness de teste automatizado
+    * instancia a classe com CREATEOBJECT("FormSigReLec") sem argumento nenhum,
+    * e Init que recusa parametro ausente reprovaria sempre.
+    *
+    * par_lNotEncer eh LOGICO e o default pretendido eh .F., que eh exatamente
+    * o valor com que um parametro ausente chega em VFP9 - por isso o PCOUNT()
+    * aqui eh so documentacao da intencao, nao correcao de default.
+    *==========================================================================
+    PROCEDURE Init()
+        LPARAMETERS par_lNotEncer, par_cNomeForm
+
+        LOCAL loc_lSucesso, loc_oErro
+        loc_lSucesso = .F.
+
+        TRY
+            THIS.this_lNotEncer = (PCOUNT() >= 1 AND ;
+                                   VARTYPE(par_lNotEncer) = "L" AND ;
+                                   par_lNotEncer)
+
+            IF PCOUNT() >= 2 AND VARTYPE(par_cNomeForm) = "C" AND !EMPTY(par_cNomeForm)
+                THIS.this_cNomeFormulario = ALLTRIM(par_cNomeForm)
+            ELSE
+                THIS.this_cNomeFormulario = THIS.Name
+            ENDIF
+
+            *-- Empresa corrente (_Empr do legado)
+            IF TYPE("go_4c_Sistema") = "O" AND !ISNULL(go_4c_Sistema)
+                THIS.this_cEmpresa = ALLTRIM(go_4c_Sistema.cCodEmpresa)
+            ENDIF
+
+            *-- O titulo muda com o modo: eh o mesmo texto que o legado grava
+            *-- no cursor de cabecalho do relatorio.
+            IF THIS.this_lNotEncer
+                THIS.Caption = "Encerramentos n" + CHR(227) + "o Recebidos"
+            ENDIF
+
+            *-- DODEFAULT() dispara FormBase.Init(), que chama InicializarForm()
+            loc_lSucesso = DODEFAULT()
+
+        CATCH TO loc_oErro
+            THIS.this_cMensagemErro = loc_oErro.Message
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                    "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                    "Procedure: " + loc_oErro.Procedure, ;
+                    "Erro em FormSigReLec.Init")
+            loc_lSucesso = .F.
+        ENDTRY
+
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *==========================================================================
+    * VALIDARPARAMETROS
+    *
+    * Porte do gate de conexao do Init legado:
+    *     If (.poDataMgr.pnIdconn > 0) ... Else
+    *         =Messagebox('Impossivel Efetuar Conexao com Servidor...')
+    *         Return .f.
+    *
+    * PUBLIC de proposito (regra #3): o harness chama metodos do form de fora
+    * da classe, e PEMSTATUS nao distingue escopo.
+    *
+    * O BYPASS no topo eh obrigatorio: TesteAutomatico.prg define
+    * gnConnHandle = 0 deliberadamente (nao tenta conexao real, porque
+    * SQLSTRINGCONNECT bloqueia pelo timeout TCP quando o servidor esta
+    * inacessivel) e espera que o form pule as consultas por gb_4c_ModoTeste /
+    * gb_4c_ValidandoUI, nao por checagem de handle. Sem o bypass, o teste de
+    * instanciacao falharia SEMPRE com "CREATEOBJECT retornou valor nao-objeto".
+    *==========================================================================
+    FUNCTION ValidarParametros()
+        LOCAL loc_lValido
+        loc_lValido = .F.
+
+        DO CASE
+            CASE TYPE("gb_4c_ModoTeste") = "L" AND gb_4c_ModoTeste
+                loc_lValido = .T.
+
+            CASE TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI
+                loc_lValido = .T.
+
+            CASE TYPE("gnConnHandle") = "N" AND gnConnHandle > 0
+                loc_lValido = .T.
+
+            OTHERWISE
+                MsgErro("Imposs" + CHR(237) + "vel Efetuar Conex" + CHR(227) + ;
+                        "o com Servidor de Banco de Dados...", "CreateObject")
+        ENDCASE
+
+        RETURN loc_lValido
+    ENDFUNC
+
+    *==========================================================================
+    * INICIALIZARFORM
+    *
+    * Chamado por FormBase.Init(). DEVE devolver .T./.F.
+    *
+    * O gate de conexao fica ANTES do TRY e o RETURN dele tambem, porque RETURN
+    * dentro de TRY/CATCH eh proibido (regra #1).
+    *==========================================================================
+    PROTECTED FUNCTION InicializarForm()
+        LOCAL loc_lSucesso, loc_oErro
+        loc_lSucesso = .F.
+
+        IF !THIS.ValidarParametros()
+            RETURN .F.
+        ENDIF
+
+        TRY
+            *-- Fundo da tela (Picture do form no SCX legado)
+            THIS.Picture = gc_4c_CaminhoIcones + "new_background.jpg"
+
+            THIS.this_oBusinessObject = CREATEOBJECT("SigReLecBO")
+
+            IF VARTYPE(THIS.this_oBusinessObject) = "O"
+                *-- Propaga o modo e a empresa para o BO
+                THIS.this_oBusinessObject.this_lNotEncer = THIS.this_lNotEncer
+
+                IF !EMPTY(THIS.this_cEmpresa)
+                    THIS.this_oBusinessObject.this_cEmpresa = THIS.this_cEmpresa
+                ENDIF
+
+                *-- Titulo do relatorio segue o modo, igual ao Insert Into
+                *-- Cabecalho do legado
+                THIS.this_oBusinessObject.this_cTituloRelatorio = ;
+                    IIF(THIS.this_lNotEncer, ;
+                        THIS.this_oBusinessObject.this_cTituloNaoRecebidos, ;
+                        THIS.this_oBusinessObject.this_cTituloEncerramento)
+
+                *-- Cursores locais (PROCEDURE Load do legado). Vem ANTES dos
+                *-- containers porque a grade da Fase 4 se liga a eles, e
+                *-- ControlSource apontando para cursor inexistente derruba o
+                *-- Init inteiro (regra #41).
+                THIS.CriarCursoresLocais()
+
+                *-- Containers de topo, na ORDEM do dump: cntSombra primeiro
+                *-- (faixa do cabecalho), Aguarde depois - assim o painel
+                *-- flutuante desenha por cima.
+                THIS.ConfigurarCabecalho()
+                THIS.ConfigurarAguarde()
+
+                *-- Legado: lblSombra.Caption = lblTitulo.Caption = Caption
+                THIS.cnt_4c_Sombra.lbl_4c_LblSombra.Caption = THIS.Caption
+                THIS.cnt_4c_Sombra.lbl_4c_LblTitulo.Caption = THIS.Caption
+
+                THIS.TornarControlesVisiveis()
+
+                loc_lSucesso = .T.
+            ELSE
+                THIS.this_cMensagemErro = "Falha ao criar SigReLecBO."
+                MsgErro("Falha ao criar SigReLecBO.", "Erro em InicializarForm")
+            ENDIF
+
+        CATCH TO loc_oErro
+            THIS.this_cMensagemErro = loc_oErro.Message
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                    "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                    "Procedure: " + loc_oErro.Procedure, ;
+                    "Erro em InicializarForm")
+            loc_lSucesso = .F.
+        ENDTRY
+
+        RETURN loc_lSucesso
+    ENDFUNC
+
+    *==========================================================================
+    * CONFIGURARCABECALHO
+    *
+    * Legado: SIGRELEC.cntSombra (Top 0 / Left 0 / 800x80 / BackColor
+    * 100,100,100 / BorderWidth 0) com lblSombra (preto, Top 18) e lblTitulo
+    * (branco, Top 17) sobrepostos para dar o efeito de sombra.
+    *
+    * lblSombra eh criado ANTES de lblTitulo, como no dump: o ultimo AddObject
+    * fica por cima, e quem tem de ficar por cima eh o texto branco.
+    *
+    * Os dois Labels levam AutoSize = .F. com Width/Height EXPLICITOS: AutoSize
+    * eh no-op em Label criado por AddObject e, com WordWrap = .T., DESCARTA a
+    * Height e corta a segunda linha (regra #23). Os numeros abaixo ja sao o
+    * auto-size que o Form Designer calculou, entao fixa-los eh reproducao
+    * fiel.
+    *==========================================================================
+    PROTECTED PROCEDURE ConfigurarCabecalho()
+        THIS.AddObject("cnt_4c_Sombra", "Container")
+
+        WITH THIS.cnt_4c_Sombra
+            .Top           = 0
+            .Left          = 0
+            .Width         = 800
+            .Height        = 80
+            .BorderWidth   = 0
+            .SpecialEffect = 0
+            .BackStyle     = 1
+            .BackColor     = RGB(100, 100, 100)
+            .Visible       = .T.
+
+            *-- lblSombra: texto PRETO, 1px abaixo do titulo
+            .AddObject("lbl_4c_LblSombra", "Label")
+            WITH .lbl_4c_LblSombra
+                .Top           = 18
+                .Left          = 10
+                .Width         = 769
+                .Height        = 40
+                .AutoSize      = .F.
+                .WordWrap      = .T.
+                .Alignment     = 0
+                .BackStyle     = 0
+                .FontName      = "Tahoma"
+                .FontSize      = 18
+                .FontBold      = .T.
+                .FontUnderline = .F.
+                .ForeColor     = RGB(0, 0, 0)
+                .Caption       = ""
+                .Visible       = .T.
+            ENDWITH
+
+            *-- lblTitulo: texto BRANCO sobre o cinza do container. Branco eh
+            *-- correto aqui porque o container eh OPACO e escuro
+            *-- (BackStyle = 1 + RGB(100,100,100)) - ver regra #12.
+            .AddObject("lbl_4c_LblTitulo", "Label")
+            WITH .lbl_4c_LblTitulo
+                .Top         = 17
+                .Left        = 10
+                .Width       = 769
+                .Height      = 46
+                .AutoSize    = .F.
+                .WordWrap    = .T.
+                .Alignment   = 0
+                .BackStyle   = 0
+                .FontName    = "Tahoma"
+                .FontSize    = 18
+                .FontBold    = .T.
+                .ForeColor   = RGB(255, 255, 255)
+                .Caption     = ""
+                .ToolTipText = "T" + CHR(237) + "tulo do Relat" + CHR(243) + "rio"
+                .Visible     = .T.
+            ENDWITH
+        ENDWITH
+    ENDPROC
+
+    *==========================================================================
+    * CONFIGURARAGUARDE
+    *
+    * Legado: SIGRELEC.Aguarde (Top 192 / Left 300 / 230x64 / SpecialEffect 0 /
+    * BackColor 255,255,255 / Visible .F.) - painel FLUTUANTE exibido enquanto
+    * "imprime" monta o cursor de saida.
+    *
+    * Nasce Visible = .F. de proposito, igual ao legado; quem liga e desliga eh
+    * MostrarAguarde(). Por isso o nome dele consta do filtro de
+    * TornarVisivelRecursivo.
+    *
+    * A linha de z-order que o dump traz NAO eh transcrita: eh bookkeeping do
+    * Form Designer, nao existe como propriedade em runtime e atribui-la
+    * derruba o Init (regra #33). O equivalente em runtime seria o METODO
+    * ZOrder(), que o legado nao chama - e a ordem desejada ja vem de este
+    * container ser o ULTIMO AddObject desta fase.
+    *==========================================================================
+    PROTECTED PROCEDURE ConfigurarAguarde()
+        THIS.AddObject("cnt_4c_Aguarde", "Container")
+
+        WITH THIS.cnt_4c_Aguarde
+            .Top           = 192
+            .Left          = 300
+            .Width         = 230
+            .Height        = 64
+            .SpecialEffect = 0
+            .BackStyle     = 1
+            .BackColor     = RGB(255, 255, 255)
+            .Visible       = .F.
+
+            *-- "Aguarde..." em vermelho
+            .AddObject("lbl_4c_Label1", "Label")
+            WITH .lbl_4c_Label1
+                .Top       = 8
+                .Left      = 76
+                .Width     = 70
+                .Height    = 18
+                .AutoSize  = .F.
+                .Alignment = 0
+                .BackStyle = 0
+                .FontName  = "Tahoma"
+                .FontSize  = 10
+                .FontBold  = .T.
+                .ForeColor = RGB(255, 0, 0)
+                .Caption   = "Aguarde..."
+                .Visible   = .T.
+            ENDWITH
+
+            *-- "Processando Dados..." em cinza
+            .AddObject("lbl_4c_Label2", "Label")
+            WITH .lbl_4c_Label2
+                .Top       = 34
+                .Left      = 43
+                .Width     = 133
+                .Height    = 16
+                .AutoSize  = .F.
+                .Alignment = 0
+                .BackStyle = 0
+                .FontName  = "Tahoma"
+                .FontSize  = 9
+                .FontBold  = .T.
+                .ForeColor = RGB(90, 90, 90)
+                .Caption   = "Processando Dados..."
+                .Visible   = .T.
+            ENDWITH
+        ENDWITH
+    ENDPROC
+
+    *==========================================================================
+    * CRIARCURSORESLOCAIS
+    *
+    * Porte do "PROCEDURE Load" legado:
+    *     Create Cursor TmpEnc (Dopps c(20), Numps n(10))
+    *     Index on Dopps + Str(Numps, 10) Tag TmpEnc
+    *     Set Order To
+    *     Append Blank
+    *     Create Cursor TmpBaixa (CodBarra n(8), CPros c(14), Dopes c(20),
+    *         Numes n(6), Qtde n(12,3), Nops n(10), Grupods c(10),
+    *         Contads c(10), Oper c(20), Num n(10), DescrDs c(50))
+    *
+    * A ORDEM e os tipos das colunas sao transcritos LITERALMENTE: o cursor de
+    * saida eh consumido pelo FRX por campos NAO QUALIFICADOS, e quem o
+    * repopula usa APPEND FROM, que casa por NOME - divergir aqui quebra os
+    * dois.
+    *
+    * "Set Order To" (sem tag) depois do INDEX ON eh do legado e eh
+    * INTENCIONAL: a grade trabalha em ordem FISICA, para que a linha criada
+    * pelo Append Blank fique no FIM. Sem isso o cursor abriria ordenado pelo
+    * tag e a linha em branco saltaria para o inicio.
+    *
+    * PUBLIC: o caminho de volta do processamento precisa recriar a grade de
+    * fora (no modo this_lNotEncer o BO SUBSTITUI o alias por um Select remoto
+    * com OUTRA estrutura, entao o alias tem de ser reconstruido depois).
+    *==========================================================================
+    PROCEDURE CriarCursoresLocais()
+        LOCAL loc_cGrade, loc_cDados, loc_cTag, loc_cIndice
+
+        loc_cGrade  = THIS.this_oBusinessObject.this_cCursorGrade
+        loc_cDados  = THIS.this_oBusinessObject.this_cCursorDados
+        loc_cTag    = THIS.this_oBusinessObject.this_cTagGrade
+        loc_cIndice = THIS.this_oBusinessObject.this_cIndiceGrade
+
+        *-- Cursores locais do legado nao admitem NULL. DataSession = 2 abre a
+        *-- sessao com os SETs no default do VFP, mas tornar isto explicito
+        *-- impede que uma alteracao futura no startup mude a estrutura.
+        SET NULL OFF
+
+        *-- Cursor da grade (TmpEnc)
+        IF USED(loc_cGrade)
+            USE IN (loc_cGrade)
+        ENDIF
+
+        CREATE CURSOR (loc_cGrade) (Dopps C(20), Numps N(10))
+        INDEX ON &loc_cIndice. TAG (loc_cTag)
+        SET ORDER TO
+        APPEND BLANK
+
+        *-- Cursor de saida do relatorio (TmpBaixa)
+        IF USED(loc_cDados)
+            USE IN (loc_cDados)
+        ENDIF
+
+        CREATE CURSOR (loc_cDados) ( ;
+            CodBarra N(8), ;
+            CPros    C(14), ;
+            Dopes    C(20), ;
+            Numes    N(6), ;
+            Qtde     N(12, 3), ;
+            Nops     N(10), ;
+            Grupods  C(10), ;
+            Contads  C(10), ;
+            Oper     C(20), ;
+            Num      N(10), ;
+            DescrDs  C(50))
+
+        *-- Deixa a area corrente na grade, que eh onde o usuario digita
+        SELECT (loc_cGrade)
+        GO TOP
+    ENDPROC
+
+    *==========================================================================
+    * MOSTRARAGUARDE
+    *
+    * Legado: "ThisForm.Aguarde.Visible = .t." no inicio de "imprime" e
+    * ".f." antes do Report Form (e tambem nos caminhos de abandono).
+    *
+    * par_lMostrar eh LOGICO com default .F. - que eh justamente o valor com
+    * que um parametro ausente chega, entao MostrarAguarde() sem argumento
+    * ESCONDE o painel, que eh o default pretendido.
+    *
+    * O DOEVENTS eh o que faz o painel efetivamente pintar antes do
+    * processamento longo comecar; sem ele o VFP so redesenha ao devolver o
+    * controle, ou seja, depois que o trabalho ja acabou.
+    *==========================================================================
+    PROCEDURE MostrarAguarde(par_lMostrar)
+        LOCAL loc_lMostrar
+        loc_lMostrar = (PCOUNT() >= 1 AND VARTYPE(par_lMostrar) = "L" AND par_lMostrar)
+
+        IF PEMSTATUS(THIS, "cnt_4c_Aguarde", 5)
+            THIS.cnt_4c_Aguarde.Visible = loc_lMostrar
+            THIS.cnt_4c_Aguarde.Refresh()
+            DOEVENTS
+        ENDIF
+    ENDPROC
+
+    *==========================================================================
+    * TORNARCONTROLESVISIVEIS
+    *
+    * AddObject cria todo controle com Visible = .F.; este metodo repara isso.
+    *==========================================================================
+    PROTECTED PROCEDURE TornarControlesVisiveis()
+        LOCAL loc_oErro
+
+        TRY
+            THIS.TornarVisivelRecursivo(THIS)
+
+        CATCH TO loc_oErro
+            THIS.this_cMensagemErro = loc_oErro.Message
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                    "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                    "Procedure: " + loc_oErro.Procedure, ;
+                    "Erro em TornarControlesVisiveis")
+        ENDTRY
+    ENDPROC
+
+    *==========================================================================
+    * TORNARVISIVELRECURSIVO
+    *
+    * CNT_4C_AGUARDE eh o painel flutuante: ele nasce Visible = .F. por decisao
+    * do legado e NAO pode ser ligado aqui. Mas a recursao entra nele assim
+    * mesmo, antes do LOOP: se os FILHOS ficassem Visible = .F., o painel
+    * apareceria VAZIO quando MostrarAguarde(.T.) o exibisse.
+    *
+    * O filtro por NOME eh legitimo neste caso - o container de fato declara
+    * Visible = .F. na criacao. NAO adicionar aqui nome de cabecalho
+    * (CNT_4C_SOMBRA / CNT_4C_CABECALHO): a faixa deve estar sempre visivel.
+    *==========================================================================
+    PROTECTED PROCEDURE TornarVisivelRecursivo(par_oContainer)
+        LOCAL loc_i, loc_oCtrl
+
+        FOR loc_i = 1 TO par_oContainer.ControlCount
+            loc_oCtrl = par_oContainer.Controls(loc_i)
+
+            IF VARTYPE(loc_oCtrl) = "O"
+                IF INLIST(UPPER(loc_oCtrl.Name), "CNT_4C_AGUARDE")
+                    IF PEMSTATUS(loc_oCtrl, "ControlCount", 5) AND ;
+                       loc_oCtrl.ControlCount > 0
+                        THIS.TornarVisivelRecursivo(loc_oCtrl)
+                    ENDIF
+                    LOOP
+                ENDIF
+
+                IF PEMSTATUS(loc_oCtrl, "Visible", 5)
+                    loc_oCtrl.Visible = .T.
+                ENDIF
+
+                IF PEMSTATUS(loc_oCtrl, "ControlCount", 5) AND ;
+                   loc_oCtrl.ControlCount > 0
+                    THIS.TornarVisivelRecursivo(loc_oCtrl)
+                ENDIF
+            ENDIF
+        ENDFOR
+    ENDPROC
+
+    *==========================================================================
+    * DESTROY
+    *
+    * Legado: "ThisForm.poDataMgr.Release" + DoDefault(). Nao ha poDataMgr na
+    * nova arquitetura (ver item (3) do cabecalho); o que ha para liberar sao
+    * os cursores locais e a referencia ao BO.
+    *
+    * DODEFAULT() eh a ULTIMA linha e eh OBRIGATORIO: FormBase.Destroy
+    * reconstroi os popups do menu principal, e sem ele o menu encolhe
+    * visualmente depois que esta tela fecha.
+    *==========================================================================
+    PROCEDURE Destroy()
+        LOCAL loc_oErro
+
+        TRY
+            IF VARTYPE(THIS.this_oBusinessObject) = "O"
+                IF USED(THIS.this_oBusinessObject.this_cCursorGrade)
+                    USE IN (THIS.this_oBusinessObject.this_cCursorGrade)
+                ENDIF
+
+                IF USED(THIS.this_oBusinessObject.this_cCursorDados)
+                    USE IN (THIS.this_oBusinessObject.this_cCursorDados)
+                ENDIF
+
+                IF USED(THIS.this_oBusinessObject.this_cCursorCabecalho)
+                    USE IN (THIS.this_oBusinessObject.this_cCursorCabecalho)
+                ENDIF
+
+                THIS.this_oBusinessObject = .NULL.
+            ENDIF
+
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                    "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                    "Procedure: " + loc_oErro.Procedure, ;
+                    "Erro em Destroy")
+        ENDTRY
+
+        DODEFAULT()
+    ENDPROC
+
+ENDDEFINE

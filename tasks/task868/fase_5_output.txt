@@ -1,0 +1,31 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 5 conclu├¡da e verificada.
+
+## O que foi feito
+
+`FormSigReLcq` ├® REPORT (`frmrelatorio`): n├úo existe Page2 de Dados. O padr├úo can├┤nico dos relat├│rios do projeto (104 dos 112 forms em `forms/relatorios/`, refer├¬ncia `FormSigReAac.prg:300-437`) ├® repartir a montagem dos filtros da Page ├║nica em **dois m├®todos**. A Fase 4 tinha criado os 4 controles do `cntMvt1` num bloco s├│; a Fase 5 fez a reparti├º├úo pelas **duas linhas que o pr├│prio SCX desenha**:
+
+| m├®todo | conte├║do | Top no SCX |
+|---|---|---|
+| `ConfigurarPaginaLista` | container + r├│tulo "Ordem :" + ComboBox | 19..38 |
+| **`ConfigurarPaginaDados`** (novo) | os dois CheckBox de op├º├Áes de impress├úo | 61 |
+
+Ligado em `InicializarForm` logo ap├│s o m├®todo irm├úo e **antes** da numera├º├úo de TabIndex. A ordem de cria├º├úo ficou id├¬ntica ├á de antes (r├│tulo ÔåÆ combo ÔåÆ CMC7 ÔåÆ Destino/Emissor), ent├úo empilhamento e TabIndex n├úo mudaram.
+
+Corrigi tamb├®m um coment├írio factualmente errado em `AplicarOrdemTabulacao` (dizia que o r├│tulo "nasce como 3┬║ objeto" e seria clampado ÔÇö ele nasce em 1┬║, e como o m├®todo roda depois dos quatro `AddObject` nenhum valor ├® clampado).
+
+## Provas
+
+- **Compila limpo**: `FXP=SIM ERR=NAO` (smoke test do VFP9 passou antes, ent├úo a execu├º├úo est├í provada, n├úo presumida).
+- **Instancia**: `CREATEOBJECT` ÔåÆ `VARTYPE=O`, BO instanciado, `Release()` sem di├ílogo suprimido. Geometria conferida controle a controle contra o dump ÔÇö container `T=2 L=202 W=395 H=85 BackStyle=0 SpecEff=0 Tab=1`, 4 filhos na ordem de cria├º├úo com `Tab=4/1/2/3`, `Alignment=1` nos CheckBox, `ForeColor=5921370` (=RGB 90,90,90), captions exatos (inclusive o espa├ºo final de `"Imprimir Destino/Emissor : "`), `Value` num├®rico.
+- **Gate da Fase 5**, medido por fora com controle negativo: `VEREDITO False ÔåÆ True`, aprovando pelo ramo PAGINADO, com o m├®todo **DEFINIDO e CHAMADO** ÔÇö n├úo ├® match em coment├írio nem c├│digo morto.
+- **Completude (05d)**: 0 problemas no form e no BO.
+- Auditei propriedade por propriedade as 4 entradas do dump: a transcri├º├úo j├í estava completa, n├úo havia propriedade faltando para acrescentar.
+
+## Ponto de aten├º├úo fora do escopo desta fase
+
+A c├│pia de trabalho do task868 est├í **menor que a vers├úo j├í commitada** (commit `96f4d7d2d`, task826, que migrou este mesmo form): o form caiu de 1061 para 905 linhas e o BO de 404 para 240. Parte disso ├® saud├ível (a vers├úo do HEAD carrega m├®todos CRUD que um di├ílogo de relat├│rio n├úo deveria ter ÔÇö `BtnSalvarClick`, `CarregarLista`, `AjustarBotoesPorModo`, `FormParaBO`/`BOParaForm`), mas o BO perdeu tamb├®m `GerarExcel`, `ObterChavePrimaria`, `Inserir`/`Atualizar`, e o form perdeu `LimparCampos` e `ValidarFiltros`. Vale comparar os dois antes de commitar, para n├úo trocar uma migra├º├úo completa por uma mais enxuta que perdeu coisa de verdade ÔÇö posso levantar esse diff item a item se quiser.

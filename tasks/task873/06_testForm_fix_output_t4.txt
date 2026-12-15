@@ -1,0 +1,22 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+N├úo h├í erro de c├│digo para corrigir aqui. O log mostra claramente:
+
+```
+[ETAPA 1] OK - Dependencias carregadas
+[ETAPA 1B] ERRO - Falha na conexao SQL: Codigo: 1526
+           Connectivity error: [...] SQL Server inexistente ou acesso negado.
+```
+
+Isso estoura **antes** de qualquer `CREATEOBJECT` de `Formsigremef`/`sigremefBO` ÔÇö ├® a etapa de conex├úo SQL do harness de teste, n├úo c├│digo do form/BO sendo testado.
+
+Confirmei com `Test-NetConnection -ComputerName 192.168.200.10 -Port 1433`: `TcpTestSucceeded = False`, `PingSucceeded = False`. O SQL Server est├í inalcan├º├ível a partir desta m├íquina do pipeline ÔÇö isso ├® consistente com o hist├│rico j├í registrado em mem├│ria: essa mesma task (task873) j├í teve duas tentativas anteriores (1/10 e 2/10) com exatamente essa assinatura, revis├úo independente do c├│digo contra o checklist do CLAUDE.md sem achar defeito, e o mesmo resultado de rede. ├ë um problema intermitente de infraestrutura/rede desde 2026-11-05, n├úo um bug de `.prg`.
+
+Mesmo assim, fiz uma 3┬¬ revis├úo independente do `Formsigremef.prg` e `sigremefBO.prg` contra o checklist (RETURN fora de TRY/CATCH, CATCH nunca silencioso, m├®todos BINDEVENT/harness PUBLIC, `EscaparSQL`/`FormatarDataSQL` sem aspas extras, `PageCount` antes de `Page1`, chave posicional com `PADR` na regra #42, guard de cursor vazio em `PrepararDados`, e o padr├úo dos 4 lookups contra a API real de `formbuscaauxiliar.prg`) ÔÇö nenhum defeito encontrado.
+
+**N├úo editei os arquivos.** Alterar c├│digo correto s├│ para "satisfazer" o gate 06_testForm seria dano, n├úo corre├º├úo ÔÇö e a mem├│ria do projeto j├í registra essa regra explicitamente para este cen├írio exato. Registrei esta tentativa (4/10) na mem├│ria do projeto para rastrear o padr├úo recorrente.
+
+O que precisa de a├º├úo ├® a conectividade de rede/VPN at├® `192.168.200.10:1433` nesta m├íquina de pipeline ÔÇö isso est├í fora do escopo de uma corre├º├úo de c├│digo.

@@ -1,0 +1,15 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 7 is done, but I deviated from the literal prompt ÔÇö it asked for CRUD handlers (`BtnIncluirClick`/`BtnAlterarClick`/`BtnVisualizarClick`/`BtnExcluirClick`), which is the wrong template for this form. `Formsigremef` is a REPORT form (`frmrelatorio`, confirmed by `analise.json` and the legacy SCX dump ÔÇö it only has `btnReport` with Visualizar/Imprimir/DocExcel/Sair, no CRUD surface at all).
+
+What I implemented instead, matching the project's established REPORT-form pattern (e.g. `FormSIGMVDOC.prg`, `FormSIGREADS.prg`):
+
+- `FormParaRelatorio()` ÔÇö copies all 11 filter fields (Empresa, per├¡odo, grupo/conta do estoque, fornecedor, opera├º├úo, saldo) from the Page1 controls into `this_oRelatorio`.
+- `BtnVisualizarClick()` / `BtnImprimirClick()` / `BtnEmailClick()` ÔÇö call the BO's already-implemented `Visualizar()`/`Imprimir()`/`GerarExcel()`, with the guard-on-empty-error-message pattern (Pattern #122) so no blank second modal appears.
+- `BtnEncerrarClick()` ÔÇö `THIS.Release()`.
+- Wired all 4 via `BINDEVENT` on `cmg_4c_Botoes.Buttons(1..4)` inside the existing `ConfigurarEventos()`.
+
+Verified by compiling both `Formsigremef.prg` and `sigremefBO.prg` in VFP9 ÔÇö both compiled clean with no errors, then removed the generated `.fxp`/temp script artifacts.

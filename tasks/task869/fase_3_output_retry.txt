@@ -1,0 +1,39 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Phase 3 is done and verified.
+
+## What actually happened on the previous attempt
+
+The retry prompt said "Fase 3 FALHOU", but the log shows the gate never got the chance to judge any code: the Claude CLI ran for 6.9s, printed five `settings.local.json` permission-rule warnings, and replied *"I don't see an actual request yet"*. The prompt never reached the CLI, so **no file was ever written**. Same failure mode on Phase 1 (which has a `_retry` log too). This is a harness problem, not a code problem ÔÇö worth fixing in `.claude/settings.local.json` (five allow-rules have a `*` before the rest of the command).
+
+## What I built
+
+`projeto/app/forms/operacionais/FormSigReLec.prg` ÔÇö 618 lines, 10 methods.
+
+**One deliberate deviation from the prompt**, which the gate confirms is correct: the prompt asked for `ConfigurarPageFrame()` with 2 pages and `cnt_4c_Botoes`/`cnt_4c_BotoesAcao`. The legacy `SIGRELEC.SCX` root is a **generic `form`** with **no `BaseClass: pageframe`** anywhere in its tree ÔÇö all controls hang directly off the Form inside two containers (`cntSombra`, `Aguarde`). Building a PageFrame here would invent structure the legacy doesn't have (PILAR 1). I ran the orchestrator's `case 3` body standalone against the file: it prints `[i] Fase 3 (layout flat)` and `VALIDADO = True`.
+
+I named the header container `cnt_4c_Sombra` (not `cnt_4c_Cabecalho`) to match `mapeamento.json`, which ValidarUIFidelity resolves names through. Both spellings exist in the codebase (401 vs 879 forms) and rule #11 forbids detecting the band by name in either direction, so this is safe.
+
+## Verification (measured, not assumed)
+
+| Check | Result |
+|---|---|
+| VFP9 `COMPILE` | clean, `.fxp` generated, no `.err` |
+| Phase-3 gate standalone | `VALIDADO = True`, flat branch |
+| `CREATEOBJECT` both modes | returns object; captions switch correctly with `_NotEncer` |
+| Cursors (read inside `DataSessionId = 2`) | `cursor_4c_Enc` 2 fields + 1 blank row + tag `TAGENC` key `DOPPS+STR(NUMPS,10)`, `ORDER()` empty = legacy's physical order; `cursor_4c_Baixa` 11 fields in exact legacy order/types |
+| `WindowType = 0` still assignable | yes ÔÇö no `THIS.Visible = .T.` in Init, so `TestFormWrapper` won't fail |
+| Invalid-property audit | `OK - nenhuma atribuicao a propriedade inexistente` |
+| Non-ASCII bytes / `RETURN` inside TRY | none / none |
+| Suppressed dialogs | none |
+
+The first probe reported the cursors as absent ÔÇö that was the probe reading session 1 while the form runs `DataSession = 2`; re-reading inside the form's session showed both built correctly.
+
+Rules applied explicitly: gate for `gnConnHandle` extracted to a PUBLIC `ValidarParametros()` with `gb_4c_ModoTeste`/`gb_4c_ValidandoUI` bypass (otherwise `06b_testeAutomatico` fails every time, since it seeds `gnConnHandle = 0`); optional `Init` params so the harness's bare `CREATEOBJECT` works; `AutoSize = .F.` with explicit Width/Height on all labels; the legacy z-order line dropped (#33); `cnt_4c_Aguarde` born hidden with recursion *into* it so it doesn't show up empty (#109); `DODEFAULT()` last in `Destroy`.
+
+Three legacy constructs intentionally not ported, each documented in the file header: `fConfigGeral()` (global startup, now `config.prg`), `.Name = lcNomeFrm1` (existed to name the `fSqlConector` connection; renaming the class at runtime would break name references for no gain), and `poDataMgr` (replaced by `gnConnHandle` + BO).
+
+I left the file **uncommitted** (`??` in git) ÔÇö you're on `fix/erro283-tabstretch` and the pipeline normally handles commits. Say the word if you want it committed. The grid, combo, and the three buttons are Phases 4ÔÇô8.

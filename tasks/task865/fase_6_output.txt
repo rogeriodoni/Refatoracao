@@ -1,0 +1,37 @@
+﻿Permission allow rule (.claude\settings.local.json): Bash(grep -rln 'gc_4c_ArquivoErroTeste\\|ValidarUIFidelity\\|test.*runner\\|TestRunner' C:\\\\4c\\\\projeto\\\\app\\\\start C:\\\\4c\\\\projeto\\\\app\\\\classes) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frx C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/*.frt C:/4c/projeto/app/reports/bak_erro105_sweep/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frx C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Permission allow rule (.claude\settings.local.json): Bash(cp C:/4c/projeto/app/reports/bak_erro105_sweep/*.frt C:/4c/projeto/app/reports/) has a wildcard before the rest of the command, so it also matches any options inserted at that position and approves them without a prompt. Replace that * with the exact value you mean, or only use * after the subcommand.
+Fase 6/8 entregue e verificada.
+
+## O que a fase entregou
+
+**`projeto\app\forms\operacionais\FormSIGIMPFU.prg`** (+ ~450 linhas) e **`projeto\app\classes\textboxgridlookup.PRG`** (+46 linhas, classe `TextBoxContaImpFu_4c`).
+
+Os **├║nicos lookups do legado** s├úo os dois `Valid` das colunas da grade (`fAcessoContas` em modo lookup + `Select ... from SigCdCli`). Como regra #46 manda, a valida├º├úo de c├®lula foi para o `Valid` de um TextBox pr├│prio instalado como `CurrentControl` das duas colunas (`AddObject` + `CurrentControl` + `Sparse = .F.` + `ReadOnly` depois do Grid ÔÇö regra #18), **n├úo** em `AfterRowColChange`. F4/F5 e duplo clique ficaram por `BINDEVENT`, que alcan├ºa esses eventos normalmente.
+
+| M├®todo | Papel |
+|---|---|
+| `InstalarCelulasGrade` | instalador idempotente, chamado tamb├®m em `CarregarLista` (RecordSource reseta `CurrentControl`/`Sparse`). **N├úo** reatribui `.Value` ÔÇö com `ControlSource` ligado isso gravaria no cursor e apagaria a linha do usu├írio |
+| `ValidarCelulaContaExec` | funil do `Valid`, despacha por `this_cPapel` (COD/DESC) |
+| `ResolverContaPorCodigo` / `ResolverContaPorNome` | transcri├º├úo dos dois `Valid`: acesso ÔåÆ consulta ÔåÆ 3 `REPLACE`; sem match abre o picker **sem** `MsgAviso` e **sem** apagar o digitado (regra #50) |
+| `AbrirLookupConta` / `...Exec` | picker de `SigCdCli` com guarda de reentr├óncia (corpo separado para a flag sempre ser liberada) |
+
+Duas decis├Áes que registrei em coment├írio: o modo lookup do `fAcessoContas` foi trocado pelo picker sobre `BuscarContasLike` (prefixo `LIKE 'valor%'`, n├úo `%valor%` ÔÇö o legado escolhia a conta sozinho); e na coluna **Nome** a ordem inverte (resolve nomeÔåÆc├│digo e valida o **c├│digo**), porque o ramo sem UI do `fAcessoContas` s├│ consulta por `IClis`.
+
+**N├úo criei `cnt_4c_BotoesAcao` com Salvar/Cancelar** que o prompt gen├®rico pede: esta tela n├úo grava em tabela nenhuma ÔÇö monta uma lista em cursor local e manda imprimir etiqueta. Os ├║nicos bot├Áes do legado (Imprimir/Encerrar + Inserir + Excluir) j├í vieram na Fase 4; criar Salvar/Cancelar inventaria superf├¡cie (PILAR 1). Pelo mesmo motivo a Fase 5 n├úo tinha o que acrescentar ÔÇö na ├írvore do SCX os ├║nicos TextBox s├úo `grdCli.Column1.Text1`/`Column2.Text1`, ou seja os campos edit├íveis **s├úo** as colunas. Documentei isso no cabe├ºalho do arquivo.
+
+## Verifica├º├úo
+
+Compila├º├úo limpa dos tr├¬s arquivos (sem `.err`). Dois probes no VFP9 real (`automation\ProbeF6SigImpFu865.prg`, `automation\ProbeF6Bind865.prg`):
+
+- form instancia; os 7 m├®todos chamados de fora s├úo **PUBLIC** (`PEMSTATUS(...,2) = .F.`)
+- ambas as colunas: `CurrentControl = TXT_4C_CELCONTA`, `Sparse = .F.`, `ReadOnly = .F.`; papel COD/DESC, `MaxLength` 10/50 (conferido contra `docs\schema.sql`: `iclis char(10)`, `rclis char(50)`)
+- **idempot├¬ncia**: linha v├ílida gravada sobrevive a dois `CarregarLista()` (`iclis`/`rclis`/`idconta` intactos, contagem 1, larguras e cabe├ºalhos restaurados)
+- exatamente **2 liga├º├Áes por c├®lula** mesmo chamando o instalador 3x ÔÇö `CelulaCodigoKeyPress`/`DblClick` e `CelulaNomeKeyPress`/`DblClick`, e `RAISEEVENT` dispara as duas
+- `Valid` vazio zera o par; com valor e sem conex├úo n├úo estoura nem abre modal (o script termina = nenhum picker subiu); guarda de reentr├óncia bloqueia
+
+Auditorias do projeto sem achado para este form: `VerificarLookupEmKeyPress` (ERRO=0, nenhuma linha de `FormSIGIMPFU`), `VerificarFuncoesNaoDefinidas` (0 ├│rf├ús), `VerificarMetodoProtegidoChamadoDeFora`, `VerificarPropriedadesInexistentes`, `VerificarFormBuscaAuxiliar`. `indice_classes.txt` regenerado (passou a registrar tamb├®m `FormSigIdRpr`/`SigIdRprBO`, que a task864 tinha deixado de fora).
+
+Dois fatos medidos nesta m├íquina, caso sirvam adiante: `AEVENTS` com **tr├¬s** argumentos estoura *"Too many arguments"* ÔÇö a forma que funciona ├® `AEVENTS(array, oObjeto)` com o array **declarado antes**; e `BINDEVENT` repetido com o mesmo par (origem, evento, destino, m├®todo) **n├úo** duplica o disparo.
