@@ -167,7 +167,7 @@ DEFINE CLASS FormSigReIr1 AS FormBase
             .ButtonCount   = 4
             .BackStyle     = 0
             .BorderStyle   = 0
-            .BorderColor   = RGB(136, 189, 188)
+            .BorderColor   = RGB(90, 90, 90)
             .SpecialEffect = 1
             .Themes        = .F.
             .Visible       = .T.
@@ -497,7 +497,7 @@ DEFINE CLASS FormSigReIr1 AS FormBase
             .BackColor         = RGB(255, 255, 255)
             .ForeColor         = RGB(0, 0, 0)
             .DisabledBackColor = RGB(255, 255, 255)
-            .BorderColor       = RGB(36, 84, 155)
+            .BorderColor       = RGB(90, 90, 90)
             .SpecialEffect     = 1
             .Enabled           = .F.
             .Themes            = .F.
@@ -520,7 +520,7 @@ DEFINE CLASS FormSigReIr1 AS FormBase
             .BackColor         = RGB(255, 255, 255)
             .ForeColor         = RGB(0, 0, 0)
             .DisabledBackColor = RGB(255, 255, 255)
-            .BorderColor       = RGB(36, 84, 155)
+            .BorderColor       = RGB(90, 90, 90)
             .SpecialEffect     = 1
             .Enabled           = .F.
             .Themes            = .F.
@@ -557,7 +557,7 @@ DEFINE CLASS FormSigReIr1 AS FormBase
             .BackColor         = RGB(255, 255, 255)
             .ForeColor         = RGB(0, 0, 0)
             .DisabledBackColor = RGB(255, 255, 255)
-            .BorderColor       = RGB(36, 84, 155)
+            .BorderColor       = RGB(90, 90, 90)
             .SpecialEffect     = 1
             .Enabled           = .F.
             .Themes            = .F.
@@ -579,7 +579,7 @@ DEFINE CLASS FormSigReIr1 AS FormBase
             .BackColor         = RGB(255, 255, 255)
             .ForeColor         = RGB(0, 0, 0)
             .DisabledBackColor = RGB(255, 255, 255)
-            .BorderColor       = RGB(36, 84, 155)
+            .BorderColor       = RGB(90, 90, 90)
             .SpecialEffect     = 1
             .Enabled           = .F.
             .Themes            = .F.
@@ -1636,7 +1636,7 @@ DEFINE CLASS FormSigReIr1 AS FormBase
                 loc_oPg.obj_4c_OptgDescricao.Value   = .this_nDescricao
                 loc_oPg.obj_4c_OptgBarras.Value      = .this_nBarras
                 loc_oPg.obj_4c_OptgLocalizacao.Value = .this_nLocalizacao
-                loc_oPg.chk_4c_ChkImpImg.Value       = IIF(.this_lImprimirImagem, 1, 0)
+                loc_oPg.chk_4c_ChkImpImg.Value       = .this_lImprimirImagem
             ENDWITH
             THIS.TipoRelatorioChange()
             ENDIF

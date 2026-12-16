@@ -7,6 +7,9 @@ DEFINE CLASS CTABO AS BusinessBase
   this_cTabela     = "SigCdCli"
   this_cCampoChave = "IClis"
 
+  *-- Cache das colunas da SigCdCli na base conectada (ColunaExiste)
+  this_cColunasTabela  = ""
+
   *-- Chave primaria
   this_cIClis          = ""
 
@@ -255,6 +258,49 @@ DEFINE CLASS CTABO AS BusinessBase
   ENDFUNC
 
   *-------------------------------------------------------------
+  FUNCTION ColunaExiste(par_cColuna)
+  *-- A SigCdCli muda de base para base: no DB_MTCRL_PRE (base-alvo
+  *-- desde 16/11) NAO existem as colunas de LGPD (Aut*, FigLgpds,
+  *-- AutDtVld), PercDescli, CtaEncrypt, ChkExcDre e Vlr* (beneficios).
+  *-- O legado novo (N:\Fortyus) ja as usa. Ler/gravar so quando a
+  *-- coluna existe evita que Visualizar/Incluir/Alterar quebrem
+  *-- inteiros por causa de UMA coluna ausente. Lista lida uma vez
+  *-- (SELECT TOP 0) e guardada em this_cColunasTabela.
+  *-------------------------------------------------------------
+    LOCAL loc_nI, loc_nCampos, loc_cAlias
+    LOCAL ARRAY loc_aCampos[1]
+    IF EMPTY(THIS.this_cColunasTabela)
+      loc_cAlias = SELECT()
+      TRY
+        IF SQLEXEC(gnConnHandle, "SELECT TOP 0 * FROM SigCdCli", "cursor_4c_ColCli") > 0
+          loc_nCampos = AFIELDS(loc_aCampos, "cursor_4c_ColCli")
+          THIS.this_cColunasTabela = ","
+          FOR loc_nI = 1 TO loc_nCampos
+            THIS.this_cColunasTabela = THIS.this_cColunasTabela + LOWER(loc_aCampos[loc_nI, 1]) + ","
+          ENDFOR
+        ENDIF
+      CATCH TO loException
+        MsgErro("Erro em CTABO.ColunaExiste:" + CHR(13) + loException.Message, "Erro")
+      ENDTRY
+      IF USED("cursor_4c_ColCli")
+        USE IN cursor_4c_ColCli
+      ENDIF
+      SELECT (loc_cAlias)
+    ENDIF
+    RETURN ("," + LOWER(ALLTRIM(par_cColuna)) + ",") $ THIS.this_cColunasTabela
+  ENDFUNC
+
+  *-------------------------------------------------------------
+  PROTECTED FUNCTION LerColuna(par_cAlias, par_cCampo, par_uPadrao)
+  *-- Le a coluna do cursor se ela existir; senao devolve o padrao.
+  *-------------------------------------------------------------
+    IF TYPE(par_cAlias + "." + par_cCampo) = "U"
+      RETURN par_uPadrao
+    ENDIF
+    RETURN TratarNulo(EVALUATE(par_cAlias + "." + par_cCampo), par_uPadrao)
+  ENDFUNC
+
+  *-------------------------------------------------------------
   FUNCTION Buscar(par_cFiltro)
   *-- Lista contas com colunas da grade (grupos+periodo)
   *-------------------------------------------------------------
@@ -470,15 +516,15 @@ DEFINE CLASS CTABO AS BusinessBase
       THIS.this_cRamals       = TratarNulo(Ramals,       "C")
       THIS.this_cDdd2s        = TratarNulo(Ddd2s,        "C")
       THIS.this_cEmails       = TratarNulo(Emails,       "C")
-      THIS.this_dNascs        = TratarNulo(Nascs,        "D")
+      THIS.this_dNascs        = TratarNulo(Nascs,        {})
       THIS.this_cSexos        = TratarNulo(Sexos,        "C")
       THIS.this_cNacionals    = TratarNulo(Nacionals,    "C")
       THIS.this_cEstcivils    = TratarNulo(Estcivils,    "C")
       THIS.this_cConjuges     = TratarNulo(Conjuges,     "C")
       THIS.this_cCpfcs        = TratarNulo(Cpfcs,        "C")
       THIS.this_cRgconjuges   = TratarNulo(Rgconjuges,   "C")
-      THIS.this_dDtcasas      = TratarNulo(Dtcasas,      "D")
-      THIS.this_dDtncons      = TratarNulo(Dtncons,      "D")
+      THIS.this_dDtcasas      = TratarNulo(Dtcasas,      {})
+      THIS.this_dDtncons      = TratarNulo(Dtncons,      {})
       THIS.this_cDmcasas      = TratarNulo(Dmcasas,      "C")
       THIS.this_cDmconjs      = TratarNulo(Dmconjs,      "C")
       THIS.this_cDmnascs      = TratarNulo(Dmnascs,      "C")
@@ -487,24 +533,24 @@ DEFINE CLASS CTABO AS BusinessBase
       THIS.this_cGraupares    = TratarNulo(Grauparens,   "C")
       THIS.this_cProfiss      = TratarNulo(Profiss,      "C")
       THIS.this_cNomearts     = TratarNulo(Nomearts,     "C")
-      THIS.this_dDtalts       = TratarNulo(DtAlts,       "D")
-      THIS.this_dDataincs     = TratarNulo(Dataincs,     "D")
-      THIS.this_dUltcomps     = TratarNulo(Ultcomps,     "D")
-      THIS.this_dDtvals       = TratarNulo(Dtvals,       "D")
-      THIS.this_dDtfilms      = TratarNulo(Dtfilms,      "D")
-      THIS.this_dDtatrans     = TratarNulo(Datatrans,    "D")
-      THIS.this_dDtfats       = TratarNulo(Dtfats,       "D")
-      THIS.this_dDtmacums     = TratarNulo(Dtmacums,     "D")
-      THIS.this_dDtadmis      = TratarNulo(Dtadmis,      "D")
-      THIS.this_dPenultcomp   = TratarNulo(Penultcomp,   "D")
-      THIS.this_dAutdtavld    = TratarNulo(Autdtavld,    "D")
+      THIS.this_dDtalts       = TratarNulo(DtAlts,       {})
+      THIS.this_dDataincs     = TratarNulo(Dataincs,     {})
+      THIS.this_dUltcomps     = TratarNulo(Ultcomps,     {})
+      THIS.this_dDtvals       = TratarNulo(Dtvals,       {})
+      THIS.this_dDtfilms      = TratarNulo(Dtfilms,      {})
+      THIS.this_dDtatrans     = TratarNulo(Datatrans,    {})
+      THIS.this_dDtfats       = TratarNulo(Dtfats,       {})
+      THIS.this_dDtmacums     = TratarNulo(Dtmacums,     {})
+      THIS.this_dDtadmis      = TratarNulo(Dtadmis,      {})
+      THIS.this_dPenultcomp   = TratarNulo(Penultcomp,   {})
+      THIS.this_dAutdtavld    = THIS.LerColuna(par_cAlias, "Autdtavld",    {})
       THIS.this_nLimcres      = TratarNulo(Limcres,      "N")
       THIS.this_nVultcomps    = TratarNulo(Vultcomps,    "N")
       THIS.this_nMacums       = TratarNulo(Macums,       "N")
       THIS.this_nMfats        = TratarNulo(Mfats,        "N")
       THIS.this_nJuros        = TratarNulo(Juros,        "N")
       THIS.this_nComis        = TratarNulo(Comis,        "N")
-      THIS.this_nPercdescli   = TratarNulo(Percdescli,   "N")
+      THIS.this_nPercdescli   = THIS.LerColuna(par_cAlias, "Percdescli",   0)
       THIS.this_cEndcobs      = TratarNulo(Endcobs,      "C")
       THIS.this_cCepcobs      = TratarNulo(Cepcobs,      "C")
       THIS.this_cCidcobs      = TratarNulo(Cidcobs,      "C")
@@ -547,8 +593,8 @@ DEFINE CLASS CTABO AS BusinessBase
       THIS.this_nRestfors     = TratarNulo(Restfors,     "N")
       THIS.this_nConsignas    = TratarNulo(Consignas,    "N")
       THIS.this_nMsgpends     = TratarNulo(Msgpends,     "N")
-      THIS.this_nCtaencrypt   = TratarNulo(Ctaencrypt,   "N")
-      THIS.this_nChkexcdre    = TratarNulo(Chkexcdre,    "N")
+      THIS.this_nCtaencrypt   = THIS.LerColuna(par_cAlias, "Ctaencrypt",   0)
+      THIS.this_nChkexcdre    = THIS.LerColuna(par_cAlias, "Chkexcdre",    0)
       THIS.this_nDdanular     = TratarNulo(Ddanular,     "N")
       THIS.this_nDdindicado   = TratarNulo(Ddindicado,   "N")
       THIS.this_nDdmedio      = TratarNulo(Ddmedio,      "N")
@@ -556,17 +602,17 @@ DEFINE CLASS CTABO AS BusinessBase
       THIS.this_nDdpolegar    = TratarNulo(Ddpolegar,    "N")
       THIS.this_nInvisivel    = TratarNulo(Invisivel,    "N")
       THIS.this_nValemail     = TratarNulo(Valemail,     "N")
-      THIS.this_nAutdados     = TratarNulo(Autdados,     "N")
-      THIS.this_nAutemail     = TratarNulo(Autemail,     "N")
-      THIS.this_nAutsms       = TratarNulo(Autsms,       "N")
-      THIS.this_nAutwhats     = TratarNulo(Autwhats,     "N")
-      THIS.this_nAutteleg     = TratarNulo(Autteleg,     "N")
+      THIS.this_nAutdados     = THIS.LerColuna(par_cAlias, "Autdados",     0)
+      THIS.this_nAutemail     = THIS.LerColuna(par_cAlias, "Autemail",     0)
+      THIS.this_nAutsms       = THIS.LerColuna(par_cAlias, "Autsms",       0)
+      THIS.this_nAutwhats     = THIS.LerColuna(par_cAlias, "Autwhats",     0)
+      THIS.this_nAutteleg     = THIS.LerColuna(par_cAlias, "Autteleg",     0)
       THIS.this_cUsuariocrm   = TratarNulo(Usuariocrm,  "C")
-      THIS.this_nVlrvaltransp = TratarNulo(Vlrvaltransp, "N")
-      THIS.this_nVlrvalref    = TratarNulo(Vlrvalref,    "N")
-      THIS.this_nVlrvalalim   = TratarNulo(Vlrvalalim,   "N")
-      THIS.this_nVlrplansaude = TratarNulo(Vlrplansaude, "N")
-      THIS.this_nVlrplandent  = TratarNulo(Vlrplandent,  "N")
+      THIS.this_nVlrvaltransp = THIS.LerColuna(par_cAlias, "Vlrvaltransp", 0)
+      THIS.this_nVlrvalref    = THIS.LerColuna(par_cAlias, "Vlrvalref",    0)
+      THIS.this_nVlrvalalim   = THIS.LerColuna(par_cAlias, "Vlrvalalim",   0)
+      THIS.this_nVlrplansaude = THIS.LerColuna(par_cAlias, "Vlrplansaude", 0)
+      THIS.this_nVlrplandent  = THIS.LerColuna(par_cAlias, "Vlrplandent",  0)
       THIS.this_nSalarios     = TratarNulo(Salarios,     "N")
       THIS.this_nRendafams    = TratarNulo(Rendafams,    "N")
       THIS.this_nMaxtransps   = TratarNulo(Maxtransps,   "N")
@@ -586,11 +632,11 @@ DEFINE CLASS CTABO AS BusinessBase
       THIS.this_cOptsimples   = TratarNulo(Optsimples,   "C")
       THIS.this_nEan13ents    = TratarNulo(Ean13ents,    "N")
       THIS.this_nEan13cobs    = TratarNulo(Ean13cobs,    "N")
-      THIS.this_mObs          = TratarNulo(Obs,          "C")
-      THIS.this_mPerfils      = TratarNulo(Perfils,      "C")
-      THIS.this_mPastas       = TratarNulo(Pastas,       "C")
-      THIS.this_mFigjpgs      = TratarNulo(Figjpgs,      "C")
-      THIS.this_mFiglgpds     = TratarNulo(Figlgpds,     "C")
+      THIS.this_mObs          = TratarNulo(Obs,          "")
+      THIS.this_mPerfils      = TratarNulo(Perfils,      "")
+      THIS.this_mPastas       = TratarNulo(Pastas,       "")
+      THIS.this_mFigjpgs      = TratarNulo(Figjpgs,      "")
+      THIS.this_mFiglgpds     = THIS.LerColuna(par_cAlias, "Figlgpds",     "")
       THIS.this_cCobs         = TratarNulo(Cobs,         "C")
       THIS.this_cCfgFisICs    = TratarNulo(CfgFisICs,   "C")
       THIS.this_cCfgFisIPs    = TratarNulo(CfgFisIPs,   "C")
@@ -613,7 +659,7 @@ DEFINE CLASS CTABO AS BusinessBase
   *-- INSERT INTO SigCdCli com todos os campos
   *-------------------------------------------------------------
     LOCAL loc_lResultado, loc_cSQL, loc_nRet
-    LOCAL loc_cVals1, loc_cVals2, loc_cVals3, loc_cVals4, loc_cVals5
+    LOCAL loc_cVals1, loc_cVals2, loc_cVals3, loc_cVals4, loc_cVals5, loc_cColsX, loc_cValsX
     loc_lResultado = .F.
 
     TRY
@@ -706,8 +752,7 @@ DEFINE CLASS CTABO AS BusinessBase
                    FormatarNumeroSQL(THIS.this_nMacums) + ", " + ;
                    FormatarNumeroSQL(THIS.this_nMfats) + ", " + ;
                    FormatarNumeroSQL(THIS.this_nJuros) + ", " + ;
-                   FormatarNumeroSQL(THIS.this_nComis) + ", " + ;
-                   FormatarNumeroSQL(THIS.this_nPercdescli) + ","
+                   FormatarNumeroSQL(THIS.this_nComis) + ","
 
       *-- Grupo 5: enderecos cobr/cos/trab, flags e configuracoes fiscais
       loc_cVals5 = " " + EscaparSQL(THIS.this_cEndcobs) + ", " + ;
@@ -750,11 +795,6 @@ DEFINE CLASS CTABO AS BusinessBase
                    FormatarNumeroSQL(THIS.this_nConsignas) + ", " + ;
                    FormatarNumeroSQL(THIS.this_nInvisivel) + ", " + ;
                    FormatarNumeroSQL(THIS.this_nValemail) + ", " + ;
-                   FormatarNumeroSQL(THIS.this_nAutdados) + ", " + ;
-                   FormatarNumeroSQL(THIS.this_nAutemail) + ", " + ;
-                   FormatarNumeroSQL(THIS.this_nAutsms) + ", " + ;
-                   FormatarNumeroSQL(THIS.this_nAutwhats) + ", " + ;
-                   FormatarNumeroSQL(THIS.this_nAutteleg) + ", " + ;
                    EscaparSQL(THIS.this_cFpubls) + ", " + ;
                    EscaparSQL(THIS.this_cCfos) + ", " + ;
                    EscaparSQL(THIS.this_cCodtifs) + ", " + ;
@@ -783,6 +823,50 @@ DEFINE CLASS CTABO AS BusinessBase
                    EscaparSQL(THIS.this_cCfgFisCSs) + ", " + ;
                    EscaparSQL(THIS.this_cCfgFisCOs)
 
+      *-- Grupo X: colunas NOT NULL sem DEFAULT que a tela nao mostra
+      *-- (o legado grava o registro inteiro; sem elas o SQL Server recusa
+      *-- o INSERT - regra #22) + colunas que so existem em algumas bases.
+      loc_cColsX = ", Ccargs, Ccartoes, Cidatrabs, Comcargs, Concilias," + ;
+                   " Ddanular, Ddindicado, Ddmedio, Ddminimo, Ddpolegar," + ;
+                   " Estatrabs, Grufals, Idconta, Idcontas, Libtabcmvs," + ;
+                   " Maxtransps, Nclis, Rendafams, Salarios, Suframas," + ;
+                   " Transps, Usuariocrm"
+      loc_cValsX = ", " + EscaparSQL("") + ", " + ;
+                   EscaparSQL(THIS.this_cCcartoes) + ", " + ;
+                   EscaparSQL(THIS.this_cCidatrabs) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nComcargs) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nConcilas) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nDdanular) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nDdindicado) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nDdmedio) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nDdminimo) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nDdpolegar) + ", " + ;
+                   EscaparSQL(THIS.this_cEstatrabs) + ", " + ;
+                   EscaparSQL(THIS.this_cGrufals) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nIdconta) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nIdcontas) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nLibtabcmvs) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nMaxtransps, 2) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nNclis) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nRendafams, 2) + ", " + ;
+                   FormatarNumeroSQL(THIS.this_nSalarios, 2) + ", " + ;
+                   EscaparSQL(THIS.this_cSuframas) + ", " + ;
+                   EscaparSQL("") + ", " + ;
+                   EscaparSQL(THIS.this_cUsuariocrm)
+      IF THIS.ColunaExiste("Percdescli")
+        loc_cColsX = loc_cColsX + ", Percdescli"
+        loc_cValsX = loc_cValsX + ", " + FormatarNumeroSQL(THIS.this_nPercdescli, 2)
+      ENDIF
+      IF THIS.ColunaExiste("Autdados")
+        loc_cColsX = loc_cColsX + ", Autdados, Autemail, Autsms, Autwhats, Autteleg"
+        loc_cValsX = loc_cValsX + ", " + ;
+                     FormatarNumeroSQL(THIS.this_nAutdados) + ", " + ;
+                     FormatarNumeroSQL(THIS.this_nAutemail) + ", " + ;
+                     FormatarNumeroSQL(THIS.this_nAutsms) + ", " + ;
+                     FormatarNumeroSQL(THIS.this_nAutwhats) + ", " + ;
+                     FormatarNumeroSQL(THIS.this_nAutteleg)
+      ENDIF
+
       loc_cSQL = "INSERT INTO SigCdCli (" + ;
                  "IClis, Grupos, Rclis, Razaos, Cpfs, Rgs, Emissors, Senhas," + ;
                  " Codigos, Ctelems, Situas, Inativas, Vinculas, Tpcads, Tpclis," + ;
@@ -797,21 +881,22 @@ DEFINE CLASS CTABO AS BusinessBase
                  " Rgconjuges, Dtcasas, Dtncons, Dmcasas, Dmconjs, Dmnascs," + ;
                  " Maes, Pais, Grauparens, Profiss, Nomearts," + ;
                  " DtAlts, Dataincs, Ultcomps, Dtvals, Limcres, Vultcomps," + ;
-                 " Macums, Mfats, Juros, Comis, Percdescli," + ;
+                 " Macums, Mfats, Juros, Comis," + ;
                  " Endcobs, Cepcobs, Cidcobs, Estcobs, Baicobs, Paicobs," + ;
                  " Endcos, Cepcos, Cidcos, Estcos, Baicos, Nomecos, Complcos, Numcos," + ;
                  " Endtrabs, Ceptrabs, Cidtrabs, Esttrabs, Bairtrabs, Paitrabs," + ;
                  " Numtrabs, Compltrabs, Emptrabs, Cnpjtrabs, Teltrabs," + ;
                  " Coletors, Vcolets, Gerbals, Pagfals, Recfals, Intconts," + ;
                  " Tphists, Aptos, Masters, Consigs, Patrietqs, Restfors, Consignas," + ;
-                 " Invisivel, Valemail, Autdados, Autemail, Autsms, Autwhats, Autteleg," + ;
+                 " Invisivel, Valemail," + ;
                  " Fpubls, Cfos, Codtifs, Tpcps, Rgcs, Hists, Pracas, Obspagto, Pis," + ;
                  " Microemps, Optsimples, Ean13ents, Ean13cobs," + ;
                  " Obs, Perfils, Pastas, Figjpgs, Cobs," + ;
                  " CfgFisICs, CfgFisIPs, CfgFisIIs, CfgFisISs, CfgFisIRs," + ;
-                 " CfgFisINs, CfgFisPIs, CfgFisCSs, CfgFisCOs) VALUES (" + ;
+                 " CfgFisINs, CfgFisPIs, CfgFisCSs, CfgFisCOs" + ;
+                 loc_cColsX + ") VALUES (" + ;
                  loc_cVals1 + loc_cVals2 + loc_cVals3 + loc_cVals4 + ;
-                 loc_cVals5 + ")"
+                 loc_cVals5 + loc_cValsX + ")"
 
       loc_nRet = SQLEXEC(gnConnHandle, loc_cSQL)
       IF loc_nRet > 0
@@ -833,7 +918,7 @@ DEFINE CLASS CTABO AS BusinessBase
   *-- UPDATE SigCdCli WHERE IClis = this_cIClis
   *-------------------------------------------------------------
     LOCAL loc_lResultado, loc_cSQL, loc_nRet
-    LOCAL loc_cSet1, loc_cSet2, loc_cSet3, loc_cSet4, loc_cSet5
+    LOCAL loc_cSet1, loc_cSet2, loc_cSet3, loc_cSet4, loc_cSet5, loc_cSetX
     loc_lResultado = .F.
 
     TRY
@@ -925,8 +1010,7 @@ DEFINE CLASS CTABO AS BusinessBase
                   " Macums = " + FormatarNumeroSQL(THIS.this_nMacums) + "," + ;
                   " Mfats = " + FormatarNumeroSQL(THIS.this_nMfats) + "," + ;
                   " Juros = " + FormatarNumeroSQL(THIS.this_nJuros) + "," + ;
-                  " Comis = " + FormatarNumeroSQL(THIS.this_nComis) + "," + ;
-                  " Percdescli = " + FormatarNumeroSQL(THIS.this_nPercdescli) + ","
+                  " Comis = " + FormatarNumeroSQL(THIS.this_nComis) + ","
 
       *-- Grupo 5: end.cobr/cos/trab, flags, configs fiscais e memos
       loc_cSet5 = " Endcobs = " + EscaparSQL(THIS.this_cEndcobs) + "," + ;
@@ -969,11 +1053,6 @@ DEFINE CLASS CTABO AS BusinessBase
                   " Consignas = " + FormatarNumeroSQL(THIS.this_nConsignas) + "," + ;
                   " Invisivel = " + FormatarNumeroSQL(THIS.this_nInvisivel) + "," + ;
                   " Valemail = " + FormatarNumeroSQL(THIS.this_nValemail) + "," + ;
-                  " Autdados = " + FormatarNumeroSQL(THIS.this_nAutdados) + "," + ;
-                  " Autemail = " + FormatarNumeroSQL(THIS.this_nAutemail) + "," + ;
-                  " Autsms = " + FormatarNumeroSQL(THIS.this_nAutsms) + "," + ;
-                  " Autwhats = " + FormatarNumeroSQL(THIS.this_nAutwhats) + "," + ;
-                  " Autteleg = " + FormatarNumeroSQL(THIS.this_nAutteleg) + "," + ;
                   " Fpubls = " + EscaparSQL(THIS.this_cFpubls) + "," + ;
                   " Cfos = " + EscaparSQL(THIS.this_cCfos) + "," + ;
                   " Codtifs = " + EscaparSQL(THIS.this_cCodtifs) + "," + ;
@@ -1002,8 +1081,25 @@ DEFINE CLASS CTABO AS BusinessBase
                   " CfgFisCSs = " + EscaparSQL(THIS.this_cCfgFisCSs) + "," + ;
                   " CfgFisCOs = " + EscaparSQL(THIS.this_cCfgFisCOs)
 
+      *-- Campos da tela que o UPDATE nao gravava + colunas que so existem
+      *-- em algumas bases (ver ColunaExiste).
+      loc_cSetX = ", Ccartoes = " + EscaparSQL(THIS.this_cCcartoes) + "," + ;
+                  " Grufals = " + EscaparSQL(THIS.this_cGrufals) + "," + ;
+                  " Suframas = " + EscaparSQL(THIS.this_cSuframas)
+      IF THIS.ColunaExiste("Percdescli")
+        loc_cSetX = loc_cSetX + ", Percdescli = " + FormatarNumeroSQL(THIS.this_nPercdescli, 2)
+      ENDIF
+      IF THIS.ColunaExiste("Autdados")
+        loc_cSetX = loc_cSetX + ;
+                    ", Autdados = " + FormatarNumeroSQL(THIS.this_nAutdados) + "," + ;
+                    " Autemail = " + FormatarNumeroSQL(THIS.this_nAutemail) + "," + ;
+                    " Autsms = " + FormatarNumeroSQL(THIS.this_nAutsms) + "," + ;
+                    " Autwhats = " + FormatarNumeroSQL(THIS.this_nAutwhats) + "," + ;
+                    " Autteleg = " + FormatarNumeroSQL(THIS.this_nAutteleg)
+      ENDIF
+
       loc_cSQL = "UPDATE SigCdCli SET " + loc_cSet1 + loc_cSet2 + loc_cSet3 + ;
-                 loc_cSet4 + loc_cSet5 + ;
+                 loc_cSet4 + loc_cSet5 + loc_cSetX + ;
                  " WHERE IClis = " + EscaparSQL(PADR(THIS.this_cIClis, 10))
 
       loc_nRet = SQLEXEC(gnConnHandle, loc_cSQL)

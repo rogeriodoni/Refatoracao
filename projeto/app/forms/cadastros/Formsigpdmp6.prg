@@ -63,7 +63,15 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         THIS.this_nPNumes    = IIF(VARTYPE(par_nNume)      = "N", par_nNume, 0)
         THIS.this_cPEmps     = IIF(VARTYPE(par_cEmps)      = "C", ALLTRIM(par_cEmps), "")
         THIS.this_lPConsulta = IIF(VARTYPE(par_lConsulta)  = "L", par_lConsulta, .F.)
-        RETURN DODEFAULT()
+        LOCAL loc_lOk
+        loc_lOk = DODEFAULT()
+        *-- Consulta direta (legado: _pConsulta) - a lista so traz o documento
+        *-- pedido e a tela abre nele em Visualizar
+        IF loc_lOk AND THIS.this_lPConsulta AND USED("cursor_4c_Dados") AND RECCOUNT("cursor_4c_Dados") > 0
+            GO TOP IN cursor_4c_Dados
+            THIS.BtnVisualizarClick()
+        ENDIF
+        RETURN loc_lOk
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -77,6 +85,10 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
 
         TRY
             THIS.Caption = "Movimenta" + CHR(231) + CHR(227) + "o de Ind" + CHR(250) + "stria"
+            *-- Legado: Thisform.Caption = ThisForm._dopp (nome da operacao)
+            IF !EMPTY(THIS.this_cDopp)
+                THIS.Caption = ALLTRIM(THIS.this_cDopp)
+            ENDIF
 
             THIS.this_oBusinessObject = CREATEOBJECT("sigpdmp6BO")
 
@@ -473,7 +485,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(255, 0, 0)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Lan" + CHR(231) + "amento com Retrabalho"
@@ -490,7 +502,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(0, 0, 255)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Opera" + CHR(231) + CHR(227) + "o Baixada/Finalizada"
@@ -507,7 +519,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(255, 0, 255)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Opera" + CHR(231) + CHR(227) + "o Baixada/Finalizada com Retrabalho"
@@ -524,7 +536,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(128, 0, 0)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Lan" + CHR(231) + "amento com " + CHR(224) + " conformidade"
@@ -541,7 +553,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(0, 0, 160)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Opera" + CHR(231) + CHR(227) + "o Baixada/Finalizada c/ " + CHR(224) + " conformidade"
@@ -558,7 +570,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(220, 255, 220)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Origem e Destino j" + CHR(225) + " Processado fechamento de balan" + CHR(231) + "o"
@@ -575,7 +587,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(255, 209, 164)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Origem j" + CHR(225) + " Processado fechamento de balan" + CHR(231) + "o"
@@ -592,7 +604,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(255, 255, 196)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Destino j" + CHR(225) + " Processado fechamento de balan" + CHR(231) + "o"
@@ -609,7 +621,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(255, 0, 128)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Opera" + CHR(231) + CHR(227) + "o Baixada/Finalizada com Retrabalho e " + CHR(224) + " conformidade"
@@ -626,7 +638,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .BackColor     = RGB(128, 0, 128)
             .SpecialEffect = 1
             .BorderStyle   = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .ReadOnly      = .T.
             .Value         = ""
             .ToolTipText   = "Opera" + CHR(231) + CHR(227) + "o com Retrabalho e " + CHR(224) + " conformidade"
@@ -665,6 +677,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .DeleteMark   = .F.
             .ReadOnly     = .T.
             .GridLines    = 3
+            .GridLineColor = RGB(238, 238, 238)
             .FontName     = "Verdana"
             .FontSize     = 8
             .ColumnCount  = 8
@@ -704,51 +717,6 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
 
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-        ENDWITH
 
 
         *-- Faixa de titulo no topo (TxtCaption no legado)
@@ -756,7 +724,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         loc_oPagina.AddObject("lbl_4c_TxtCaption", "Label")
         WITH loc_oPagina.lbl_4c_TxtCaption
             .Caption   = "     Movimenta" + CHR(231) + CHR(227) + "o"
-            .Top       = 115
+            .Top       = 30
             .Left      = -3
             .Width     = 1301
             .Height    = 19
@@ -772,13 +740,13 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=14+29=43, Left=12, Width=432, Height=30
         loc_oPagina.AddObject("shp_4c_ShpBtnGs", "Shape")
         WITH loc_oPagina.shp_4c_ShpBtnGs
-            .Top         = 128
+            .Top         = 43
             .Left        = 12
             .Width       = 432
             .Height      = 30
             .BackStyle   = 0
             .BorderStyle = 0
-            .BorderColor = RGB(36, 84, 155)
+            .BorderColor = RGB(90, 90, 90)
             .Visible     = .T.
         ENDWITH
 
@@ -786,7 +754,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Grupo_Salva.Left=843, Top=22+29=51, Width=160, Height=85
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 27
+            .Top         = 51
             .Left        = 843
             .Width       = 160
             .Height      = 85
@@ -835,7 +803,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Operacao (Movimento): Left=3
         loc_oPagina.AddObject("cmd_4c_Operacao", "CommandButton")
         WITH loc_oPagina.cmd_4c_Operacao
-            .Top             = 138
+            .Top             = 53
             .Left            = 3
             .Width           = 75
             .Height          = 40
@@ -853,7 +821,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Componentes: Left=78
         loc_oPagina.AddObject("cmd_4c_Componentes", "CommandButton")
         WITH loc_oPagina.cmd_4c_Componentes
-            .Top             = 138
+            .Top             = 53
             .Left            = 78
             .Width           = 75
             .Height          = 40
@@ -871,7 +839,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Etiquetas: Left=153
         loc_oPagina.AddObject("cmd_4c_Etiquetas", "CommandButton")
         WITH loc_oPagina.cmd_4c_Etiquetas
-            .Top             = 138
+            .Top             = 53
             .Left            = 153
             .Width           = 75
             .Height          = 40
@@ -889,7 +857,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Servicos: Left=228
         loc_oPagina.AddObject("cmd_4c_Servicos", "CommandButton")
         WITH loc_oPagina.cmd_4c_Servicos
-            .Top             = 138
+            .Top             = 53
             .Left            = 228
             .Width           = 75
             .Height          = 40
@@ -907,7 +875,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- EtqCompo (Etq. Compo.): Left=303
         loc_oPagina.AddObject("cmd_4c_EtqCompo", "CommandButton")
         WITH loc_oPagina.cmd_4c_EtqCompo
-            .Top             = 138
+            .Top             = 53
             .Left            = 303
             .Width           = 75
             .Height          = 40
@@ -925,7 +893,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Boleto: Left=378
         loc_oPagina.AddObject("cmd_4c_Boleto", "CommandButton")
         WITH loc_oPagina.cmd_4c_Boleto
-            .Top             = 138
+            .Top             = 53
             .Left            = 378
             .Width           = 75
             .Height          = 40
@@ -943,7 +911,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Documento: Left=453
         loc_oPagina.AddObject("cmd_4c_Documento", "CommandButton")
         WITH loc_oPagina.cmd_4c_Documento
-            .Top             = 138
+            .Top             = 53
             .Left            = 453
             .Width           = 75
             .Height          = 40
@@ -962,7 +930,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=22+29=51, Left=718, Width=50, Height=23, InputMask="999999"
         loc_oPagina.AddObject("txt_4c_Buscaop", "TextBox")
         WITH loc_oPagina.txt_4c_Buscaop
-            .Top           = 136
+            .Top           = 51
             .Left          = 718
             .Width         = 50
             .Height        = 23
@@ -982,7 +950,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label6", "Label")
         WITH loc_oPagina.lbl_4c_Label6
             .Caption   = "Industrializa" + CHR(231) + CHR(227) + "o :"
-            .Top       = 140
+            .Top       = 55
             .Left      = 599
             .Width     = 116
             .Height    = 15
@@ -1000,7 +968,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=50+29=79, Left=771, Width=40, Height=40
         loc_oPagina.AddObject("cmd_4c_Bot_Pendentes", "CommandButton")
         WITH loc_oPagina.cmd_4c_Bot_Pendentes
-            .Top         = 164
+            .Top         = 79
             .Left        = 771
             .Width       = 40
             .Height      = 40
@@ -1010,7 +978,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
             .Picture     = gc_4c_CaminhoIcones + "geral_pendencia_26.jpg"
             .Caption     = ""
             .ToolTipText = "Pend" + CHR(234) + "ncias"
-            .ForeColor   = RGB(36, 84, 155)
+            .ForeColor   = RGB(90, 90, 90)
             .BackColor   = RGB(255, 255, 255)
             .Themes      = .F.
             .Visible     = .T.
@@ -1020,14 +988,14 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=150+29=179, Left=12, Width=571, Height=75
         loc_oPagina.AddObject("cnt_4c_Dados", "Container")
         WITH loc_oPagina.cnt_4c_Dados
-            .Top         = 264
+            .Top         = 179
             .Left        = 12
             .Width       = 571
             .Height      = 75
             .BackStyle   = 1
             .BackColor   = RGB(255, 255, 255)
             .BorderWidth = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible     = .T.
         ENDWITH
 
@@ -1178,7 +1146,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=190+29=219, Left=774, Width=89, Height=34
         loc_oPagina.AddObject("shp_4c_Shape3", "Shape")
         WITH loc_oPagina.shp_4c_Shape3
-            .Top           = 304
+            .Top           = 219
             .Left          = 774
             .Width         = 89
             .Height        = 34
@@ -1192,7 +1160,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=189+29=218, Left=869, Width=89, Height=34
         loc_oPagina.AddObject("shp_4c_Shape4", "Shape")
         WITH loc_oPagina.shp_4c_Shape4
-            .Top           = 303
+            .Top           = 218
             .Left          = 869
             .Width         = 89
             .Height        = 34
@@ -1207,7 +1175,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label4Docu", "Label")
         WITH loc_oPagina.lbl_4c_Label4Docu
             .Caption   = "Documento"
-            .Top       = 289
+            .Top       = 204
             .Left      = 774
             .AutoSize  = .T.
             .FontBold  = .T.
@@ -1221,7 +1189,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=196+29=225, Left=778, Width=81, Height=23, MaxLength=10
         loc_oPagina.AddObject("txt_4c_Docu", "TextBox")
         WITH loc_oPagina.txt_4c_Docu
-            .Top           = 310
+            .Top           = 225
             .Left          = 778
             .Width         = 81
             .Height        = 23
@@ -1239,7 +1207,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label5Ace", "Label")
         WITH loc_oPagina.lbl_4c_Label5Ace
             .Caption   = "Aceite"
-            .Top       = 288
+            .Top       = 203
             .Left      = 869
             .AutoSize  = .T.
             .FontBold  = .T.
@@ -1253,7 +1221,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=195+29=224, Left=873, Width=81, Height=23, MaxLength=10
         loc_oPagina.AddObject("txt_4c_Fwget1", "TextBox")
         WITH loc_oPagina.txt_4c_Fwget1
-            .Top           = 309
+            .Top           = 224
             .Left          = 873
             .Width         = 81
             .Height        = 23
@@ -1273,14 +1241,14 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- =====================================================================
         loc_oPagina.AddObject("cnt_4c_Origem", "Container")
         WITH loc_oPagina.cnt_4c_Origem
-            .Top         = 345
+            .Top         = 260
             .Left        = 12
             .Width       = 571
             .Height      = 75
             .BackStyle   = 1
             .BackColor   = RGB(255, 255, 255)
             .BorderWidth = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible     = .T.
         ENDWITH
 
@@ -1309,7 +1277,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
 
         loc_oPagina.cnt_4c_Origem.AddObject("lbl_4c_Say4", "Label")
         WITH loc_oPagina.cnt_4c_Origem.lbl_4c_Say4
-            .Caption   = "Origem"
+            .Caption   = ""   && legado: Say4 BRANCO sobre fundo claro (invisivel); em cinza cobria "Grupo"
             .Top       = 23
             .Left      = 18
             .AutoSize  = .T.
@@ -1414,14 +1382,14 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- =====================================================================
         loc_oPagina.AddObject("cnt_4c_Destino", "Container")
         WITH loc_oPagina.cnt_4c_Destino
-            .Top         = 425
+            .Top         = 340
             .Left        = 12
             .Width       = 571
             .Height      = 75
             .BackStyle   = 1
             .BackColor   = RGB(255, 255, 255)
             .BorderWidth = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible     = .T.
         ENDWITH
 
@@ -1450,7 +1418,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
 
         loc_oPagina.cnt_4c_Destino.AddObject("lbl_4c_Say4", "Label")
         WITH loc_oPagina.cnt_4c_Destino.lbl_4c_Say4
-            .Caption   = "Destino"
+            .Caption   = ""   && legado: Say4 BRANCO sobre fundo claro (invisivel); em cinza cobria "Grupo"
             .Top       = 18
             .Left      = 52
             .AutoSize  = .T.
@@ -1555,14 +1523,14 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- =====================================================================
         loc_oPagina.AddObject("cnt_4c_Responsavel", "Container")
         WITH loc_oPagina.cnt_4c_Responsavel
-            .Top         = 504
+            .Top         = 419
             .Left        = 12
             .Width       = 571
             .Height      = 75
             .BackStyle   = 1
             .BackColor   = RGB(255, 255, 255)
             .BorderWidth = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible     = .T.
         ENDWITH
 
@@ -1591,7 +1559,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
 
         loc_oPagina.cnt_4c_Responsavel.AddObject("lbl_4c_Say4", "Label")
         WITH loc_oPagina.cnt_4c_Responsavel.lbl_4c_Say4
-            .Caption   = "Respons" + CHR(225) + "vel"
+            .Caption   = ""   && legado: Say4 BRANCO sobre fundo claro (invisivel); em cinza cobria "Grupo"
             .Top       = 28
             .Left      = 48
             .AutoSize  = .T.
@@ -1696,7 +1664,8 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- =====================================================================
         loc_oPagina.AddObject("grd_4c_GradeOperacao", "Grid")
         WITH loc_oPagina.grd_4c_GradeOperacao
-            .Top         = 164
+            .GridLineColor = RGB(238, 238, 238)
+            .Top         = 79
             .Left        = 598
             .Width       = 171
             .Height      = 182
@@ -1732,7 +1701,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         loc_oPagina.AddObject("lbl_4c_LblObs", "Label")
         WITH loc_oPagina.lbl_4c_LblObs
             .Caption   = "Observa" + CHR(231) + CHR(227) + "o :"
-            .Top       = 352
+            .Top       = 267
             .Left      = 599
             .AutoSize  = .T.
             .FontBold  = .T.
@@ -1745,7 +1714,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
 
         loc_oPagina.AddObject("txt_4c_Codobs", "TextBox")
         WITH loc_oPagina.txt_4c_Codobs
-            .Top           = 348
+            .Top           = 263
             .Left          = 690
             .Width         = 32
             .Height        = 23
@@ -1765,7 +1734,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- BO: this_cObss
         loc_oPagina.AddObject("edt_4c_Mmobs", "EditBox")
         WITH loc_oPagina.edt_4c_Mmobs
-            .Top    = 373
+            .Top    = 288
             .Left   = 597
             .Width  = 397
             .Height = 205
@@ -1778,14 +1747,14 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         *-- Legado: Top=481+29=510, Left=17
         loc_oPagina.AddObject("cmd_4c_BtnCompoOp", "CommandButton")
         WITH loc_oPagina.cmd_4c_BtnCompoOp
-            .Top         = 595
+            .Top         = 510
             .Left        = 17
             .Width       = 100
             .Height      = 27
             .FontName    = "Tahoma"
             .FontSize    = 8
             .Caption     = "Compo. OPs"
-            .ForeColor   = RGB(36, 84, 155)
+            .ForeColor   = RGB(90, 90, 90)
             .BackColor   = RGB(255, 255, 255)
             .Themes      = .F.
             .Visible     = .T.
@@ -2037,7 +2006,12 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
                 .Visible     = .T.
             ENDWITH
 
-            loc_lOk = THIS.this_oBusinessObject.BuscarPorPeriodo(loc_cEmps, THIS.this_cDopp, loc_dDtI, loc_dDtF)
+            IF THIS.this_lPConsulta AND THIS.this_nPNumes > 0
+                loc_lOk = THIS.this_oBusinessObject.Buscar("n.empdnps = " + EscaparSQL(PADR(THIS.this_cPEmps, 3) + ;
+                    PADR(THIS.this_cDopp, 20) + STR(THIS.this_nPNumes, 10)))
+            ELSE
+                loc_lOk = THIS.this_oBusinessObject.BuscarPorPeriodo(loc_cEmps, THIS.this_cDopp, loc_dDtI, loc_dDtF)
+            ENDIF
 
             IF loc_lOk
                 THIS.pgf_4c_Paginas.Page1.grd_4c_Grade.ColumnCount = 8
@@ -2432,6 +2406,23 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
     *--------------------------------------------------------------------------
     * BOParaForm - Copia dados do BO para os campos do formulario (Page2)
     *--------------------------------------------------------------------------
+    *-- SigCdCli.RClis da conta (vazio quando nao acha)
+    PROTECTED FUNCTION NomeConta(par_cConta)
+        LOCAL loc_cNome, loc_nSel
+        loc_cNome = ""
+        IF !EMPTY(par_cConta)
+            loc_nSel = SELECT()
+            IF SQLEXEC(gnConnHandle, "SELECT RClis FROM SigCdCli WHERE IClis = " + EscaparSQL(par_cConta), "cursor_4c_NomeCta") > 0
+                IF RECCOUNT("cursor_4c_NomeCta") > 0
+                    loc_cNome = ALLTRIM(NVL(cursor_4c_NomeCta.RClis, ""))
+                ENDIF
+                USE IN cursor_4c_NomeCta
+            ENDIF
+            SELECT (loc_nSel)
+        ENDIF
+        RETURN loc_cNome
+    ENDFUNC
+
     PROTECTED PROCEDURE BOParaForm()
         LOCAL loc_oPg2, loc_oCnt, loc_oBO
 
@@ -2440,13 +2431,18 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
         loc_oBO  = THIS.this_oBusinessObject
 
         TRY
+            *-- Nomes das contas (legado: TmpCli.RClis de SigCdCli)
+            THIS.this_cNomeContaos = THIS.NomeConta(loc_oBO.this_cContaos)
+            THIS.this_cNomeContads = THIS.NomeConta(loc_oBO.this_cContads)
+            THIS.this_cNomeVends   = THIS.NomeConta(loc_oBO.this_cVends)
             IF PEMSTATUS(loc_oPg2, "cnt_4c_Dados", 5)
                 loc_oCnt = loc_oPg2.cnt_4c_Dados
                 IF PEMSTATUS(loc_oCnt, "txt_4c_Codigo", 5)
                     loc_oCnt.txt_4c_Codigo.Value = loc_oBO.this_nNumps
                 ENDIF
                 IF PEMSTATUS(loc_oCnt, "txt_4c_Dt_data", 5)
-                    loc_oCnt.txt_4c_Dt_data.Value = IIF(VARTYPE(loc_oBO.this_dDatas) = "D", loc_oBO.this_dDatas, {})
+                    *-- datas vem DATETIME do SQL (o IIF por "D" deixava o campo vazio)
+                    loc_oCnt.txt_4c_Dt_data.Value = ConverterParaData(loc_oBO.this_dDatas)
                 ENDIF
                 IF PEMSTATUS(loc_oCnt, "txt_4c_Lote", 5)
                     loc_oCnt.txt_4c_Lote.Value = loc_oBO.this_nNLotes
@@ -3079,7 +3075,7 @@ DEFINE CLASS Formsigpdmp6 AS FormBase
                 IF loc_nRet > 0 AND USED("cursor_4c_BuscaOp") AND RECCOUNT("cursor_4c_BuscaOp") > 0
                     GO TOP IN cursor_4c_BuscaOp
                     THIS.this_nPNumes = cursor_4c_BuscaOp.numps
-                    THIS.this_oBusinessObject.CarregarPorChave(cursor_4c_BuscaOp.cIdChaves)
+                    THIS.this_oBusinessObject.CarregarPorCodigo(cursor_4c_BuscaOp.cIdChaves)
                     THIS.BOParaForm()
                 ENDIF
 

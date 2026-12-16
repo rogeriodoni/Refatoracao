@@ -1986,6 +1986,11 @@ DEFINE CLASS Formsigopacc AS FormBase
         loc_oBO     = THIS.this_oBusinessObject
         loc_oBOCtra = .NULL.
 
+        IF THIS.this_cModoAtual == "EXCLUIR"
+            THIS.ExcluirLancamento()
+            RETURN
+        ENDIF
+
         TRY
             IF INLIST(THIS.this_cModoAtual, "INSERIR", "INCLUIR")
                 *-- Caminho teorico (legado nunca abre o dialogo assim -
@@ -2109,6 +2114,83 @@ DEFINE CLASS Formsigopacc AS FormBase
             IF !loc_lJaExibiu
                 MsgErro("Favor reinicializar o processo.", "Falha na Conex" + CHR(227) + "o")
             ENDIF
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ExcluirLancamento - Cmd_Confirma.Click do legado com Op_Escolha EXCLUIR
+    * (aberto pela SIGOPIND, botao Excluir do Historico): marca Datexcs/
+    * UsuExcs, apaga TODAS as linhas da operacao (Emps + Nopers), recalcula
+    * o saldo de cada combo apagado + a fila, e so entao confirma.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ExcluirLancamento()
+        LOCAL loc_oBO, loc_oErro, loc_lOk, loc_nModoAnt, loc_cEmp, loc_nNop
+        LOCAL loc_cTransacao, loc_cFiltro, loc_lAbriu
+
+        loc_oBO    = THIS.this_oBusinessObject
+        loc_lOk    = .F.
+        loc_lAbriu = .F.
+        loc_nModoAnt = SQLGETPROP(gnConnHandle, "Transactions")
+
+        TRY
+            loc_cEmp = loc_oBO.this_cEmps
+            loc_nNop = loc_oBO.this_nNopers
+            loc_cFiltro = " WHERE Emps = " + EscaparSQL(loc_cEmp) + " AND Nopers = " + STR(loc_nNop)
+            loc_cTransacao = ALLTRIM(loc_cEmp) + "-" + ALLTRIM(STR(loc_nNop)) + " (" + DTOC(DATE()) + ")"
+
+            *-- Linhas antigas: log da transacao e recalculo (legado: CsLog por Nopers)
+            loc_lOk = SQLEXEC(gnConnHandle, "SELECT CidChaves, Grupos, Contas, Datas, Moedas" + ;
+                " FROM SigMvCcr WHERE Nopers = " + STR(loc_nNop), "cursor_4c_ExcLog") > 0
+            IF loc_lOk
+                SELECT cursor_4c_ExcLog
+                SCAN
+                    loc_cTransacao = loc_cTransacao + " #" + ALLTRIM(cursor_4c_ExcLog.CidChaves)
+                ENDSCAN
+
+                SQLSETPROP(gnConnHandle, "Transactions", 2)
+                loc_lAbriu = .T.
+                loc_lOk = SQLEXEC(gnConnHandle, "UPDATE SigMvCcr SET Datexcs = GETDATE(), UsuExcs = " + ;
+                    EscaparSQL(LEFT(gc_4c_UsuarioLogado, 10)) + loc_cFiltro) > 0
+                IF loc_lOk
+                    loc_lOk = SQLEXEC(gnConnHandle, "DELETE FROM SigMvCcr" + loc_cFiltro) > 0
+                ENDIF
+                IF loc_lOk
+                    SELECT cursor_4c_ExcLog
+                    SCAN
+                        fRecalculaS(cursor_4c_ExcLog.Grupos, cursor_4c_ExcLog.Contas, ;
+                            ConverterParaData(cursor_4c_ExcLog.Datas), cursor_4c_ExcLog.Moedas, gnConnHandle)
+                    ENDSCAN
+                    loc_lOk = fRecalculaS(.T., gnConnHandle)
+                ENDIF
+                IF loc_lOk
+                    loc_lOk = SQLCOMMIT(gnConnHandle) > 0
+                ENDIF
+                IF !loc_lOk
+                    SQLROLLBACK(gnConnHandle)
+                ENDIF
+            ENDIF
+            IF loc_lOk
+                fGravarLog("T", THIS.Name, THIS.this_cModoAtual, loc_cTransacao)
+            ENDIF
+        CATCH TO loc_oErro
+            IF loc_lAbriu
+                SQLROLLBACK(gnConnHandle)
+            ENDIF
+            loc_lOk = .F.
+            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), ;
+                "Formsigopacc.ExcluirLancamento")
+        ENDTRY
+
+        IF loc_lAbriu
+            SQLSETPROP(gnConnHandle, "Transactions", loc_nModoAnt)
+        ENDIF
+        IF USED("cursor_4c_ExcLog")
+            USE IN cursor_4c_ExcLog
+        ENDIF
+        IF loc_lOk
+            THIS.Release()
+        ELSE
+            MsgErro("Favor reinicializar o processo.", "Falha na Conex" + CHR(227) + "o")
         ENDIF
     ENDPROC
 

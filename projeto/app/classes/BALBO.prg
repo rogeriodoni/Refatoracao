@@ -76,6 +76,27 @@ DEFINE CLASS BALBO AS BusinessBase
 	ENDPROC
 
 	*====================================================================
+	* LimparDados - Zera as propriedades (chamado por NovoRegistro).
+	* Sem isto o INCLUIR herdava o registro visto antes (encerras, ntrans,
+	* locals, datatrans, XML das grades) e gravava esses valores.
+	*====================================================================
+	PROCEDURE LimparDados()
+		DODEFAULT()
+		STORE "" TO THIS.this_cCidchaves, THIS.this_cEmps, THIS.this_cUsuars, ;
+			THIS.this_cGrupos, THIS.this_cContas, THIS.this_cLocals, ;
+			THIS.this_cLocalis, THIS.this_cLocalfs, THIS.this_cIforis, THIS.this_cIforfs, ;
+			THIS.this_cCgruis, THIS.this_cCgrufs, THIS.this_cCggruis, THIS.this_cCggrufs, ;
+			THIS.this_cColecoesi, THIS.this_cColecoesf, THIS.this_cCprosi, THIS.this_cCprosf, ;
+			THIS.this_cSgrusi, THIS.this_cSgrusf, THIS.this_cCfinpsi, THIS.this_cCfinpsf, ;
+			THIS.this_cMfilggrp, THIS.this_cMfilgrupo, THIS.this_cObs
+		STORE 0 TO THIS.this_nCodigos, THIS.this_nNtrans, THIS.this_nSepestqs, ;
+			THIS.this_nTrtporpeso, THIS.this_nAgrupas, THIS.this_nLeitgructa, ;
+			THIS.this_nFilbarras, THIS.this_nPrecois, THIS.this_nPrecofs
+		STORE {} TO THIS.this_dDtbases, THIS.this_dDatainis, THIS.this_dDatafims, THIS.this_dDatatrans
+		STORE .F. TO THIS.this_lEncerras, THIS.this_lTratas
+	ENDPROC
+
+	*====================================================================
 	* ObterChavePrimaria - Retorna chave primaria para auditoria
 	*====================================================================
 	PROTECTED PROCEDURE ObterChavePrimaria()
@@ -216,12 +237,16 @@ DEFINE CLASS BALBO AS BusinessBase
 			THIS.this_cEmps         = TratarNulo(emps,         "C")
 			THIS.this_cGrupos       = TratarNulo(grupos,       "C")
 			THIS.this_cContas       = TratarNulo(contas,       "C")
-			THIS.this_dDtbases      = TratarNulo(dtbases,      "D")
-			THIS.this_dDatainis     = TratarNulo(datainis,     "D")
-			THIS.this_dDatafims     = TratarNulo(datafims,     "D")
-			THIS.this_dDatatrans    = TratarNulo(datatrans,    "D")
-			THIS.this_lEncerras     = (TratarNulo(encerras,    "N") = 1)
-			THIS.this_lTratas       = (TratarNulo(tratas,      "N") = 1)
+			*-- TratarNulo(x, padrao): o 2o parametro eh o VALOR padrao, nao o tipo. Com "D"/"C"
+			*-- a coluna NULL virava a string "D"/"C" (todo inventario parecia "Ja Transportado")
+			THIS.this_dDtbases      = TratarNulo(dtbases,      {})
+			THIS.this_dDatainis     = TratarNulo(datainis,     {})
+			THIS.this_dDatafims     = TratarNulo(datafims,     {})
+			THIS.this_dDatatrans    = TratarNulo(datatrans,    {})
+			*-- encerras/tratas sao BIT: chegam como logico (.T./.F.); "= 1" estourava
+			*-- "Operator/operand type mismatch" e Visualizar/Alterar/Excluir nao abriam (regra #13)
+			THIS.this_lEncerras     = ConverterParaLogico(encerras)
+			THIS.this_lTratas       = ConverterParaLogico(tratas)
 			THIS.this_nAgrupas      = TratarNulo(agrupas,      "N")
 			THIS.this_nSepestqs     = TratarNulo(sepestqs,     "N")
 			THIS.this_nTrtporpeso   = TratarNulo(trtporpeso,   "N")
@@ -249,11 +274,12 @@ DEFINE CLASS BALBO AS BusinessBase
 			THIS.this_cLocals       = TratarNulo(locals,       "C")
 			THIS.this_cUsuars       = TratarNulo(usuars,       "C")
 			*-- Campos TEXT/memo (podem nao estar no cursor de listagem)
-			IF PEMSTATUS(EVAL(par_cAliasCursor), "mfilggrp", 5) OR ;
-			   !EMPTY(FIELD("mfilggrp", par_cAliasCursor))
-				THIS.this_cMfilggrp  = TratarNulo(mfilggrp,   "C")
-				THIS.this_cMfilgrupo = TratarNulo(mfilgrupo,  "C")
-				THIS.this_cObs       = TratarNulo(obs,        "C")
+			*-- TYPE("alias.campo"): EVAL(alias) avaliava o NOME do cursor como variavel e
+			*-- estourava "Variable CURSOR_4C_CARREGA is not found" - Visualizar/Alterar/Excluir falhavam
+			IF TYPE(par_cAliasCursor + ".mfilggrp") <> "U"
+				THIS.this_cMfilggrp  = TratarNulo(mfilggrp,   "")
+				THIS.this_cMfilgrupo = TratarNulo(mfilgrupo,  "")
+				THIS.this_cObs       = TratarNulo(obs,        "")
 			ENDIF
 			loc_lSucesso = .T.
 		ENDIF
@@ -295,7 +321,7 @@ DEFINE CLASS BALBO AS BusinessBase
 	* Inserir - INSERT na tabela SIGCDBAL
 	*====================================================================
 	PROTECTED PROCEDURE Inserir()
-		LOCAL loc_cSQL, loc_nResultado, loc_lSucesso, loc_nCodigo, loc_cEmp
+		LOCAL loc_cSQL, loc_nResultado, loc_lSucesso, loc_nCodigo, loc_cEmp, loc_lProsseguir
 		loc_lSucesso = .F.
 		loc_cEmp     = ALLTRIM(go_4c_Sistema.cCodEmpresa)
 
@@ -312,15 +338,19 @@ DEFINE CLASS BALBO AS BusinessBase
 				USE IN cursor_4c_Uuid
 			ENDIF
 
+			loc_lProsseguir = .T.
 			IF EMPTY(THIS.this_cCidchaves)
 				MsgErro("Erro ao gerar chave " + CHR(250) + "nica.", "Erro")
-				loc_lSucesso = .F.
+				loc_lProsseguir = .F.
 			ENDIF
 
-			loc_nCodigo = THIS.GerarProximoCodigo(loc_cEmp)
-			IF loc_nCodigo = 0
-				MsgErro("Erro ao gerar c" + CHR(243) + "digo do invent" + CHR(225) + "rio.", "Erro")
-				loc_lSucesso = .F.
+			loc_nCodigo = 0
+			IF loc_lProsseguir
+				loc_nCodigo = THIS.GerarProximoCodigo(loc_cEmp)
+				IF loc_nCodigo = 0
+					MsgErro("Erro ao gerar c" + CHR(243) + "digo do invent" + CHR(225) + "rio.", "Erro")
+					loc_lProsseguir = .F.
+				ENDIF
 			ENDIF
 			THIS.this_nCodigos = loc_nCodigo
 			THIS.this_cEmps    = loc_cEmp
@@ -332,7 +362,8 @@ DEFINE CLASS BALBO AS BusinessBase
 			           " trtporpeso, leitgructa, filbarras, localis, localfs," + ;
 			           " iforis, iforfs, cgruis, cgrufs, cggruis, cggrufs," + ;
 			           " colecoesi, colecoesf, cprosi, cprosf, sgrusi, sgrusf," + ;
-			           " cfinpsi, cfinpsf, precois, precofs, ntrans, locals, usuars" + ;
+			           " cfinpsi, cfinpsf, precois, precofs, ntrans, locals, usuars," + ;
+			           " obs" + ;
 			           ") VALUES (" + ;
 			           EscaparSQL(THIS.this_cCidchaves) + "," + ;
 			           FormatarNumeroSQL(THIS.this_nCodigos) + "," + ;
@@ -369,15 +400,22 @@ DEFINE CLASS BALBO AS BusinessBase
 			           FormatarNumeroSQL(THIS.this_nPrecofs) + "," + ;
 			           FormatarNumeroSQL(THIS.this_nNtrans) + "," + ;
 			           EscaparSQL(THIS.this_cLocals) + "," + ;
-			           EscaparSQL(THIS.this_cUsuars) + ;
+			           EscaparSQL(THIS.this_cUsuars) + "," + ;
+			           EscaparSQL(THIS.this_cObs) + ;
 			           ")"
 
-			loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
-			IF loc_nResultado >= 0
-				THIS.RegistrarAuditoria("INSERT")
-				loc_lSucesso = .T.
-			ELSE
-				MsgErro("Erro ao inserir invent" + CHR(225) + "rio:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+			*-- mfilggrp/mfilgrupo NAO entram: o legado grava XML (fCursorToXml) e o
+			*-- migrado monta CSV (ObterMfilGGrupo) - formato incompativel; no banco
+			*-- 37 de 38 balancos tem a coluna vazia.
+			*-- falha de chave/codigo ja foi exibida acima: nao grava
+			IF loc_lProsseguir
+				loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
+				IF loc_nResultado >= 0
+					THIS.RegistrarAuditoria("INSERT")
+					loc_lSucesso = .T.
+				ELSE
+					MsgErro("Erro ao inserir invent" + CHR(225) + "rio:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+				ENDIF
 			ENDIF
 		CATCH TO loc_oErro
 			MsgErro("Erro ao inserir invent" + CHR(225) + "rio:" + CHR(13) + loc_oErro.Message, "Erro")
@@ -394,6 +432,8 @@ DEFINE CLASS BALBO AS BusinessBase
 		loc_lSucesso = .F.
 
 		TRY
+			*-- legado Salva.Click: Replace Usuars With Usuar tambem no ALTERAR
+			THIS.this_cUsuars = ALLTRIM(gc_4c_UsuarioLogado)
 			loc_cSQL = "UPDATE SIGCDBAL SET" + ;
 			           " grupos = " + EscaparSQL(THIS.this_cGrupos) + "," + ;
 			           " contas = " + EscaparSQL(THIS.this_cContas) + "," + ;
@@ -426,7 +466,8 @@ DEFINE CLASS BALBO AS BusinessBase
 			           " precois = " + FormatarNumeroSQL(THIS.this_nPrecois) + "," + ;
 			           " precofs = " + FormatarNumeroSQL(THIS.this_nPrecofs) + "," + ;
 			           " locals = " + EscaparSQL(THIS.this_cLocals) + "," + ;
-			           " usuars = " + EscaparSQL(THIS.this_cUsuars) + ;
+			           " usuars = " + EscaparSQL(THIS.this_cUsuars) + "," + ;
+			           " obs = " + EscaparSQL(THIS.this_cObs) + ;
 			           " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidchaves)
 
 			loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)

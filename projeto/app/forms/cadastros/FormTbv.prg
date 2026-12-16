@@ -34,6 +34,11 @@ DEFINE CLASS FormTbv AS FormBase
     *-- Propriedades do formulario
     this_oBusinessObject = .NULL.
     this_cMensagemErro   = ""
+    this_nSubAba         = 1     && aba ativa do PageFrame interno (pgf_4c_SubAbas)
+    this_cVisiveisSubAba1 = ""   && controles da aba Dados visiveis ao sair dela
+    this_lEmLookup       = .F.   && guarda de reentrancia: picker modal redispara o LostFocus
+    this_cBuscaCod       = ""    && ultimo codigo escolhido em BuscarRegistro
+    this_cBuscaDesc      = ""    && ultima descricao escolhida em BuscarRegistro
 
     *--------------------------------------------------------------------------
     * Init
@@ -66,6 +71,8 @@ DEFINE CLASS FormTbv AS FormBase
                 THIS.pgf_4c_Paginas.Visible   = .T.
                 THIS.pgf_4c_Paginas.ActivePage = 1
                 THIS.this_cModoAtual = "LISTA"
+                *-- A lista abre carregada (legado: Requery('CrSigOpTdz') no Init)
+                THIS.CarregarLista()
                 loc_lSucesso = .T.
             ENDIF
 
@@ -168,9 +175,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Left        = 542
             .Width       = 390
             .Height      = 85
-            *-- TRANSPARENTE (Erro312): container opaco pinta um anel em volta dos
-            *-- botoes, por cima da faixa do cabecalho. Canonico: FormCor.
-            .BackStyle   = 0
+            .BackStyle   = 0     && transparente: fundo escuro desenhava moldura preta
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -345,10 +350,11 @@ DEFINE CLASS FormTbv AS FormBase
         loc_oGrid.RecordSource = ""
         loc_oGrid.ColumnCount  = 4
         WITH loc_oGrid
-            .Top                = 117
-            .Left               = 26
-            .Width              = 880
-            .Height             = 498
+            *-- Legado: Grade Top=129(+29), Left=12, 942x464 (abaixo dos botoes Imprimir/Pagamentos)
+            .Top                = 158
+            .Left               = 12
+            .Width              = 942
+            .Height             = 464
             .FontName           = "Verdana"
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
@@ -366,7 +372,119 @@ DEFINE CLASS FormTbv AS FormBase
             .Visible            = .T.
         ENDWITH
 
+        *-- Pagamentos (cmdFPOper: Top=81+29, Left=804, 120x45) - Do Form SigCdFpd
+        loc_oPagina.AddObject("cmd_4c_Pagamentos", "CommandButton")
+        WITH loc_oPagina.cmd_4c_Pagamentos
+            .Caption         = "Pagamentos"
+            .ToolTipText     = "Pagamentos"
+            .Picture         = gc_4c_CaminhoIcones + "geral_calculadora_60.jpg"
+            .PicturePosition = 1
+            .Top             = 110
+            .Left            = 804
+            .Width           = 120
+            .Height          = 45
+            .FontName        = "Tahoma"
+            .FontSize        = 8
+            .FontBold        = .T.
+            .FontItalic      = .T.
+            .ForeColor       = RGB(90, 90, 90)
+            .BackColor       = RGB(255, 255, 255)
+            .Themes          = .F.
+            .SpecialEffect   = 0
+            .MousePointer    = 15
+            .Visible         = .T.
+        ENDWITH
+        BINDEVENT(loc_oPagina.cmd_4c_Pagamentos, "Click", THIS, "BtnPagamentosClick")
+
         THIS.TornarControlesVisiveis(loc_oPagina)
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnPagamentosClick - cmdFPOper.Click do legado:
+    *   If Reccount() <> 0 / Do Form SigCdFpd With Thisform
+    * (condicoes de pagamento da tabela de desconto selecionada)
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnPagamentosClick()
+        LOCAL loc_oForm, loc_cCodigo
+        IF !USED("cursor_4c_Dados") OR RECCOUNT("cursor_4c_Dados") = 0 OR EOF("cursor_4c_Dados")
+            RETURN
+        ENDIF
+        loc_cCodigo = ALLTRIM(cursor_4c_Dados.codigos)
+        loc_oForm = .NULL.
+        TRY
+            loc_oForm = CREATEOBJECT("FormFpd", loc_cCodigo)
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "FormTbv.BtnPagamentosClick")
+            loc_oForm = .NULL.
+        ENDTRY
+        *-- Show FORA do TRY (regra #29: form modal)
+        IF VARTYPE(loc_oForm) = "O"
+            loc_oForm.Show()
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnCopiarTabelaClick - cmdArqicone.Click do legado ("..."): no INSERIR,
+    * escolhe uma tabela existente e copia cabecalho + composicao (SigOpTdt)
+    * + comissoes (SigOpTdi) para o codigo digitado. Faixas nao sao copiadas.
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnCopiarTabelaClick()
+        LOCAL loc_oPg, loc_cNovo, loc_cOrigem
+        loc_oPg   = THIS.pgf_4c_Paginas.Page2
+        loc_cNovo = ALLTRIM(loc_oPg.txt_4c__codigos.Value)
+
+        IF THIS.this_cModoAtual != "INCLUIR" OR THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        *-- When do legado: so com o codigo novo ja digitado. O legado fica mudo;
+        *-- aqui avisa (pedido do testador 29/10)
+        IF EMPTY(loc_cNovo)
+            MsgAviso("Informe o c" + CHR(243) + "digo da nova tabela antes de copiar.", "Copiar Tabela")
+            loc_oPg.txt_4c__codigos.SetFocus()
+            RETURN
+        ENDIF
+
+        THIS.this_lEmLookup = .T.
+        IF THIS.BuscarRegistro("SigOpTdz", "codigos", loc_cNovo, "Cadastro de Tabelas", "codigos", "descrs")
+            loc_cOrigem = THIS.this_cBuscaCod
+            TRY
+                IF THIS.this_oBusinessObject.CarregarPorCodigo(loc_cOrigem)
+                    THIS.this_oBusinessObject.this_lNovoRegistro = .T.
+                    THIS.this_oBusinessObject.this_lEmEdicao     = .T.
+                    THIS.BOParaForm()
+
+                    THIS.this_oBusinessObject.this_cCodigo = loc_cNovo
+                    loc_oPg.txt_4c__codigos.Value          = loc_cNovo
+
+                    IF USED("cursor_4c_Tdt")
+                        SELECT cursor_4c_Tdt
+                        REPLACE ALL codigos WITH loc_cNovo, cidchaves WITH fUniqueIds() IN cursor_4c_Tdt
+                        GO TOP IN cursor_4c_Tdt
+                    ENDIF
+                    IF USED("cursor_4c_Tdi")
+                        SELECT cursor_4c_Tdi
+                        SET FILTER TO
+                        REPLACE ALL codigos WITH loc_cNovo, cidchaves WITH fUniqueIds() IN cursor_4c_Tdi
+                    ENDIF
+                    IF USED("cursor_4c_Tds")
+                        SELECT cursor_4c_Tds
+                        SET FILTER TO
+                        ZAP
+                    ENDIF
+                    THIS.MontarComissoesDesconto()
+                    THIS.MontarConfiguracaoDesconto()
+                    THIS.AtualizarFormulas()
+                    THIS.AjustarMoedaRefDesc()
+                    loc_oPg.cnt_4c_PgDesconto.grd_4c_Gradei.Refresh()
+                    loc_oPg.cnt_4c_PgConfDesconto.grd_4c_GradeI.Refresh()
+                    loc_oPg.cmd_4c_CopiarTabela.Enabled = .F.
+                    loc_oPg.txt_4c__descrs.SetFocus()
+                ENDIF
+            CATCH TO loc_oErro
+                MsgErro(loc_oErro.Message, "FormTbv.BtnCopiarTabelaClick")
+            ENDTRY
+        ENDIF
+        THIS.this_lEmLookup = .F.
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -386,8 +504,9 @@ DEFINE CLASS FormTbv AS FormBase
                     USE IN cursor_4c_Dados
                 ENDIF
                 SET NULL ON
-                CREATE CURSOR cursor_4c_Dados (codigos C(10), descrs C(30), moerefs C(3), descos N(5,2))
-                INSERT INTO cursor_4c_Dados VALUES ("0000000001", "Tabela Teste", "REA", 0)
+                CREATE CURSOR cursor_4c_Dados (codigos C(10), descrs C(30), moerefs C(3), descos N(5,2), ;
+                    nparcs N(6,0), obss C(60), tpdesc N(2,0), dtterms T NULL)
+                INSERT INTO cursor_4c_Dados (codigos, descrs, moerefs, descos) VALUES ("0000000001", "Tabela Teste", "REA", 0)
                 SET NULL OFF
                 SET DATASESSION TO (loc_nDsAtual)
                 loc_lResultado = .T.
@@ -395,30 +514,47 @@ DEFINE CLASS FormTbv AS FormBase
                 IF THIS.this_oBusinessObject.Buscar("")
                     loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
 
-                    loc_oGrid.ColumnCount   = 4
+                    *-- Colunas do legado (Init: pColuna codigos/descrs/moerefs/descos/nparcs/obss/tpdesc)
+                    loc_oGrid.ColumnCount   = 7
                     loc_oGrid.RecordSource  = "cursor_4c_Dados"
 
                     loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.codigos"
                     loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.descrs"
                     loc_oGrid.Column3.ControlSource = "cursor_4c_Dados.moerefs"
                     loc_oGrid.Column4.ControlSource = "cursor_4c_Dados.descos"
+                    loc_oGrid.Column5.ControlSource = "cursor_4c_Dados.nparcs"
+                    loc_oGrid.Column6.ControlSource = "cursor_4c_Dados.obss"
+                    loc_oGrid.Column7.ControlSource = "cursor_4c_Dados.tpdesc"
 
-                    loc_oGrid.Column1.Width         = 110
-                    loc_oGrid.Column2.Width         = 480
-                    loc_oGrid.Column3.Width         = 100
-                    loc_oGrid.Column4.Width         = 130
+                    loc_oGrid.Column4.InputMask     = "999,999.99"
+                    loc_oGrid.Column5.InputMask     = "999999"
+                    loc_oGrid.Column7.InputMask     = "99"
 
-                    loc_oGrid.Column1.ReadOnly      = .T.
-                    loc_oGrid.Column2.ReadOnly      = .T.
-                    loc_oGrid.Column3.ReadOnly      = .T.
-                    loc_oGrid.Column4.ReadOnly      = .T.
+                    loc_oGrid.SetAll("ReadOnly", .T., "Column")
 
                     loc_oGrid.Column1.Header1.Caption = "C" + CHR(243) + "digo"
                     loc_oGrid.Column2.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o"
-                    loc_oGrid.Column3.Header1.Caption = "Moeda Ref" + CHR(234) + "ncia"
-                    loc_oGrid.Column4.Header1.Caption = "Desconto (%)"
+                    loc_oGrid.Column3.Header1.Caption = "Moeda"
+                    loc_oGrid.Column4.Header1.Caption = "Desconto"
+                    loc_oGrid.Column5.Header1.Caption = "No. Parcelas"
+                    loc_oGrid.Column6.Header1.Caption = "Observa" + CHR(231) + CHR(227) + "o"
+                    loc_oGrid.Column7.Header1.Caption = "Tp Desconto"
+
+                    *-- Legado: tabela vencida (dtTerms < hoje) aparece em vermelho
+                    loc_oGrid.SetAll("DynamicForeColor", ;
+                        "IIF(!ISNULL(cursor_4c_Dados.dtterms) AND !EMPTY(cursor_4c_Dados.dtterms) AND " + ;
+                        "TTOD(cursor_4c_Dados.dtterms) < DATE(), RGB(255,0,0), RGB(0,0,0))", "Column")
 
                     THIS.FormatarGridLista(loc_oGrid)
+
+                    *-- Larguras POR ULTIMO: RecordSource e a fonte do grid voltam todas para 90
+                    loc_oGrid.Column1.Width = 80
+                    loc_oGrid.Column2.Width = 220
+                    loc_oGrid.Column3.Width = 50
+                    loc_oGrid.Column4.Width = 110
+                    loc_oGrid.Column5.Width = 75
+                    loc_oGrid.Column6.Width = 220
+                    loc_oGrid.Column7.Width = 75
                     loc_lResultado = .T.
                 ENDIF
             ENDIF
@@ -439,6 +575,9 @@ DEFINE CLASS FormTbv AS FormBase
 
         TRY
             IF VARTYPE(par_nPagina) = "N" AND par_nPagina >= 1 AND par_nPagina <= 2
+                IF par_nPagina = 1
+                    THIS.MostrarSubAba(1)
+                ENDIF
                 THIS.pgf_4c_Paginas.ActivePage = par_nPagina
                 IF par_nPagina = 1
                     THIS.CarregarLista()
@@ -470,51 +609,6 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-        ENDWITH
 
 
         *-- cursor_4c_Tdt (SigOpTdt) so e populado de verdade em
@@ -543,6 +637,7 @@ DEFINE CLASS FormTbv AS FormBase
         WITH loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Confirmar
             .Caption         = "Confirmar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
+            .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_salvar_60_off.bmp"
             .PicturePosition = 13
             .Top             = 5
             .Left            = 5
@@ -587,6 +682,9 @@ DEFINE CLASS FormTbv AS FormBase
         ENDWITH
         BINDEVENT(loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Cancelar, "Click", THIS, "BtnCancelarClick")
 
+        *-- PageFrame interno do legado (Pagina.Dados.Page1: Top=122+29, 3 abas)
+        THIS.ConfigurarSubAbas()
+
         *----------------------------------------------------------------------
         * Codigo (PK) - this_cCodigo / codigos char(10)
         * Legado: pgDados.get_codigos (top=23,left=264) + lbl_codigos (top=30,left=218)
@@ -608,19 +706,36 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPagina.AddObject("txt_4c__codigos", "TextBox")
         WITH loc_oPagina.txt_4c__codigos
+            .Format    = "!K"   && legado: Format = "!K"
             .Top       = 174
             .Left      = 264
             .Width     = 80
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .MaxLength = 10
             .Value     = ""
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (get_codigos)
-            .Format = "!K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
+
+        *-- "..." (cmdGarqicone: Top=21, Left=348, 25x25): no INSERIR copia
+        *-- cabecalho, composicao e comissoes de uma tabela existente
+        loc_oPagina.AddObject("cmd_4c_CopiarTabela", "CommandButton")
+        WITH loc_oPagina.cmd_4c_CopiarTabela
+            .Caption     = "..."
+            .ToolTipText = "Copiar de outra tabela"
+            .Top         = 172
+            .Left        = 348
+            .Width       = 25
+            .Height      = 25
+            .FontName    = "Verdana"
+            .FontSize    = 8
+            .FontBold    = .T.
+            .BackColor   = RGB(255, 255, 255)
+            .Themes      = .F.
+            .Visible     = .T.
+        ENDWITH
+        BINDEVENT(loc_oPagina.cmd_4c_CopiarTabela, "Click", THIS, "BtnCopiarTabelaClick")
 
         *----------------------------------------------------------------------
         * Descricao - this_cDescricao / descrs char(30)
@@ -643,18 +758,16 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPagina.AddObject("txt_4c__descrs", "TextBox")
         WITH loc_oPagina.txt_4c__descrs
+            .Format    = "!K"   && legado: Format = "!K"
             .Top       = 200
             .Left      = 264
             .Width     = 220
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .MaxLength = 30
             .Value     = ""
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (get_descrs)
-            .Format = "!K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -679,18 +792,16 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPagina.AddObject("txt_4c__moerefs", "TextBox")
         WITH loc_oPagina.txt_4c__moerefs
+            .Format    = "!K"   && legado: Format = "!K"
             .Top       = 226
             .Left      = 264
             .Width     = 31
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .MaxLength = 3
             .Value     = ""
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (get_moerefs)
-            .Format = "!K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
         BINDEVENT(loc_oPagina.txt_4c__moerefs, "KeyPress", THIS, "MoedaRefLookupKeyPress")
         BINDEVENT(loc_oPagina.txt_4c__moerefs, "DblClick", THIS, "MoedaRefLookupDblClick")
@@ -700,7 +811,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 226
             .Left      = 298
             .Width     = 115
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .MaxLength = 20
             .Value     = ""
             .ReadOnly  = .T.
@@ -708,9 +819,6 @@ DEFINE CLASS FormTbv AS FormBase
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (get_moerefs_desc)
-            .Format = "!K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -737,16 +845,13 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 252
             .Left      = 264
             .Width     = 66
-            .Height    = 23   && legado get_descos (pgDados): Height da classe fwget
-            .InputMask = "9999.99"   && legado get_descos
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
+            .InputMask = "999.99"
             .Alignment = 1
             .Value     = 0
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (get_descos)
-            .Format = "K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -770,18 +875,16 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPagina.AddObject("txt_4c__obss", "TextBox")
         WITH loc_oPagina.txt_4c__obss
+            .Format    = "!K"   && legado: Format = "!K"
             .Top       = 278
             .Left      = 264
             .Width     = 220
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .MaxLength = 30
             .Value     = ""
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (get_obss)
-            .Format = "!K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -808,13 +911,11 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 304
             .Left      = 264
             .Width     = 80
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .Value     = {}
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (Get_dtval)
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -842,15 +943,13 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 330
             .Left      = 264
             .Width     = 31
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .InputMask = "999"
             .Alignment = 1
             .Value     = 0
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (Get_nParcs)
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Label10", "Label")
@@ -873,15 +972,13 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 330
             .Left      = 324
             .Width     = 31
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .InputMask = "999"
             .Alignment = 1
             .Value     = 0
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (Get_nParc2s)
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -908,16 +1005,13 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 356
             .Left      = 264
             .Width     = 73
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .InputMask = "99.999999"
             .Alignment = 1
             .Value     = 0
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (Get_Ajuste)
-            .Format = "K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -945,16 +1039,13 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 382
             .Left      = 264
             .Width     = 45
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .InputMask = "99.99"
             .Alignment = 1
             .Value     = 0
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (Get_Fator)
-            .Format = "K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Label9", "Label")
@@ -974,18 +1065,16 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPagina.AddObject("txt_4c_MoeFat", "TextBox")
         WITH loc_oPagina.txt_4c_MoeFat
+            .Format    = "!K"   && legado: Format = "!K"
             .Top       = 408
             .Left      = 264
             .Width     = 31
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .MaxLength = 3
             .Value     = ""
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (Get_MoeFat)
-            .Format = "!K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
         BINDEVENT(loc_oPagina.txt_4c_MoeFat, "KeyPress", THIS, "MoedaFatorLookupKeyPress")
         BINDEVENT(loc_oPagina.txt_4c_MoeFat, "DblClick", THIS, "MoedaFatorLookupDblClick")
@@ -1014,15 +1103,13 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 570
             .Left      = 527
             .Width     = 31
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .InputMask = "999"
             .Alignment = 1
             .Value     = 0
             .FontName  = "Courier New"
             .FontSize  = 8
             .Visible   = .F.
-            .SpecialEffect = 1   && transcrito do dump (Get_PrazoMs)
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         *----------------------------------------------------------------------
@@ -1297,6 +1384,7 @@ DEFINE CLASS FormTbv AS FormBase
             .ColumnCount    = 2
             .ColumnWidths   = "205,0"
             .BoundColumn    = 2
+            .BoundTo        = .T.   && Value numerico = coluna Ordem (sem isto o VFP le como ListIndex)
             .Value          = 0
             .ToolTipText    = "Usado Para diversas tabelas para um mesmo item"
             .FontName       = "Tahoma"
@@ -1337,6 +1425,7 @@ DEFINE CLASS FormTbv AS FormBase
             .DeleteMark   = .F.
             .RecordMark   = .F.
             .GridLines    = 3
+            .GridLineColor = RGB(238, 238, 238)
             .HeaderHeight = 0
             .RowHeight    = 18
             .ScrollBars   = 2
@@ -1382,7 +1471,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Width       = 45
             .Height      = 45
             .BackColor   = RGB(255, 255, 255)
-            .ForeColor   = RGB(36, 84, 155)
+            .ForeColor   = RGB(90, 90, 90)
             .FontName    = "Verdana"
             .FontSize    = 8
             .Themes      = .F.
@@ -1400,7 +1489,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Width       = 45
             .Height      = 45
             .BackColor   = RGB(255, 255, 255)
-            .ForeColor   = RGB(36, 84, 155)
+            .ForeColor   = RGB(90, 90, 90)
             .FontName    = "Verdana"
             .FontSize    = 8
             .Themes      = .F.
@@ -1423,8 +1512,131 @@ DEFINE CLASS FormTbv AS FormBase
 
         THIS.TornarControlesVisiveis(loc_oPagina)
         loc_oPagina.cnt_4c_Container1.Visible = .F.
-        loc_oPagina.cnt_4c_PgDesconto.Visible = .F.
+        THIS.ConfigurarEventosEtapa2()
+        THIS.AjustarSubAbas()
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ConfigurarSubAbas - PageFrame interno do legado (Pagina.Dados.Page1):
+    * Top=122(+29), Left=-1, 1004x482, abas Dados / Descontos-Comissoes /
+    * Configuracao de Desconto. Os controles continuam filhos da Page2 (a
+    * migracao os criou ali); o PageFrame fica ATRAS deles e a troca de aba
+    * mostra/esconde o grupo de cada aba (MostrarSubAba).
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ConfigurarSubAbas()
+        LOCAL loc_oPagina, loc_nI
+        loc_oPagina = THIS.pgf_4c_Paginas.Page2
+
+        loc_oPagina.AddObject("pgf_4c_SubAbas", "PageFrame")
+        WITH loc_oPagina.pgf_4c_SubAbas
+            .PageCount = 3
+            .Top       = 151
+            .Left      = -1
+            .Width     = 1004
+            .Height    = 482
+            .Tabs      = .T.
+            .Visible   = .T.
+            .Page1.Caption = "Dados"
+            .Page2.Caption = "Descontos / Comiss" + CHR(245) + "es"
+            .Page3.Caption = "Configura" + CHR(231) + CHR(227) + "o de Desconto"
+            FOR loc_nI = 1 TO 3
+                WITH .Pages(loc_nI)
+                    .FontName  = "Tahoma"
+                    .FontSize  = 8
+                    .ForeColor = RGB(90, 90, 90)
+                    .BackColor = RGB(255, 255, 255)
+                    .Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
+                ENDWITH
+                BINDEVENT(.Pages(loc_nI), "Activate", THIS, "SubAbaActivate")
+            ENDFOR
+        ENDWITH
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AjustarSubAbas - Chamado no fim do ConfigurarPaginaDados: os Top foram
+    * gerados como 151 + Top do legado (sem a altura das abas); desce todo o
+    * conteudo das abas pela altura da linha de abas e manda o PageFrame
+    * para tras dos controles.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE AjustarSubAbas()
+        LOCAL loc_oPagina, loc_oPf, loc_nAba, loc_nI, loc_oCtrl, loc_cNome
+        loc_oPagina = THIS.pgf_4c_Paginas.Page2
+        loc_oPf     = loc_oPagina.pgf_4c_SubAbas
+
+        loc_nAba = loc_oPf.Height - loc_oPf.PageHeight
+        IF loc_nAba <= 0 OR loc_nAba > 40
+            loc_nAba = 24
+        ENDIF
+
+        FOR loc_nI = 1 TO loc_oPagina.ControlCount
+            loc_oCtrl = loc_oPagina.Controls(loc_nI)
+            loc_cNome = UPPER(loc_oCtrl.Name)
+            IF !INLIST(loc_cNome, "CNT_4C_BOTOESACAO", "PGF_4C_SUBABAS")
+                loc_oCtrl.Top = loc_oCtrl.Top + loc_nAba
+            ENDIF
+        ENDFOR
+        loc_oPagina.cnt_4c_PgDesconto.Height     = loc_oPf.PageHeight
+        loc_oPagina.cnt_4c_PgConfDesconto.Height = loc_oPf.PageHeight
+
+        loc_oPagina.cnt_4c_PgDesconto.Visible     = .F.
         loc_oPagina.cnt_4c_PgConfDesconto.Visible = .F.
+        loc_oPf.ZOrder(1)
+        loc_oPf.ActivePage   = 1
+        THIS.this_nSubAba    = 1
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * SubAbaActivate - clique numa aba do PageFrame interno
+    *--------------------------------------------------------------------------
+    PROCEDURE SubAbaActivate()
+        THIS.MostrarSubAba(THIS.pgf_4c_Paginas.Page2.pgf_4c_SubAbas.ActivePage)
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * MostrarSubAba - Exibe o grupo de controles da aba par_nAba.
+    * Aba 1 = controles soltos na Page2 (pgDados do legado); ao sair dela
+    * guarda QUAIS estavam visiveis (ex.: grade de empresas so com tipo 11)
+    * e ao voltar reexibe exatamente esses.
+    *--------------------------------------------------------------------------
+    PROCEDURE MostrarSubAba(par_nAba)
+        LOCAL loc_oPagina, loc_nI, loc_oCtrl, loc_cNome
+        loc_oPagina = THIS.pgf_4c_Paginas.Page2
+
+        IF par_nAba = THIS.this_nSubAba
+            RETURN
+        ENDIF
+
+        THIS.LockScreen = .T.
+        IF THIS.this_nSubAba = 1
+            THIS.this_cVisiveisSubAba1 = ""
+            FOR loc_nI = 1 TO loc_oPagina.ControlCount
+                loc_oCtrl = loc_oPagina.Controls(loc_nI)
+                loc_cNome = UPPER(loc_oCtrl.Name)
+                IF !INLIST(loc_cNome, "CNT_4C_BOTOESACAO", "PGF_4C_SUBABAS", "CNT_4C_PGDESCONTO", "CNT_4C_PGCONFDESCONTO") ;
+                        AND loc_oCtrl.Visible
+                    THIS.this_cVisiveisSubAba1 = THIS.this_cVisiveisSubAba1 + "|" + loc_cNome + "|"
+                    loc_oCtrl.Visible = .F.
+                ENDIF
+            ENDFOR
+        ENDIF
+
+        loc_oPagina.cnt_4c_PgDesconto.Visible     = (par_nAba = 2)
+        loc_oPagina.cnt_4c_PgConfDesconto.Visible = (par_nAba = 3)
+
+        IF par_nAba = 1
+            FOR loc_nI = 1 TO loc_oPagina.ControlCount
+                loc_oCtrl = loc_oPagina.Controls(loc_nI)
+                IF ("|" + UPPER(loc_oCtrl.Name) + "|") $ THIS.this_cVisiveisSubAba1
+                    loc_oCtrl.Visible = .T.
+                ENDIF
+            ENDFOR
+        ENDIF
+
+        THIS.this_nSubAba = par_nAba
+        IF loc_oPagina.pgf_4c_SubAbas.ActivePage != par_nAba
+            loc_oPagina.pgf_4c_SubAbas.ActivePage = par_nAba
+        ENDIF
+        THIS.LockScreen = .F.
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -1544,6 +1756,7 @@ DEFINE CLASS FormTbv AS FormBase
         loc_oGradei.RecordSource = ""
         loc_oGradei.ColumnCount  = 3
         WITH loc_oGradei
+            .GridLineColor = RGB(238, 238, 238)
             .Top       = 10
             .Left      = 122
             .Width     = 314
@@ -1551,7 +1764,7 @@ DEFINE CLASS FormTbv AS FormBase
             .FontName  = "Verdana"
             .FontSize  = 8
             .RowHeight = 20
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -1571,11 +1784,12 @@ DEFINE CLASS FormTbv AS FormBase
             .RowSourceType   = 1
             .RowSource       = "Grupo,Linha,Gr Venda,Produto,Moeda,Unidade,Feitio,SubGrupo,Finalidade"
             .Style           = 2
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
             .ItemBackColor   = RGB(255, 255, 128)
         ENDWITH
         loc_oGradei.Column1.CurrentControl = "cbo_4c_GiTipo"
+        loc_oGradei.Column1.Sparse         = .F.   && regra #18: sem isto as outras linhas mostram o numero cru
 
         WITH loc_oGradei.Column2
             .Width              = 80
@@ -1585,7 +1799,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Header1.FontSize   = 8
             .Text1.BorderStyle  = 0
             .Text1.Margin       = 2
-            .Text1.ForeColor    = RGB(36, 84, 155)
+            .Text1.ForeColor    = RGB(90, 90, 90)
             .Text1.BackColor    = RGB(255, 255, 255)
             .ReadOnly           = .T.
         ENDWITH
@@ -1605,10 +1819,11 @@ DEFINE CLASS FormTbv AS FormBase
             .RowSourceType   = 1
             .RowSource       = "Nenhum,Dia da Semana,Dia do Mes,Hor" + CHR(225) + "rio,Data"
             .Style           = 2
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .ItemBackColor   = RGB(255, 255, 128)
         ENDWITH
         loc_oGradei.Column3.CurrentControl = "cbo_4c_GiTipoDs"
+        loc_oGradei.Column3.Sparse         = .F.   && regra #18: sem isto as outras linhas mostram o numero cru
 
         BINDEVENT(loc_oGradei, "AfterRowColChange", THIS, "GradeiConfAfterRowColChange")
         BINDEVENT(loc_oGradei.Column3.cbo_4c_GiTipoDs, "When", THIS, "GradeiConfColumn3When")
@@ -1629,6 +1844,7 @@ DEFINE CLASS FormTbv AS FormBase
         loc_oGradeD.RecordSource = ""
         loc_oGradeD.ColumnCount  = 6
         WITH loc_oGradeD
+            .GridLineColor = RGB(238, 238, 238)
             .Top        = 26
             .Left       = 462
             .Width      = 358
@@ -1637,7 +1853,7 @@ DEFINE CLASS FormTbv AS FormBase
             .FontSize   = 8
             .RowHeight  = 20
             .RecordMark = .F.
-            .ForeColor  = RGB(36, 84, 155)
+            .ForeColor  = RGB(90, 90, 90)
             .Enabled    = .F.
             .Visible    = .T.
         ENDWITH
@@ -1651,7 +1867,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Text1.Top         = 32
             .Text1.Height      = 23
             .Text1.Margin      = 2
-            .Text1.ForeColor   = RGB(36, 84, 155)
+            .Text1.ForeColor   = RGB(90, 90, 90)
         ENDWITH
         BINDEVENT(loc_oGradeD.Column1.Text1, "When", THIS, "GradeDColumn1When")
         BINDEVENT(loc_oGradeD.Column1.Text1, "Valid", THIS, "GradeDColumn1Valid")
@@ -1664,7 +1880,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Header1.FontSize  = 8
             .Text1.BorderStyle = 0
             .Text1.Margin      = 2
-            .Text1.ForeColor   = RGB(36, 84, 155)
+            .Text1.ForeColor   = RGB(90, 90, 90)
         ENDWITH
         BINDEVENT(loc_oGradeD.Column2.Text1, "When", THIS, "GradeDColumn2When")
         BINDEVENT(loc_oGradeD.Column2.Text1, "Valid", THIS, "GradeDColumn2Valid")
@@ -1736,7 +1952,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Width           = 45
             .Height          = 45
             .BackColor       = RGB(255, 255, 255)
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .FontName        = "Verdana"
             .FontSize        = 8
             .Themes          = .F.
@@ -1808,6 +2024,7 @@ DEFINE CLASS FormTbv AS FormBase
         loc_oGradei.RecordSource = ""
         loc_oGradei.ColumnCount  = 8
         WITH loc_oGradei
+            .GridLineColor = RGB(238, 238, 238)
             .Top       = 16
             .Left      = 4
             .Width     = 568
@@ -1815,7 +2032,7 @@ DEFINE CLASS FormTbv AS FormBase
             .FontName  = "Verdana"
             .FontSize  = 8
             .RowHeight = 20
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -1834,10 +2051,11 @@ DEFINE CLASS FormTbv AS FormBase
             .RowSourceType   = 1
             .RowSource       = "Grupo,Linha,Gr Venda,Produto,Moeda,Unidade,Feitio,SubGrupo,Finalidade"
             .Style           = 2
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
         ENDWITH
         loc_oGradei.Column1.CurrentControl = "cbo_4c_GiTipo"
+        loc_oGradei.Column1.Sparse         = .F.   && regra #18: sem isto as outras linhas mostram o numero cru
         BINDEVENT(loc_oGradei.Column1.cbo_4c_GiTipo, "When", THIS, "GradeiDescColunaEditavelWhen")
 
         WITH loc_oGradei.Column2
@@ -1848,7 +2066,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Header1.FontSize  = 8
             .Text1.BorderStyle = 0
             .Text1.Margin      = 2
-            .Text1.ForeColor   = RGB(36, 84, 155)
+            .Text1.ForeColor   = RGB(90, 90, 90)
             .Text1.BackColor   = RGB(255, 255, 255)
         ENDWITH
         BINDEVENT(loc_oGradei.Column2.Text1, "When",     THIS, "GradeiDescColunaEditavelWhen")
@@ -1863,7 +2081,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Header1.FontSize  = 8
             .InputMask         = "9999.99"
             .Text1.InputMask   = "9999.99"
-            .Text1.ForeColor   = RGB(36, 84, 155)
+            .Text1.ForeColor   = RGB(90, 90, 90)
         ENDWITH
         BINDEVENT(loc_oGradei.Column3.Text1, "When", THIS, "GradeiDescColunaEditavelWhen")
 
@@ -1875,7 +2093,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Header1.FontSize  = 8
             .InputMask         = "9999.99"
             .Text1.InputMask   = "9999.99"
-            .Text1.ForeColor   = RGB(36, 84, 155)
+            .Text1.ForeColor   = RGB(90, 90, 90)
         ENDWITH
         BINDEVENT(loc_oGradei.Column4.Text1, "When", THIS, "GradeiDescColunaEditavelWhen")
 
@@ -1886,7 +2104,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Header1.FontName  = "Verdana"
             .Header1.FontSize  = 8
             .Header1.ToolTipText = "Exclui - N" + CHR(227) + "o calcula desconto"
-            .Text1.ForeColor   = RGB(36, 84, 155)
+            .Text1.ForeColor   = RGB(90, 90, 90)
             .Text1.MaxLength   = 1
         ENDWITH
         BINDEVENT(loc_oGradei.Column5.Text1, "When",  THIS, "GradeiDescColunaEditavelWhen")
@@ -1907,9 +2125,10 @@ DEFINE CLASS FormTbv AS FormBase
             .RowSourceType   = 1
             .RowSource       = "Nenhuma,Qtde,Peso,Tot.Peso"
             .Style           = 2
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
         ENDWITH
         loc_oGradei.Column6.CurrentControl = "cbo_4c_GiFaixa"
+        loc_oGradei.Column6.Sparse         = .F.   && regra #18: sem isto as outras linhas mostram o numero cru
 
         WITH loc_oGradei.Column7
             .Width             = 38
@@ -1943,7 +2162,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Width     = 40
             .Height    = 40
             .BackColor = RGB(255, 255, 255)
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .FontName  = "Verdana"
             .FontSize  = 8
             .FontBold  = .T.
@@ -1961,7 +2180,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Width     = 40
             .Height    = 40
             .BackColor = RGB(255, 255, 255)
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .FontName  = "Verdana"
             .FontSize  = 8
             .FontBold  = .T.
@@ -2026,16 +2245,13 @@ DEFINE CLASS FormTbv AS FormBase
             .Top       = 339
             .Left      = 910
             .Width     = 66
-            .Height    = 23   && legado: Height 23 (classe fwget)
+            .Height    = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .InputMask = "9999.99"
             .Alignment = 1
             .Value     = 0
             .FontName  = "Tahoma"
             .FontSize  = 8
             .Visible   = .T.
-            .SpecialEffect = 1   && transcrito do dump (get_descos)
-            .Format = "K"
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         loc_oCnt.AddObject("lbl_4c_Percentual", "Label")
@@ -2080,6 +2296,7 @@ DEFINE CLASS FormTbv AS FormBase
         loc_oGradec.RecordSource = ""
         loc_oGradec.ColumnCount  = 6
         WITH loc_oGradec
+            .GridLineColor = RGB(238, 238, 238)
             .Top       = 16
             .Left      = 575
             .Width     = 422
@@ -2088,7 +2305,7 @@ DEFINE CLASS FormTbv AS FormBase
             .FontSize  = 8
             .RowHeight = 20
             .RecordMark = .F.
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -2100,7 +2317,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Header1.FontSize  = 8
             .Text1.ForeColor   = RGB(0, 0, 0)
         ENDWITH
-        BINDEVENT(loc_oGradec.Column1.Text1, "Valid", THIS, "GradecColumn1Valid")
+        *-- Grupo: validado no LostFocus (GradecGrupoLostFocus - ConfigurarEventosEtapa2)
 
         WITH loc_oGradec.Column2
             .Width             = 100
@@ -2112,7 +2329,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Text1.InputMask   = "XXXXXXXXXX"
             .Text1.ForeColor   = RGB(0, 0, 0)
         ENDWITH
-        BINDEVENT(loc_oGradec.Column2.Text1, "Valid", THIS, "GradecColumn2Valid")
+        *-- Conta: validada no LostFocus (GradecContaLostFocus - ConfigurarEventosEtapa2)
 
         WITH loc_oGradec.Column3
             .Width             = 55
@@ -2169,7 +2386,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Width     = 40
             .Height    = 40
             .BackColor = RGB(255, 255, 255)
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .FontName  = "Verdana"
             .FontSize  = 8
             .FontBold  = .T.
@@ -2187,7 +2404,7 @@ DEFINE CLASS FormTbv AS FormBase
             .Width     = 40
             .Height    = 40
             .BackColor = RGB(255, 255, 255)
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .FontName  = "Verdana"
             .FontSize  = 8
             .FontBold  = .T.
@@ -2250,14 +2467,12 @@ DEFINE CLASS FormTbv AS FormBase
             .Top           = 338
             .Left          = 145
             .Width         = 80
-            .Height        = 23   && legado: Height 23 (classe fwget)
+            .Height        = 23   && classe fwget do legado: Height = 23 (com 18 o texto ficava baixo e cortado)
             .MaxLength     = 10
             .ControlSource = "cursor_4c_Tdt.descfats"
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Visible       = .T.
-            .SpecialEffect = 1   && transcrito do dump (getDescFats)
-            .ForeColor = RGB(0,0,0)
         ENDWITH
 
         loc_oCnt.AddObject("lbl_4c_FatorPadrao", "Label")
@@ -2544,8 +2759,7 @@ DEFINE CLASS FormTbv AS FormBase
             loc_oPg.txt_4c__moerefs_desc.Value  = THIS.this_oBusinessObject.ObterDescricaoMoeda(.this_cMoeRef)
             loc_oPg.txt_4c__descos.Value        = .this_nDesconto
             loc_oPg.txt_4c__obss.Value          = .this_cObservacao
-            *-- Legado forca Rel_Descs=2 (Nao) em registro novo (INSERIR/PROCURAR)
-            loc_oPg.obj_4c_Opt_rel_descs.Value  = IIF(.this_nRelDesconto = 0, 2, .this_nRelDesconto)
+            loc_oPg.obj_4c_Opt_rel_descs.Value  = .this_nRelDesconto   && legado: ControlSource direto (o 2 so no INSERIR)
             loc_oPg.txt_4c_Dtval.Value          = .this_dDataTermino
             loc_oPg.txt_4c_PrazoMs.Value        = .this_nPrazoMedio
             loc_oPg.obj_4c_Chk_Acesso.Value     = .this_nChkAcesso
@@ -2553,8 +2767,8 @@ DEFINE CLASS FormTbv AS FormBase
             loc_oPg.txt_4c_Ajuste.Value         = .this_nAjuste
             loc_oPg.txt_4c_Fator.Value          = .this_nFator
             loc_oPg.txt_4c_MoeFat.Value         = .this_cMoedaFator
-            loc_oPg.obj_4c_OptAbateCus.Value    = IIF(.this_nAbateCusto = 0, 2, .this_nAbateCusto)
-            loc_oPg.obj_4c_Opt_agrucoms.Value   = IIF(.this_nAgrupaComissao = 0, 1, .this_nAgrupaComissao)
+            loc_oPg.obj_4c_OptAbateCus.Value    = .this_nAbateCusto
+            loc_oPg.obj_4c_Opt_agrucoms.Value   = .this_nAgrupaComissao
             loc_oPg.txt_4c_NParcs.Value         = .this_nParcelas
             loc_oPg.txt_4c_NParc2s.Value        = .this_nParcelas2
             loc_oPg.cbo_4c_CmbTpDesc.Value      = .this_nTipoDesconto
@@ -2569,6 +2783,7 @@ DEFINE CLASS FormTbv AS FormBase
 
         *-- Pagina "Configuracao de Desconto" (grades de composicao/faixas)
         THIS.CarregarConfiguracaoDesconto()
+        THIS.AtualizarFormulas()
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -2589,13 +2804,13 @@ DEFINE CLASS FormTbv AS FormBase
             loc_oPg2.obj_4c_Opt_rel_descs.Value = 2
             loc_oPg2.txt_4c_Dtval.Value         = {}
             loc_oPg2.txt_4c_PrazoMs.Value       = 0
-            loc_oPg2.obj_4c_Chk_Acesso.Value    = 1
+            loc_oPg2.obj_4c_Chk_Acesso.Value    = 0   && legado: registro em branco (ControlSource) = 0
             loc_oPg2.chk_4c_ChkAplicado.Value   = 0
             loc_oPg2.txt_4c_Ajuste.Value        = 0
             loc_oPg2.txt_4c_Fator.Value         = 0
             loc_oPg2.txt_4c_MoeFat.Value        = ""
-            loc_oPg2.obj_4c_OptAbateCus.Value   = 2
-            loc_oPg2.obj_4c_Opt_agrucoms.Value  = 1
+            loc_oPg2.obj_4c_OptAbateCus.Value   = 0
+            loc_oPg2.obj_4c_Opt_agrucoms.Value  = 0
             loc_oPg2.txt_4c_NParcs.Value        = 0
             loc_oPg2.txt_4c_NParc2s.Value       = 0
             loc_oPg2.cbo_4c_CmbTpDesc.Value     = 0
@@ -2628,6 +2843,7 @@ DEFINE CLASS FormTbv AS FormBase
                 USE IN cursor_4c_Tds
             ENDIF
             THIS.CarregarConfiguracaoDesconto()
+            THIS.AtualizarFormulas()
         CATCH TO loException
             MostrarErro(loException, "FormTbv.LimparCampos")
         ENDTRY
@@ -2644,6 +2860,8 @@ DEFINE CLASS FormTbv AS FormBase
             *-- Codigo (PK): editavel apenas em INCLUIR ou BUSCAR
             loc_lCodHabilitar = par_lHabilitar AND INLIST(THIS.this_cModoAtual, "INCLUIR", "BUSCAR")
             loc_oPg2.txt_4c__codigos.Enabled = loc_lCodHabilitar
+            *-- Legado: CmdGarqicone.Enabled = (pcEscolha = "INSERIR")
+            loc_oPg2.cmd_4c_CopiarTabela.Enabled = (par_lHabilitar AND THIS.this_cModoAtual = "INCLUIR")
 
             loc_oPg2.txt_4c__descrs.Enabled       = par_lHabilitar
             loc_oPg2.txt_4c__moerefs.Enabled      = par_lHabilitar
@@ -2670,10 +2888,11 @@ DEFINE CLASS FormTbv AS FormBase
                 .txt_4c_DescontoMaximo.Enabled  = par_lHabilitar
                 .grd_4c_Gradei.ReadOnly         = !par_lHabilitar
                 .grd_4c_Gradec.ReadOnly         = !par_lHabilitar
-                .cmd_4c_InserirComposicao.Enabled = par_lHabilitar
-                .cmd_4c_ExcluirComposicao.Enabled = par_lHabilitar
-                .cmd_4c_InserirComissao.Enabled   = par_lHabilitar
-                .cmd_4c_ExcluirComissao.Enabled   = par_lHabilitar
+                *-- Legado: botoes das grades so APARECEM em INSERIR/ALTERAR (Visible, nao Enabled)
+                .cmd_4c_InserirComposicao.Visible = par_lHabilitar
+                .cmd_4c_ExcluirComposicao.Visible = par_lHabilitar
+                .cmd_4c_InserirComissao.Visible   = par_lHabilitar
+                .cmd_4c_ExcluirComissao.Visible   = par_lHabilitar
                 .cbo_4c_ComboComis.Enabled      = par_lHabilitar
                 .txt_4c_DescFats.Enabled        = par_lHabilitar
                 .txt_4c_FatorPads.Enabled       = par_lHabilitar
@@ -2696,8 +2915,10 @@ DEFINE CLASS FormTbv AS FormBase
                 .cnt_4c_Formula2.cbo_4c_Campo3.Enabled = par_lHabilitar
                 .cnt_4c_Formula2.txt_4c_Const3.Enabled = par_lHabilitar
                 .cnt_4c_Formula2.txt_4c_Moeda.Enabled  = par_lHabilitar
-                .Visible     = .T.
             ENDWITH
+            *-- Legado: CmdExcluir das faixas tambem so aparece em INSERIR/ALTERAR
+            loc_oPg2.cnt_4c_PgConfDesconto.cmd_4c_CmdExcluir.Visible = par_lHabilitar
+            THIS.AjustarMoedaRefDesc()
         CATCH TO loException
             MostrarErro(loException, "FormTbv.HabilitarCampos")
         ENDTRY
@@ -2838,12 +3059,17 @@ DEFINE CLASS FormTbv AS FormBase
         ENDIF
 
         TRY
-            IF THIS.this_oBusinessObject.Excluir()
-                MsgInfo("Tabela de desconto exclu" + CHR(237) + "da com sucesso!")
-                THIS.CarregarLista()
-                loc_lResultado = .T.
-            ELSE
-                MsgErro(THIS.this_oBusinessObject.ObterMensagemErro(), "Erro ao Excluir")
+            *-- Legado (montatabdi/msv_excluir): guarda o historico antes de excluir
+            IF THIS.this_oBusinessObject.GravarHistorico(loc_cCodigo)
+                IF THIS.this_oBusinessObject.Excluir()
+                    MsgInfo("Tabela de desconto exclu" + CHR(237) + "da com sucesso!")
+                    THIS.CarregarLista()
+                    loc_lResultado = .T.
+                ELSE
+                    IF !THIS.this_oBusinessObject.this_lErroExibido
+                        MsgErro(THIS.this_oBusinessObject.ObterMensagemErro(), "Erro ao Excluir")
+                    ENDIF
+                ENDIF
             ENDIF
         CATCH TO loException
             MostrarErro(loException, "FormTbv.BtnExcluirClick")
@@ -2938,28 +3164,43 @@ DEFINE CLASS FormTbv AS FormBase
                         THIS.this_oBusinessObject.NovoRegistro()
                         loc_oPg2.txt_4c__codigos.SetFocus
                     ELSE
+                      IF THIS.ValidarAntesDeGravar()
                         THIS.FormParaBO()
+                        THIS.PrepararSubTabelas(ALLTRIM(loc_oPg2.txt_4c__codigos.Value))
+                        *-- Legado (montatabdi/msv_alterar): historico do estado anterior
+                        LOCAL loc_lHistOk
+                        loc_lHistOk = .T.
+                        IF THIS.this_cModoAtual = "ALTERAR"
+                            loc_lHistOk = THIS.this_oBusinessObject.GravarHistorico(ALLTRIM(loc_oPg2.txt_4c__codigos.Value))
+                        ENDIF
+                        IF !loc_lHistOk
+                            *-- erro ja exibido pelo BO; nada foi gravado
+                        ELSE
                         IF THIS.this_oBusinessObject.Salvar()
                             *-- Composicao/comissoes/faixas de desconto (paginas
                             *-- "Descontos / Comissoes" e "Configuracao de
                             *-- Desconto") nao fazem parte do FormParaBO/Salvar
-                            *-- padrao (SigOpTdt/SigOpTdi/SigOpTds sao sub-tabelas)
-                            IF !THIS.this_oBusinessObject.SalvarComposicaoDesconto(ALLTRIM(loc_oPg2.txt_4c__codigos.Value))
-                                MsgErro("Tabela de desconto salva, mas houve falha ao gravar a composi" + CHR(231) + CHR(227) + "o de desconto.", "Erro ao Salvar")
+                            *-- padrao (SigOpTdt/SigOpTdi/SigOpTds sao sub-tabelas).
+                            *-- Cada metodo ja exibe o erro do SQL Server quando falha.
+                            LOCAL loc_lSubOk
+                            loc_lSubOk = THIS.this_oBusinessObject.SalvarComposicaoDesconto(ALLTRIM(loc_oPg2.txt_4c__codigos.Value))
+                            loc_lSubOk = THIS.this_oBusinessObject.SalvarComissoesDesconto(ALLTRIM(loc_oPg2.txt_4c__codigos.Value)) AND loc_lSubOk
+                            loc_lSubOk = THIS.this_oBusinessObject.SalvarFaixasDesconto(ALLTRIM(loc_oPg2.txt_4c__codigos.Value)) AND loc_lSubOk
+                            IF loc_lSubOk
+                                MsgInfo("Tabela de desconto salva com sucesso!")
+                            ELSE
+                                MsgErro("Tabela de desconto salva, mas houve falha ao gravar composi" + CHR(231) + CHR(227) + "o/comiss" + CHR(245) + "es/faixas (ver mensagem anterior).", "Erro ao Salvar")
                             ENDIF
-                            IF !THIS.this_oBusinessObject.SalvarComissoesDesconto(ALLTRIM(loc_oPg2.txt_4c__codigos.Value))
-                                MsgErro("Tabela de desconto salva, mas houve falha ao gravar as comiss" + CHR(245) + "es de desconto.", "Erro ao Salvar")
-                            ENDIF
-                            IF !THIS.this_oBusinessObject.SalvarFaixasDesconto(ALLTRIM(loc_oPg2.txt_4c__codigos.Value))
-                                MsgErro("Tabela de desconto salva, mas houve falha ao gravar as faixas de desconto.", "Erro ao Salvar")
-                            ENDIF
-                            MsgInfo("Tabela de desconto salva com sucesso!")
                             THIS.this_cModoAtual = "LISTA"
                             THIS.AlternarPagina(1)
                             loc_lResultado = .T.
                         ELSE
-                            MsgErro(THIS.this_oBusinessObject.ObterMensagemErro(), "Erro ao Salvar")
+                            IF !THIS.this_oBusinessObject.this_lErroExibido
+                                MsgErro(THIS.this_oBusinessObject.ObterMensagemErro(), "Erro ao Salvar")
+                            ENDIF
                         ENDIF
+                        ENDIF
+                      ENDIF
                     ENDIF
                 ENDIF
             ENDIF
@@ -2969,6 +3210,99 @@ DEFINE CLASS FormTbv AS FormBase
         ENDTRY
 
         RETURN loc_lResultado
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ValidarAntesDeGravar - Validacoes do Salva.Click do legado:
+    * parcelas inicial/final e formulas 1/2 de cada linha de composicao
+    * ("para nao dar erro depois nas movimentacoes")
+    *--------------------------------------------------------------------------
+    PROCEDURE ValidarAntesDeGravar()
+        LOCAL loc_oPg2, loc_nIni, loc_nFim, loc_lOk, loc_cCod, loc_nRec
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
+        loc_lOk  = .T.
+        loc_nIni = NVL(loc_oPg2.txt_4c_NParcs.Value, 0)
+        loc_nFim = NVL(loc_oPg2.txt_4c_NParc2s.Value, 0)
+
+        IF EMPTY(loc_nIni) AND !EMPTY(loc_nFim)
+            MsgAviso("Quantidade de Parcelas Inicial Inv" + CHR(225) + "lida !!!", "")
+            THIS.MostrarSubAba(1)
+            loc_oPg2.txt_4c_NParcs.SetFocus
+            RETURN .F.
+        ENDIF
+        IF !EMPTY(loc_nIni) AND !EMPTY(loc_nFim) AND loc_nIni > loc_nFim
+            MsgAviso("Quantidade de Parcelas Inicial Maior que a Final !!!", "")
+            THIS.MostrarSubAba(1)
+            loc_oPg2.txt_4c_NParc2s.SetFocus
+            RETURN .F.
+        ENDIF
+
+        IF USED("cursor_4c_Tdt")
+            SELECT cursor_4c_Tdt
+            loc_nRec = IIF(EOF(), 0, RECNO())
+            SCAN
+                loc_cCod = ALLTRIM(cursor_4c_Tdt.codtips)
+                IF cursor_4c_Tdt.campo1t1s > 1 AND ((cursor_4c_Tdt.oper1t1s > 1 AND INLIST(cursor_4c_Tdt.campo2t1s, 0, 1)) OR ;
+                        (cursor_4c_Tdt.oper2t1s > 1 AND INLIST(cursor_4c_Tdt.campo3t1s, 0, 1)) OR ;
+                        (cursor_4c_Tdt.campo1t1s = 5 AND EMPTY(cursor_4c_Tdt.const1t1s)) OR ;
+                        (cursor_4c_Tdt.campo2t1s = 5 AND EMPTY(cursor_4c_Tdt.const2t1s)) OR ;
+                        (cursor_4c_Tdt.campo3t1s = 5 AND EMPTY(cursor_4c_Tdt.const3t1s)))
+                    MsgAviso("F" + CHR(243) + "rmula 1 do C" + CHR(243) + "digo '" + loc_cCod + "' est" + CHR(225) + " incorreta.", "Aviso")
+                    loc_lOk = .F.
+                    EXIT
+                ENDIF
+                IF cursor_4c_Tdt.campo1t2s > 1 AND ((cursor_4c_Tdt.oper1t2s > 1 AND INLIST(cursor_4c_Tdt.campo2t2s, 0, 1)) OR ;
+                        (cursor_4c_Tdt.oper2t2s > 1 AND INLIST(cursor_4c_Tdt.campo3t2s, 0, 1)) OR ;
+                        (cursor_4c_Tdt.campo1t2s = 5 AND EMPTY(cursor_4c_Tdt.const1t2s)) OR ;
+                        (cursor_4c_Tdt.campo2t2s = 5 AND EMPTY(cursor_4c_Tdt.const2t2s)) OR ;
+                        (cursor_4c_Tdt.campo3t2s = 5 AND EMPTY(cursor_4c_Tdt.const3t2s)))
+                    MsgAviso("F" + CHR(243) + "rmula 2 do C" + CHR(243) + "digo '" + loc_cCod + "' est" + CHR(225) + " incorreta.", "Aviso")
+                    loc_lOk = .F.
+                    EXIT
+                ENDIF
+            ENDSCAN
+            IF loc_lOk AND loc_nRec > 0
+                GO loc_nRec IN cursor_4c_Tdt
+            ENDIF
+        ENDIF
+
+        RETURN loc_lOk
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * PrepararSubTabelas - Salva.Click do legado, antes de gravar:
+    *   chave (cidchaves) nas linhas novas, codigo da tabela nas comissoes,
+    *   descarta composicao sem tipo e faixa sem dia/valor, e renumera
+    *   nChvTbds das faixas a partir do contador da tabela (SigOpTdz.nchvtbds)
+    *--------------------------------------------------------------------------
+    PROCEDURE PrepararSubTabelas(par_cCodigo)
+        LOCAL loc_nChv
+
+        IF USED("cursor_4c_Tdt")
+            SELECT cursor_4c_Tdt
+            REPLACE ALL cidchaves WITH fUniqueIds() FOR EMPTY(NVL(cidchaves, "")) IN cursor_4c_Tdt
+            DELETE FOR EMPTY(tipos) IN cursor_4c_Tdt
+        ENDIF
+
+        IF USED("cursor_4c_Tdi")
+            SELECT cursor_4c_Tdi
+            SET FILTER TO
+            REPLACE ALL cidchaves WITH fUniqueIds() FOR EMPTY(NVL(cidchaves, "")) IN cursor_4c_Tdi
+            REPLACE ALL codigos WITH par_cCodigo IN cursor_4c_Tdi
+        ENDIF
+
+        loc_nChv = NVL(THIS.this_oBusinessObject.this_nChaveTabDesc, 0)
+        IF USED("cursor_4c_Tds")
+            SELECT cursor_4c_Tds
+            SET FILTER TO
+            REPLACE ALL cidchaves WITH fUniqueIds() FOR EMPTY(NVL(cidchaves, "")) IN cursor_4c_Tds
+            DELETE FOR EMPTY(LEFT(NVL(campo1is, ""), 2)) OR (descos = 0 AND dfators = 0) IN cursor_4c_Tds
+            SCAN
+                loc_nChv = loc_nChv + 1
+                REPLACE nchvtbds WITH loc_nChv IN cursor_4c_Tds
+            ENDSCAN
+        ENDIF
+        THIS.this_oBusinessObject.this_nChaveTabDesc = loc_nChv
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -3103,6 +3437,10 @@ DEFINE CLASS FormTbv AS FormBase
         loc_lResultado = .F.
 
         TRY
+            *-- O BO fecha e recria cursor_4c_Empresas: com a grade ainda ligada,
+            *-- o VFP refaz as colunas e o chk_4c_Marca some ("CurrentControl:
+            *-- illegal value"). Desligar a grade ANTES preserva as colunas.
+            THIS.pgf_4c_Paginas.Page2.cnt_4c_Container1.grd_4c_Empresas.RecordSource = ""
             IF THIS.this_oBusinessObject.CarregarEmpresas()
                 loc_cListaEmpresas = THIS.this_oBusinessObject.this_cListaEmpresas
 
@@ -3386,17 +3724,18 @@ DEFINE CLASS FormTbv AS FormBase
             loc_oGradec     = loc_oPgDesc.grd_4c_Gradec
             loc_cCodigo = ALLTRIM(THIS.this_oBusinessObject.this_cCodigo)
 
-            IF EMPTY(loc_cCodigo)
-                loc_oGradei.RecordSource        = ""
-                loc_oPgConf.grd_4c_GradeD.RecordSource = ""
-                loc_oPgConf.grd_4c_GradeD.Enabled      = .F.
-                loc_oPgConf.lbl_4c_Lb_desconto.Caption = "Tipo de Desconto"
-                loc_oGradeiDesc.RecordSource    = ""
-                loc_oGradec.RecordSource        = ""
-                loc_lProsseguir = .F.
-            ENDIF
+            *-- Codigo vazio (INCLUIR/BUSCAR): carrega mesmo assim - a consulta
+            *-- volta sem linhas, mas cria os cursores com a estrutura real e liga
+            *-- as grades. Antes o metodo desistia aqui e as grades de composicao/
+            *-- comissao ficavam mortas no Incluir (botao Inserir sem efeito).
 
             IF loc_lProsseguir
+                *-- O BO fecha e recria os cursores: desligar as grades antes, senao o
+                *-- VFP refaz as colunas e perde controles/BINDEVENT das colunas
+                loc_oGradei.RecordSource     = ""
+                loc_oGradeiDesc.RecordSource = ""
+                loc_oGradec.RecordSource     = ""
+                loc_oPgConf.grd_4c_GradeD.RecordSource = ""
                 THIS.this_oBusinessObject.CarregarComposicaoDesconto(loc_cCodigo)
                 THIS.this_oBusinessObject.CarregarComissoesDesconto(loc_cCodigo)
                 THIS.this_oBusinessObject.CarregarFaixasDesconto(loc_cCodigo)
@@ -3436,9 +3775,8 @@ DEFINE CLASS FormTbv AS FormBase
 
                 IF USED("cursor_4c_Tdt") AND !EOF("cursor_4c_Tdt")
                     SELECT cursor_4c_Tdt
-                    REPLACE ALL regs WITH 0 IN cursor_4c_Tdt
-                    REPLACE regs WITH 1 IN cursor_4c_Tdt
                     GO TOP IN cursor_4c_Tdt
+                    THIS.MarcarLinhaAtualTdt()
                 ENDIF
 
             *-- grd_4c_Gradec (comissoes) - filtrado pela linha corrente de
@@ -3473,14 +3811,29 @@ DEFINE CLASS FormTbv AS FormBase
     * grade de faixas (grd_4c_GradeD) para a nova combinacao Tipo/Codigo
     * PUBLIC: BINDEVENT requer metodo publico + parametro do evento
     *--------------------------------------------------------------------------
+    *--------------------------------------------------------------------------
+    * MarcarLinhaAtualTdt - marca a linha corrente de cursor_4c_Tdt (regs=1,
+    * cinza nas grades) SEM tirar o ponteiro dela. "REPLACE ALL" deixava o
+    * ponteiro no EOF: a grade voltava para a linha anterior a cada clique.
+    * Legado: Update ... Where Recno() <> lnRecno / Go lnRecno.
+    *--------------------------------------------------------------------------
+    PROCEDURE MarcarLinhaAtualTdt()
+        LOCAL loc_nRec
+        IF !USED("cursor_4c_Tdt") OR EOF("cursor_4c_Tdt")
+            RETURN
+        ENDIF
+        loc_nRec = RECNO("cursor_4c_Tdt")
+        REPLACE ALL regs WITH IIF(RECNO() = loc_nRec, 1, 0) IN cursor_4c_Tdt
+        GO loc_nRec IN cursor_4c_Tdt
+    ENDPROC
+
     PROCEDURE GradeiConfAfterRowColChange(par_nColIndex)
         IF !USED("cursor_4c_Tdt") OR EOF("cursor_4c_Tdt")
             RETURN
         ENDIF
 
         SELECT cursor_4c_Tdt
-        REPLACE ALL regs WITH 0 IN cursor_4c_Tdt
-        REPLACE regs WITH 1 IN cursor_4c_Tdt
+        THIS.MarcarLinhaAtualTdt()
 
         THIS.pgf_4c_Paginas.Page2.cnt_4c_PgConfDesconto.grd_4c_GradeI.Refresh()
         THIS.MontarConfiguracaoDesconto()
@@ -3552,8 +3905,12 @@ DEFINE CLASS FormTbv AS FormBase
 
         IF USED("cursor_4c_Tds")
             SELECT cursor_4c_Tds
-            SET FILTER TO ALLTRIM(codigos) == loc_cCodigo AND tipos = loc_nTipos ;
-                AND ALLTRIM(codtips) == loc_cCodTips AND tipods = loc_nTipoDs
+            *-- Filtro com os VALORES embutidos (com variavel LOCAL ele e reavaliado
+            *-- depois, fora do escopo, e estoura "Variable ... is not found")
+            LOCAL loc_cFiltroTds
+            loc_cFiltroTds = "ALLTRIM(codigos) == '" + STRTRAN(loc_cCodigo, "'", "") + "' AND tipos = " + TRANSFORM(loc_nTipos) + ;
+                " AND ALLTRIM(codtips) == '" + STRTRAN(loc_cCodTips, "'", "") + "' AND tipods = " + TRANSFORM(loc_nTipoDs)
+            SET FILTER TO &loc_cFiltroTds
             GO TOP
             IF EOF()
                 APPEND BLANK
@@ -3572,7 +3929,8 @@ DEFINE CLASS FormTbv AS FormBase
         *-- dentro do mesmo WITH as colunas ainda nao existem no momento da
         *-- reatribuicao, gerando "Unknown member COLUMN1" (Pattern GRID-WITH)
         loc_oGD.RecordSource = ""
-        loc_oGD.ColumnCount = 3
+        *-- ColumnCount fica em 6 (GradeD do legado: Inicial/Final/hora ini/hora fim/Preco/Fator).
+        *-- Reduzir para 3 apagava Column4..6 e os BINDEVENT delas ("Unknown member COLUMN4").
         loc_oGD.RecordSource = "cursor_4c_Tds"
 
         WITH loc_oGD
@@ -3621,6 +3979,14 @@ DEFINE CLASS FormTbv AS FormBase
             *-- cobrem o horario nesse caso) - equivalente ao When original
             .Column3.ReadOnly = (loc_nTipoDs = 4)
             .Column4.ReadOnly = (loc_nTipoDs = 4)
+
+            *-- Larguras do legado POR ULTIMO (RecordSource volta todas para o default)
+            .Column1.Width = 79
+            .Column2.Width = 79
+            .Column3.Width = 40
+            .Column4.Width = 40
+            .Column5.Width = 48
+            .Column6.Width = 46
 
             .Enabled = INLIST(loc_nTipoDs, 2, 3, 4, 5)
             .Refresh()
@@ -3969,7 +4335,11 @@ DEFINE CLASS FormTbv AS FormBase
         loc_cCodTips = ALLTRIM(cursor_4c_Tdt.codtips)
 
         SELECT cursor_4c_Tdi
-        SET FILTER TO tipos = loc_nTipos AND ALLTRIM(codtips) = loc_cCodTips
+        *-- Filtro com os VALORES embutidos: com variavel LOCAL ele e reavaliado depois
+        *-- (Refresh/SetFocus da grade) e estoura "Variable LOC_NTIPOS is not found"
+        LOCAL loc_cFiltroTdi
+        loc_cFiltroTdi = "tipos = " + TRANSFORM(loc_nTipos) + " AND ALLTRIM(codtips) == '" + STRTRAN(loc_cCodTips, "'", "") + "'"
+        SET FILTER TO &loc_cFiltroTdi
         GO TOP IN cursor_4c_Tdi
         loc_oGradec.Refresh()
     ENDPROC
@@ -3990,8 +4360,7 @@ DEFINE CLASS FormTbv AS FormBase
         ENDIF
 
         SELECT cursor_4c_Tdt
-        REPLACE ALL regs WITH 0 IN cursor_4c_Tdt
-        REPLACE regs WITH 1 IN cursor_4c_Tdt
+        THIS.MarcarLinhaAtualTdt()
 
         loc_oCnt = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto
         loc_oCnt.grd_4c_Gradei.Refresh()
@@ -4006,6 +4375,7 @@ DEFINE CLASS FormTbv AS FormBase
         THIS.pgf_4c_Paginas.Page2.cnt_4c_PgConfDesconto.grd_4c_GradeI.Refresh()
 
         THIS.MontarComissoesDesconto()
+        THIS.AtualizarFormulas()
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -4062,7 +4432,80 @@ DEFINE CLASS FormTbv AS FormBase
     * 6=Unidade(SigCdUni/cunis) 7=Feitio(SigPrFti/cods) 8=SubGrupo(SigCdPsg/
     * codigos) 9=Finalidade(SigCdFip/cods)
     *--------------------------------------------------------------------------
-    PROCEDURE AbrirLookupCodigoComposicao()
+    *--------------------------------------------------------------------------
+    * AbrirLookupProdutoComposicao - codigo de produto (Tipo 4) da composicao.
+    * Exato em cpros (usa indice); senao TOP 1000 por prefixo, como o legado
+    * (fwBuscaExt(...,'SigCdPro',...,'cpros',...,'Produtos',1000)).
+    *--------------------------------------------------------------------------
+    PROCEDURE AbrirLookupProdutoComposicao(par_cValor, par_lLimparSeNaoEscolher)
+        LOCAL loc_lOk, loc_cCod, loc_oBusca, loc_cValor
+        loc_lOk    = .F.
+        loc_cCod   = ""
+        loc_cValor = UPPER(ALLTRIM(NVL(par_cValor, "")))
+
+        TRY
+            IF !EMPTY(loc_cValor)
+                IF USED("cursor_4c_BuscaProduto")
+                    USE IN cursor_4c_BuscaProduto
+                ENDIF
+                IF SQLEXEC(gnConnHandle, "SELECT cpros, dpros FROM SigCdPro WHERE cpros = " + EscaparSQL(loc_cValor), ;
+                        "cursor_4c_BuscaProduto") > 0 AND RECCOUNT("cursor_4c_BuscaProduto") = 1
+                    loc_cCod = ALLTRIM(cursor_4c_BuscaProduto.cpros)
+                    loc_lOk  = .T.
+                ENDIF
+            ENDIF
+
+            IF !loc_lOk
+                IF USED("cursor_4c_BuscaProduto")
+                    USE IN cursor_4c_BuscaProduto
+                ENDIF
+                SQLEXEC(gnConnHandle, "SELECT TOP 1000 cpros, dpros FROM SigCdPro WHERE cpros LIKE " + ;
+                    EscaparSQL(loc_cValor + "%") + " ORDER BY cpros", "cursor_4c_BuscaProduto")
+                IF !USED("cursor_4c_BuscaProduto") OR RECCOUNT("cursor_4c_BuscaProduto") = 0
+                    IF USED("cursor_4c_BuscaProduto")
+                        USE IN cursor_4c_BuscaProduto
+                    ENDIF
+                    SQLEXEC(gnConnHandle, "SELECT TOP 1000 cpros, dpros FROM SigCdPro ORDER BY cpros", "cursor_4c_BuscaProduto")
+                ENDIF
+
+                IF USED("cursor_4c_BuscaProduto")
+                    GO TOP IN cursor_4c_BuscaProduto
+                    loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar")
+                    IF VARTYPE(loc_oBusca) = "O"
+                        loc_oBusca.this_cCursorDestino = "cursor_4c_BuscaProduto"
+                        loc_oBusca.this_cTitulo        = "Produtos"
+                        loc_oBusca.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = "Produtos"
+                        loc_oBusca.mAddColuna("cpros", "", "C" + CHR(243) + "digo")
+                        loc_oBusca.mAddColuna("dpros", "", "Descri" + CHR(231) + CHR(227) + "o")
+                        loc_oBusca.Show()
+                        IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaProduto")
+                            loc_cCod = ALLTRIM(cursor_4c_BuscaProduto.cpros)
+                            loc_lOk  = .T.
+                        ENDIF
+                        loc_oBusca.Release()
+                    ENDIF
+                ENDIF
+            ENDIF
+
+            IF loc_lOk
+                REPLACE codtips WITH loc_cCod IN cursor_4c_Tdt
+            ELSE
+                IF par_lLimparSeNaoEscolher
+                    REPLACE codtips WITH "" IN cursor_4c_Tdt
+                ENDIF
+            ENDIF
+            THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto.grd_4c_Gradei.Refresh()
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "FormTbv.AbrirLookupProdutoComposicao")
+        ENDTRY
+
+        IF USED("cursor_4c_BuscaProduto")
+            USE IN cursor_4c_BuscaProduto
+        ENDIF
+        SELECT cursor_4c_Tdt
+    ENDPROC
+
+    PROCEDURE AbrirLookupCodigoComposicao(par_lLimparSeNaoEscolher)
         LOCAL loc_oGradei, loc_nTipos, loc_cTabela, loc_cCampo, loc_cDescCampo, ;
               loc_cTitulo, loc_cValor, loc_oBusca
 
@@ -4125,6 +4568,14 @@ DEFINE CLASS FormTbv AS FormBase
                 RETURN
         ENDCASE
 
+        *-- Produto: SigCdPro tem ~49 mil linhas e o FormBuscaAuxiliar faz SELECT *
+        *-- com CAST(...) LIKE (sem indice) e, sem resultado, carrega a tabela
+        *-- inteira - a tela travava. O legado limitava a 1000 (fwBuscaExt ..., 1000).
+        IF loc_nTipos = 4
+            THIS.AbrirLookupProdutoComposicao(loc_cValor, par_lLimparSeNaoEscolher)
+            RETURN
+        ENDIF
+
         TRY
             loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
                 loc_cTabela, "cursor_4c_BuscaComposicao", loc_cCampo, loc_cValor, ;
@@ -4141,6 +4592,12 @@ DEFINE CLASS FormTbv AS FormBase
                     SELECT cursor_4c_BuscaComposicao
                     REPLACE codtips WITH ALLTRIM(EVALUATE("cursor_4c_BuscaComposicao." + loc_cCampo)) IN cursor_4c_Tdt
                     loc_oGradei.Refresh()
+                ELSE
+                    IF par_lLimparSeNaoEscolher
+                        *-- Valid do legado: ESC (nada escolhido) limpa o codigo
+                        REPLACE codtips WITH "" IN cursor_4c_Tdt
+                        loc_oGradei.Refresh()
+                    ENDIF
                 ENDIF
 
                 loc_oBusca.Release()
@@ -4168,9 +4625,9 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPgDesc = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto
 
+        SELECT cursor_4c_Tdt
         INSERT INTO cursor_4c_Tdt (codigos) VALUES (ALLTRIM(THIS.this_oBusinessObject.this_cCodigo))
-        REPLACE ALL regs WITH 0 IN cursor_4c_Tdt
-        REPLACE regs WITH 1 IN cursor_4c_Tdt
+        THIS.MarcarLinhaAtualTdt()
 
         loc_oPgDesc.grd_4c_Gradei.Refresh()
         THIS.pgf_4c_Paginas.Page2.cnt_4c_PgConfDesconto.grd_4c_GradeI.Refresh()
@@ -4203,8 +4660,7 @@ DEFINE CLASS FormTbv AS FormBase
         DELETE
         GO BOTTOM IN cursor_4c_Tdt
         IF !EOF("cursor_4c_Tdt")
-            REPLACE ALL regs WITH 0 IN cursor_4c_Tdt
-            REPLACE regs WITH 1 IN cursor_4c_Tdt
+            THIS.MarcarLinhaAtualTdt()
         ENDIF
 
         loc_oPgDesc.grd_4c_Gradei.Refresh()
@@ -4228,6 +4684,7 @@ DEFINE CLASS FormTbv AS FormBase
 
         loc_oPgDesc = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto
 
+        SELECT cursor_4c_Tdi
         INSERT INTO cursor_4c_Tdi (codigos, tipos, codtips) VALUES ;
             (ALLTRIM(THIS.this_oBusinessObject.this_cCodigo), cursor_4c_Tdt.tipos, ALLTRIM(cursor_4c_Tdt.codtips))
 
@@ -4252,61 +4709,398 @@ DEFINE CLASS FormTbv AS FormBase
         THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto.grd_4c_Gradec.Column1.SetFocus
     ENDPROC
 
-    *--------------------------------------------------------------------------
-    * GradecColumn1Valid / GradecColumn2Valid - Grupo/Conta da comissao.
-    * Simplificado em relacao ao legado: NAO reproduz as checagens de
-    * acesso contabil (fAcessoContab/fAcessoContas do Framework legado -
-    * fora do escopo desta migracao). Column2 (Conta) valida contra
-    * SigCdCli e preenche automaticamente o Grupo quando vazio.
-    * PUBLIC: BINDEVENT requer metodo publico
-    *--------------------------------------------------------------------------
-    PROCEDURE GradecColumn1Valid()
-        RETURN .T.
+    *==========================================================================
+    * ETAPA 2 - Valid do legado nos campos de busca. Padrao: GotFocus guarda
+    * o valor (When do legado: ThisForm.OldValue = This.Value) e o LostFocus
+    * so busca/limpa se o valor MUDOU. Busca exata primeiro; picker so se nao
+    * achar; ESC (nada escolhido) limpa o campo, como o LastKey()=27 do legado.
+    *==========================================================================
+    PROTECTED PROCEDURE ConfigurarEventosEtapa2()
+        LOCAL loc_oPg, loc_oDesc, loc_oCnt, loc_nI, loc_cCnt
+        loc_oPg   = THIS.pgf_4c_Paginas.Page2
+        loc_oDesc = loc_oPg.cnt_4c_PgDesconto
+
+        *-- pgDados: Moeda Ref. (codigo e descricao) e Moeda do Fator
+        BINDEVENT(loc_oPg.txt_4c__moerefs,      "GotFocus",  THIS, "GuardarValorCampo")
+        BINDEVENT(loc_oPg.txt_4c__moerefs,      "LostFocus", THIS, "MoedaRefLostFocus")
+        BINDEVENT(loc_oPg.txt_4c__moerefs_desc, "GotFocus",  THIS, "GuardarValorCampo")
+        BINDEVENT(loc_oPg.txt_4c__moerefs_desc, "LostFocus", THIS, "MoedaRefDescLostFocus")
+        BINDEVENT(loc_oPg.txt_4c_MoeFat,        "GotFocus",  THIS, "GuardarValorCampo")
+        BINDEVENT(loc_oPg.txt_4c_MoeFat,        "LostFocus", THIS, "MoedaFatorLostFocus")
+
+        *-- Formulas 1 e 2: constantes (SigCdCnt), moeda de conversao e
+        *-- visibilidade dos campos conforme o que foi escolhido
+        FOR loc_nI = 1 TO 2
+            loc_cCnt = "cnt_4c_Formula" + TRANSFORM(loc_nI)
+            loc_oCnt = EVALUATE("loc_oDesc." + loc_cCnt)
+            BINDEVENT(loc_oCnt.txt_4c_Const1, "GotFocus",  THIS, "GuardarValorCampo")
+            BINDEVENT(loc_oCnt.txt_4c_Const1, "LostFocus", THIS, "FormulaConstLostFocus")
+            BINDEVENT(loc_oCnt.txt_4c_Const2, "GotFocus",  THIS, "GuardarValorCampo")
+            BINDEVENT(loc_oCnt.txt_4c_Const2, "LostFocus", THIS, "FormulaConstLostFocus")
+            BINDEVENT(loc_oCnt.txt_4c_Const3, "GotFocus",  THIS, "GuardarValorCampo")
+            BINDEVENT(loc_oCnt.txt_4c_Const3, "LostFocus", THIS, "FormulaConstLostFocus")
+            BINDEVENT(loc_oCnt.txt_4c_Moeda,  "GotFocus",  THIS, "GuardarValorCampo")
+            BINDEVENT(loc_oCnt.txt_4c_Moeda,  "LostFocus", THIS, "FormulaMoedaLostFocus")
+            BINDEVENT(loc_oCnt.cbo_4c_Campo1, "InteractiveChange", THIS, "FormulaInteractiveChange")
+            BINDEVENT(loc_oCnt.cbo_4c_Campo2, "InteractiveChange", THIS, "FormulaInteractiveChange")
+            BINDEVENT(loc_oCnt.cbo_4c_Campo3, "InteractiveChange", THIS, "FormulaInteractiveChange")
+            BINDEVENT(loc_oCnt.cbo_4c_Oper1,  "InteractiveChange", THIS, "FormulaInteractiveChange")
+            BINDEVENT(loc_oCnt.cbo_4c_Oper2,  "InteractiveChange", THIS, "FormulaInteractiveChange")
+        ENDFOR
+
+        *-- Grade de composicao: codigo conforme o Tipo da linha
+        BINDEVENT(loc_oDesc.grd_4c_Gradei.Column2.Text1, "GotFocus",  THIS, "GuardarValorCampo")
+        BINDEVENT(loc_oDesc.grd_4c_Gradei.Column2.Text1, "LostFocus", THIS, "GradeiCodigoLostFocus")
+
+        *-- Grade de comissoes: grupo, conta e moeda
+        BINDEVENT(loc_oDesc.grd_4c_Gradec.Column1.Text1, "GotFocus",  THIS, "GuardarValorCampo")
+        BINDEVENT(loc_oDesc.grd_4c_Gradec.Column1.Text1, "LostFocus", THIS, "GradecGrupoLostFocus")
+        BINDEVENT(loc_oDesc.grd_4c_Gradec.Column2.Text1, "GotFocus",  THIS, "GuardarValorCampo")
+        BINDEVENT(loc_oDesc.grd_4c_Gradec.Column2.Text1, "LostFocus", THIS, "GradecContaLostFocus")
+        BINDEVENT(loc_oDesc.grd_4c_Gradec.Column6.Text1, "GotFocus",  THIS, "GuardarValorCampo")
+        BINDEVENT(loc_oDesc.grd_4c_Gradec.Column6.Text1, "LostFocus", THIS, "GradecMoedaLostFocus")
     ENDPROC
 
-    PROCEDURE GradecColumn2Valid()
-        LOCAL loc_oGradec, loc_cConta, loc_cSQL
-
-        IF !USED("cursor_4c_Tdi") OR EOF("cursor_4c_Tdi")
-            RETURN .T.
+    *-- When do legado: guarda o valor ao entrar no campo
+    PROCEDURE GuardarValorCampo()
+        LOCAL loc_aObj[1]
+        IF AEVENTS(loc_aObj, 0) > 0 AND VARTYPE(loc_aObj[1]) = "O"
+            loc_aObj[1].Tag = ALLTRIM(TRANSFORM(loc_aObj[1].Value))
         ENDIF
+    ENDPROC
 
-        loc_oGradec = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto.grd_4c_Gradec
-        loc_cConta  = ALLTRIM(loc_oGradec.Column2.Text1.Value)
+    PROTECTED FUNCTION CampoMudou(par_oCtrl)
+        RETURN !(ALLTRIM(TRANSFORM(par_oCtrl.Value)) == ALLTRIM(par_oCtrl.Tag))
+    ENDFUNC
 
-        IF EMPTY(loc_cConta)
-            RETURN .T.
-        ENDIF
+    PROTECTED FUNCTION PodeBuscar()
+        RETURN !THIS.this_lEmLookup AND INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+    ENDFUNC
+
+    *--------------------------------------------------------------------------
+    * BuscarRegistro - fwBuscaExt do legado: busca exata em par_cCampoBusca;
+    * nao achando, abre o picker. Devolve .T. se algo foi escolhido e deixa
+    * codigo/descricao em this_cBuscaCod / this_cBuscaDesc.
+    *--------------------------------------------------------------------------
+    PROCEDURE BuscarRegistro(par_cTabela, par_cCampoBusca, par_cValor, par_cTitulo, ;
+                             par_cCampoCod, par_cCampoDesc)
+        LOCAL loc_oBusca, loc_lOk, loc_cOutro, loc_nArea
+        loc_nArea = SELECT(0)
+        loc_lOk = .F.
+        THIS.this_cBuscaCod  = ""
+        THIS.this_cBuscaDesc = ""
+        loc_cOutro = IIF(LOWER(par_cCampoBusca) == LOWER(par_cCampoCod), par_cCampoDesc, par_cCampoCod)
 
         TRY
-            loc_cSQL = "SELECT iclis, grupos FROM SigCdCli WHERE iclis = " + EscaparSQL(loc_cConta)
+            loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, par_cTabela, ;
+                "cursor_4c_BuscaTbv", par_cCampoBusca, par_cValor, par_cTitulo)
+            IF VARTYPE(loc_oBusca) = "O"
+                IF !loc_oBusca.this_lAchouRegistro
+                    loc_oBusca.mAddColuna(par_cCampoBusca, "", IIF(LOWER(par_cCampoBusca) == LOWER(par_cCampoCod), ;
+                        "C" + CHR(243) + "digo", "Descri" + CHR(231) + CHR(227) + "o"))
+                    loc_oBusca.mAddColuna(loc_cOutro, "", IIF(LOWER(loc_cOutro) == LOWER(par_cCampoCod), ;
+                        "C" + CHR(243) + "digo", "Descri" + CHR(231) + CHR(227) + "o"))
+                    loc_oBusca.Show()
+                ENDIF
+                IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaTbv")
+                    THIS.this_cBuscaCod  = ALLTRIM(TRANSFORM(EVALUATE("cursor_4c_BuscaTbv." + par_cCampoCod)))
+                    THIS.this_cBuscaDesc = ALLTRIM(TRANSFORM(NVL(EVALUATE("cursor_4c_BuscaTbv." + par_cCampoDesc), "")))
+                    loc_lOk = .T.
+                ENDIF
+                loc_oBusca.Release()
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "FormTbv.BuscarRegistro")
+        ENDTRY
 
+        IF USED("cursor_4c_BuscaTbv")
+            USE IN cursor_4c_BuscaTbv
+        ENDIF
+        *-- fechar o cursor da busca deixa a area corrente vazia: voltar para a de antes
+        SELECT (loc_nArea)
+        RETURN loc_lOk
+    ENDPROC
+
+    *-- Grava no controle: se ele tem ControlSource (cursor), grava no campo
+    PROTECTED PROCEDURE AtribuirControle(par_oCtrl, par_cValor)
+        LOCAL loc_cCS
+        loc_cCS = par_oCtrl.ControlSource
+        IF EMPTY(loc_cCS)
+            par_oCtrl.Value = par_cValor
+        ELSE
+            REPLACE (JUSTEXT(loc_cCS)) WITH par_cValor IN (JUSTSTEM(loc_cCS))
+            par_oCtrl.Refresh()
+        ENDIF
+        par_oCtrl.Tag = ALLTRIM(par_cValor)
+    ENDPROC
+
+    *-- get_moerefs.Valid
+    PROCEDURE MoedaRefLostFocus()
+        LOCAL loc_oPg, loc_oTxt
+        loc_oPg  = THIS.pgf_4c_Paginas.Page2
+        loc_oTxt = loc_oPg.txt_4c__moerefs
+        IF THIS.PodeBuscar() AND THIS.CampoMudou(loc_oTxt)
+            THIS.this_lEmLookup = .T.
+            IF EMPTY(ALLTRIM(loc_oTxt.Value))
+                loc_oPg.txt_4c__moerefs_desc.Value = ""
+            ELSE
+                IF THIS.BuscarRegistro("SigCdMoe", "cmoes", ALLTRIM(loc_oTxt.Value), "Moedas", "cmoes", "dmoes")
+                    loc_oTxt.Value = THIS.this_cBuscaCod
+                    loc_oPg.txt_4c__moerefs_desc.Value = THIS.this_cBuscaDesc
+                ELSE
+                    loc_oTxt.Value = ""
+                    loc_oPg.txt_4c__moerefs_desc.Value = ""
+                ENDIF
+            ENDIF
+            loc_oTxt.Tag = ALLTRIM(loc_oTxt.Value)
+            THIS.AjustarMoedaRefDesc()
+            THIS.this_lEmLookup = .F.
+        ENDIF
+    ENDPROC
+
+    *-- get_moerefs_desc.Valid (busca pela descricao; When: so com o codigo vazio)
+    PROCEDURE MoedaRefDescLostFocus()
+        LOCAL loc_oPg, loc_oTxt
+        loc_oPg  = THIS.pgf_4c_Paginas.Page2
+        loc_oTxt = loc_oPg.txt_4c__moerefs_desc
+        IF THIS.PodeBuscar() AND EMPTY(ALLTRIM(loc_oPg.txt_4c__moerefs.Value)) AND THIS.CampoMudou(loc_oTxt)
+            THIS.this_lEmLookup = .T.
+            IF !EMPTY(ALLTRIM(loc_oTxt.Value))
+                IF THIS.BuscarRegistro("SigCdMoe", "dmoes", ALLTRIM(loc_oTxt.Value), "Moedas", "cmoes", "dmoes")
+                    loc_oPg.txt_4c__moerefs.Value = THIS.this_cBuscaCod
+                    loc_oTxt.Value = THIS.this_cBuscaDesc
+                ELSE
+                    loc_oTxt.Value = ""
+                ENDIF
+            ENDIF
+            loc_oTxt.Tag = ALLTRIM(loc_oTxt.Value)
+            THIS.AjustarMoedaRefDesc()
+            THIS.this_lEmLookup = .F.
+        ENDIF
+    ENDPROC
+
+    *-- When do get_moerefs_desc: editavel so em INCLUIR/ALTERAR e com o codigo vazio
+    PROCEDURE AjustarMoedaRefDesc()
+        LOCAL loc_oPg, loc_lEditavel
+        loc_oPg = THIS.pgf_4c_Paginas.Page2
+        loc_lEditavel = INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR") AND EMPTY(ALLTRIM(loc_oPg.txt_4c__moerefs.Value))
+        loc_oPg.txt_4c__moerefs_desc.ReadOnly = !loc_lEditavel
+        loc_oPg.txt_4c__moerefs_desc.TabStop  = loc_lEditavel
+    ENDPROC
+
+    *-- Get_MoeFat.Valid
+    PROCEDURE MoedaFatorLostFocus()
+        LOCAL loc_oTxt
+        loc_oTxt = THIS.pgf_4c_Paginas.Page2.txt_4c_MoeFat
+        IF THIS.PodeBuscar() AND THIS.CampoMudou(loc_oTxt) AND !EMPTY(ALLTRIM(loc_oTxt.Value))
+            THIS.this_lEmLookup = .T.
+            IF THIS.BuscarRegistro("SigCdMoe", "cmoes", ALLTRIM(loc_oTxt.Value), "Moedas", "cmoes", "dmoes")
+                loc_oTxt.Value = THIS.this_cBuscaCod
+            ELSE
+                loc_oTxt.Value = ""
+            ENDIF
+            loc_oTxt.Tag = ALLTRIM(loc_oTxt.Value)
+            THIS.this_lEmLookup = .F.
+        ENDIF
+    ENDPROC
+
+    *-- Formula.Const1/2/3.Valid (SigCdCnt) + LostFocus (mostra o operador seguinte)
+    PROCEDURE FormulaConstLostFocus()
+        LOCAL loc_aObj[1], loc_oTxt
+        IF AEVENTS(loc_aObj, 0) > 0 AND VARTYPE(loc_aObj[1]) = "O"
+            loc_oTxt = loc_aObj[1]
+            IF THIS.PodeBuscar() AND THIS.CampoMudou(loc_oTxt) AND !EMPTY(ALLTRIM(loc_oTxt.Value))
+                THIS.this_lEmLookup = .T.
+                IF THIS.BuscarRegistro("SigCdCnt", "codigos", ALLTRIM(loc_oTxt.Value), "Constantes", "codigos", "descricaos")
+                    THIS.AtribuirControle(loc_oTxt, THIS.this_cBuscaCod)
+                ELSE
+                    THIS.AtribuirControle(loc_oTxt, "")
+                ENDIF
+                THIS.this_lEmLookup = .F.
+            ENDIF
+            THIS.AtualizarFormula(loc_oTxt.Parent)
+        ENDIF
+    ENDPROC
+
+    *-- Formula.Get_Moeda.Valid
+    PROCEDURE FormulaMoedaLostFocus()
+        LOCAL loc_aObj[1], loc_oTxt
+        IF AEVENTS(loc_aObj, 0) > 0 AND VARTYPE(loc_aObj[1]) = "O"
+            loc_oTxt = loc_aObj[1]
+            IF THIS.PodeBuscar() AND THIS.CampoMudou(loc_oTxt) AND !EMPTY(ALLTRIM(loc_oTxt.Value))
+                THIS.this_lEmLookup = .T.
+                IF THIS.BuscarRegistro("SigCdMoe", "cmoes", ALLTRIM(loc_oTxt.Value), "Moedas", "cmoes", "dmoes")
+                    THIS.AtribuirControle(loc_oTxt, THIS.this_cBuscaCod)
+                ELSE
+                    THIS.AtribuirControle(loc_oTxt, "")
+                ENDIF
+                THIS.this_lEmLookup = .F.
+            ENDIF
+        ENDIF
+    ENDPROC
+
+    PROCEDURE FormulaInteractiveChange()
+        LOCAL loc_aObj[1]
+        IF AEVENTS(loc_aObj, 0) > 0 AND VARTYPE(loc_aObj[1]) = "O"
+            THIS.AtualizarFormula(loc_aObj[1].Parent)
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AtualizarFormula - Formula1/2.Refresh do legado: mostra so os campos que
+    * fazem sentido (Constante = 5 abre o codigo da constante e estreita o
+    * campo; operador vazio esconde o campo seguinte)
+    *--------------------------------------------------------------------------
+    PROCEDURE AtualizarFormula(par_oCnt)
+        LOCAL loc_nC1, loc_nC2, loc_nC3, loc_nO1, loc_nO2
+        WITH par_oCnt
+            loc_nC1 = THIS.ValorNumerico(.cbo_4c_Campo1.Value)
+            loc_nC2 = THIS.ValorNumerico(.cbo_4c_Campo2.Value)
+            loc_nC3 = THIS.ValorNumerico(.cbo_4c_Campo3.Value)
+            loc_nO1 = THIS.ValorNumerico(.cbo_4c_Oper1.Value)
+            loc_nO2 = THIS.ValorNumerico(.cbo_4c_Oper2.Value)
+
+            .cbo_4c_Campo1.Visible = .T.
+            .cbo_4c_Oper1.Visible  = !INLIST(loc_nC1, 0, 1, 5) OR (loc_nC1 = 5 AND !EMPTY(.txt_4c_Const1.Value))
+            .cbo_4c_Campo1.Width   = IIF(loc_nC1 = 5, 90, 127)
+            .txt_4c_Const1.Visible = (loc_nC1 = 5)
+            .cbo_4c_Campo2.Visible = !INLIST(loc_nO1, 0, 1)
+            .cbo_4c_Oper2.Visible  = !INLIST(loc_nC2, 0, 1, 5) OR (loc_nC2 = 5 AND !EMPTY(.txt_4c_Const2.Value))
+            .cbo_4c_Campo2.Width   = IIF(loc_nC2 = 5, 90, 127)
+            .txt_4c_Const2.Visible = (loc_nC2 = 5)
+            .cbo_4c_Campo3.Visible = !INLIST(loc_nO2, 0, 1)
+            .cbo_4c_Campo3.Width   = IIF(loc_nC3 = 5, 90, 127)
+            .txt_4c_Const3.Visible = (loc_nC3 = 5)
+        ENDWITH
+    ENDPROC
+
+    PROCEDURE AtualizarFormulas()
+        WITH THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto
+            THIS.AtualizarFormula(.cnt_4c_Formula1)
+            THIS.AtualizarFormula(.cnt_4c_Formula2)
+        ENDWITH
+    ENDPROC
+
+    PROTECTED FUNCTION ValorNumerico(par_uValor)
+        RETURN IIF(VARTYPE(par_uValor) = "N", par_uValor, VAL(TRANSFORM(NVL(par_uValor, 0))))
+    ENDFUNC
+
+    *-- Gradei.Column2.Text1.Valid - codigo conforme o Tipo da linha
+    PROCEDURE GradeiCodigoLostFocus()
+        LOCAL loc_oTxt
+        loc_oTxt = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto.grd_4c_Gradei.Column2.Text1
+        IF THIS.PodeBuscar() AND THIS.CampoMudou(loc_oTxt) AND !EMPTY(ALLTRIM(loc_oTxt.Value))
+            THIS.this_lEmLookup = .T.
+            THIS.AbrirLookupCodigoComposicao(.T.)
+            loc_oTxt.Tag = ALLTRIM(NVL(cursor_4c_Tdt.codtips, ""))
+            THIS.this_lEmLookup = .F.
+        ENDIF
+    ENDPROC
+
+    *-- Gradec.Column1.Text1.Valid: fAcessoContab(Usuar,'C',This.Value,This)
+    PROCEDURE GradecGrupoLostFocus()
+        LOCAL loc_oGrade, loc_oTxt, loc_lOk
+        loc_oGrade = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto.grd_4c_Gradec
+        loc_oTxt   = loc_oGrade.Column1.Text1
+        IF USED("cursor_4c_Tdi") AND !EOF("cursor_4c_Tdi") AND THIS.PodeBuscar() ;
+                AND THIS.CampoMudou(loc_oTxt) AND !EMPTY(ALLTRIM(loc_oTxt.Value))
+            THIS.this_lEmLookup = .T.
+            TRY
+                loc_lOk = fAcessoContab(gc_4c_UsuarioLogado, "C", ALLTRIM(loc_oTxt.Value), loc_oTxt)
+                REPLACE grupos WITH IIF(loc_lOk, ALLTRIM(loc_oTxt.Value), "") IN cursor_4c_Tdi
+            CATCH TO loc_oErro
+                MsgErro(loc_oErro.Message, "FormTbv.GradecGrupoLostFocus")
+            ENDTRY
+            loc_oTxt.Tag = ALLTRIM(cursor_4c_Tdi.grupos)
+            loc_oGrade.Refresh()
+            THIS.this_lEmLookup = .F.
+        ENDIF
+    ENDPROC
+
+    *-- Gradec.Column2.Text1.Valid: fAcessoContas + SigCdCli (grupo da conta)
+    PROCEDURE GradecContaLostFocus()
+        LOCAL loc_oGrade, loc_oTxt, loc_lOk, loc_cConta
+        loc_oGrade = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto.grd_4c_Gradec
+        loc_oTxt   = loc_oGrade.Column2.Text1
+        IF USED("cursor_4c_Tdi") AND !EOF("cursor_4c_Tdi") AND THIS.PodeBuscar() ;
+                AND THIS.CampoMudou(loc_oTxt) AND !EMPTY(ALLTRIM(loc_oTxt.Value))
+            THIS.this_lEmLookup = .T.
+            TRY
+                loc_lOk = fAcessoContas(gc_4c_UsuarioLogado, ALLTRIM(cursor_4c_Tdi.grupos), "C", ALLTRIM(loc_oTxt.Value), loc_oTxt)
+                loc_cConta = ALLTRIM(loc_oTxt.Value)
+                IF loc_lOk AND !EMPTY(loc_cConta)
+                    IF USED("cursor_4c_BuscaConta")
+                        USE IN cursor_4c_BuscaConta
+                    ENDIF
+                    IF SQLEXEC(gnConnHandle, "SELECT iclis, grupos FROM SigCdCli WHERE iclis = " + EscaparSQL(loc_cConta), ;
+                            "cursor_4c_BuscaConta") > 0 AND !EOF("cursor_4c_BuscaConta")
+                        REPLACE contas WITH ALLTRIM(cursor_4c_BuscaConta.iclis) IN cursor_4c_Tdi
+                        IF EMPTY(ALLTRIM(cursor_4c_Tdi.grupos))
+                            REPLACE grupos WITH ALLTRIM(NVL(cursor_4c_BuscaConta.grupos, "")) IN cursor_4c_Tdi
+                        ENDIF
+                    ELSE
+                        loc_lOk = .F.
+                    ENDIF
+                ELSE
+                    loc_lOk = .F.
+                ENDIF
+                IF !loc_lOk
+                    MsgAviso("Conta Inv" + CHR(225) + "lida !!!", "Acesso Negado")
+                    REPLACE contas WITH "" IN cursor_4c_Tdi
+                ENDIF
+            CATCH TO loc_oErro
+                MsgErro(loc_oErro.Message, "FormTbv.GradecContaLostFocus")
+            ENDTRY
             IF USED("cursor_4c_BuscaConta")
                 USE IN cursor_4c_BuscaConta
             ENDIF
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_BuscaConta") < 1 OR !USED("cursor_4c_BuscaConta") OR EOF("cursor_4c_BuscaConta")
-                MsgAviso("Conta Inv" + CHR(225) + "lida !!!", "Acesso Negado")
-                IF USED("cursor_4c_BuscaConta")
-                    USE IN cursor_4c_BuscaConta
-                ENDIF
-                loc_lResultado = .F.
-            ENDIF
-
-            REPLACE contas WITH loc_cConta IN cursor_4c_Tdi
-            IF EMPTY(ALLTRIM(cursor_4c_Tdi.grupos))
-                REPLACE grupos WITH ALLTRIM(TratarNulo(cursor_4c_BuscaConta.grupos, "C")) IN cursor_4c_Tdi
-            ENDIF
-            loc_oGradec.Refresh()
-        CATCH TO loException
-            MostrarErro(loException, "FormTbv.GradecColumn2Valid")
-        ENDTRY
-
-        IF USED("cursor_4c_BuscaConta")
-            USE IN cursor_4c_BuscaConta
+            loc_oTxt.Tag = ALLTRIM(cursor_4c_Tdi.contas)
+            loc_oGrade.Refresh()
+            THIS.this_lEmLookup = .F.
         ENDIF
+    ENDPROC
 
-        RETURN .T.
+    *-- Gradec.Column6.Text1.Valid: moeda + "Esta conta ja foi selecionada..."
+    PROCEDURE GradecMoedaLostFocus()
+        LOCAL loc_oGrade, loc_oTxt, loc_cMoeda, loc_cSQL
+        loc_oGrade = THIS.pgf_4c_Paginas.Page2.cnt_4c_PgDesconto.grd_4c_Gradec
+        loc_oTxt   = loc_oGrade.Column6.Text1
+        IF USED("cursor_4c_Tdi") AND !EOF("cursor_4c_Tdi") AND THIS.PodeBuscar() ;
+                AND THIS.CampoMudou(loc_oTxt) AND !EMPTY(ALLTRIM(loc_oTxt.Value))
+            THIS.this_lEmLookup = .T.
+            TRY
+                loc_cMoeda = ""
+                IF THIS.BuscarRegistro("SigCdMoe", "cmoes", ALLTRIM(loc_oTxt.Value), "Moedas", "cmoes", "dmoes")
+                    loc_cMoeda = THIS.this_cBuscaCod
+                ENDIF
+                REPLACE moedas WITH loc_cMoeda IN cursor_4c_Tdi
+
+                IF !EMPTY(loc_cMoeda) AND USED("cursor_4c_Tdt") AND !EOF("cursor_4c_Tdt")
+                    loc_cSQL = "SELECT codigos FROM SigOpTdi" + ;
+                        " WHERE codigos = " + EscaparSQL(cursor_4c_Tdt.codigos) + ;
+                        " AND tipos = " + FormatarNumeroSQL(cursor_4c_Tdt.tipos, 0) + ;
+                        " AND codtips = " + EscaparSQL(cursor_4c_Tdt.codtips) + ;
+                        " AND grupos = " + EscaparSQL(cursor_4c_Tdi.grupos) + ;
+                        " AND contas = " + EscaparSQL(cursor_4c_Tdi.contas) + ;
+                        " AND moedas = " + EscaparSQL(loc_cMoeda)
+                    IF USED("cursor_4c_DupCom")
+                        USE IN cursor_4c_DupCom
+                    ENDIF
+                    IF SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_DupCom") > 0 AND !EOF("cursor_4c_DupCom")
+                        MsgAviso("Esta conta j" + CHR(225) + " foi selecionada...", "")
+                        REPLACE moedas WITH "" IN cursor_4c_Tdi
+                    ENDIF
+                    IF USED("cursor_4c_DupCom")
+                        USE IN cursor_4c_DupCom
+                    ENDIF
+                ENDIF
+            CATCH TO loc_oErro
+                MsgErro(loc_oErro.Message, "FormTbv.GradecMoedaLostFocus")
+            ENDTRY
+            loc_oTxt.Tag = ALLTRIM(cursor_4c_Tdi.moedas)
+            loc_oGrade.Refresh()
+            THIS.this_lEmLookup = .F.
+        ENDIF
     ENDPROC
 
     *--------------------------------------------------------------------------

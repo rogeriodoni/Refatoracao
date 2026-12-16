@@ -1506,15 +1506,6 @@ DEFINE CLASS FormSigOpVdi AS FormBase
                 .Column1.Check1.Left      = 2
                 .Column1.Check1.Height    = 17
                 .Column1.Check1.Width     = 22
-                .AddObject("Check1", "CheckBox")
-                .Check1.Caption = ""
-                .Check1.Alignment = 0
-                .Check1.ReadOnly  = .F.
-                .Check1.Visible   = .T.
-                .Check1.Top       = 9
-                .Check1.Left      = 2
-                .Check1.Height    = 17
-                .Check1.Width     = 22
                 .Column1.CurrentControl   = "Check1"
                 .ReadOnly                 = .F.
                 .Column1.ReadOnly         = .F.
@@ -1549,15 +1540,6 @@ DEFINE CLASS FormSigOpVdi AS FormBase
                 .Column1.Check1.Left      = 2
                 .Column1.Check1.Height    = 17
                 .Column1.Check1.Width     = 22
-                .AddObject("Check1", "CheckBox")
-                .Check1.Caption = ""
-                .Check1.Alignment = 0
-                .Check1.ReadOnly  = .F.
-                .Check1.Visible   = .T.
-                .Check1.Top       = 9
-                .Check1.Left      = 2
-                .Check1.Height    = 17
-                .Check1.Width     = 22
                 .Column1.CurrentControl   = "Check1"
                 .Column1.ReadOnly         = .T.
                 .Column2.ReadOnly         = .T.
@@ -1588,15 +1570,6 @@ DEFINE CLASS FormSigOpVdi AS FormBase
                 .Column1.Check1.Left      = 2
                 .Column1.Check1.Height    = 17
                 .Column1.Check1.Width     = 22
-                .AddObject("Check1", "CheckBox")
-                .Check1.Caption = ""
-                .Check1.Alignment = 0
-                .Check1.ReadOnly  = .F.
-                .Check1.Visible   = .T.
-                .Check1.Top       = 9
-                .Check1.Left      = 2
-                .Check1.Height    = 17
-                .Check1.Width     = 22
                 .Column1.CurrentControl   = "Check1"
                 .Column1.ReadOnly         = .T.
                 .Column2.ReadOnly         = .T.
@@ -1628,15 +1601,6 @@ DEFINE CLASS FormSigOpVdi AS FormBase
                 .Column1.Check1.Left      = 2
                 .Column1.Check1.Height    = 17
                 .Column1.Check1.Width     = 22
-                .AddObject("Check1", "CheckBox")
-                .Check1.Caption = ""
-                .Check1.Alignment = 0
-                .Check1.ReadOnly  = .F.
-                .Check1.Visible   = .T.
-                .Check1.Top       = 9
-                .Check1.Left      = 2
-                .Check1.Height    = 17
-                .Check1.Width     = 22
                 .Column1.CurrentControl   = "Check1"
                 .Column1.ReadOnly         = .T.
                 .Column2.ReadOnly         = .T.
@@ -1670,15 +1634,6 @@ DEFINE CLASS FormSigOpVdi AS FormBase
                 .Column1.Check1.Left      = 2
                 .Column1.Check1.Height    = 17
                 .Column1.Check1.Width     = 22
-                .AddObject("Check1", "CheckBox")
-                .Check1.Caption = ""
-                .Check1.Alignment = 0
-                .Check1.ReadOnly  = .F.
-                .Check1.Visible   = .T.
-                .Check1.Top       = 9
-                .Check1.Left      = 2
-                .Check1.Height    = 17
-                .Check1.Width     = 22
                 .Column1.CurrentControl   = "Check1"
                 .Column1.ReadOnly         = .T.
                 .Column2.ReadOnly         = .T.

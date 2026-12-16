@@ -681,6 +681,10 @@ DEFINE CLASS FormSigOpFlp AS FormBase
         BINDEVENT(THIS.cmg_4c_Botoes.Buttons(4), "Click", THIS, "BtnAlterarClick")
         BINDEVENT(THIS.cmg_4c_Botoes.Buttons(1), "Click", THIS, "BtnExcluirClick")
         BINDEVENT(THIS.cmg_4c_Botoes.Buttons(2), "Click", THIS, "BtnImprimirClick")
+
+        *-- Imprimir termina em 925, onde comeca o botao do Encerrar; com o grupo
+        *-- dos 4 criado depois, a area dele cobria o Encerrar - Encerrar na frente.
+        THIS.cmg_4c_Encerrar.ZOrder(0)
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -1062,16 +1066,17 @@ DEFINE CLASS FormSigOpFlp AS FormBase
     PROTECTED PROCEDURE ConfigurarGrid()
         THIS.AddObject("grd_4c_Dados", "Grid")
         WITH THIS.grd_4c_Dados
+            .GridLineColor = RGB(238, 238, 238)
             .Top         = 226
             .Left        = 8
             .Width       = 984
             .Height      = 239
-            .HeaderHeight       = 0
+            *-- SCX (fwgrade) nao declara HeaderHeight nem RecordMark: cabecalho
+            *-- "Data / Hora" / "Historico" visivel e coluna de marcacao, como o legado
             .ColumnCount = 2
             .FontName    = "Arial"
             .ReadOnly    = .T.
             .ScrollBars  = 2
-            .RecordMark  = .F.
             .DeleteMark  = .F.
             .Visible     = .T.
         ENDWITH
@@ -1392,7 +1397,9 @@ DEFINE CLASS FormSigOpFlp AS FormBase
 
         TRY
             loc_nPos = 5
-            loc_nLrg = 80
+            *-- Legado: passo 80 (5px entre botoes de 75). Testador 25/11: botoes
+            *-- COLADOS - passo 75 e o grupo encostado no Encerrar (abaixo)
+            loc_nLrg = 75
 
             WITH THIS.cmg_4c_Botoes
                 *-- O legado nao precisa reexibir o grupo aqui porque so roda
@@ -1427,6 +1434,8 @@ DEFINE CLASS FormSigOpFlp AS FormBase
 
                 IF loc_nPos > 5
                     .Width = loc_nPos + 5
+                    *-- ultimo botao termina onde comeca o do Encerrar (grupo 920 + 5)
+                    .Left  = THIS.cmg_4c_Encerrar.Left + THIS.cmg_4c_Encerrar.Buttons(1).Left - loc_nPos
                     .Refresh()
                 ELSE
                     .Visible = .F.

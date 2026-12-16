@@ -12,9 +12,10 @@ DEFINE CLASS Formint AS FormBase
     Width       = 1000
     Caption     = ""
     AutoCenter  = .T.
-    ShowWindow   = 0
-    WindowType   = 1
-    ShowWindow = 1
+    *-- Modal como o frmcadastro/FormCor: com WindowType = 0 o Show() nao bloqueia,
+    *-- o loForm LOCAL do AbrirFormint sai de escopo e a tela fecha ao abrir
+    ShowWindow  = 1
+    WindowType  = 1
     ControlBox  = .F.
     TitleBar    = 0
     Themes      = .F.
@@ -538,7 +539,7 @@ DEFINE CLASS Formint AS FormBase
             .RecordMark    = .F.
             .GridLines     = 1
             .GridLineWidth = 1
-            .GridLineColor = RGB(200, 200, 200)
+            .GridLineColor = RGB(238, 238, 238)
             .HeaderHeight  = 0
             .RowHeight     = 20
             .FontName      = "Tahoma"
@@ -612,50 +613,6 @@ DEFINE CLASS Formint AS FormBase
 
         *-- Fundo padrao do framework frmcadastro (sem isso a pagina fica branca)
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
-        *-- Cabecalho cinza (identico ao da pagina Lista) - Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-        ENDWITH
 
 
 
@@ -665,7 +622,7 @@ DEFINE CLASS Formint AS FormBase
         *----------------------------------------------------------------------
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 27
+            .Top         = 39
             .Left        = 821
             .Width       = 160
             .Height      = 85
@@ -1670,6 +1627,7 @@ DEFINE CLASS Formint AS FormBase
         *-- RecordSource definido fora do WITH (evita "Unknown member COLUMN1")
         *==========================================================================
         loc_oPagina.AddObject("grd_4c_Dados", "Grid")
+        loc_oPagina.grd_4c_Dados.GridLineColor = RGB(238, 238, 238)
         loc_oGrid = loc_oPagina.grd_4c_Dados
         loc_oGrid.RecordSource = ""
         loc_oGrid.ColumnCount  = 10
@@ -2570,8 +2528,8 @@ DEFINE CLASS Formint AS FormBase
             .this_cCgrufs   = ALLTRIM(loc_oPg2.txt_4c_GrupoFinal.Value)
             .this_cCggruis  = ALLTRIM(loc_oPg2.txt_4c_GGrupoInicial.Value)
             .this_cCggrufs  = ALLTRIM(loc_oPg2.txt_4c_GGrupoFinal.Value)
-            .this_nPrecois  = VAL(TRANSFORM(loc_oPg2.txt_4c_PrecoInicial.Value))
-            .this_nPrecofs  = VAL(TRANSFORM(loc_oPg2.txt_4c_PrecoFinal.Value))
+            .this_nPrecois  = TRANSFORM(loc_oPg2.txt_4c_PrecoInicial.Value)
+            .this_nPrecofs  = TRANSFORM(loc_oPg2.txt_4c_PrecoFinal.Value)
             .this_cEmps     = ALLTRIM(go_4c_Sistema.cCodEmpresa)
         ENDWITH
     ENDPROC

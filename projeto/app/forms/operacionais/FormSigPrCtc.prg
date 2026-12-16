@@ -483,7 +483,7 @@ DEFINE CLASS FormSigPrCtc AS FormBase
             .Height      = 110
             .BackStyle   = 0
             .BorderStyle = 0
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
         ENDWITH
     ENDPROC
 

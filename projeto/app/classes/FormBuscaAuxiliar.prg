@@ -15,11 +15,13 @@
 
 DEFINE CLASS FormBuscaAuxiliar AS FormBase
 
-    *-- Propriedades do form (baseado no fwbuscaext do framework legado)
-    *-- fwbuscaext do legado: 374 x 319. O migrado estava com 375 de altura,
-    *-- 56 a mais, o que deixava uma faixa morta embaixo da grade.
-    Height = 319
+    *-- Propriedades do form (baseado no fwbuscaext do framework legado).
+    *-- Width/Height sao RECALCULADOS no Show (ConfigurarGrid), como o
+    *-- fwbuscaext.Show: largura = soma das colunas + 64 (+10 do form) e altura
+    *-- = grade (82+225) + botao Mais (5+56) + 5 = 373.
+    Height = 373
     Width = 374
+    KeyPreview = .T.    && Enter seleciona / ESC sai (fwbuscaext.KeyPress)
     Caption = "Procura"
     AutoCenter = .T.
     BorderStyle = 2
@@ -39,6 +41,7 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
     this_cCampoBusca = ""
     this_cValorBusca = ""
     this_cTitulo = "Procura"
+    this_cDynForeColor = ""
 
     *-- Propriedades de status
     this_lAchouRegistro = .F.
@@ -50,9 +53,16 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
     cCodigoSelecionado    = ""
     cDescricaoSelecionada = ""
 
-    *-- Array de colunas [nome, mascara, titulo, largura]
-    DIMENSION this_aColunas[1, 4]
+    *-- Array de colunas [nome, mascara, titulo]
+    DIMENSION this_aColunas[1, 3]
     this_nColunas = 0
+
+    *-- Botao "Mais" (cmdOk do fwbuscaext): recarrega com mais linhas quando a
+    *-- busca foi limitada por par_nMaxLinhas
+    this_nConn       = 0
+    this_cSQLSemTop  = ""   && consulta sem o "SELECT [TOP n]" inicial
+    this_nMaxLinhas  = 0
+    this_nPassoLinhas = 0
 
     *--------------------------------------------------------------------------
     * INIT - Construtor
@@ -70,14 +80,19 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
     *   par_lMostraGrid - Se .T., mostra grid imediatamente (opcional, default .F.)
     *   par_cFiltro - Filtro WHERE adicional (opcional, ex: "campo = 'X'")
     *--------------------------------------------------------------------------
-    PROCEDURE Init(par_nConn, par_cTabela, par_cCursor, par_cCampo, par_cValor, par_cTitulo, par_lBuscaExata, par_lMostraGrid, par_cFiltro)
-        LOCAL loc_cSQL, loc_nResultado, loc_cIconPath, loc_cFiltro, loc_lBuscaExata
+    PROCEDURE Init(par_nConn, par_cTabela, par_cCursor, par_cCampo, par_cValor, par_cTitulo, par_lBuscaExata, par_lMostraGrid, par_cFiltro, par_nMaxLinhas)
+        LOCAL loc_cSQL, loc_nResultado, loc_cIconPath, loc_cFiltro, loc_lBuscaExata, loc_cTop
 
         loc_cIconPath = gc_4c_CaminhoIcones
 
         * Trata parametros opcionais com valores padrao
         loc_lBuscaExata = IIF(VARTYPE(par_lBuscaExata) = "L", par_lBuscaExata, .F.)
         loc_cFiltro = IIF(VARTYPE(par_cFiltro) = "C" AND !EMPTY(par_cFiltro), par_cFiltro, "")
+        *-- par_nMaxLinhas (opcional): limite de linhas da busca parcial e da lista completa,
+        *-- como o 8o parametro do fwbuscaext legado (500/1000 em SigCdPro). Sem ele, tabela
+        *-- grande (SigCdPro) com SELECT * estoura "File ...tmp is too large".
+        loc_cTop = IIF(VARTYPE(par_nMaxLinhas) = "N" AND par_nMaxLinhas > 0, ;
+            "TOP " + TRANSFORM(INT(par_nMaxLinhas)) + " ", "")
 
         * Configura aparencia visual (legado)
         THIS.Picture = loc_cIconPath + "fundo_cadastro.jpg"
@@ -90,13 +105,6 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
             RETURN .T.
         ENDIF
 
-        *-- par_cCampo tem de ser CARACTER: ele entra CRU na concatenacao do SELECT
-        *-- logo abaixo. Chamada com argumentos deslocados (regra #36) deixava-o
-        *-- em .F. e o "+" estourava Operator/operand type mismatch (erro391).
-        IF VARTYPE(par_cCampo) != "C" OR EMPTY(par_cCampo)
-            RETURN .T.
-        ENDIF
-
         * Guarda parametros
         THIS.this_cTabela = par_cTabela
         THIS.this_cCursorDestino = IIF(VARTYPE(par_cCursor) = "C", par_cCursor, "cursor_4c_Busca")
@@ -104,12 +112,15 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
         THIS.this_cValorBusca = IIF(VARTYPE(par_cValor) = "C", UPPER(ALLTRIM(par_cValor)), "")
 
         IF VARTYPE(par_cTitulo) = "C" AND !EMPTY(par_cTitulo)
-            THIS.this_cTitulo = par_cTitulo
-            THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = par_cTitulo
-            *-- a sombra tem de acompanhar o titulo: sem isto ficava "Procura" por
-            *-- tras e o cabecalho mostrava texto sobreposto ("Seriesra", erro382)
-            THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = par_cTitulo
+            *-- fwbuscaext.Init: .Caption = Proper(AllTrim(lcTitulo)), copiado nos dois labels da faixa
+            THIS.this_cTitulo = PROPER(ALLTRIM(par_cTitulo))
+            THIS.Caption = THIS.this_cTitulo
+            THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.this_cTitulo
+            THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.this_cTitulo
         ENDIF
+        THIS.this_nConn = par_nConn
+        THIS.this_nMaxLinhas = IIF(VARTYPE(par_nMaxLinhas) = "N" AND par_nMaxLinhas > 0, INT(par_nMaxLinhas), 0)
+        THIS.this_nPassoLinhas = THIS.this_nMaxLinhas
 
         * Monta clausula WHERE com filtro adicional
         LOCAL loc_cWhere
@@ -137,10 +148,11 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
             USE IN (par_cCursor)
         ENDIF
 
-        loc_cSQL = "SELECT * FROM " + par_cTabela + " " + ;
+        THIS.this_cSQLSemTop = "* FROM " + par_cTabela + " " + ;
                 "WHERE CAST(" + par_cCampo + " AS VARCHAR(50)) LIKE " + EscaparSQL(THIS.this_cValorBusca + "%") + ;
                 loc_cWhere + " " + ;
                 "ORDER BY " + par_cCampo
+        loc_cSQL = "SELECT " + loc_cTop + THIS.this_cSQLSemTop
 
         loc_nResultado = SQLEXEC(par_nConn, loc_cSQL, par_cCursor)
 
@@ -157,8 +169,9 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
             IF !EMPTY(loc_cFiltro)
                 loc_cWhereAll = " WHERE (" + loc_cFiltro + ")"
             ENDIF
-            loc_cSQL = "SELECT * FROM " + par_cTabela + " " + loc_cWhereAll + ;
+            THIS.this_cSQLSemTop = "* FROM " + par_cTabela + " " + loc_cWhereAll + ;
                        " ORDER BY " + par_cCampo
+            loc_cSQL = "SELECT " + loc_cTop + THIS.this_cSQLSemTop
             loc_nResultado = SQLEXEC(par_nConn, loc_cSQL, par_cCursor)
             THIS.this_lAchouRegistro = .F.
             THIS.this_lSelecionou = .F.
@@ -176,284 +189,283 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * CriarControles - Cria controles com aparencia do fwbuscaext
+    * CriarControles - Cria controles com a aparencia do fwbuscaext
+    * (framework.vcx): faixa cntSombra, GridProc e o grupo cmdGprocessa so com
+    * o botao "Mais" (cmdOk). O fwbuscaext NAO tem Selecionar/Cancelar:
+    * Enter ou duplo clique escolhe, ESC sai (KeyPress/GridProc.DblClick).
     *--------------------------------------------------------------------------
     PROTECTED PROCEDURE CriarControles()
-        LOCAL loc_cIconPath
-        loc_cIconPath = gc_4c_CaminhoIcones
 
-        *-- Container do cabecalho (cntSombra do legado)
+        *-- Faixa do titulo (cntSombra: 918 de largura, o form recorta)
         THIS.AddObject("cnt_4c_Cabecalho", "Container")
         WITH THIS.cnt_4c_Cabecalho
             .Top = 0
             .Left = 0
-            .Width = THIS.Width
+            .Width = 918
             .Height = 80
             .BackColor = RGB(100, 100, 100)
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
 
-        *-- Label sombra do titulo
         THIS.cnt_4c_Cabecalho.AddObject("lbl_4c_Sombra", "Label")
         WITH THIS.cnt_4c_Cabecalho.lbl_4c_Sombra
             .Caption = THIS.this_cTitulo
             .FontName = "Tahoma"
             .FontSize = 18
             .FontBold = .T.
+            .WordWrap = .T.
+            .Alignment = 0
             .ForeColor = RGB(0, 0, 0)
             .BackStyle = 0
+            .AutoSize  = .F.
             .Left = 10
             .Top = 18
-            .AutoSize  = .F.
-            .Width     = THIS.Width
-            .Height    = 30
+            .Width     = 769
+            .Height    = 40
             .Visible = .T.
         ENDWITH
 
-        *-- Label titulo
         THIS.cnt_4c_Cabecalho.AddObject("lbl_4c_Titulo", "Label")
         WITH THIS.cnt_4c_Cabecalho.lbl_4c_Titulo
             .Caption = THIS.this_cTitulo
             .FontName = "Tahoma"
             .FontSize = 18
             .FontBold = .T.
+            .WordWrap = .T.
+            .Alignment = 0
             .ForeColor = RGB(255, 255, 255)
             .BackStyle = 0
+            .AutoSize  = .F.
             .Left = 10
             .Top = 17
-            .AutoSize  = .F.
-            .Width     = THIS.Width
-            .Height    = 30
+            .Width     = 769
+            .Height    = 46
             .Visible = .T.
         ENDWITH
 
-        *-- Grid de busca (GridProc do legado)
+        *-- GridProc: geometria do fwbuscaext.Show (Left 5, Height 225, cabecalho e linha 16)
         THIS.AddObject("grd_4c_Lista", "Grid")
         WITH THIS.grd_4c_Lista
-            .Left = 3
+            .Left = 5
             .Top = 82
-            .Width = THIS.Width - 6
-            *-- 82 + 168 = 250; botoes em 254..310; form 319 (legado)
-            .Height = 168
+            .Width = THIS.Width - 10
+            .Height = 225
             .FontName = "Tahoma"
             .FontSize = 8
             .RecordSourceType = 1
             .ReadOnly = .T.
             .DeleteMark = .F.
-            .RecordMark = .F.
             .AllowHeaderSizing = .F.
             .AllowRowSizing = .F.
+            .HeaderHeight = 16
             .RowHeight = 16
             .ScrollBars = 2         && Somente vertical (legado)
             .GridLineColor = RGB(238, 238, 238)
-            .ForeColor = RGB(90, 90, 90)
-            .BackColor = RGB(255, 255, 255)
             .HighlightStyle = 2
+            .HighlightBackColor = RGB(0, 255, 255)   && linha corrente ciano, como no legado
+            .HighlightForeColor = RGB(0, 0, 0)
             .Visible = .T.
         ENDWITH
 
-        *-- Container dos botoes (cmdGprocessa do legado)
-        *-- Fica ABAIXO da grade (bottom = 82+168 = 250), sem sobrepor.
-        *-- BackStyle=1 opaco previne ghost trails ao scrollar a grade.
-        *-- Largura 149 (nao os 138 do legado): la o 1o botao era "Zoom", aqui eh
-        *-- "Selecionar", que mede 59px em Tahoma 8 bold e nao cabia em 64.
+        *-- cmdGprocessa: grupo transparente so com o "Mais" (cmdZoom so existe com coluna de imagem)
         THIS.AddObject("cnt_4c_Botoes", "Container")
         WITH THIS.cnt_4c_Botoes
-            .Top = 254
-            .Left = THIS.Width - 153
-            .Width = 149
+            .Top = 312
+            .Left = THIS.Width - 79
+            .Width = 74
             .Height = 56
-            .BackStyle = 1
-            .BackColor = RGB(255, 255, 255)
+            .BackStyle = 0
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
 
-        *-- Botao Selecionar (cmdZoom do legado)
-        THIS.cnt_4c_Botoes.AddObject("cmd_4c_Selecionar", "CommandButton")
-        WITH THIS.cnt_4c_Botoes.cmd_4c_Selecionar
-            .Caption = "Selecionar"
+        THIS.cnt_4c_Botoes.AddObject("cmd_4c_Mais", "CommandButton")
+        WITH THIS.cnt_4c_Botoes.cmd_4c_Mais
+            .Caption = "\<Mais"
             .Left = 5
-            .Top = 5
-            .Width = 75
-            .Height = 46
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .FontBold = .T.
-            .Themes = .F.
-            .SpecialEffect = 0
-            .BackColor = RGB(255, 255, 255)
-            .ForeColor = RGB(90, 90, 90)
-            .Default = .T.
-            .Visible = .T.
-        ENDWITH
-
-        *-- Botao Cancelar (cmdOk do legado - usado como cancelar)
-        THIS.cnt_4c_Botoes.AddObject("cmd_4c_Cancelar", "CommandButton")
-        WITH THIS.cnt_4c_Botoes.cmd_4c_Cancelar
-            .Caption = "Cancelar"
-            .Left = 80
             .Top = 5
             .Width = 64
             .Height = 46
-            .FontName = "Tahoma"
+            .FontName = "Comic Sans MS"
             .FontSize = 8
             .FontBold = .T.
+            .WordWrap = .T.
+            .Picture = gc_4c_CaminhoFramework + "imagens\a_save1.bmp"
+            .MousePointer = 15
             .Themes = .F.
-            .SpecialEffect = 0
             .BackColor = RGB(255, 255, 255)
             .ForeColor = RGB(90, 90, 90)
-            .Cancel = .T.
             .Visible = .T.
         ENDWITH
 
-        *-- Bind events
-        BINDEVENT(THIS.cnt_4c_Botoes.cmd_4c_Selecionar, "Click", THIS, "BtnSelecionarClick")
-        BINDEVENT(THIS.cnt_4c_Botoes.cmd_4c_Cancelar, "Click", THIS, "BtnCancelarClick")
+        BINDEVENT(THIS.cnt_4c_Botoes.cmd_4c_Mais, "Click", THIS, "BtnMaisClick")
         BINDEVENT(THIS.grd_4c_Lista, "DblClick", THIS, "GridDblClick")
-
-        *-- Torna controles visiveis
-        THIS.cnt_4c_Cabecalho.Visible = .T.
-        THIS.cnt_4c_Botoes.Visible = .T.
     ENDPROC
 
     *--------------------------------------------------------------------------
     * mAddColuna - Adiciona coluna ao grid
     *--------------------------------------------------------------------------
-    * par_nLargura eh OPCIONAL: o legado declara a largura de cada coluna no
-    * mAddColuna dele (ex.: Dopes 150, Cemps 31, Razas 290). Sem ela, a largura
-    * continua sendo calculada por ConfigurarGrid. NAO passar mais de 4
-    * argumentos: VFP9 estoura "Must specify additional parameters".
-    PROCEDURE mAddColuna(par_cCampo, par_cMascara, par_cTitulo, par_nLargura)
+    PROCEDURE mAddColuna(par_cCampo, par_cMascara, par_cTitulo)
         THIS.this_nColunas = THIS.this_nColunas + 1
 
-        DIMENSION THIS.this_aColunas[THIS.this_nColunas, 4]
+        DIMENSION THIS.this_aColunas[THIS.this_nColunas, 3]
         THIS.this_aColunas[THIS.this_nColunas, 1] = par_cCampo
-        THIS.this_aColunas[THIS.this_nColunas, 2] = par_cMascara
-        THIS.this_aColunas[THIS.this_nColunas, 3] = par_cTitulo
-        THIS.this_aColunas[THIS.this_nColunas, 4] = IIF(VARTYPE(par_nLargura) = "N" ;
-                                                       AND par_nLargura > 0, par_nLargura, 0)
+        THIS.this_aColunas[THIS.this_nColunas, 2] = IIF(VARTYPE(par_cMascara) = "C", par_cMascara, "")
+        THIS.this_aColunas[THIS.this_nColunas, 3] = IIF(VARTYPE(par_cTitulo) = "C", par_cTitulo, "")
     ENDPROC
 
     *--------------------------------------------------------------------------
     * Show - Exibe o formulario
     *--------------------------------------------------------------------------
     PROCEDURE Show(par_nStyle)
-        *-- No modo "reusar cursor ja populado" o chamador seta this_cTitulo DEPOIS
-        *-- do Init (que foi quem pintou o cabecalho), entao o dialogo saia com o
-        *-- default "Procura". Reaplicar aqui cobre os dois modos de uso.
-        IF !EMPTY(THIS.this_cTitulo)
-            THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.this_cTitulo
-            THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.this_cTitulo
-        ENDIF
         THIS.ConfigurarGrid()
+        THIS.PosicionarRodape()
+        *-- sombra preta sempre com o MESMO texto do titulo branco (quem chama as vezes
+        *-- troca so o lbl_4c_Titulo; a sombra ficava com o texto antigo por tras)
+        THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption
         DODEFAULT(par_nStyle)
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * ConfigurarGrid - Configura colunas do grid
+    * PosicionarRodape - "Mais" SEMPRE abaixo da grade e o form cresce para
+    * caber (fwbuscaext.Show). Roda mesmo sem cursor e depois de qualquer
+    * ajuste de altura da grade feito por quem chama.
+    *--------------------------------------------------------------------------
+    PROCEDURE PosicionarRodape()
+        THIS.Width = MAX(THIS.Width, THIS.grd_4c_Lista.Left + THIS.grd_4c_Lista.Width + 5)
+        THIS.cnt_4c_Botoes.Top  = THIS.grd_4c_Lista.Top + THIS.grd_4c_Lista.Height + 5
+        THIS.cnt_4c_Botoes.Left = THIS.Width - THIS.cnt_4c_Botoes.Width - 5
+        THIS.Height = THIS.cnt_4c_Botoes.Top + THIS.cnt_4c_Botoes.Height + 5
+        THIS.AutoCenter = .T.
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ConfigurarGrid - colunas e tamanho do form como o fwbuscaext:
+    *   mAddColuna: Courier New 9 nas celulas, cabecalho Arial 8 centralizado;
+    *   mLeituraLista: largura = (tamanho * 7) + 10, grade = soma + 64 (min 128);
+    *   Show: form = grade + 10, "Mais" no canto inferior direito, altura 373.
     *--------------------------------------------------------------------------
     PROTECTED PROCEDURE ConfigurarGrid()
-        LOCAL loc_nI, loc_cCampo, loc_cTitulo, loc_nLarguraTotal, loc_nLargura
-        LOCAL loc_nSoma, loc_nLarguraGrade
+        LOCAL loc_nI, loc_cCampo, loc_cTitulo, loc_cMascara, loc_nLarguraGrade, loc_nLargura
 
         IF !USED(THIS.this_cCursorDestino)
             RETURN
         ENDIF
 
-        *-- CLAUDE.md regra #21a: posicionar no 1o registro ANTES de ligar a grade.
-        *-- No modo "reusar cursor ja populado" o chamador costuma ter feito um LOCATE
-        *-- que FALHOU (eh por isso que esta abrindo o picker), deixando o ponteiro
-        *-- em EOF - e a grade abria rolada no ultimo registro (erro391).
-        SELECT (THIS.this_cCursorDestino)
-        GO TOP
-
+        THIS.LockScreen = .T.
+        loc_nLarguraGrade = 0
         WITH THIS.grd_4c_Lista
             .RecordSource = THIS.this_cCursorDestino
             .ColumnCount = THIS.this_nColunas
 
-            * Calcula largura proporcional sobre a largura MAXIMA da grade
-            loc_nLarguraGrade = THIS.Width - 6
-            .Width = loc_nLarguraGrade
-            loc_nLarguraTotal = loc_nLarguraGrade - 20
-            loc_nSoma = 0
-
             FOR loc_nI = 1 TO THIS.this_nColunas
-                loc_cCampo = THIS.this_aColunas[loc_nI, 1]
-                loc_cTitulo = THIS.this_aColunas[loc_nI, 3]
+                loc_cCampo   = THIS.this_aColunas[loc_nI, 1]
+                loc_cMascara = THIS.this_aColunas[loc_nI, 2]
+                loc_cTitulo  = THIS.this_aColunas[loc_nI, 3]
+                loc_nLargura = THIS.LarguraColunaLegado(THIS.this_cCursorDestino, loc_cCampo, loc_cMascara)
 
-                * 1o) a largura DECLARADA no mAddColuna (a do legado) manda.
-                * 2o) sem declaracao: com UMA coluna ela fica com a largura toda
-                *     (fixar em 80 cortava o texto em tabela de coluna unica, ex.
-                *     SigCdOpe.Dopes); com varias, a 1a fica com 80 e as demais
-                *     dividem o restante.
-                loc_nLargura = THIS.this_aColunas[loc_nI, 4]
-                IF loc_nLargura <= 0
-                    IF THIS.this_nColunas = 1
-                        loc_nLargura = loc_nLarguraTotal
-                    ELSE
-                        IF loc_nI = 1
-                            loc_nLargura = 80
-                        ELSE
-                            loc_nLargura = (loc_nLarguraTotal - 80) / (THIS.this_nColunas - 1)
-                        ENDIF
+                WITH .Columns(loc_nI)
+                    .ControlSource = THIS.this_cCursorDestino + "." + loc_cCampo
+                    .Movable   = .F.
+                    .Resizable = .F.
+                    .FontName  = "Courier New"
+                    .FontSize  = 9
+                    .Alignment = 3
+                    IF !EMPTY(loc_cMascara) AND (TYPE(THIS.this_cCursorDestino + "." + loc_cCampo) != "N" OR LEFT(loc_cMascara, 1) = "9")
+                        .InputMask = loc_cMascara
                     ENDIF
-                ENDIF
-
-                .Columns(loc_nI).ControlSource = THIS.this_cCursorDestino + "." + loc_cCampo
-                .Columns(loc_nI).Header1.Caption = loc_cTitulo
-                .Columns(loc_nI).Width = loc_nLargura
-                *-- Alignment nasce 3 (Automatic) e deixava o texto colado na borda
-                *-- direita; coluna de picker eh sempre texto -> alinhar a ESQUERDA.
-                .Columns(loc_nI).Alignment = 0
-                .Columns(loc_nI).Text1.Alignment = 0
-                loc_nSoma = loc_nSoma + loc_nLargura
+                    .Header1.Caption   = ALLTRIM(loc_cTitulo)
+                    .Header1.FontName  = "Arial"
+                    .Header1.FontSize  = 8
+                    .Header1.Alignment = 2
+                    .Text1.SelectedBackColor = RGB(0, 255, 255)   && celula corrente ciano (legado)
+                    .Text1.SelectedForeColor = RGB(0, 0, 0)
+                    .Width = loc_nLargura
+                    *-- duplo clique na CELULA chega ao Text1, nao ao Grid
+                    IF PEMSTATUS(THIS.grd_4c_Lista.Columns(loc_nI), "Text1", 5)
+                        BINDEVENT(THIS.grd_4c_Lista.Columns(loc_nI).Text1, "DblClick", THIS, "GridDblClick")
+                    ENDIF
+                ENDWITH
+                loc_nLarguraGrade = loc_nLarguraGrade + loc_nLargura
             ENDFOR
 
-            *-- Com larguras DECLARADAS a soma costuma ser menor que a grade, e
-            *-- sobrava uma area quadriculada vazia a direita parecendo coluna que
-            *-- faltou. O legado redimensiona a GridProc para o conteudo (a classe
-            *-- declara Width = 40, ajustado em runtime) - fazer o mesmo.
-            IF loc_nSoma + 20 < loc_nLarguraGrade
-                .Width = loc_nSoma + 20
+            *-- Cor dinamica opcional (ex.: conta inativa em vermelho); vazio = nao aplica
+            IF !EMPTY(THIS.this_cDynForeColor)
+                .SetAll("DynamicForeColor", THIS.this_cDynForeColor, "Column")
             ENDIF
-            loc_nLarguraGrade = .Width
 
-            .Refresh()
+            IF loc_nLarguraGrade > 0
+                .Width = MAX(loc_nLarguraGrade + 64, 128)
+            ENDIF
         ENDWITH
 
-        THIS.AjustarLarguraAoConteudo(loc_nLarguraGrade)
+        THIS.Width  = THIS.grd_4c_Lista.Width + 10
+        THIS.cnt_4c_Botoes.Left = THIS.Width - THIS.cnt_4c_Botoes.Width - 5
+        THIS.cnt_4c_Botoes.Top  = THIS.grd_4c_Lista.Top + THIS.grd_4c_Lista.Height + 5
+        THIS.Height = THIS.cnt_4c_Botoes.Top + THIS.cnt_4c_Botoes.Height + 5
+        THIS.AutoCenter = .T.
+        THIS.grd_4c_Lista.Refresh()
+        THIS.LockScreen = .F.
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * AjustarLarguraAoConteudo - encolhe o dialogo quando as colunas declaradas
-    * ocupam menos que a largura padrao (374 do fwbuscaext legado). Nunca ALARGA,
-    * e respeita um piso MEDIDO: o titulo e a barra de botoes tem de caber.
-    * Picker que nao declara largura de coluna preenche os 374 e nao muda nada.
+    * LarguraColunaLegado - formula do fwbuscaext/fwbuscaint:
+    *   tamanho = Len(mascara) se mascara > 2 ou tipo nao C/D; senao Len(campo) (C) ou 10 (D)
+    *   largura = Int(tamanho * 7) + 10
+    * Desvios (para nao gerar coluna inutilizavel): numerico/datetime sem mascara usa a
+    * largura do campo (o legado dava 10 px) e campo texto tem teto de 80 caracteres.
     *--------------------------------------------------------------------------
-    PROTECTED PROCEDURE AjustarLarguraAoConteudo(par_nLarguraGrade)
-        LOCAL loc_nIdeal, loc_nPisoTitulo, loc_nPisoBotoes, loc_nPiso, loc_nNova
+    PROCEDURE LarguraColunaLegado(par_cCursor, par_cCampo, par_cMascara)
+        LOCAL loc_cTipo, loc_nTam, loc_oErro
+        loc_nTam = 10
+        TRY
+            loc_cTipo = TYPE(par_cCursor + "." + par_cCampo)
+            DO CASE
+                CASE LEN(par_cMascara) > 2 OR (!INLIST(loc_cTipo, "C", "D") AND !EMPTY(par_cMascara))
+                    loc_nTam = LEN(par_cMascara)
+                CASE loc_cTipo = "C"
+                    loc_nTam = FSIZE(par_cCampo, par_cCursor)
+                CASE loc_cTipo = "D"
+                    loc_nTam = 10
+                CASE loc_cTipo = "T"
+                    loc_nTam = 19
+                CASE INLIST(loc_cTipo, "N", "I", "Y", "B", "F")
+                    loc_nTam = MAX(FSIZE(par_cCampo, par_cCursor), 4)
+                CASE loc_cTipo = "L"
+                    loc_nTam = 3
+            ENDCASE
+        CATCH TO loc_oErro
+            loc_nTam = 10
+        ENDTRY
+        loc_nTam = MIN(MAX(loc_nTam, 1), 80)
+        RETURN INT(loc_nTam * 7) + 10
+    ENDPROC
 
-        loc_nIdeal = par_nLarguraGrade + 6
-
-        *-- piso 1: o titulo do cabecalho (Tahoma 18 bold, Left 10)
-        loc_nPisoTitulo = TXTWIDTH(THIS.this_cTitulo, "Tahoma", 18, "B") * ;
-                          FONTMETRIC(6, "Tahoma", 18, "B") + 20
-
-        *-- piso 2: a barra de botoes (Width do container + folga das duas bordas)
-        loc_nPisoBotoes = THIS.cnt_4c_Botoes.Width + 8
-
-        loc_nPiso = MAX(loc_nPisoTitulo, loc_nPisoBotoes)
-        loc_nNova = MAX(loc_nIdeal, loc_nPiso)
-
-        IF loc_nNova < THIS.Width
-            THIS.Width = loc_nNova
-            THIS.cnt_4c_Cabecalho.Width = loc_nNova
-            THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Width = loc_nNova
-            THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Width = loc_nNova
-            THIS.cnt_4c_Botoes.Left = loc_nNova - THIS.cnt_4c_Botoes.Width - 4
+    *--------------------------------------------------------------------------
+    * BtnMaisClick - cmdOk.Click do fwbuscaext: le mais um lote de linhas.
+    * So tem efeito quando a busca foi limitada (par_nMaxLinhas); sem limite a
+    * lista ja veio inteira.
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnMaisClick()
+        LOCAL loc_nRec
+        IF THIS.this_nPassoLinhas > 0 AND !EMPTY(THIS.this_cSQLSemTop) AND USED(THIS.this_cCursorDestino)
+            IF RECCOUNT(THIS.this_cCursorDestino) >= THIS.this_nMaxLinhas
+                loc_nRec = RECNO(THIS.this_cCursorDestino)
+                THIS.this_nMaxLinhas = THIS.this_nMaxLinhas + THIS.this_nPassoLinhas
+                THIS.grd_4c_Lista.RecordSource = ""
+                IF SQLEXEC(THIS.this_nConn, "SELECT TOP " + TRANSFORM(THIS.this_nMaxLinhas) + " " + ;
+                        THIS.this_cSQLSemTop, THIS.this_cCursorDestino) > 0
+                    THIS.ConfigurarGrid()
+                    IF BETWEEN(loc_nRec, 1, RECCOUNT(THIS.this_cCursorDestino))
+                        GOTO loc_nRec IN (THIS.this_cCursorDestino)
+                    ENDIF
+                ELSE
+                    MsgErro(CapturarErroSQL(), "Procura")
+                ENDIF
+            ENDIF
         ENDIF
+        THIS.grd_4c_Lista.SetFocus()
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -485,8 +497,11 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
     * KeyPress - Trata ESC
     *--------------------------------------------------------------------------
     PROCEDURE KeyPress(par_nKeyCode, par_nShiftAltCtrl)
-        IF par_nKeyCode = 27
-            THIS.this_lSelecionou = .F.
+        *-- fwbuscaext.KeyPress: Enter e ESC (sem Shift/Alt/Ctrl) fecham a busca;
+        *-- Enter fica com a linha corrente, ESC sai sem escolher
+        IF par_nShiftAltCtrl = 0 AND INLIST(par_nKeyCode, 13, 27)
+            NODEFAULT
+            THIS.this_lSelecionou = (par_nKeyCode = 13)
             THIS.Hide()
         ENDIF
     ENDPROC
@@ -498,6 +513,18 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
         THIS.this_lSelecionou = .F.
         THIS.Hide()
         NODEFAULT
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * Destroy - NAO chama o FormBase.Destroy: aquele reconstroi o menu principal
+    * inteiro (SET SYSMENU TO DEFAULT + CriarMenuPrincipal) para as telas
+    * principais, e na janela de busca isso fazia o menu "remontar" a cada
+    * selecao. A tela que abriu a busca continua restaurando o menu ao fechar.
+    *--------------------------------------------------------------------------
+    PROCEDURE Destroy()
+        IF !ISNULL(THIS.this_oBusinessObject)
+            THIS.this_oBusinessObject = .NULL.
+        ENDIF
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -516,12 +543,9 @@ DEFINE CLASS FormBuscaAuxiliar AS FormBase
         IF VARTYPE(par_cTitulo) = "C" AND !EMPTY(par_cTitulo)
             THIS.this_cTitulo = par_cTitulo
             IF VARTYPE(THIS.cnt_4c_Cabecalho) = "O"
-                IF VARTYPE(THIS.cnt_4c_Cabecalho.lbl_4c_Titulo) = "O"
-                    THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = par_cTitulo
-                ENDIF
-                IF VARTYPE(THIS.cnt_4c_Cabecalho.lbl_4c_Sombra) = "O"
-                    THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = par_cTitulo
-                ENDIF
+                *-- os DOIS labels: so o branco deixava a sombra preta com "Procura" por tras
+                THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = par_cTitulo
+                THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = par_cTitulo
             ENDIF
         ENDIF
     ENDPROC

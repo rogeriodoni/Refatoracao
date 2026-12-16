@@ -181,11 +181,13 @@ DEFINE CLASS PzoBO AS BusinessBase
                         THIS.this_cEmps            = ALLTRIM(TprMvCab.Emps)
                         THIS.this_cDopesParent     = ALLTRIM(TprMvCab.Dopes)
                         THIS.this_nNumesParent     = TprMvCab.Numes
-                        THIS.this_cEmpDnCrds       = ALLTRIM(TprMvCab.Emps) + ;
-                                                     ALLTRIM(TprMvCab.Dopes) + ;
+                        *-- Legado: TprMvCab.Emps + TprMvCab.Dopes + Str(Numes,6) - chave
+                        *-- POSICIONAL char(29), sem ALLTRIM nas partes (regra #42)
+                        THIS.this_cEmpDnCrds       = PADR(TprMvCab.Emps, 3) + ;
+                                                     PADR(TprMvCab.Dopes, 20) + ;
                                                      STR(TprMvCab.Numes, 6)
                         THIS.this_dDatasParent     = TprMvCab.Datas
-                        THIS.this_cLocalEntsParent = ALLTRIM(TprMvCab.LocalEnts)
+                        THIS.this_cLocalEntsParent = TRANSFORM(NVL(TprMvCab.LocalEnts, 0))  && LocalEnts eh numeric(10,0)
                         THIS.this_cContaEsParent   = ALLTRIM(TprMvCab.ContaEs)
                         THIS.this_nCodObsParent    = TprMvCab.CodObs
                         THIS.this_cObsEsParent     = ALLTRIM(TprMvCab.ObsEs)
@@ -206,7 +208,7 @@ DEFINE CLASS PzoBO AS BusinessBase
                         loc_cSQL = "SELECT Dopes, PrazoEnts, LocalEnts, ContaEs, " + ;
                                    "CodObs, ObsEs " + ;
                                    "FROM SigMvCab " + ;
-                                   "WHERE EmpDnCrds = '" + ALLTRIM(loc_cEmpDopNum) + "'"
+                                   "WHERE EmpDnCrds = " + EscaparSQL(loc_cEmpDopNum)
                         IF USED("CsPedAnt")
                             USE IN CsPedAnt
                         ENDIF

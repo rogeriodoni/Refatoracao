@@ -73,7 +73,7 @@ DEFINE CLASS sigpdmp6BO AS BusinessBase
     this_lImprs      = .F.   && imprs      BIT - Impresso
     this_lAutos      = .F.   && autos      BIT - Processamento automatico
     this_lLccs       = .F.   && lccs       BIT - LCC (Lote Controle Cliente)
-    this_nChkBaixa   = 0     && chkbaixa   NUMERIC(1,0) - Flag baixa
+    this_nChkBaixa   = 0     && chkbaixa/usuconfs: AUSENTES no banco-alvo (DB_MTCRL_PRE) - nao lidas nem gravadas
 
     *-- Liberacao (char, nao bit)
     this_cLibProds   = ""    && libprods   CHAR(10) - Liberado para producao
@@ -110,39 +110,38 @@ DEFINE CLASS sigpdmp6BO AS BusinessBase
         TRY
             IF USED(par_cAliasCursor)
                 SELECT (par_cAliasCursor)
-                THIS.this_cCidChaves  = TratarNulo(cidchaves,  "C")
-                THIS.this_cEmpDnPs    = TratarNulo(empdnps,    "C")
-                THIS.this_cEmps       = TratarNulo(emps,       "C")
-                THIS.this_cDopps      = TratarNulo(dopps,      "C")
-                THIS.this_nNumps      = TratarNulo(numps,      "N")
-                THIS.this_dDatas      = TratarNulo(datas,      "D")
-                THIS.this_tDatars     = TratarNulo(datars,     "T")
-                THIS.this_tDataTrans  = TratarNulo(datatrans,  "T")
-                THIS.this_cGrupoos    = TratarNulo(grupoos,    "C")
-                THIS.this_cContaos    = TratarNulo(contaos,    "C")
-                THIS.this_cGrupods    = TratarNulo(grupods,    "C")
-                THIS.this_cContads    = TratarNulo(contads,    "C")
-                THIS.this_cEmpds      = TratarNulo(empds,      "C")
-                THIS.this_cGrVends    = TratarNulo(grvends,    "C")
-                THIS.this_cVends      = TratarNulo(vends,      "C")
-                THIS.this_nTotPesos   = TratarNulo(totpesos,   "N")
-                THIS.this_nPesoLancs  = TratarNulo(pesolancs,  "N")
-                THIS.this_nNLotes     = TratarNulo(nlotes,     "N")
-                THIS.this_nNAceites   = TratarNulo(naceites,   "N")
-                THIS.this_nNops       = TratarNulo(nops,       "N")
-                THIS.this_nNTrans     = TratarNulo(ntrans,     "N")
-                THIS.this_cLocals     = TratarNulo(locals,     "C")
-                THIS.this_cJobs       = TratarNulo(jobs,       "C")
-                THIS.this_cDocus      = TratarNulo(docus,      "C")
-                THIS.this_nCodObs     = TratarNulo(codobs,     "N")
-                THIS.this_cObss       = TratarNulo(obss,       "C")
+                THIS.this_cCidChaves  = TratarNulo(cidchaves,  "")
+                THIS.this_cEmpDnPs    = TratarNulo(empdnps,    "")
+                THIS.this_cEmps       = TratarNulo(emps,       "")
+                THIS.this_cDopps      = TratarNulo(dopps,      "")
+                THIS.this_nNumps      = TratarNulo(numps,      0)
+                THIS.this_dDatas      = TratarNulo(datas,      {})
+                THIS.this_tDatars     = TratarNulo(datars,     {})
+                THIS.this_tDataTrans  = TratarNulo(datatrans,  {})
+                THIS.this_cGrupoos    = TratarNulo(grupoos,    "")
+                THIS.this_cContaos    = TratarNulo(contaos,    "")
+                THIS.this_cGrupods    = TratarNulo(grupods,    "")
+                THIS.this_cContads    = TratarNulo(contads,    "")
+                THIS.this_cEmpds      = TratarNulo(empds,      "")
+                THIS.this_cGrVends    = TratarNulo(grvends,    "")
+                THIS.this_cVends      = TratarNulo(vends,      "")
+                THIS.this_nTotPesos   = TratarNulo(totpesos,   0)
+                THIS.this_nPesoLancs  = TratarNulo(pesolancs,  0)
+                THIS.this_nNLotes     = TratarNulo(nlotes,     0)
+                THIS.this_nNAceites   = TratarNulo(naceites,   0)
+                THIS.this_nNops       = TratarNulo(nops,       0)
+                THIS.this_nNTrans     = TratarNulo(ntrans,     0)
+                THIS.this_cLocals     = TratarNulo(locals,     "")
+                THIS.this_cJobs       = TratarNulo(jobs,       "")
+                THIS.this_cDocus      = TratarNulo(docus,      "")
+                THIS.this_nCodObs     = TratarNulo(codobs,     0)
+                THIS.this_cObss       = TratarNulo(obss,       "")
                 THIS.this_lNConforms  = ConverterParaLogico(nconforms)
-                THIS.this_cCodNConfs  = TratarNulo(codnconfs,  "C")
-                THIS.this_nNumBals    = TratarNulo(numbals,    "N")
-                THIS.this_nNumBalds   = TratarNulo(numbalds,   "N")
-                THIS.this_cUsuars     = TratarNulo(usuars,     "C")
-                THIS.this_cUsuLibs    = TratarNulo(usulibs,    "C")
-                THIS.this_cUsuConfs   = TratarNulo(usuconfs,   "C")
+                THIS.this_cCodNConfs  = TratarNulo(codnconfs,  "")
+                THIS.this_nNumBals    = TratarNulo(numbals,    0)
+                THIS.this_nNumBalds   = TratarNulo(numbalds,   0)
+                THIS.this_cUsuars     = TratarNulo(usuars,     "")
+                THIS.this_cUsuLibs    = TratarNulo(usulibs,    "")
                 THIS.this_lRetrabs    = ConverterParaLogico(retrabs)
                 THIS.this_lChksubn    = ConverterParaLogico(chksubn)
                 THIS.this_lProcbals   = ConverterParaLogico(procbals)
@@ -150,8 +149,7 @@ DEFINE CLASS sigpdmp6BO AS BusinessBase
                 THIS.this_lImprs      = ConverterParaLogico(imprs)
                 THIS.this_lAutos      = ConverterParaLogico(autos)
                 THIS.this_lLccs       = ConverterParaLogico(lccs)
-                THIS.this_nChkBaixa   = TratarNulo(chkbaixa,  "N")
-                THIS.this_cLibProds   = TratarNulo(libprods,  "C")
+                THIS.this_cLibProds   = TratarNulo(libprods,  "")
                 loc_lSucesso = .T.
             ENDIF
         CATCH TO loc_oErro
@@ -176,7 +174,7 @@ DEFINE CLASS sigpdmp6BO AS BusinessBase
                        " n.naceites, n.nops, n.totpesos, n.pesolancs," + ;
                        " n.retrabs, n.chksubn, n.nconforms, n.imprs, n.autos," + ;
                        " n.lccs, n.libprods, n.codnconfs, n.jobs, n.locals," + ;
-                       " n.empds, n.chkbaixa" + ;
+                       " n.empds" + ;
                        " FROM SigCdNec n"
 
             IF !EMPTY(ALLTRIM(par_cFiltro))
@@ -254,7 +252,7 @@ DEFINE CLASS sigpdmp6BO AS BusinessBase
                        " n.retrabs, n.chksubn, n.nconforms, n.codnconfs," + ;
                        " n.procbals, n.procdbal, n.imprs, n.autos, n.lccs," + ;
                        " n.libprods, n.numbals, n.numbalds," + ;
-                       " n.usulibs, n.chkbaixa, n.usuconfs" + ;
+                       " n.usulibs" + ;
                        " FROM SigCdNec n" + ;
                        " WHERE n.cidchaves = " + EscaparSQL(par_cCidChaves)
 
@@ -347,7 +345,7 @@ DEFINE CLASS sigpdmp6BO AS BusinessBase
                        "  nlotes, naceites, nops, ntrans, locals, jobs," + ;
                        "  totpesos, pesolancs, retrabs, chksubn," + ;
                        "  nconforms, codnconfs, procbals, procdbal," + ;
-                       "  imprs, autos, lccs, libprods, chkbaixa," + ;
+                       "  imprs, autos, lccs, libprods," + ;
                        "  numbalds, numbals)" + ;
                        " VALUES (" + ;
                        EscaparSQL(THIS.this_cCidChaves)            + ", " + ;
@@ -384,7 +382,6 @@ DEFINE CLASS sigpdmp6BO AS BusinessBase
                        IIF(THIS.this_lAutos,     "1", "0")          + ", " + ;
                        IIF(THIS.this_lLccs,      "1", "0")          + ", " + ;
                        EscaparSQL(THIS.this_cLibProds)             + ", " + ;
-                       FormatarNumeroSQL(THIS.this_nChkBaixa)       + ", " + ;
                        FormatarNumeroSQL(THIS.this_nNumBalds, 0)   + ", " + ;
                        FormatarNumeroSQL(THIS.this_nNumBals, 0)    + ")"
 

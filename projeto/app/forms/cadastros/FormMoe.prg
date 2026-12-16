@@ -116,7 +116,7 @@ DEFINE CLASS FormMoe AS FormBase
         *-- Original: cntSombra.Top=1. Com compensacao PageFrame +29: Top=30
         loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
         WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top         = 29
+            .Top         = 30
             .Left        = 0
             .Width       = THIS.Width
             .Height      = 80
@@ -322,15 +322,15 @@ DEFINE CLASS FormMoe AS FormBase
             .Visible         = .T.
         ENDWITH
 
-        *-- Botao Cambio (COTACAO no legado) - especifico deste form para cotacoes
-        *-- Original: Top=5, Left=296. Com compensacao +29: Top=34
+        *-- Botao Cambio (COTACAO no legado) - no legado eh o 1o botao da barra, colado a
+        *-- esquerda do Incluir: barra canonica em 542 + 5 -> Incluir em 547, Cambio em 472
         loc_oPagina.AddObject("cmd_4c_Cambio", "CommandButton")
         WITH loc_oPagina.cmd_4c_Cambio
             .Caption         = "\<C" + CHR(226) + "mbio"
             .Picture         = gc_4c_CaminhoIcones + "geral_cambio_60.jpg"
             .PicturePosition = 13
             .Top             = 34
-            .Left            = 296
+            .Left            = 472
             .Width           = 75
             .Height          = 75
             .FontName        = "Tahoma"
@@ -339,7 +339,7 @@ DEFINE CLASS FormMoe AS FormBase
             .FontItalic      = .T.
             .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
-            .Themes          = .T.
+            .Themes          = .F.
             .SpecialEffect   = 0
             .MousePointer    = 15
             .WordWrap        = .T.
@@ -414,51 +414,6 @@ DEFINE CLASS FormMoe AS FormBase
         *-- Fundo padrao do framework frmcadastro (sem isso a pagina fica branca)
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-        ENDWITH
 
 
         *-- Container botoes Confirmar/Cancelar (Grupo_Salva no legado)
@@ -466,11 +421,12 @@ DEFINE CLASS FormMoe AS FormBase
         *-- Left canonico do framework: 842 (form Width=1000)
         loc_oPagina.AddObject("cnt_4c_Salva", "Container")
         WITH loc_oPagina.cnt_4c_Salva
-            .Top         = 29
+            .Top         = 45
             .Left        = 842
             .Width       = 160
             .Height      = 85
-            .BackStyle   = 0
+            .BackStyle = 1
+            .BackColor = RGB(255, 255, 255)
             .Visible     = .T.
         ENDWITH
 
@@ -525,7 +481,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label1", "Label")
         WITH loc_oPagina.lbl_4c_Label1
             .Caption    = "C" + CHR(243) + "digo :"
-            .Top        = 120
+            .Top        = 95
             .Left       = 298
             .Width      = 42
             .Height     = 15
@@ -544,7 +500,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_Moeda", "TextBox")
         WITH loc_oPagina.txt_4c_Moeda
             .Value      = ""
-            .Top        = 115
+            .Top        = 90
             .Left       = 347
             .Width      = 31
             .Height     = 23
@@ -559,7 +515,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label2", "Label")
         WITH loc_oPagina.lbl_4c_Label2
             .Caption    = "Descri" + CHR(231) + CHR(227) + "o :"
-            .Top        = 146
+            .Top        = 121
             .Left       = 285
             .Width      = 60
             .Height     = 15
@@ -577,7 +533,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_Descricao", "TextBox")
         WITH loc_oPagina.txt_4c_Descricao
             .Value      = ""
-            .Top        = 141
+            .Top        = 116
             .Left       = 347
             .Width      = 115
             .Height     = 23
@@ -594,7 +550,7 @@ DEFINE CLASS FormMoe AS FormBase
         WITH loc_oPagina.chk_4c_Cotacao
             .Caption    = "Cota" + CHR(231) + CHR(227) + "o :"
             .Value      = 0
-            .Top        = 169
+            .Top        = 144
             .Left       = 295
             .Width      = 65
             .Height     = 15
@@ -613,7 +569,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label3", "Label")
         WITH loc_oPagina.lbl_4c_Label3
             .Caption    = "Fator Multiplicador :"
-            .Top        = 193
+            .Top        = 168
             .Left       = 243
             .Width      = 100
             .Height     = 15
@@ -632,7 +588,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_Fmult", "TextBox")
         WITH loc_oPagina.txt_4c_Fmult
             .Value      = ""
-            .Top        = 188
+            .Top        = 163
             .Left       = 347
             .Width      = 20
             .Height     = 23
@@ -649,7 +605,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("obj_4c_SpnNordrels", "Spinner")
         WITH loc_oPagina.obj_4c_SpnNordrels
             .Value             = 0
-            .Top               = 214
+            .Top               = 189
             .Left              = 347
             .Width             = 33
             .Height            = 25
@@ -667,7 +623,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label4", "Label")
         WITH loc_oPagina.lbl_4c_Label4
             .Caption    = "N" + CHR(186) + " da Coluna nos Relat" + CHR(243) + "rios :"
-            .Top        = 219
+            .Top        = 194
             .Left       = 197
             .Width      = 145
             .Height     = 15
@@ -686,7 +642,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label8", "Label")
         WITH loc_oPagina.lbl_4c_Label8
             .Caption    = "Moeda Equivalente :"
-            .Top        = 246
+            .Top        = 221
             .Left       = 240
             .Width      = 100
             .Height     = 15
@@ -705,7 +661,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_MoeEq", "TextBox")
         WITH loc_oPagina.txt_4c_MoeEq
             .Value      = ""
-            .Top        = 242
+            .Top        = 217
             .Left       = 347
             .Width      = 31
             .Height     = 23
@@ -720,7 +676,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label9", "Label")
         WITH loc_oPagina.lbl_4c_Label9
             .Caption    = "Qtde: "
-            .Top        = 246
+            .Top        = 221
             .Left       = 386
             .Width      = 33
             .Height     = 15
@@ -739,7 +695,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_Qtde", "TextBox")
         WITH loc_oPagina.txt_4c_Qtde
             .Value      = 0
-            .Top        = 242
+            .Top        = 217
             .Left       = 421
             .Width      = 92
             .Height     = 23
@@ -756,7 +712,7 @@ DEFINE CLASS FormMoe AS FormBase
         WITH loc_oPagina.chk_4c_Tabref
             .Caption    = "Imprime Tabela Refer" + CHR(234) + "ncia :"
             .Value      = 0
-            .Top        = 270
+            .Top        = 245
             .Left       = 156
             .Width      = 205
             .Height     = 17
@@ -775,7 +731,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label13", "Label")
         WITH loc_oPagina.lbl_4c_Label13
             .Caption    = "Cond.Pagto Autom" + CHR(225) + "tica :"
-            .Top        = 296
+            .Top        = 271
             .Left       = 217
             .Width      = 120
             .Height     = 15
@@ -794,7 +750,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_FPG", "TextBox")
         WITH loc_oPagina.txt_4c_FPG
             .Value      = ""
-            .Top        = 292
+            .Top        = 267
             .Left       = 348
             .Width      = 94
             .Height     = 23
@@ -810,7 +766,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label14", "Label")
         WITH loc_oPagina.lbl_4c_Label14
             .Caption    = "Toler" + CHR(226) + "ncia Convers" + CHR(227) + "o :"
-            .Top        = 322
+            .Top        = 297
             .Left       = 227
             .Width      = 113
             .Height     = 15
@@ -828,7 +784,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_Toleras", "TextBox")
         WITH loc_oPagina.txt_4c_Toleras
             .Value      = 0
-            .Top        = 318
+            .Top        = 293
             .Left       = 348
             .Width      = 45
             .Height     = 23
@@ -844,7 +800,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label15", "Label")
         WITH loc_oPagina.lbl_4c_Label15
             .Caption    = "Listar na consulta :"
-            .Top        = 347
+            .Top        = 322
             .Left       = 247
             .Width      = 93
             .Height     = 15
@@ -863,7 +819,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("obj_4c_OptTipo", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptTipo
             .ButtonCount = 2
-            .Top         = 342
+            .Top         = 317
             .Left        = 343
             .Width       = 109
             .Height      = 25
@@ -902,7 +858,7 @@ DEFINE CLASS FormMoe AS FormBase
         *-- Shape2 separador - Original Top=352, +29=381, Left=150, Width=367, Height=2
         loc_oPagina.AddObject("shp_4c_Shape2", "Shape")
         WITH loc_oPagina.shp_4c_Shape2
-            .Top           = 406
+            .Top           = 381
             .Left          = 150
             .Width         = 367
             .Height        = 2
@@ -918,7 +874,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label7", "Label")
         WITH loc_oPagina.lbl_4c_Label7
             .Caption    = "Pre" + CHR(231) + "o na Etiqueta do Produto"
-            .Top        = 389
+            .Top        = 364
             .Left       = 150
             .Width      = 200
             .Height     = 15
@@ -936,7 +892,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label5", "Label")
         WITH loc_oPagina.lbl_4c_Label5
             .Caption    = "Codifica na Etiqueta do Produto :"
-            .Top        = 418
+            .Top        = 393
             .Left       = 166
             .Width      = 175
             .Height     = 15
@@ -955,7 +911,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_DisfPres", "TextBox")
         WITH loc_oPagina.txt_4c_DisfPres
             .Value      = ""
-            .Top        = 413
+            .Top        = 388
             .Left       = 347
             .Width      = 20
             .Height     = 23
@@ -971,7 +927,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label6", "Label")
         WITH loc_oPagina.lbl_4c_Label6
             .Caption    = "Valor Adicional :"
-            .Top        = 443
+            .Top        = 418
             .Left       = 249
             .Width      = 90
             .Height     = 15
@@ -990,7 +946,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_ValAdics", "TextBox")
         WITH loc_oPagina.txt_4c_ValAdics
             .Value      = 0
-            .Top        = 439
+            .Top        = 414
             .Left       = 347
             .Width      = 31
             .Height     = 23
@@ -1005,7 +961,7 @@ DEFINE CLASS FormMoe AS FormBase
         *-- Shape3 separador - Original Top=438, +29=467, Left=150, Width=367, Height=2
         loc_oPagina.AddObject("shp_4c_Shape3", "Shape")
         WITH loc_oPagina.shp_4c_Shape3
-            .Top           = 492
+            .Top           = 467
             .Left          = 150
             .Width         = 367
             .Height        = 2
@@ -1021,7 +977,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label11", "Label")
         WITH loc_oPagina.lbl_4c_Label11
             .Caption    = "Valoriza" + CHR(231) + CHR(227) + "o do Estoque"
-            .Top        = 476
+            .Top        = 451
             .Left       = 150
             .Width      = 200
             .Height     = 15
@@ -1039,7 +995,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label12", "Label")
         WITH loc_oPagina.lbl_4c_Label12
             .Caption    = "Grupo :"
-            .Top        = 503
+            .Top        = 478
             .Left       = 299
             .Width      = 45
             .Height     = 15
@@ -1057,7 +1013,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_Grupo", "TextBox")
         WITH loc_oPagina.txt_4c_Grupo
             .Value      = ""
-            .Top        = 499
+            .Top        = 474
             .Left       = 347
             .Width      = 80
             .Height     = 23
@@ -1072,7 +1028,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label10", "Label")
         WITH loc_oPagina.lbl_4c_Label10
             .Caption    = "Sub-Grupo :"
-            .Top        = 529
+            .Top        = 504
             .Left       = 277
             .Width      = 65
             .Height     = 15
@@ -1090,7 +1046,7 @@ DEFINE CLASS FormMoe AS FormBase
         loc_oPagina.AddObject("txt_4c_Subg", "TextBox")
         WITH loc_oPagina.txt_4c_Subg
             .Value      = ""
-            .Top        = 525
+            .Top        = 500
             .Left       = 347
             .Width      = 80
             .Height     = 23
@@ -1350,7 +1306,8 @@ DEFINE CLASS FormMoe AS FormBase
                 "Aten" + CHR(231) + CHR(227) + "o")
             RETURN
         ENDIF
-        IF !(NVL(cursor_4c_Dados.cotas, 0) = 1)
+        *-- cotas eh bit: chega Logico (.T./.F.) ou 0/1 conforme o driver (CLAUDE.md #13)
+        IF !ConverterParaLogico(cursor_4c_Dados.cotas)
             MsgAviso("Moeda " + ALLTRIM(cursor_4c_Dados.cmoes) + ;
                 " n" + CHR(227) + "o permite altera" + CHR(231) + CHR(227) + ;
                 "o de cota" + CHR(231) + CHR(227) + "o!", ;
@@ -1391,13 +1348,6 @@ DEFINE CLASS FormMoe AS FormBase
     PROCEDURE BtnSalvarClick()
         LOCAL loc_oPg2, loc_cCodigo, loc_nOrdem, loc_lSucesso, loc_lProsseguir
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
-
-        *-- loc_lProsseguir TEM de nascer .T.: ela so era atribuida dentro do
-        *-- IF this_cModoAtual = "INCLUIR", e o IF que envolve a gravacao esta
-        *-- FORA dele. Em ALTERAR a LOCAL ficava no default do VFP9 (.F. -
-        *-- medido) e o bloco inteiro era pulado: nao gravava, nao trocava de
-        *-- pagina e nao avisava nada.
-        loc_lProsseguir = .T.
 
         *-- Validacoes ANTES do TRY (RETURN fora de TRY e correto)
         IF THIS.this_cModoAtual = "INCLUIR"
@@ -1709,12 +1659,12 @@ DEFINE CLASS FormMoe AS FormBase
         WITH THIS.this_oBusinessObject
             loc_oPg2.txt_4c_Moeda.Value          = ALLTRIM(.this_cCodigo)
             loc_oPg2.txt_4c_Descricao.Value       = ALLTRIM(.this_cDescricao)
-            loc_oPg2.chk_4c_Cotacao.Value         = IIF(.this_lCotas, 1, 0)
+            loc_oPg2.chk_4c_Cotacao.Value         = .this_lCotas
             loc_oPg2.txt_4c_Fmult.Value           = ALLTRIM(.this_cFmults)
             loc_oPg2.obj_4c_SpnNordrels.Value     = .this_nNordrels
             loc_oPg2.txt_4c_MoeEq.Value           = ALLTRIM(.this_cMoeqs)
             loc_oPg2.txt_4c_Qtde.Value            = .this_nQtdeqs
-            loc_oPg2.chk_4c_Tabref.Value          = IIF(.this_lTabrefs, 1, 0)
+            loc_oPg2.chk_4c_Tabref.Value          = .this_lTabrefs
             loc_oPg2.txt_4c_FPG.Value             = ALLTRIM(.this_cFpags)
             loc_oPg2.txt_4c_Toleras.Value         = .this_nToleras
             loc_oPg2.obj_4c_OptTipo.Value         = IIF(.this_nConsultas >= 1 AND .this_nConsultas <= 2, .this_nConsultas, 1)

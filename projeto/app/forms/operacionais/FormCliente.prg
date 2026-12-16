@@ -402,7 +402,8 @@ DEFINE CLASS FormCliente AS FormBase
                        "SigCdCe,crSigCdCe;" + ;
                        "SigCdCeb,crSigCdCeb;" + ;
                        "SigClCrc,crSigClCrc;" + ;
-                       "SigClInf,crSigClInf"
+                       "SigClInf,crSigClInf;" + ;
+                       "SigCdCei,crSigCdCeI"          && classresp.vcx 2026: Get_Nage da pgInt (contas internacionais)
 
         *-- Log de diagnostico Erro122 (remover apos fix confirmado)
         loc_cLogPath = ADDBS(gc_4c_CaminhoBase) + "FormCliente_DiagCursores.log"
@@ -896,6 +897,12 @@ DEFINE CLASS FormCliente AS FormBase
             IF FILE(loc_cVcx3)
                 SET CLASSLIB TO (loc_cVcx3) ADDITIVE
             ENDIF
+            *-- fweditdata.Init (datas do clsconta) faz Set Classlib To
+            *-- "\FrameWork\Calendario\Calendario.vcx" (raiz do drive, inexistente
+            *-- aqui) se "CALENDARIO" nao estiver no SET("CLASSLIB") - pre-carregar.
+            IF !("CALENDARIO" $ UPPER(SET("CLASSLIB"))) AND FILE(gc_4c_CaminhoFramework + "Calendario\calendario.vcx")
+                SET CLASSLIB TO (gc_4c_CaminhoFramework + "Calendario\calendario.vcx") ADDITIVE
+            ENDIF
         CATCH TO loc_oErro
             MsgErro("Erro ao carregar biblioteca de classes: " + loc_oErro.Message, "Erro")
         ENDTRY
@@ -1079,7 +1086,7 @@ DEFINE CLASS FormCliente AS FormBase
                     .FontSize          = 8
                     .WordWrap          = .T.
                     .Picture           = gc_4c_CaminhoIcones + "x_planilha.bmp"
-                    .ForeColor         = RGB(36, 84, 155)
+                    .ForeColor         = RGB(90, 90, 90)
                     .BackColor         = RGB(255, 255, 255)
                     .DisabledBackColor = RGB(255, 255, 255)
                     .Themes            = .F.

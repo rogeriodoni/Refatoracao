@@ -66,6 +66,7 @@ DEFINE CLASS Formsigrehtc AS FormBase
                 THIS.ConfigurarPageFrame()
                 THIS.ConfigurarCabecalho()
                 THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
+                THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
 
                 THIS.ConfigurarPaginaLista()
                 THIS.LimparCampos()

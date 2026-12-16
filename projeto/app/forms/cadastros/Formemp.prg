@@ -24,6 +24,16 @@ DEFINE CLASS Formemp AS FormBase
     this_cModoAtual      = "LISTA"
     this_nSubPagina      = 1
 
+    *-- Guarda de reentrancia dos lookups abertos em LostFocus (regras #37/#47)
+    this_lEmLookup       = .F.
+
+    *-- Lancamentos Fiscais (aba Fiscal): grupo,conta,descricao de cada linha.
+    *-- 5 primeiras = Debito (origem), 5 ultimas = Credito (destino), na ordem
+    *-- Contabil, ICMS, IPI, PIS, COFINS.
+    this_cLinhasFiscais  = "GRUPOO,CONTAO,Dcontao;GRUICMO,CONICMO,DconIcmo;GRUIPIO,CONIPIO,DconIpio;" + ;
+        "GRUPISO,CONPISO,DconPiso;GRUCONO,CONCONO,DconCono;GRUPOD,CONTAD,Dcontad;GRUICMD,CONICMD,DconIcmd;" + ;
+        "GRUIPID,CONIPID,Dconipid;GRUPISD,CONPISD,DconPisd;GRUCOND,CONCOND,DconCond"
+
     *===========================================================================
     * Init - Inicializa o formulario
     * REGRA CRITICA: Apenas RETURN DODEFAULT()
@@ -366,56 +376,15 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
+        *-- Pagina Dados SEM faixa de cabecalho (CLAUDE.md #11, revisao 2026-10-15):
+        *-- no frmcadastro legado o cntSombra existe so em Pagina.Lista.
 
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-        ENDWITH
-
-
-        *-- opt_4c_Guia - OptionGroup como seletor visual de sub-paginas
-        *-- Original: optGuia.Top=-4, Left=24, Width=712, Height=85 (class=fwselpagina)
-        *-- Com compensacao +29: Top=25
+        *-- opt_4c_Guia - optGuia do legado (classe fwselpagina): OptionGroup de
+        *-- botoes GRAFICOS (Style = 1) que trocam a pagina do PgDados.
+        *-- SCX: Top=-4 (+29 = 25), Left=24, Width=712, Height=85.
+        *-- Captions = Caption das Pages do PgDados (fwselpagina.selpage).
+        *-- Option5..Option12 da classe ficam Visible = .F. em runtime -> o
+        *-- "Option12" do Form Designer nao aparece para o usuario.
         loc_oPagina.AddObject("opt_4c_Guia", "OptionGroup")
         loc_oPagina.opt_4c_Guia.ButtonCount = 4
         WITH loc_oPagina.opt_4c_Guia
@@ -423,65 +392,31 @@ DEFINE CLASS Formemp AS FormBase
             .Left        = 24
             .Width       = 712
             .Height      = 85
+            .AutoSize    = .F.
             .BackStyle   = 0
             .BorderStyle = 0
             .Value       = 1
             .Visible     = .T.
-            WITH .Buttons(1)
-                .Caption       = "Dados"
-                .Left          = 0
-                .Top           = 0
-                .Width         = 178
-                .Height        = 85
-                .Themes        = .F.
-                .SpecialEffect = 0
-                .FontBold      = .T.
-            ENDWITH
-            WITH .Buttons(2)
-                .Caption       = "Operacional"
-                .Left          = 178
-                .Top           = 0
-                .Width         = 178
-                .Height        = 85
-                .Themes        = .F.
-                .SpecialEffect = 0
-                .FontName      = "Tahoma"
-                .FontSize      = 8
-                .FontBold      = .T.
-            ENDWITH
-            WITH .Buttons(3)
-                .Caption       = "Fiscal"
-                .Left          = 356
-                .Top           = 0
-                .Width         = 178
-                .Height        = 85
-                .Themes        = .F.
-                .SpecialEffect = 0
-                .FontName      = "Tahoma"
-                .FontSize      = 8
-                .FontBold      = .T.
-            ENDWITH
-            WITH .Buttons(4)
-                .Caption       = "NFC-e"
-                .Left          = 534
-                .Top           = 0
-                .Width         = 178
-                .Height        = 85
-                .Themes        = .F.
-                .SpecialEffect = 0
-                .FontName      = "Tahoma"
-                .FontSize      = 8
-                .FontBold      = .T.
-            ENDWITH
         ENDWITH
+        THIS.ConfigurarBotaoGuia(loc_oPagina.opt_4c_Guia.Buttons(1), "Principais", ;
+            "cadastro_vizualizar_60.jpg", 0, 13)
+        THIS.ConfigurarBotaoGuia(loc_oPagina.opt_4c_Guia.Buttons(2), "Configura" + CHR(231) + CHR(227) + "o", ;
+            "geral_multiplos_60.jpg", 75, 13)
+        THIS.ConfigurarBotaoGuia(loc_oPagina.opt_4c_Guia.Buttons(3), "Fiscal", ;
+            "geral_nota_60.jpg", 150, 13)
+        THIS.ConfigurarBotaoGuia(loc_oPagina.opt_4c_Guia.Buttons(4), "Configura NFCe", ;
+            "geral_pn_btn_60.jpg", 225, 7)
         BINDEVENT(loc_oPagina.opt_4c_Guia, "Click", THIS, "GuiaClick")
+        BINDEVENT(loc_oPagina.opt_4c_Guia, "InteractiveChange", THIS, "GuiaClick")
 
-        *-- Container BotoesAcao (Confirmar/Cancelar)
+        *-- Container BotoesAcao (Confirmar/Cancelar) = Grupo_Salva do legado
+        *-- SCX: Pagina.Dados.Grupo_Salva.Left=839, Top=-3 (+29 = 26). A pagina
+        *-- Dados do legado NAO tem Encerrar - so Confirmar/Cancelar.
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 29
-            .Left        = 737
-            .Width       = 178
+            .Top         = 26
+            .Left        = 839
+            .Width       = 160
             .Height      = 85
             .BackStyle = 0
             .BackColor   = RGB(255, 255, 255)
@@ -494,6 +429,7 @@ DEFINE CLASS Formemp AS FormBase
         WITH loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Confirmar
             .Caption         = "Confirmar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
+            .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_salvar_60_off.bmp"
             .PicturePosition = 13
             .Top             = 5
             .Left            = 5
@@ -517,11 +453,11 @@ DEFINE CLASS Formemp AS FormBase
         *-- Botao Cancelar
         loc_oPagina.cnt_4c_BotoesAcao.AddObject("cmd_4c_Cancelar", "CommandButton")
         WITH loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Cancelar
-            .Caption         = "Encerrar"
+            .Caption         = "Cancelar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
             .PicturePosition = 13
             .Top             = 5
-            .Left            = 90
+            .Left            = 80
             .Width           = 75
             .Height          = 75
             .FontName        = "Tahoma"
@@ -539,96 +475,34 @@ DEFINE CLASS Formemp AS FormBase
         ENDWITH
         BINDEVENT(loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Cancelar, "Click", THIS, "BtnCancelarClick")
 
-        *-- Container Saida - PADRAO CANONICO (CLAUDE.md regra #10)
-        loc_oPagina.AddObject("cnt_4c_Saida", "Container")
-        WITH loc_oPagina.cnt_4c_Saida
-            .Top         = 29
-            .Left        = 917
-            .Width       = 90
-            .Height      = 85
-            .BackStyle   = 0
-            .BorderWidth = 0
-            .Visible     = .T.
-        ENDWITH
-
-        loc_oPagina.cnt_4c_Saida.AddObject("cmd_4c_Encerrar", "CommandButton")
-        WITH loc_oPagina.cnt_4c_Saida.cmd_4c_Encerrar
-            .Caption         = "Encerrar"
-            .Picture         = gc_4c_CaminhoIcones + "cadastro_sair_60.jpg"
-            .PicturePosition = 13
-            .Top             = 5
-            .Left            = 5
-            .Width           = 75
-            .Height          = 75
-            .FontName        = "Tahoma"
-            .FontBold        = .T.
-            .FontItalic      = .T.
-            .FontSize        = 8
-            .ForeColor       = RGB(90, 90, 90)
-            .BackColor       = RGB(255, 255, 255)
-            .Themes          = .F.
-            .SpecialEffect   = 0
-            .MousePointer    = 15
-            .WordWrap        = .T.
-            .AutoSize        = .F.
-            .Visible         = .T.
-        ENDWITH
-        BINDEVENT(loc_oPagina.cnt_4c_Saida.cmd_4c_Encerrar, "Click", THIS, "BtnEncerrarClick")
-
-        *-- Sub-containers mapeiam PgDados.Page1-4 do legado
-        *-- opt_4c_Guia ocupa Top=25 a Top+Height=110
-        *-- Containers comecam em Top=110 (Page2 interna tem 629px total)
-        *-- Height=519 cobre Top=110 ate o final da Page2 (110+519=629)
-
-        loc_oPagina.AddObject("cnt_4c_Page1", "Container")
-        WITH loc_oPagina.cnt_4c_Page1
-            .Top         = 115
-            .Left        = 0
-            .Width       = THIS.Width
-            .Height      = 519
-            .BackStyle   = 0
-            .BorderWidth = 0
-            .Visible     = .T.
-        ENDWITH
-
-        *-- Preencher cnt_4c_Page1 com campos da primeira metade (Fase 5)
+        *-- Sub-containers = PgDados.Page1..Page4 do legado. No legado
+        *-- Pagina.Top=-27 e PgDados.Top=-25 escondem as abas, entao o Top do
+        *-- SCX de cada controle ja eh a coordenada no form (Get_codigo Top=135
+        *-- -> 135 px do topo). Aqui a Page2 comeca em form y = -29, logo o
+        *-- container fica em Top = 29 (form y 0) e os filhos usam o Top CRU do
+        *-- SCX. Height cobre ate o fim do form (controles vao ate Top 583).
+        *-- Containers sao transparentes e cobrem a barra do topo: ZOrder(1) no
+        *-- fim manda-os para tras, senao bloqueiam o clique nos botoes.
+        THIS.CriarSubContainer(loc_oPagina, "cnt_4c_Page1", .T.)
         THIS.ConfigurarSubPage1(loc_oPagina)
 
-        loc_oPagina.AddObject("cnt_4c_Page2", "Container")
-        WITH loc_oPagina.cnt_4c_Page2
-            .Top         = 115
-            .Left        = 0
-            .Width       = THIS.Width
-            .Height      = 519
-            .BackStyle   = 0
-            .BorderWidth = 0
-            .Visible     = .F.
-        ENDWITH
+        THIS.CriarSubContainer(loc_oPagina, "cnt_4c_Page2", .F.)
         THIS.ConfigurarSubPage2(loc_oPagina)
 
-        loc_oPagina.AddObject("cnt_4c_Page3", "Container")
-        WITH loc_oPagina.cnt_4c_Page3
-            .Top         = 115
-            .Left        = 0
-            .Width       = THIS.Width
-            .Height      = 519
-            .BackStyle   = 0
-            .BorderWidth = 0
-            .Visible     = .F.
-        ENDWITH
+        THIS.CriarSubContainer(loc_oPagina, "cnt_4c_Page3", .F.)
         THIS.ConfigurarSubPage3(loc_oPagina)
 
-        loc_oPagina.AddObject("cnt_4c_Page4", "Container")
-        WITH loc_oPagina.cnt_4c_Page4
-            .Top         = 115
-            .Left        = 0
-            .Width       = THIS.Width
-            .Height      = 519
-            .BackStyle   = 0
-            .BorderWidth = 0
-            .Visible     = .F.
-        ENDWITH
+        THIS.CriarSubContainer(loc_oPagina, "cnt_4c_Page4", .F.)
         THIS.ConfigurarSubPage4(loc_oPagina)
+
+        *-- Controles das abas Configuracao/Fiscal/NFCe que faltavam (molduras,
+        *-- imagens, botoes) e as validacoes de saida de campo do legado
+        THIS.ConfigurarExtrasAbas(loc_oPagina)
+
+        loc_oPagina.cnt_4c_Page4.ZOrder(1)
+        loc_oPagina.cnt_4c_Page3.ZOrder(1)
+        loc_oPagina.cnt_4c_Page2.ZOrder(1)
+        loc_oPagina.cnt_4c_Page1.ZOrder(1)
 
         THIS.TornarControlesVisiveis(loc_oPagina)
 
@@ -710,6 +584,115 @@ DEFINE CLASS Formemp AS FormBase
         ENDTRY
 
         RETURN loc_lResultado
+    ENDPROC
+
+    *===========================================================================
+    * ConfigurarBotaoGuia - Botao grafico do opt_4c_Guia (fwselpagina legado:
+    * Style=1, Comic Sans MS 8 negrito italico, 90,90,90 sobre branco, Themes
+    * .F.; Picture/Left/Top/Width/Height/PicturePosition do SCX)
+    *===========================================================================
+    PROTECTED PROCEDURE ConfigurarBotaoGuia(par_oBotao, par_cCaption, par_cIcone, par_nLeft, par_nPicPos)
+        WITH par_oBotao
+            .Style           = 1
+            .Caption         = par_cCaption
+            .Picture         = gc_4c_CaminhoIcones + par_cIcone
+            .PicturePosition = par_nPicPos
+            .Left            = par_nLeft
+            .Top             = 6
+            .Width           = 75
+            .Height          = 75
+            .FontName        = "Comic Sans MS"
+            .FontSize        = 8
+            .FontBold        = .T.
+            .FontItalic      = .T.
+            .Alignment       = 2
+            .WordWrap        = .T.
+            .ForeColor       = RGB(90, 90, 90)
+            .BackColor       = RGB(255, 255, 255)
+            .Themes          = .F.
+            .AutoSize        = .F.
+            .Visible         = .T.
+        ENDWITH
+    ENDPROC
+
+    *===========================================================================
+    * CriarSubContainer - Container transparente de uma pagina do PgDados
+    *===========================================================================
+    PROTECTED PROCEDURE CriarSubContainer(par_oPagina, par_cNome, par_lVisivel)
+        par_oPagina.AddObject(par_cNome, "Container")
+        WITH EVALUATE("par_oPagina." + par_cNome)
+            .Top         = 29
+            .Left        = 0
+            .Width       = THIS.Width
+            .Height      = THIS.Height
+            .BackStyle   = 0
+            .BorderWidth = 0
+            .Visible     = par_lVisivel
+        ENDWITH
+    ENDPROC
+
+    *===========================================================================
+    * NumeroDaTela - Valor numerico de um TextBox com InputMask numerica
+    * (aceita o Value numerico ou um texto digitado)
+    *===========================================================================
+    PROTECTED PROCEDURE NumeroDaTela(par_uValor)
+        LOCAL loc_nValor
+        loc_nValor = 0
+        DO CASE
+            CASE VARTYPE(par_uValor) = "N"
+                loc_nValor = par_uValor
+            CASE VARTYPE(par_uValor) = "C"
+                loc_nValor = VAL(STRTRAN(ALLTRIM(par_uValor), ",", "."))
+        ENDCASE
+        RETURN loc_nValor
+    ENDPROC
+
+    *===========================================================================
+    * CodigoDaLetra - campo S/N ou A/B gravado como numero (legado: Valid de
+    * Get_tipoof/Get_estoque faz Replace com 1 ou 2). Sem o usuario mexer
+    * (letra igual a exibida), devolve o codigo original do banco.
+    *===========================================================================
+    PROTECTED PROCEDURE CodigoDaLetra(par_cTela, par_cOriginal, par_cExibido, par_cLetra1, par_cCod1, par_cCod2)
+        LOCAL loc_cTela, loc_cRetorno
+        loc_cTela = UPPER(ALLTRIM(NVL(par_cTela, "")))
+        DO CASE
+            CASE loc_cTela == par_cExibido
+                loc_cRetorno = par_cOriginal
+            CASE loc_cTela == par_cLetra1
+                loc_cRetorno = par_cCod1
+            OTHERWISE
+                loc_cRetorno = par_cCod2
+        ENDCASE
+        RETURN loc_cRetorno
+    ENDPROC
+
+    *===========================================================================
+    * DataParaTela - datetime do banco -> DATE para o TextBox (legado:
+    * Format "E" + NullDisplay "  /  /    "). A sentinela 01/01/1900 que o
+    * banco guarda em data nao informada aparece VAZIA, como data nula.
+    *===========================================================================
+    PROTECTED PROCEDURE DataParaTela(par_uData)
+        LOCAL loc_dData
+        loc_dData = ConverterParaData(par_uData)
+        IF loc_dData = DATE(1900, 1, 1)
+            loc_dData = {}
+        ENDIF
+        RETURN loc_dData
+    ENDPROC
+
+    *===========================================================================
+    * DataDaTela - valor a gravar a partir do TextBox de data. Se o usuario
+    * nao mexeu (mesma data exibida por DataParaTela), devolve o valor que
+    * veio do banco - preserva hora e sentinela 1900, o que se grava nao muda.
+    *===========================================================================
+    PROTECTED PROCEDURE DataDaTela(par_uTela, par_uOriginal)
+        LOCAL loc_uRetorno
+        IF ConverterParaData(par_uTela) = THIS.DataParaTela(par_uOriginal)
+            loc_uRetorno = par_uOriginal
+        ELSE
+            loc_uRetorno = ConverterParaData(par_uTela)
+        ENDIF
+        RETURN loc_uRetorno
     ENDPROC
 
     *===========================================================================
@@ -879,6 +862,9 @@ DEFINE CLASS Formemp AS FormBase
             THIS.this_oBusinessObject.NovoRegistro()
             THIS.this_cModoAtual = "INCLUIR"
             THIS.LimparCampos()
+            *-- legado (INSERIR): Cadastramento e Inicio de Operacao = Date()
+            THIS.pgf_4c_Paginas.Page2.cnt_4c_Page1.txt_4c_DTCADAS.Value  = DATE()
+            THIS.pgf_4c_Paginas.Page2.cnt_4c_Page1.txt_4c_DTINIOPS.Value = DATE()
             THIS.HabilitarCampos(.T.)
             THIS.AjustarBotoesPorModo()
             THIS.AlternarPagina(2)
@@ -1008,7 +994,7 @@ DEFINE CLASS Formemp AS FormBase
         TRY
             THIS.FormParaBO()
 
-            IF THIS.this_oBusinessObject.Salvar()
+            IF THIS.ValidarAntesDeSalvar() AND THIS.this_oBusinessObject.Salvar()
                 IF THIS.this_cModoAtual = "INCLUIR"
                     MsgInfo("Empresa inclu" + CHR(237) + "da com sucesso!", "Sucesso")
                 ELSE
@@ -1096,7 +1082,7 @@ DEFINE CLASS Formemp AS FormBase
             loc_oBO.this_cContaC           = ALLTRIM(loc_oP1.txt_4c__CONTAC.Value)
             loc_oBO.this_cContaArls        = ALLTRIM(loc_oP1.txt_4c_CONTARLS.Value)
             loc_oBO.this_cCodEmpresa       = ALLTRIM(loc_oP1.txt_4c_CodEmpresa.Value)
-            loc_oBO.this_lAnaVends         = (loc_oP3.chk_4c_ChkAnaVends.Value = 1)
+            loc_oBO.this_lAnaVends         = (loc_oP1.chk_4c_ChkAnaVends.Value = 1)
             loc_oBO.this_cCodRepres        = ALLTRIM(loc_oP1.txt_4c_CodRepres.Value)
             loc_oBO.this_cGrupoEmpresarial = ALLTRIM(loc_oP1.txt_4c_Grupo.Value)
             loc_oBO.this_cClassificacaoEmp = ALLTRIM(loc_oP1.txt_4c_Class.Value)
@@ -1121,25 +1107,30 @@ DEFINE CLASS Formemp AS FormBase
             loc_oBO.this_cEmail            = ALLTRIM(loc_oP1.txt_4c__emails.Value)
 
             *-- Page1: Datas
-            loc_oBO.this_dDtCadastro       = loc_oP1.txt_4c_DTCADAS.Value
+            loc_oBO.this_dDtCadastro       = THIS.DataDaTela(loc_oP1.txt_4c_DTCADAS.Value, loc_oBO.this_dDtCadastro)
             loc_oBO.this_cNumProtBx        = ALLTRIM(loc_oP1.txt_4c_NUMPROTBX.Value)
-            loc_oBO.this_dDtProtBx         = loc_oP1.txt_4c_DTPROTBX.Value
-            loc_oBO.this_dDtEncerramento   = loc_oP1.txt_4c_DTENCERRAS.Value
+            loc_oBO.this_dDtProtBx         = THIS.DataDaTela(loc_oP1.txt_4c_DTPROTBX.Value, loc_oBO.this_dDtProtBx)
+            loc_oBO.this_dDtEncerramento   = THIS.DataDaTela(loc_oP1.txt_4c_DTENCERRAS.Value, loc_oBO.this_dDtEncerramento)
             loc_oBO.this_nRegimeTrib       = loc_oP1.cbo_4c_CmbRegime.ListIndex
-            loc_oBO.this_dDtInicioOperacao = loc_oP1.txt_4c_DTINIOPS.Value
-            loc_oBO.this_nAliqSimples      = ALLTRIM(loc_oP1.txt_4c_Fwget1.Value)
+            loc_oBO.this_dDtInicioOperacao = THIS.DataDaTela(loc_oP1.txt_4c_DTINIOPS.Value, loc_oBO.this_dDtInicioOperacao)
+            loc_oBO.this_nAliqSimples      = THIS.NumeroDaTela(loc_oP1.txt_4c_Fwget1.Value)
 
             *-- Page1: Aliquotas
-            loc_oBO.this_nMercIR           = ALLTRIM(loc_oP1.txt_4c_MIR.Value)
-            loc_oBO.this_nMercCSLL         = ALLTRIM(loc_oP1.txt_4c_MCSLL.Value)
-            loc_oBO.this_nMercPIS          = ALLTRIM(loc_oP1.txt_4c_MPIS.Value)
-            loc_oBO.this_nMercCofins       = ALLTRIM(loc_oP1.txt_4c_MCOFINS.Value)
-            loc_oBO.this_nServIR           = ALLTRIM(loc_oP1.txt_4c_SIR.Value)
-            loc_oBO.this_nServCSLL         = ALLTRIM(loc_oP1.txt_4c_SCSLL.Value)
-            loc_oBO.this_nServPIS          = ALLTRIM(loc_oP1.txt_4c_SPIS.Value)
-            loc_oBO.this_nServCofins       = ALLTRIM(loc_oP1.txt_4c_SCOFINS.Value)
-            loc_oBO.this_nAliqIR           = ALLTRIM(loc_oP1.txt_4c_AIR.Value)
-            loc_oBO.this_nAliqCSLL         = ALLTRIM(loc_oP1.txt_4c_ACSLL.Value)
+            loc_oBO.this_nMercIR           = THIS.NumeroDaTela(loc_oP1.txt_4c_MIR.Value)
+            loc_oBO.this_nMercCSLL         = THIS.NumeroDaTela(loc_oP1.txt_4c_MCSLL.Value)
+            loc_oBO.this_nMercPIS          = THIS.NumeroDaTela(loc_oP1.txt_4c_MPIS.Value)
+            loc_oBO.this_nMercCofins       = THIS.NumeroDaTela(loc_oP1.txt_4c_MCOFINS.Value)
+            loc_oBO.this_nServIR           = THIS.NumeroDaTela(loc_oP1.txt_4c_SIR.Value)
+            loc_oBO.this_nServCSLL         = THIS.NumeroDaTela(loc_oP1.txt_4c_SCSLL.Value)
+            loc_oBO.this_nServPIS          = THIS.NumeroDaTela(loc_oP1.txt_4c_SPIS.Value)
+            loc_oBO.this_nServCofins       = THIS.NumeroDaTela(loc_oP1.txt_4c_SCOFINS.Value)
+            loc_oBO.this_nAliqIR           = THIS.NumeroDaTela(loc_oP1.txt_4c_AIR.Value)
+            loc_oBO.this_nAliqCSLL         = THIS.NumeroDaTela(loc_oP1.txt_4c_ACSLL.Value)
+
+            *-- Page1: De olho no Imposto
+            loc_oBO.this_nMostraImp        = loc_oP1.cnt_4c_DeOlho.opt_4c_MostraImp.Value
+            loc_oBO.this_nMostraPara       = loc_oP1.cnt_4c_DeOlho.opt_4c_MostraPara.Value
+            loc_oBO.this_nAliqImpAprox     = THIS.NumeroDaTela(loc_oP1.cnt_4c_DeOlho.txt_4c_Fwget3.Value)
 
             *-- Page1: Email Alerta
             loc_oBO.this_cSmtpAlerta       = ALLTRIM(loc_oP1.cnt_4c_Alerta.txt_4c_Servs.Value)
@@ -1152,30 +1143,32 @@ DEFINE CLASS Formemp AS FormBase
             loc_oBO.this_cCarrAutomatico   = ALLTRIM(loc_oP2.txt_4c_Caraut.Value)
             loc_oBO.this_cEtiqProd         = ALLTRIM(loc_oP2.txt_4c_Etiqprod.Value)
             loc_oBO.this_cMemoBoleto       = ALLTRIM(loc_oP2.obj_4c_Memo_boleto.Value)
-            loc_oBO.this_cTipoOf           = ALLTRIM(loc_oP2.txt_4c_Tipoof.Value)
+            loc_oBO.this_cTipoOf           = THIS.CodigoDaLetra(loc_oP2.txt_4c_Tipoof.Value, loc_oBO.this_cTipoOf, IIF(VAL(loc_oBO.this_cTipoOf) = 2, "B", "A"), "A", "1", "2")
             loc_oBO.this_cPinPadLinha1     = ALLTRIM(loc_oP2.obj_4c_GetPPLinha1s.Value)
             loc_oBO.this_cPinPadLinha2     = ALLTRIM(loc_oP2.obj_4c_GetPPlinha2s.Value)
             loc_oBO.this_cCodServSaida     = ALLTRIM(loc_oP2.txt_4c__CodServs.Value)
             loc_oBO.this_cDescServSaida    = ALLTRIM(loc_oP2.txt_4c_Dservs.Value)
-            loc_oBO.this_cEstoqueCtrl      = ALLTRIM(loc_oP2.txt_4c_Estoque.Value)
+            loc_oBO.this_cEstoqueCtrl      = THIS.CodigoDaLetra(loc_oP2.txt_4c_Estoque.Value, loc_oBO.this_cEstoqueCtrl, IIF(VAL(loc_oBO.this_cEstoqueCtrl) = 1, "S", "N"), "S", "1", "2")
             loc_oBO.this_nDifPeso          = ALLTRIM(loc_oP2.txt_4c_Difpes.Value)
-            loc_oBO.this_nAdicional        = ALLTRIM(loc_oP2.txt_4c_Adicional.Value)
+            loc_oBO.this_nAdicional        = THIS.NumeroDaTela(loc_oP2.txt_4c_Adicional.Value)
 
             *-- Page2: Sitef / Bonus / Transporte
             loc_oBO.this_cEmpSitef         = ALLTRIM(loc_oP2.txt_4c_EmpSitef.Value)
             loc_oBO.this_nTpTrans          = ALLTRIM(loc_oP2.txt_4c__TpTrans.Value)
-            loc_oBO.this_nPercCreds        = ALLTRIM(loc_oP2.txt_4c_PercCreds.Value)
-            loc_oBO.this_nPerComis         = ALLTRIM(loc_oP2.txt_4c_PerComis.Value)
+            loc_oBO.this_nPercCreds        = THIS.NumeroDaTela(loc_oP2.txt_4c_PercCreds.Value)
+            loc_oBO.this_nPerComis         = THIS.NumeroDaTela(loc_oP2.txt_4c_PerComis.Value)
             loc_oBO.this_nOpcComis         = loc_oP2.obj_4c_Opc_comis.Value
             loc_oBO.this_nCalcCustos       = loc_oP2.obj_4c_OPTCALCCUSTOS.Value
             loc_oBO.this_nAltTrans         = loc_oP2.obj_4c_OPT_ALTTRANS.Value
+            loc_oBO.this_nChkMrcfs         = loc_oP2.obj_4c_OPT_ALTTRANS.Value
             loc_oBO.this_lBlqDt            = (loc_oP2.obj_4c_Op_blqdt.Value = 1)
+            loc_oBO.this_nBlqDatas         = loc_oP2.obj_4c_Op_blqdt.Value
             loc_oBO.this_nBriefing         = loc_oP2.obj_4c_Optiongroup1.Value
             loc_oBO.this_nEcommerce        = loc_oP2.obj_4c_Optiongroup2.Value
 
             *-- Page2: Empresa OS / SEDEX / Sub
             loc_oBO.this_cEmpBal           = ALLTRIM(loc_oP2.txt_4c_EmpBal.Value)
-            loc_oBO.this_nTempoSub         = ALLTRIM(loc_oP2.txt_4c_TempoSubn.Value)
+            loc_oBO.this_nTempoSub         = THIS.NumeroDaTela(loc_oP2.txt_4c_TempoSubn.Value)
             loc_oBO.this_cDopInt           = ALLTRIM(loc_oP2.txt_4c_Dope_int.Value)
             loc_oBO.this_cDac              = ALLTRIM(loc_oP2.txt_4c_DAC.Value)
             loc_oBO.this_cBanco            = ALLTRIM(loc_oP2.txt_4c_Banco.Value)
@@ -1187,7 +1180,7 @@ DEFINE CLASS Formemp AS FormBase
 
             *-- Page2: Email Padrao
             loc_oBO.this_cSmtpEmail        = ALLTRIM(loc_oP2.cnt_4c_EmailPad.txt_4c_Servs.Value)
-            loc_oBO.this_nPortaEmail       = ALLTRIM(loc_oP2.cnt_4c_EmailPad.txt_4c_Porta.Value)
+            loc_oBO.this_nPortaEmail       = THIS.NumeroDaTela(loc_oP2.cnt_4c_EmailPad.txt_4c_Porta.Value)
             loc_oBO.this_cEmailPad         = ALLTRIM(loc_oP2.cnt_4c_EmailPad.txt_4c_Email.Value)
             loc_oBO.this_cSenhaEmail       = ALLTRIM(loc_oP2.cnt_4c_EmailPad.txt_4c_Senhas.Value)
 
@@ -1198,7 +1191,7 @@ DEFINE CLASS Formemp AS FormBase
             *-- Page3: CFOP / Moeda / Mrcf
             loc_oBO.this_cMcTotal          = ALLTRIM(loc_oP3.txt_4c_Mctotal.Value)
             loc_oBO.this_cCfoInt           = ALLTRIM(loc_oP3.txt_4c_Cfo_Int.Value)
-            loc_oBO.this_nMrcf             = ALLTRIM(loc_oP3.txt_4c_Mrcf.Value)
+            loc_oBO.this_nProxMrcf         = THIS.NumeroDaTela(loc_oP3.txt_4c_Mrcf.Value)
 
             *-- Page3: Grupos e Contas Contabeis (Orig)
             loc_oBO.this_cGrupoIcmsOrig    = ALLTRIM(loc_oP3.txt_4c__GRUPOO.Value)
@@ -1225,21 +1218,21 @@ DEFINE CLASS Formemp AS FormBase
             loc_oBO.this_cContaCofDev      = ALLTRIM(loc_oP3.txt_4c__CONCOND.Value)
 
             *-- Page3: Config Fiscais
-            loc_oBO.this_nPorcPis          = ALLTRIM(loc_oP3.txt_4c__PORCPIS.Value)
-            loc_oBO.this_nPorcCons         = ALLTRIM(loc_oP3.txt_4c__PORCCONS.Value)
+            loc_oBO.this_nPorcPis          = THIS.NumeroDaTela(loc_oP3.txt_4c__PORCPIS.Value)
+            loc_oBO.this_nPorcCons         = THIS.NumeroDaTela(loc_oP3.txt_4c__PORCCONS.Value)
             loc_oBO.this_cPerfil           = ALLTRIM(loc_oP3.txt_4c_Perfil.Value)
             loc_oBO.this_nIndica           = ALLTRIM(loc_oP3.txt_4c__indicas.Value)
             loc_oBO.this_nRegTribCat44     = ALLTRIM(loc_oP3.txt_4c_REGTRIB.Value)
             loc_oBO.this_cCcustos          = ALLTRIM(loc_oP3.txt_4c_Ccustos.Value)
-            loc_oBO.this_cTipoEfd          = ALLTRIM(loc_oP3.cbo_4c_CB_TIPOEFD.DisplayValue)
+            loc_oBO.this_cTipoEfd          = LTRIM(STR(loc_oP3.cbo_4c_CB_TIPOEFD.ListIndex))
             loc_oBO.this_cRegEsp           = ALLTRIM(loc_oP3.txt_4c_RegEsps.Value)
             loc_oBO.this_cCodOper          = ALLTRIM(loc_oP3.txt_4c__CodOper.Value)
             loc_oBO.this_cCodSMun          = ALLTRIM(loc_oP3.txt_4c_Codigo.Value)
-            loc_oBO.this_nMrcf             = ALLTRIM(loc_oP3.txt_4c_Mrcf.Value)
+            loc_oBO.this_nProxMrcf         = THIS.NumeroDaTela(loc_oP3.txt_4c_Mrcf.Value)
 
             *-- Page3: Email NF-e
             loc_oBO.this_cSmtpNfe          = ALLTRIM(loc_oP3.txt_4c_Servs.Value)
-            loc_oBO.this_nPortaNfe         = ALLTRIM(loc_oP3.txt_4c_Porta.Value)
+            loc_oBO.this_nPortaNfe         = THIS.NumeroDaTela(loc_oP3.txt_4c_Porta.Value)
             loc_oBO.this_cEmailNfe         = ALLTRIM(loc_oP3.txt_4c_Emailnfe.Value)
             loc_oBO.this_cSenhaNfe         = ALLTRIM(loc_oP3.txt_4c_Senhas.Value)
             loc_oBO.this_cPastaEmail       = ALLTRIM(loc_oP3.txt_4c_Pastas.Value)
@@ -1288,7 +1281,7 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP1.txt_4c__CONTAC.Value         = loc_oBO.this_cContaC
             loc_oP1.txt_4c_CONTARLS.Value        = loc_oBO.this_cContaArls
             loc_oP1.txt_4c_CodEmpresa.Value      = loc_oBO.this_cCodEmpresa
-            loc_oP3.chk_4c_ChkAnaVends.Value     = IIF(loc_oBO.this_lAnaVends, 1, 0)
+            loc_oP1.chk_4c_ChkAnaVends.Value     = IIF(loc_oBO.this_lAnaVends, 1, 0)
             loc_oP1.txt_4c_CodRepres.Value       = loc_oBO.this_cCodRepres
             loc_oP1.txt_4c_Grupo.Value           = loc_oBO.this_cGrupoEmpresarial
             loc_oP1.txt_4c_Class.Value           = loc_oBO.this_cClassificacaoEmp
@@ -1313,25 +1306,31 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP1.txt_4c__emails.Value         = loc_oBO.this_cEmail
 
             *-- Page1: Datas
-            loc_oP1.txt_4c_DTCADAS.Value         = loc_oBO.this_dDtCadastro
+            loc_oP1.txt_4c_DTCADAS.Value         = THIS.DataParaTela(loc_oBO.this_dDtCadastro)
             loc_oP1.txt_4c_NUMPROTBX.Value       = loc_oBO.this_cNumProtBx
-            loc_oP1.txt_4c_DTPROTBX.Value        = loc_oBO.this_dDtProtBx
-            loc_oP1.txt_4c_DTENCERRAS.Value      = loc_oBO.this_dDtEncerramento
-            loc_oP1.cbo_4c_CmbRegime.ListIndex   = loc_oBO.this_nRegimeTrib
-            loc_oP1.txt_4c_DTINIOPS.Value        = loc_oBO.this_dDtInicioOperacao
-            loc_oP1.txt_4c_Fwget1.Value          = TRANSFORM(loc_oBO.this_nAliqSimples)
+            loc_oP1.txt_4c_DTPROTBX.Value        = THIS.DataParaTela(loc_oBO.this_dDtProtBx)
+            loc_oP1.txt_4c_DTENCERRAS.Value      = THIS.DataParaTela(loc_oBO.this_dDtEncerramento)
+            loc_oP1.cbo_4c_CmbRegime.ListIndex   = IIF(BETWEEN(loc_oBO.this_nRegimeTrib, 1, loc_oP1.cbo_4c_CmbRegime.ListCount), loc_oBO.this_nRegimeTrib, 0)
+            loc_oP1.txt_4c_DTINIOPS.Value        = THIS.DataParaTela(loc_oBO.this_dDtInicioOperacao)
+            loc_oP1.txt_4c_Fwget1.Value          = loc_oBO.this_nAliqSimples
 
             *-- Page1: Aliquotas
-            loc_oP1.txt_4c_MIR.Value             = TRANSFORM(loc_oBO.this_nMercIR)
-            loc_oP1.txt_4c_MCSLL.Value           = TRANSFORM(loc_oBO.this_nMercCSLL)
-            loc_oP1.txt_4c_MPIS.Value            = TRANSFORM(loc_oBO.this_nMercPIS)
-            loc_oP1.txt_4c_MCOFINS.Value         = TRANSFORM(loc_oBO.this_nMercCofins)
-            loc_oP1.txt_4c_SIR.Value             = TRANSFORM(loc_oBO.this_nServIR)
-            loc_oP1.txt_4c_SCSLL.Value           = TRANSFORM(loc_oBO.this_nServCSLL)
-            loc_oP1.txt_4c_SPIS.Value            = TRANSFORM(loc_oBO.this_nServPIS)
-            loc_oP1.txt_4c_SCOFINS.Value         = TRANSFORM(loc_oBO.this_nServCofins)
-            loc_oP1.txt_4c_AIR.Value             = TRANSFORM(loc_oBO.this_nAliqIR)
-            loc_oP1.txt_4c_ACSLL.Value           = TRANSFORM(loc_oBO.this_nAliqCSLL)
+            loc_oP1.txt_4c_MIR.Value             = loc_oBO.this_nMercIR
+            loc_oP1.txt_4c_MCSLL.Value           = loc_oBO.this_nMercCSLL
+            loc_oP1.txt_4c_MPIS.Value            = loc_oBO.this_nMercPIS
+            loc_oP1.txt_4c_MCOFINS.Value         = loc_oBO.this_nMercCofins
+            loc_oP1.txt_4c_SIR.Value             = loc_oBO.this_nServIR
+            loc_oP1.txt_4c_SCSLL.Value           = loc_oBO.this_nServCSLL
+            loc_oP1.txt_4c_SPIS.Value            = loc_oBO.this_nServPIS
+            loc_oP1.txt_4c_SCOFINS.Value         = loc_oBO.this_nServCofins
+            loc_oP1.txt_4c_AIR.Value             = loc_oBO.this_nAliqIR
+            loc_oP1.txt_4c_ACSLL.Value           = loc_oBO.this_nAliqCSLL
+
+            *-- Page1: De olho no Imposto (ControlSource direto: mostraim,
+            *-- mostrapara, aliqia - o valor da coluna EH o botao)
+            loc_oP1.cnt_4c_DeOlho.opt_4c_MostraImp.Value  = loc_oBO.this_nMostraImp
+            loc_oP1.cnt_4c_DeOlho.opt_4c_MostraPara.Value = loc_oBO.this_nMostraPara
+            loc_oP1.cnt_4c_DeOlho.txt_4c_Fwget3.Value     = loc_oBO.this_nAliqImpAprox
 
             *-- Page1: Email Alerta
             loc_oP1.cnt_4c_Alerta.txt_4c_Servs.Value    = loc_oBO.this_cSmtpAlerta
@@ -1344,30 +1343,30 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP2.txt_4c_Caraut.Value          = loc_oBO.this_cCarrAutomatico
             loc_oP2.txt_4c_Etiqprod.Value        = loc_oBO.this_cEtiqProd
             loc_oP2.obj_4c_Memo_boleto.Value     = loc_oBO.this_cMemoBoleto
-            loc_oP2.txt_4c_Tipoof.Value          = loc_oBO.this_cTipoOf
+            loc_oP2.txt_4c_Tipoof.Value          = IIF(VAL(loc_oBO.this_cTipoOf) = 2, "B", "A")
             loc_oP2.obj_4c_GetPPLinha1s.Value    = loc_oBO.this_cPinPadLinha1
             loc_oP2.obj_4c_GetPPlinha2s.Value    = loc_oBO.this_cPinPadLinha2
             loc_oP2.txt_4c__CodServs.Value       = loc_oBO.this_cCodServSaida
             loc_oP2.txt_4c_Dservs.Value          = loc_oBO.this_cDescServSaida
-            loc_oP2.txt_4c_Estoque.Value         = loc_oBO.this_cEstoqueCtrl
+            loc_oP2.txt_4c_Estoque.Value         = IIF(VAL(loc_oBO.this_cEstoqueCtrl) = 1, "S", "N")
             loc_oP2.txt_4c_Difpes.Value          = TRANSFORM(loc_oBO.this_nDifPeso)
-            loc_oP2.txt_4c_Adicional.Value       = TRANSFORM(loc_oBO.this_nAdicional)
+            loc_oP2.txt_4c_Adicional.Value       = loc_oBO.this_nAdicional
 
             *-- Page2: Sitef / Bonus / Transporte
             loc_oP2.txt_4c_EmpSitef.Value        = loc_oBO.this_cEmpSitef
             loc_oP2.txt_4c__TpTrans.Value        = TRANSFORM(loc_oBO.this_nTpTrans)
-            loc_oP2.txt_4c_PercCreds.Value       = TRANSFORM(loc_oBO.this_nPercCreds)
-            loc_oP2.txt_4c_PerComis.Value        = TRANSFORM(loc_oBO.this_nPerComis)
+            loc_oP2.txt_4c_PercCreds.Value       = loc_oBO.this_nPercCreds
+            loc_oP2.txt_4c_PerComis.Value        = loc_oBO.this_nPerComis
             loc_oP2.obj_4c_Opc_comis.Value       = loc_oBO.this_nOpcComis
             loc_oP2.obj_4c_OPTCALCCUSTOS.Value   = loc_oBO.this_nCalcCustos
             loc_oP2.obj_4c_OPT_ALTTRANS.Value    = loc_oBO.this_nAltTrans
-            loc_oP2.obj_4c_Op_blqdt.Value        = IIF(loc_oBO.this_lBlqDt, 1, 2)
+            loc_oP2.obj_4c_Op_blqdt.Value        = loc_oBO.this_nBlqDatas
             loc_oP2.obj_4c_Optiongroup1.Value    = loc_oBO.this_nBriefing
             loc_oP2.obj_4c_Optiongroup2.Value    = loc_oBO.this_nEcommerce
 
             *-- Page2: Empresa OS / SEDEX / Sub
             loc_oP2.txt_4c_EmpBal.Value          = loc_oBO.this_cEmpBal
-            loc_oP2.txt_4c_TempoSubn.Value       = TRANSFORM(loc_oBO.this_nTempoSub)
+            loc_oP2.txt_4c_TempoSubn.Value       = loc_oBO.this_nTempoSub
             loc_oP2.txt_4c_Dope_int.Value        = loc_oBO.this_cDopInt
             loc_oP2.txt_4c_DAC.Value             = loc_oBO.this_cDac
             loc_oP2.txt_4c_Banco.Value           = loc_oBO.this_cBanco
@@ -1379,7 +1378,7 @@ DEFINE CLASS Formemp AS FormBase
 
             *-- Page2: Email Padrao
             loc_oP2.cnt_4c_EmailPad.txt_4c_Servs.Value  = loc_oBO.this_cSmtpEmail
-            loc_oP2.cnt_4c_EmailPad.txt_4c_Porta.Value  = TRANSFORM(loc_oBO.this_nPortaEmail)
+            loc_oP2.cnt_4c_EmailPad.txt_4c_Porta.Value  = loc_oBO.this_nPortaEmail
             loc_oP2.cnt_4c_EmailPad.txt_4c_Email.Value  = loc_oBO.this_cEmailPad
             loc_oP2.cnt_4c_EmailPad.txt_4c_Senhas.Value = loc_oBO.this_cSenhaEmail
 
@@ -1390,7 +1389,7 @@ DEFINE CLASS Formemp AS FormBase
             *-- Page3: CFOP / Moeda / Mrcf
             loc_oP3.txt_4c_Mctotal.Value         = loc_oBO.this_cMcTotal
             loc_oP3.txt_4c_Cfo_Int.Value         = loc_oBO.this_cCfoInt
-            loc_oP3.txt_4c_Mrcf.Value            = TRANSFORM(loc_oBO.this_nMrcf)
+            loc_oP3.txt_4c_Mrcf.Value            = loc_oBO.this_nProxMrcf
 
             *-- Page3: Grupos e Contas (Orig)
             loc_oP3.txt_4c__GRUPOO.Value         = loc_oBO.this_cGrupoIcmsOrig
@@ -1417,19 +1416,20 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP3.txt_4c__CONCOND.Value        = loc_oBO.this_cContaCofDev
 
             *-- Page3: Config Fiscais
-            loc_oP3.txt_4c__PORCPIS.Value        = TRANSFORM(loc_oBO.this_nPorcPis)
-            loc_oP3.txt_4c__PORCCONS.Value       = TRANSFORM(loc_oBO.this_nPorcCons)
+            loc_oP3.txt_4c__PORCPIS.Value        = loc_oBO.this_nPorcPis
+            loc_oP3.txt_4c__PORCCONS.Value       = loc_oBO.this_nPorcCons
             loc_oP3.txt_4c_Perfil.Value          = loc_oBO.this_cPerfil
             loc_oP3.txt_4c__indicas.Value        = TRANSFORM(loc_oBO.this_nIndica)
             loc_oP3.txt_4c_REGTRIB.Value         = TRANSFORM(loc_oBO.this_nRegTribCat44)
             loc_oP3.txt_4c_Ccustos.Value         = loc_oBO.this_cCcustos
+            loc_oP3.cbo_4c_CB_TIPOEFD.ListIndex  = IIF(BETWEEN(VAL(loc_oBO.this_cTipoEfd), 1, loc_oP3.cbo_4c_CB_TIPOEFD.ListCount), VAL(loc_oBO.this_cTipoEfd), 0)
             loc_oP3.txt_4c_RegEsps.Value         = loc_oBO.this_cRegEsp
             loc_oP3.txt_4c__CodOper.Value        = loc_oBO.this_cCodOper
             loc_oP3.txt_4c_Codigo.Value          = loc_oBO.this_cCodSMun
 
             *-- Page3: Email NF-e
             loc_oP3.txt_4c_Servs.Value           = loc_oBO.this_cSmtpNfe
-            loc_oP3.txt_4c_Porta.Value           = TRANSFORM(loc_oBO.this_nPortaNfe)
+            loc_oP3.txt_4c_Porta.Value           = loc_oBO.this_nPortaNfe
             loc_oP3.txt_4c_Emailnfe.Value        = loc_oBO.this_cEmailNfe
             loc_oP3.txt_4c_Senhas.Value          = loc_oBO.this_cSenhaNfe
             loc_oP3.txt_4c_Pastas.Value          = loc_oBO.this_cPastaEmail
@@ -1442,6 +1442,11 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP4.txt_4c__chavep.Value         = loc_oBO.this_cChaveParceiro
             loc_oP4.txt_4c__chavec.Value         = loc_oBO.this_cChaveContrib
             loc_oP4.txt_4c__csc.Value            = loc_oBO.this_cCsc
+
+            *-- descricoes das contas fiscais, imagens e marca dos lookups
+            THIS.CarregarDescricoesFiscais()
+            THIS.ExibirImagensEmpresa()
+            THIS.MarcarCamposValidados()
 
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Formemp.BOParaForm")
@@ -1477,7 +1482,7 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP1.txt_4c__CONTAC.Value         = ""
             loc_oP1.txt_4c_CONTARLS.Value        = ""
             loc_oP1.txt_4c_CodEmpresa.Value      = ""
-            loc_oP3.chk_4c_ChkAnaVends.Value     = 0
+            loc_oP1.chk_4c_ChkAnaVends.Value     = 0
             loc_oP1.txt_4c_CodRepres.Value       = ""
             loc_oP1.txt_4c_Grupo.Value           = ""
             loc_oP1.txt_4c_Class.Value           = ""
@@ -1502,17 +1507,20 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP1.txt_4c_DTENCERRAS.Value      = {}
             loc_oP1.cbo_4c_CmbRegime.ListIndex   = 0
             loc_oP1.txt_4c_DTINIOPS.Value        = {}
-            loc_oP1.txt_4c_Fwget1.Value          = ""
-            loc_oP1.txt_4c_MIR.Value             = ""
-            loc_oP1.txt_4c_MCSLL.Value           = ""
-            loc_oP1.txt_4c_MPIS.Value            = ""
-            loc_oP1.txt_4c_MCOFINS.Value         = ""
-            loc_oP1.txt_4c_SIR.Value             = ""
-            loc_oP1.txt_4c_SCSLL.Value           = ""
-            loc_oP1.txt_4c_SPIS.Value            = ""
-            loc_oP1.txt_4c_SCOFINS.Value         = ""
-            loc_oP1.txt_4c_AIR.Value             = ""
-            loc_oP1.txt_4c_ACSLL.Value           = ""
+            loc_oP1.txt_4c_Fwget1.Value          = 0
+            loc_oP1.txt_4c_MIR.Value             = 0
+            loc_oP1.txt_4c_MCSLL.Value           = 0
+            loc_oP1.txt_4c_MPIS.Value            = 0
+            loc_oP1.txt_4c_MCOFINS.Value         = 0
+            loc_oP1.txt_4c_SIR.Value             = 0
+            loc_oP1.txt_4c_SCSLL.Value           = 0
+            loc_oP1.txt_4c_SPIS.Value            = 0
+            loc_oP1.txt_4c_SCOFINS.Value         = 0
+            loc_oP1.txt_4c_AIR.Value             = 0
+            loc_oP1.txt_4c_ACSLL.Value           = 0
+            loc_oP1.cnt_4c_DeOlho.opt_4c_MostraImp.Value  = 0
+            loc_oP1.cnt_4c_DeOlho.opt_4c_MostraPara.Value = 0
+            loc_oP1.cnt_4c_DeOlho.txt_4c_Fwget3.Value     = 0
             loc_oP1.cnt_4c_Alerta.txt_4c_Servs.Value    = ""
             loc_oP1.cnt_4c_Alerta.txt_4c_Porta.Value    = ""
             loc_oP1.cnt_4c_Alerta.txt_4c_Emailnfe.Value = ""
@@ -1530,13 +1538,13 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP2.txt_4c_Dservs.Value          = ""
             loc_oP2.txt_4c_Estoque.Value         = ""
             loc_oP2.txt_4c_Difpes.Value          = ""
-            loc_oP2.txt_4c_Adicional.Value       = ""
+            loc_oP2.txt_4c_Adicional.Value       = 0
             loc_oP2.txt_4c_EmpSitef.Value        = ""
             loc_oP2.txt_4c__TpTrans.Value        = ""
-            loc_oP2.txt_4c_PercCreds.Value       = ""
-            loc_oP2.txt_4c_PerComis.Value        = ""
+            loc_oP2.txt_4c_PercCreds.Value       = 0
+            loc_oP2.txt_4c_PerComis.Value        = 0
             loc_oP2.txt_4c_EmpBal.Value          = ""
-            loc_oP2.txt_4c_TempoSubn.Value       = ""
+            loc_oP2.txt_4c_TempoSubn.Value       = 0
             loc_oP2.txt_4c_Dope_int.Value        = ""
             loc_oP2.txt_4c_DAC.Value             = ""
             loc_oP2.txt_4c_Banco.Value           = ""
@@ -1546,7 +1554,7 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP2.txt_4c_Agencia.Value         = ""
             loc_oP2.txt_4c_Cartao.Value          = ""
             loc_oP2.cnt_4c_EmailPad.txt_4c_Servs.Value  = ""
-            loc_oP2.cnt_4c_EmailPad.txt_4c_Porta.Value  = ""
+            loc_oP2.cnt_4c_EmailPad.txt_4c_Porta.Value  = 0
             loc_oP2.cnt_4c_EmailPad.txt_4c_Email.Value  = ""
             loc_oP2.cnt_4c_EmailPad.txt_4c_Senhas.Value = ""
             loc_oP2.txt_4c_Saicol.Value          = ""
@@ -1555,7 +1563,7 @@ DEFINE CLASS Formemp AS FormBase
             *-- Page3
             loc_oP3.txt_4c_Mctotal.Value         = ""
             loc_oP3.txt_4c_Cfo_Int.Value         = ""
-            loc_oP3.txt_4c_Mrcf.Value            = ""
+            loc_oP3.txt_4c_Mrcf.Value            = 1
             loc_oP3.txt_4c__GRUPOO.Value         = ""
             loc_oP3.txt_4c__CONTAO.Value         = ""
             loc_oP3.txt_4c__GRUICMO.Value        = ""
@@ -1576,17 +1584,18 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP3.txt_4c__CONPISD.Value        = ""
             loc_oP3.txt_4c__GRUCOND.Value        = ""
             loc_oP3.txt_4c__CONCOND.Value        = ""
-            loc_oP3.txt_4c__PORCPIS.Value        = ""
-            loc_oP3.txt_4c__PORCCONS.Value       = ""
+            loc_oP3.txt_4c__PORCPIS.Value        = 0
+            loc_oP3.txt_4c__PORCCONS.Value       = 0
             loc_oP3.txt_4c_Perfil.Value          = ""
             loc_oP3.txt_4c__indicas.Value        = ""
             loc_oP3.txt_4c_REGTRIB.Value         = ""
             loc_oP3.txt_4c_Ccustos.Value         = ""
+            loc_oP3.cbo_4c_CB_TIPOEFD.ListIndex  = 0
             loc_oP3.txt_4c_RegEsps.Value         = ""
             loc_oP3.txt_4c__CodOper.Value        = ""
             loc_oP3.txt_4c_Codigo.Value          = ""
             loc_oP3.txt_4c_Servs.Value           = ""
-            loc_oP3.txt_4c_Porta.Value           = ""
+            loc_oP3.txt_4c_Porta.Value           = 0
             loc_oP3.txt_4c_Emailnfe.Value        = ""
             loc_oP3.txt_4c_Senhas.Value          = ""
             loc_oP3.txt_4c_Pastas.Value          = ""
@@ -1599,6 +1608,9 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP4.txt_4c__chavep.Value         = ""
             loc_oP4.txt_4c__chavec.Value         = ""
             loc_oP4.txt_4c__csc.Value            = ""
+
+            THIS.ExibirImagensEmpresa()
+            THIS.MarcarCamposValidados()
 
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Formemp.LimparCampos")
@@ -1665,6 +1677,10 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP1.txt_4c_SCOFINS.ReadOnly      = !par_lHabilitar
             loc_oP1.txt_4c_AIR.ReadOnly          = !par_lHabilitar
             loc_oP1.txt_4c_ACSLL.ReadOnly        = !par_lHabilitar
+            *-- CntDeOlho (legado: When = INSERIR/ALTERAR)
+            loc_oP1.cnt_4c_DeOlho.opt_4c_MostraImp.Enabled  = par_lHabilitar
+            loc_oP1.cnt_4c_DeOlho.opt_4c_MostraPara.Enabled = par_lHabilitar
+            loc_oP1.cnt_4c_DeOlho.txt_4c_Fwget3.ReadOnly    = !par_lHabilitar
             loc_oP1.cnt_4c_Alerta.txt_4c_Servs.ReadOnly    = !par_lHabilitar
             loc_oP1.cnt_4c_Alerta.txt_4c_Porta.ReadOnly    = !par_lHabilitar
             loc_oP1.cnt_4c_Alerta.txt_4c_Emailnfe.ReadOnly = !par_lHabilitar
@@ -1746,6 +1762,9 @@ DEFINE CLASS Formemp AS FormBase
             loc_oP4.txt_4c__chavep.ReadOnly      = !par_lHabilitar
             loc_oP4.txt_4c__chavec.ReadOnly      = !par_lHabilitar
             loc_oP4.txt_4c__csc.ReadOnly         = !par_lHabilitar
+
+            *-- When do legado nas descricoes e botoes das abas (depende do modo)
+            THIS.AtualizarEdicaoAbas()
 
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Formemp.HabilitarCampos")
@@ -2232,9 +2251,15 @@ DEFINE CLASS Formemp AS FormBase
             .Width        = 46
             .Height       = 46
             .Caption      = "Contas"
-            .FontName     = "Tahoma"
-            .FontSize     = 8
-            .Themes       = .T.
+            .Picture         = gc_4c_CaminhoIcones + "geral_contatos_60.jpg"
+            .PicturePosition = 7
+            .FontName        = "Comic Sans MS"
+            .FontSize        = 7
+            .FontBold        = .T.
+            .FontItalic      = .T.
+            .ForeColor       = RGB(90, 90, 90)
+            .BackColor       = RGB(255, 255, 255)
+            .Themes          = .F.
             .Visible      = .T.
         ENDWITH
         BINDEVENT(loc_oCnt.cmd_4c_CmdCtaCtg, "Click", THIS, "CmdCtaCtgClick")
@@ -2701,6 +2726,9 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_DTCADAS", "TextBox")
         WITH loc_oCnt.txt_4c_DTCADAS
+            .Value     = {}
+            .Format    = "E"
+            .Alignment = 3
             .Top      = 445
             .Left     = 139
             .Width    = 80
@@ -2749,6 +2777,9 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_DTPROTBX", "TextBox")
         WITH loc_oCnt.txt_4c_DTPROTBX
+            .Value     = {}
+            .Format    = "E"
+            .Alignment = 3
             .Top      = 445
             .Left     = 570
             .Width    = 80
@@ -2773,6 +2804,9 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_DTENCERRAS", "TextBox")
         WITH loc_oCnt.txt_4c_DTENCERRAS
+            .Value     = {}
+            .Format    = "E"
+            .Alignment = 3
             .Top      = 469
             .Left     = 139
             .Width    = 80
@@ -2784,8 +2818,8 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("lbl_4c_Label5b", "Label")
         WITH loc_oCnt.lbl_4c_Label5b
-            .Top      = 295
-            .Left     = 508
+            .Top      = 473
+            .Left     = 300
             .Width    = 93
             .Height   = 15
             .AutoSize = .F.
@@ -2802,7 +2836,9 @@ DEFINE CLASS Formemp AS FormBase
             .Width         = 140
             .Height        = 22
             .RowSourceType = 1
-            .RowSource     = "Simples Nacional,Lucro Presumido,Lucro Real,MEI"
+            .RowSource     = "Simples Nacional,Lucro Presumido,Lucro Real,Lucro Arbitrado"
+            .Style         = 2
+            .SpecialEffect = 1
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Visible       = .T.
@@ -2823,6 +2859,9 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_DTINIOPS", "TextBox")
         WITH loc_oCnt.txt_4c_DTINIOPS
+            .Value     = {}
+            .Format    = "E"
+            .Alignment = 3
             .Top      = 494
             .Left     = 139
             .Width    = 80
@@ -3157,9 +3196,9 @@ DEFINE CLASS Formemp AS FormBase
             .Left        = 693
             .Width       = 303
             .Height      = 143
-            .BackStyle   = 1
-            .BackColor   = RGB(240, 240, 240)
-            .BorderWidth = 1
+            *-- SCX (cntAlerta / cntEmailPad): BackStyle = 0, BorderWidth = 0
+            .BackStyle   = 0
+            .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
 
@@ -3272,6 +3311,252 @@ DEFINE CLASS Formemp AS FormBase
             .FontName = "Tahoma"
             .FontSize = 8
             .Visible  = .T.
+        ENDWITH
+
+        *-- chkAnaVends do PgDados.Page1 legado: "Entra no Oficial1",
+        *-- ControlSource crSigCdEmp.oficial1 (o chkAnaVends da Page3 eh
+        *-- outro controle: "Sem uso", Visible = .F., coluna anavends)
+        loc_oCnt.AddObject("chk_4c_ChkAnaVends", "CheckBox")
+        WITH loc_oCnt.chk_4c_ChkAnaVends
+            .Top       = 266
+            .Left      = 646
+            .Width     = 97
+            .Height    = 15
+            .AutoSize  = .F.
+            .Alignment = 0
+            .Caption   = "Entra no Oficial1"
+            .Value     = 0
+            .FontName  = "Tahoma"
+            .FontSize  = 8
+            .BackStyle = 0
+            .ForeColor = RGB(90, 90, 90)
+            .Visible   = .T.
+        ENDWITH
+
+        *-- Linhas separadoras e quadro "Base lucro presumido" (Shapes do SCX,
+        *-- BorderColor 90,90,90, SpecialEffect 1, BackStyle 0)
+        THIS.CriarLinha(loc_oCnt, "shp_4c_Shape1", 287, 10, 976, 1)
+        THIS.CriarLinha(loc_oCnt, "shp_4c_Shape2", 439, 10, 976, 1)
+        THIS.CriarLinha(loc_oCnt, "shp_4c_Shape4", 468, 675, 311, 122)
+        THIS.CriarLinha(loc_oCnt, "shp_4c_Shape9", 468, 784, 2, 122)
+        THIS.CriarLinha(loc_oCnt, "shp_4c_Shape5", 468, 891, 2, 122)
+        THIS.CriarLinha(loc_oCnt, "shp_4c_Shape8", 489, 675, 310, 1)
+
+        *-- CntDeOlho: "De olho no Imposto" / "Mostra Imposto para" /
+        *-- "Aliquota Imposto Aproximado" (colunas mostraim, mostrapara, aliqia)
+        loc_oCnt.AddObject("cnt_4c_DeOlho", "Container")
+        WITH loc_oCnt.cnt_4c_DeOlho
+            .Top         = 513
+            .Left        = 204
+            .Width       = 442
+            .Height      = 67
+            .BackStyle   = 0
+            .BorderWidth = 0
+            .Visible     = .T.
+        ENDWITH
+
+        WITH loc_oCnt.cnt_4c_DeOlho
+            .AddObject("lbl_4c_Label46", "Label")
+            WITH .lbl_4c_Label46
+                .Top       = 5
+                .Left      = 87
+                .Width     = 102
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .Caption   = "De olho no Imposto :"
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .BackStyle = 0
+                .ForeColor = RGB(90, 90, 90)
+                .Visible   = .T.
+            ENDWITH
+
+            .AddObject("lbl_4c_Label52", "Label")
+            WITH .lbl_4c_Label52
+                .Top       = 26
+                .Left      = 80
+                .Width     = 109
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .Caption   = "Mostra Imposto para :"
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .BackStyle = 0
+                .ForeColor = RGB(90, 90, 90)
+                .Visible   = .T.
+            ENDWITH
+
+            .AddObject("lbl_4c_Label53", "Label")
+            WITH .lbl_4c_Label53
+                .Top       = 48
+                .Left      = 39
+                .Width     = 150
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .Caption   = "Al" + CHR(237) + "quota Imposto Aproximado :"
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .BackStyle = 0
+                .ForeColor = RGB(90, 90, 90)
+                .Visible   = .T.
+            ENDWITH
+        ENDWITH
+
+        loc_oCnt.cnt_4c_DeOlho.AddObject("opt_4c_MostraImp", "OptionGroup")
+        loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraImp.ButtonCount = 4
+        WITH loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraImp
+            .Top         = 2
+            .Left        = 193
+            .Width       = 239
+            .Height      = 20
+            .AutoSize    = .F.
+            .BackStyle   = 0
+            .BorderStyle = 0
+            .Value       = 1
+            .ToolTipText = "Indicar o documento fiscal onde o imposto aproximado deve ser apresentado"
+            .Visible     = .T.
+        ENDWITH
+        THIS.ConfigurarOpcaoDeOlho(loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraImp.Buttons(1), "Nenhum", 3, 70)
+        THIS.ConfigurarOpcaoDeOlho(loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraImp.Buttons(2), "ECF", 74, 45)
+        THIS.ConfigurarOpcaoDeOlho(loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraImp.Buttons(3), "NFe", 124, 44)
+        THIS.ConfigurarOpcaoDeOlho(loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraImp.Buttons(4), "Ambos", 171, 61)
+
+        loc_oCnt.cnt_4c_DeOlho.AddObject("opt_4c_MostraPara", "OptionGroup")
+        loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraPara.ButtonCount = 3
+        WITH loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraPara
+            .Top         = 23
+            .Left        = 193
+            .Width       = 239
+            .Height      = 21
+            .AutoSize    = .F.
+            .BackStyle   = 0
+            .BorderStyle = 0
+            .Value       = 1
+            .ToolTipText = "Se o imposto " + CHR(233) + " apresentado, indicar para quem ele pode ser apresentado"
+            .Visible     = .T.
+        ENDWITH
+        THIS.ConfigurarOpcaoDeOlho(loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraPara.Buttons(1), "Ambos", 3, 70)
+        THIS.ConfigurarOpcaoDeOlho(loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraPara.Buttons(2), "CPF", 74, 45)
+        THIS.ConfigurarOpcaoDeOlho(loc_oCnt.cnt_4c_DeOlho.opt_4c_MostraPara.Buttons(3), "CNPJ", 124, 56)
+
+        loc_oCnt.cnt_4c_DeOlho.AddObject("txt_4c_Fwget3", "TextBox")
+        WITH loc_oCnt.cnt_4c_DeOlho.txt_4c_Fwget3
+            .Top           = 45
+            .Left          = 191
+            .Width         = 42
+            .Height        = 21
+            .Alignment     = 3
+            .Value         = 0
+            .InputMask     = "99.99"
+            .Margin        = 0
+            .SpecialEffect = 1
+            .FontName      = "Tahoma"
+            .FontSize      = 8
+            .ToolTipText   = "Aliquota a ser aplicada no calculo do imposto aproximado, quando nao for poss" + CHR(237) + "vel fazer uso da tabela do IBPT"
+            .Visible       = .T.
+        ENDWITH
+    ENDPROC
+
+    *===========================================================================
+    * CriarLinha - Shape de moldura/linha do SCX
+    *===========================================================================
+    PROTECTED PROCEDURE CriarLinha(par_oCnt, par_cNome, par_nTop, par_nLeft, par_nWidth, par_nHeight)
+        par_oCnt.AddObject(par_cNome, "Shape")
+        WITH EVALUATE("par_oCnt." + par_cNome)
+            .Top           = par_nTop
+            .Left          = par_nLeft
+            .Width         = par_nWidth
+            .Height        = par_nHeight
+            .BackStyle     = 0
+            .SpecialEffect = 1
+            .BorderColor   = RGB(90, 90, 90)
+            .Visible       = .T.
+            *-- moldura vai para tras: por cima ela roubaria o clique das caixas
+            .ZOrder(1)
+        ENDWITH
+    ENDPROC
+
+    *===========================================================================
+    * CriarLabelAba - Label "say" das abas (Tahoma 8, 90,90,90, transparente,
+    * alinhado a esquerda - regras #12 e #23)
+    *===========================================================================
+    PROTECTED PROCEDURE CriarLabelAba(par_oCnt, par_cNome, par_nTop, par_nLeft, par_nWidth, par_cCaption)
+        par_oCnt.AddObject(par_cNome, "Label")
+        WITH EVALUATE("par_oCnt." + par_cNome)
+            .Top       = par_nTop
+            .Left      = par_nLeft
+            .Width     = par_nWidth
+            .Height    = 15
+            .AutoSize  = .F.
+            .Alignment = 0
+            .Caption   = par_cCaption
+            .FontName  = "Tahoma"
+            .FontSize  = 8
+            .BackStyle = 0
+            .ForeColor = RGB(90, 90, 90)
+            .Visible   = .T.
+        ENDWITH
+    ENDPROC
+
+    *===========================================================================
+    * CriarGrupoOpcoes - OptionGroup do SCX: captions e Lefts separados por
+    * "|" (a ordem do botao EH o valor gravado), botoes AutoSize no Top dado
+    *===========================================================================
+    PROTECTED PROCEDURE CriarGrupoOpcoes(par_oCnt, par_cNome, par_nTop, par_nLeft, par_nWidth, par_nHeight, ;
+            par_cCaptions, par_cLefts, par_nTopBotao)
+        LOCAL loc_oGrupo, loc_nI, loc_nBotoes
+        loc_nBotoes = GETWORDCOUNT(par_cCaptions, "|")
+        par_oCnt.AddObject(par_cNome, "OptionGroup")
+        loc_oGrupo = EVALUATE("par_oCnt." + par_cNome)
+        loc_oGrupo.ButtonCount = loc_nBotoes
+        WITH loc_oGrupo
+            .Top         = par_nTop
+            .Left        = par_nLeft
+            .Width       = par_nWidth
+            .Height      = par_nHeight
+            .AutoSize    = .F.
+            .BackStyle   = 0
+            .BorderStyle = 0
+            .Value       = 0
+            .Visible     = .T.
+        ENDWITH
+        FOR loc_nI = 1 TO loc_nBotoes
+            WITH loc_oGrupo.Buttons(loc_nI)
+                .Caption   = GETWORDNUM(par_cCaptions, loc_nI, "|")
+                .Left      = VAL(GETWORDNUM(par_cLefts, loc_nI, "|"))
+                .Top       = par_nTopBotao
+                .AutoSize  = .T.
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .BackStyle = 0
+                .ForeColor = RGB(90, 90, 90)
+                .Themes    = .F.
+                .Visible   = .T.
+            ENDWITH
+        ENDFOR
+    ENDPROC
+
+    *===========================================================================
+    * ConfigurarOpcaoDeOlho - OptionButton dos grupos do CntDeOlho (SCX:
+    * Tahoma 8, BackStyle 0, ForeColor 90,90,90, Top 2, Height 17)
+    *===========================================================================
+    PROTECTED PROCEDURE ConfigurarOpcaoDeOlho(par_oOpcao, par_cCaption, par_nLeft, par_nWidth)
+        WITH par_oOpcao
+            .Caption   = par_cCaption
+            .Left      = par_nLeft
+            .Top       = 2
+            .Width     = par_nWidth
+            .Height    = 17
+            .AutoSize  = .F.
+            .FontName  = "Tahoma"
+            .FontSize  = 8
+            .BackStyle = 0
+            .ForeColor = RGB(90, 90, 90)
+            .Themes    = .F.
+            .Visible   = .T.
         ENDWITH
     ENDPROC
 
@@ -3620,6 +3905,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("obj_4c_Memo_boleto", "EditBox")
         WITH loc_oCnt.obj_4c_Memo_boleto
+            .MaxLength = 150
             .Top      = 91
             .Left     = 430
             .Width    = 493
@@ -3645,6 +3931,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("obj_4c_GetPPLinha1s", "EditBox")
         WITH loc_oCnt.obj_4c_GetPPLinha1s
+            .MaxLength = 16
             .Top      = 117
             .Left     = 430
             .Width    = 493
@@ -3669,6 +3956,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("obj_4c_GetPPlinha2s", "EditBox")
         WITH loc_oCnt.obj_4c_GetPPlinha2s
+            .MaxLength = 16
             .Top      = 143
             .Left     = 430
             .Width    = 493
@@ -3703,7 +3991,6 @@ DEFINE CLASS Formemp AS FormBase
             .Visible  = .T.
             .Format = "K!"
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CodServs, "KeyPress", THIS, "KeyPressCodServs")
 
         loc_oCnt.AddObject("txt_4c_Dservs", "TextBox")
         WITH loc_oCnt.txt_4c_Dservs
@@ -3904,6 +4191,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_EmpSitef", "TextBox")
         WITH loc_oCnt.txt_4c_EmpSitef
+            .MaxLength = 3
             .Top      = 195
             .Left     = 430
             .Width    = 36
@@ -3938,7 +4226,6 @@ DEFINE CLASS Formemp AS FormBase
             .Visible  = .T.
             .Format = "K!"
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__TpTrans, "KeyPress", THIS, "KeyPressTpTrans")
 
         *-- Credito de Bonus
         loc_oCnt.AddObject("lbl_4c_Label1", "Label")
@@ -4019,302 +4306,37 @@ DEFINE CLASS Formemp AS FormBase
             .Visible  = .T.
         ENDWITH
 
-        *-- Calculo de Custo (OptionGroup)
-        loc_oCnt.AddObject("lbl_4c_Label11", "Label")
-        WITH loc_oCnt.lbl_4c_Label11
-            .Top      = 239
-            .Left     = 610
-            .Width    = 89
-            .Height   = 15
-            .AutoSize = .F.
-            .Caption  = "C" + CHR(225) + "lculo de Custo :"
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .Visible  = .T.
-        ENDWITH
+        *-- OptionGroups da Configuracao: legendas, ordem e geometria do SCX
+        *-- (regra #45 - a ORDEM do botao eh o valor gravado na coluna).
+        *-- Calculo de Custo: CALCCUSTOS (1=Online, 2=Background)
+        THIS.CriarLabelAba(loc_oCnt, "lbl_4c_Label11", 239, 610, 89, "C" + CHR(225) + "lculo de Custo :")
+        THIS.CriarGrupoOpcoes(loc_oCnt, "obj_4c_OPTCALCCUSTOS", 235, 699, 214, 23, ;
+            "Online|Background", "4|68", 4)
 
-        loc_oCnt.AddObject("obj_4c_OPTCALCCUSTOS", "OptionGroup")
-        WITH loc_oCnt.obj_4c_OPTCALCCUSTOS
-            .Top         = 235
-            .Left        = 699
-            .Width       = 214
-            .Height      = 23
-            .ButtonCount = 2
-            .Value       = 1
-            .BackStyle   = 0
-            .BorderStyle = 0
-            .Visible     = .T.
-            WITH .Buttons(1)
-                .Caption  = "Tabela"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 0
-                .Width    = 107
-                .Height   = 23
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(2)
-                .Caption  = "M" + CHR(233) + "dia"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 107
-                .Width    = 107
-                .Height   = 23
-                .AutoSize = .F.
-            ENDWITH
-        ENDWITH
+        *-- Comissao por: comiss (1=Condicao de Pagto, 2=Responsavel)
+        THIS.CriarLabelAba(loc_oCnt, "lbl_4c_Label27", 220, 626, 73, "Comiss" + CHR(227) + "o por :")
+        THIS.CriarGrupoOpcoes(loc_oCnt, "obj_4c_Opc_comis", 215, 698, 222, 25, ;
+            "Condi" + CHR(231) + CHR(227) + "o de Pagto|Respons" + CHR(225) + "vel", "5|138", 5)
 
-        *-- Comissao por (OptionGroup)
-        loc_oCnt.AddObject("lbl_4c_Label27", "Label")
-        WITH loc_oCnt.lbl_4c_Label27
-            .Top      = 220
-            .Left     = 626
-            .Width    = 73
-            .Height   = 15
-            .AutoSize = .F.
-            .Caption  = "Comiss" + CHR(227) + "o por :"
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .Visible  = .T.
-        ENDWITH
+        *-- Agrupar MRCF: NCHKMRCFS (1=Sim, 2=Nao)
+        THIS.CriarLabelAba(loc_oCnt, "lbl_4c_Label28", 257, 620, 79, "Agrupar MRCF :")
+        THIS.CriarGrupoOpcoes(loc_oCnt, "obj_4c_OPT_ALTTRANS", 256, 698, 120, 15, ;
+            "Sim|N" + CHR(227) + "o", "5|69", 0)
 
-        loc_oCnt.AddObject("obj_4c_Opc_comis", "OptionGroup")
-        WITH loc_oCnt.obj_4c_Opc_comis
-            .Top         = 215
-            .Left        = 698
-            .Width       = 222
-            .Height      = 25
-            .ButtonCount = 2
-            .Value       = 1
-            .BackStyle   = 0
-            .BorderStyle = 0
-            .Visible     = .T.
-            WITH .Buttons(1)
-                .Caption  = "Venda"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 0
-                .Width    = 111
-                .Height   = 25
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(2)
-                .Caption  = "Recebimento"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 111
-                .Width    = 111
-                .Height   = 25
-                .AutoSize = .F.
-            ENDWITH
-        ENDWITH
+        *-- Empresa na Tela de Briefing: DIVNOTAS (1=Ambas 2=Um 3=Dois 4=Nenhuma 5=Tres)
+        THIS.CriarLabelAba(loc_oCnt, "lbl_4c_Label40", 275, 557, 142, "Empresa na Tela de Briefing :")
+        THIS.CriarGrupoOpcoes(loc_oCnt, "obj_4c_Optiongroup1", 270, 698, 313, 23, ;
+            "Ambas|Um|Dois|Nenhuma|Tr" + CHR(234) + "s", "5|69|122|178|257", 5)
 
-        *-- Agrupar MRCF (OptionGroup)
-        loc_oCnt.AddObject("lbl_4c_Label28", "Label")
-        WITH loc_oCnt.lbl_4c_Label28
-            .Top      = 257
-            .Left     = 620
-            .Width    = 79
-            .Height   = 15
-            .AutoSize = .F.
-            .Caption  = "Agrupar MRCF :"
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .Visible  = .T.
-        ENDWITH
+        *-- Ignorar no E-Commerce: nchkecomm (1=Sim, 2=Nao)
+        THIS.CriarLabelAba(loc_oCnt, "lbl_4c_Label39", 202, 576, 123, "Ignorar no E-Commerce :")
+        THIS.CriarGrupoOpcoes(loc_oCnt, "obj_4c_Optiongroup2", 201, 698, 120, 15, ;
+            "Sim|N" + CHR(227) + "o", "5|69", 0)
 
-        loc_oCnt.AddObject("obj_4c_OPT_ALTTRANS", "OptionGroup")
-        WITH loc_oCnt.obj_4c_OPT_ALTTRANS
-            .Top         = 256
-            .Left        = 698
-            .Width       = 120
-            .Height      = 15
-            .ButtonCount = 2
-            .Value       = 1
-            .BackStyle   = 0
-            .BorderStyle = 0
-            .Visible     = .T.
-            WITH .Buttons(1)
-                .Caption  = "Sim"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 0
-                .Width    = 60
-                .Height   = 15
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(2)
-                .Caption  = "N" + CHR(227) + "o"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 60
-                .Width    = 60
-                .Height   = 15
-                .AutoSize = .F.
-            ENDWITH
-        ENDWITH
-
-        *-- Empresa na Tela de Briefing (OptionGroup 5 botoes)
-        loc_oCnt.AddObject("lbl_4c_Label40", "Label")
-        WITH loc_oCnt.lbl_4c_Label40
-            .Top      = 275
-            .Left     = 557
-            .Width    = 142
-            .Height   = 15
-            .AutoSize = .F.
-            .Caption  = "Empresa na Tela de Briefing :"
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .Visible  = .T.
-        ENDWITH
-
-        loc_oCnt.AddObject("obj_4c_Optiongroup1", "OptionGroup")
-        WITH loc_oCnt.obj_4c_Optiongroup1
-            .Top         = 270
-            .Left        = 698
-            .Width       = 313
-            .Height      = 23
-            .ButtonCount = 5
-            .Value       = 1
-            .BackStyle   = 0
-            .BorderStyle = 0
-            .Visible     = .T.
-            WITH .Buttons(1)
-                .Caption  = "N" + CHR(227) + "o"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 0
-                .Width    = 62
-                .Height   = 23
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(2)
-                .Caption  = "1"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 62
-                .Width    = 62
-                .Height   = 23
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(3)
-                .Caption  = "2"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 124
-                .Width    = 63
-                .Height   = 23
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(4)
-                .Caption  = "3"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 187
-                .Width    = 63
-                .Height   = 23
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(5)
-                .Caption  = "4"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 250
-                .Width    = 63
-                .Height   = 23
-                .AutoSize = .F.
-            ENDWITH
-        ENDWITH
-
-        *-- Ignorar no E-Commerce (OptionGroup)
-        loc_oCnt.AddObject("lbl_4c_Label39", "Label")
-        WITH loc_oCnt.lbl_4c_Label39
-            .Top      = 202
-            .Left     = 576
-            .Width    = 123
-            .Height   = 15
-            .AutoSize = .F.
-            .Caption  = "Ignorar no E-Commerce :"
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .Visible  = .T.
-        ENDWITH
-
-        loc_oCnt.AddObject("obj_4c_Optiongroup2", "OptionGroup")
-        WITH loc_oCnt.obj_4c_Optiongroup2
-            .Top         = 201
-            .Left        = 698
-            .Width       = 120
-            .Height      = 15
-            .ButtonCount = 2
-            .Value       = 2
-            .BackStyle   = 0
-            .BorderStyle = 0
-            .Visible     = .T.
-            WITH .Buttons(1)
-                .Caption  = "Sim"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 0
-                .Width    = 60
-                .Height   = 15
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(2)
-                .Caption  = "N" + CHR(227) + "o"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 60
-                .Width    = 60
-                .Height   = 15
-                .AutoSize = .F.
-            ENDWITH
-        ENDWITH
-
-        *-- Permite Alterar Data da Movimentacao (OptionGroup)
-        loc_oCnt.AddObject("lbl_4c_label52", "Label")
-        WITH loc_oCnt.lbl_4c_label52
-            .Top      = 295
-            .Left     = 508
-            .Width    = 191
-            .Height   = 15
-            .AutoSize = .F.
-            .Caption  = "Permite Alterar Data da Movimenta" + CHR(231) + CHR(227) + "o:"
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .Visible  = .T.
-        ENDWITH
-
-        loc_oCnt.AddObject("obj_4c_Op_blqdt", "OptionGroup")
-        WITH loc_oCnt.obj_4c_Op_blqdt
-            .Top         = 291
-            .Left        = 698
-            .Width       = 209
-            .Height      = 21
-            .ButtonCount = 2
-            .Value       = 2
-            .BackStyle   = 0
-            .BorderStyle = 0
-            .Visible     = .T.
-            WITH .Buttons(1)
-                .Caption  = "Sim"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 0
-                .Width    = 104
-                .Height   = 21
-                .AutoSize = .F.
-            ENDWITH
-            WITH .Buttons(2)
-                .Caption  = "N" + CHR(227) + "o"
-                .Value    = 0
-                .Top      = 0
-                .Left     = 104
-                .Width    = 105
-                .Height   = 21
-                .AutoSize = .F.
-            ENDWITH
-        ENDWITH
+        *-- Permite Alterar Data da Movimentacao: blqdatas (1=Sim, 2=Nao)
+        THIS.CriarLabelAba(loc_oCnt, "lbl_4c_label52", 295, 508, 191, "Permite Alterar Data da Movimenta" + CHR(231) + CHR(227) + "o:")
+        THIS.CriarGrupoOpcoes(loc_oCnt, "obj_4c_Op_blqdt", 291, 698, 209, 21, ;
+            "Sim|N" + CHR(227) + "o", "5|69", 2)
 
         *-- Invoice CBD / SISPAG (Banco/Agencia/Conta/DAC)
         loc_oCnt.AddObject("lbl_4c_Label4", "Label")
@@ -4417,6 +4439,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_DAC", "TextBox")
         WITH loc_oCnt.txt_4c_DAC
+            .MaxLength = 1
             .Top      = 342
             .Left     = 640
             .Width    = 17
@@ -4443,6 +4466,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Dope_int", "TextBox")
         WITH loc_oCnt.txt_4c_Dope_int
+            .MaxLength = 20
             .Top      = 342
             .Left     = 697
             .Width    = 150
@@ -4451,7 +4475,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c_Dope_int, "KeyPress", THIS, "KeyPressDopEInt")
 
         *-- SEDEX
         loc_oCnt.AddObject("lbl_4c_Label29", "Label")
@@ -4506,6 +4529,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Agencia", "TextBox")
         WITH loc_oCnt.txt_4c_Agencia
+            .MaxLength = 10
             .Top      = 364
             .Left     = 145
             .Width    = 80
@@ -4530,6 +4554,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Cartao", "TextBox")
         WITH loc_oCnt.txt_4c_Cartao
+            .MaxLength = 10
             .Top      = 391
             .Left     = 145
             .Width    = 80
@@ -4547,9 +4572,9 @@ DEFINE CLASS Formemp AS FormBase
             .Left        = 8
             .Width       = 303
             .Height      = 143
-            .BackStyle   = 1
-            .BackColor   = RGB(240, 240, 240)
-            .BorderWidth = 1
+            *-- SCX (cntAlerta / cntEmailPad): BackStyle = 0, BorderWidth = 0
+            .BackStyle   = 0
+            .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
 
@@ -4655,6 +4680,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.cnt_4c_EmailPad.AddObject("txt_4c_Senhas", "TextBox")
         WITH loc_oCnt.cnt_4c_EmailPad.txt_4c_Senhas
+            .PasswordChar = "*"
             .Top      = 117
             .Left     = 3
             .Width    = 298
@@ -4680,6 +4706,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Saicol", "TextBox")
         WITH loc_oCnt.txt_4c_Saicol
+            .MaxLength = 254
             .Top      = 538
             .Left     = 322
             .Width    = 150
@@ -4688,7 +4715,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c_Saicol, "KeyPress", THIS, "KeyPressSaicol")
 
         loc_oCnt.AddObject("lbl_4c_Label53", "Label")
         WITH loc_oCnt.lbl_4c_Label53
@@ -4705,6 +4731,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Cdlsenhas", "TextBox")
         WITH loc_oCnt.txt_4c_Cdlsenhas
+            .PasswordChar = "*"
             .Top      = 538
             .Left     = 488
             .Width    = 120
@@ -4753,6 +4780,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Mctotal", "TextBox")
         WITH loc_oCnt.txt_4c_Mctotal
+            .MaxLength = 3
             .Top      = 126
             .Left     = 226
             .Width    = 31
@@ -4761,7 +4789,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c_Mctotal, "KeyPress", THIS, "KeyPressMctotal")
 
         loc_oCnt.AddObject("lbl_4c_Label25", "Label")
         WITH loc_oCnt.lbl_4c_Label25
@@ -4778,6 +4805,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Cfo_Int", "TextBox")
         WITH loc_oCnt.txt_4c_Cfo_Int
+            .MaxLength = 10
             .Top      = 126
             .Left     = 340
             .Width    = 91
@@ -4786,7 +4814,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c_Cfo_Int, "KeyPress", THIS, "KeyPressCfoInt")
 
         *-- Cabecalhos da tabela contabil
         loc_oCnt.AddObject("lbl_4c_Label5", "Label")
@@ -4959,7 +4986,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUPOO, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONTAO", "TextBox")
         WITH loc_oCnt.txt_4c__CONTAO
@@ -4971,7 +4997,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONTAO, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_Dcontao", "TextBox")
         WITH loc_oCnt.txt_4c_Dcontao
@@ -4995,7 +5020,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUICMO, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONICMO", "TextBox")
         WITH loc_oCnt.txt_4c__CONICMO
@@ -5007,7 +5031,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONICMO, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_DconIcmo", "TextBox")
         WITH loc_oCnt.txt_4c_DconIcmo
@@ -5031,7 +5054,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUIPIO, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONIPIO", "TextBox")
         WITH loc_oCnt.txt_4c__CONIPIO
@@ -5043,7 +5065,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONIPIO, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_DconIpio", "TextBox")
         WITH loc_oCnt.txt_4c_DconIpio
@@ -5067,7 +5088,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUPISO, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONPISO", "TextBox")
         WITH loc_oCnt.txt_4c__CONPISO
@@ -5079,7 +5099,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONPISO, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_DconPiso", "TextBox")
         WITH loc_oCnt.txt_4c_DconPiso
@@ -5103,7 +5122,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUCONO, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONCONO", "TextBox")
         WITH loc_oCnt.txt_4c__CONCONO
@@ -5115,7 +5133,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONCONO, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_DconCono", "TextBox")
         WITH loc_oCnt.txt_4c_DconCono
@@ -5140,7 +5157,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUPOD, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONTAD", "TextBox")
         WITH loc_oCnt.txt_4c__CONTAD
@@ -5152,7 +5168,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONTAD, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_Dcontad", "TextBox")
         WITH loc_oCnt.txt_4c_Dcontad
@@ -5176,7 +5191,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUICMD, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONICMD", "TextBox")
         WITH loc_oCnt.txt_4c__CONICMD
@@ -5188,7 +5202,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONICMD, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_DconIcmd", "TextBox")
         WITH loc_oCnt.txt_4c_DconIcmd
@@ -5212,7 +5225,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUIPID, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONIPID", "TextBox")
         WITH loc_oCnt.txt_4c__CONIPID
@@ -5224,7 +5236,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONIPID, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_Dconipid", "TextBox")
         WITH loc_oCnt.txt_4c_Dconipid
@@ -5248,7 +5259,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUPISD, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONPISD", "TextBox")
         WITH loc_oCnt.txt_4c__CONPISD
@@ -5260,7 +5270,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONPISD, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_DconPisd", "TextBox")
         WITH loc_oCnt.txt_4c_DconPisd
@@ -5284,7 +5293,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__GRUCOND, "KeyPress", THIS, "KeyPressGrupoContabil")
 
         loc_oCnt.AddObject("txt_4c__CONCOND", "TextBox")
         WITH loc_oCnt.txt_4c__CONCOND
@@ -5296,7 +5304,6 @@ DEFINE CLASS Formemp AS FormBase
             .FontSize = 8
             .Visible  = .T.
         ENDWITH
-        BINDEVENT(loc_oCnt.txt_4c__CONCOND, "KeyPress", THIS, "KeyPressContaContabil")
 
         loc_oCnt.AddObject("txt_4c_DconCond", "TextBox")
         WITH loc_oCnt.txt_4c_DconCond
@@ -5524,7 +5531,8 @@ DEFINE CLASS Formemp AS FormBase
             .Width         = 227
             .Height        = 22
             .RowSourceType = 1
-            .RowSource     = "A - Industrial,B - Comercial,C - Servico"
+            .RowSource     = "1-ATO COTEPE/ICMS N" + CHR(186) + " 9 - DE 18 DE ABRIL DE 2008,2-ATO COTEPE N" + CHR(186) + " 70 - DE 2 DE DEZEMBRO DE 2005"
+            .SpecialEffect = 1
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Visible       = .T.
@@ -5570,6 +5578,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c__CodOper", "TextBox")
         WITH loc_oCnt.txt_4c__CodOper
+            .MaxLength = 4
             .Top      = 340
             .Left     = 793
             .Width    = 38
@@ -5602,7 +5611,8 @@ DEFINE CLASS Formemp AS FormBase
             .FontName = "Tahoma"
             .FontSize = 8
             .Visible  = .T.
-            .Format = "!K"
+            .InputMask = "99.99.99"
+            .MaxLength = 8
         ENDWITH
 
         *-- Header: Dados Para NF-e
@@ -5709,6 +5719,7 @@ DEFINE CLASS Formemp AS FormBase
 
         loc_oCnt.AddObject("txt_4c_Senhas", "TextBox")
         WITH loc_oCnt.txt_4c_Senhas
+            .PasswordChar = "*"
             .Top      = 463
             .Left     = 164
             .Width    = 298
@@ -5840,19 +5851,8 @@ DEFINE CLASS Formemp AS FormBase
             .Visible  = .T.
         ENDWITH
 
-        *-- CheckBox Entra no Oficial1 (AnaVends)
-        loc_oCnt.AddObject("chk_4c_ChkAnaVends", "CheckBox")
-        WITH loc_oCnt.chk_4c_ChkAnaVends
-            .Top      = 577
-            .Left     = 56
-            .Width    = 97
-            .Height   = 15
-            .Caption  = "Entra no Oficial1"
-            .Value    = 0
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .Visible  = .T.
-        ENDWITH
+        *-- PgDados.Page3.chkAnaVends do legado eh "Sem uso", Visible = .F.:
+        *-- nao migrado. O "Entra no Oficial1" (oficial1) fica na Page1.
     ENDPROC
 
     *===========================================================================
@@ -6003,290 +6003,969 @@ DEFINE CLASS Formemp AS FormBase
         ENDIF
     ENDPROC
 
+
     *===========================================================================
-    * KeyPressCodServs - F4/F5: lookup Cod. Servico Saida (SigCdOpe.Dopes)
+    * ConfigurarExtrasAbas - controles do SCX que a migracao nao gerou nas abas
+    * Configuracao (Page2) e Fiscal (Page3), e o Click do Configura GNE (Page4).
+    * Tambem liga os lookups em LostFocus (legado valida no Valid - regra #47).
     *===========================================================================
-    PROCEDURE KeyPressCodServs(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                    "SigCdOpe", "cursor_4c_BuscaOpe", "Dopes", ;
-                    ALLTRIM(loc_oCnt.txt_4c__CodServs.Value), ;
-                    "C" + CHR(243) + "d. Servi" + CHR(231) + "o Sa" + CHR(237) + "da")
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.mAddColuna("Dopes", "@!!!!!!!!!!!!!!!!!!!!!!!!!", "Opera" + CHR(231) + CHR(227) + "o")
-                    loc_oForm.Show()
-                    IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaOpe")
-                        SELECT cursor_4c_BuscaOpe
-                        loc_oCnt.txt_4c__CodServs.Value = ALLTRIM(cursor_4c_BuscaOpe.Dopes)
-                        loc_oCnt.txt_4c_Dservs.Value    = ALLTRIM(cursor_4c_BuscaOpe.Dopes)
+    PROTECTED PROCEDURE ConfigurarExtrasAbas(par_oPagina)
+        LOCAL loc_oP2, loc_oP3, loc_oP4, loc_nI, loc_cLinha
+        loc_oP2 = par_oPagina.cnt_4c_Page2
+        loc_oP3 = par_oPagina.cnt_4c_Page3
+        loc_oP4 = par_oPagina.cnt_4c_Page4
+
+        *-- Configuracao: linha, moldura SEDEX e molduras das imagens
+        THIS.CriarLinha(loc_oP2, "shp_4c_Shape1",  319,   9, 974,   1)
+        THIS.CriarLinha(loc_oP2, "shp_4c_Shape2",  324,   9, 300,  95)
+        THIS.CriarLinha(loc_oP2, "shp_4c_Shape3",  386, 415, 215, 126)
+        THIS.CriarLinha(loc_oP2, "shp_4c_Shape3r", 386, 697, 215, 126)
+        loc_oP2.lbl_4c_Label29.FontBold = .T.
+
+        THIS.CriarLabelAba(loc_oP2, "lbl_4c_Label46",  369, 416, 170, "Imagem de Fundo do Sistema")
+        THIS.CriarLabelAba(loc_oP2, "lbl_4c_Label46r", 369, 698, 128, "Imagem de Relat" + CHR(243) + "rios")
+        loc_oP2.lbl_4c_Label46.FontBold  = .T.
+        loc_oP2.lbl_4c_Label46r.FontBold = .T.
+        THIS.CriarImagemAba(loc_oP2, "img_4c_FigJpg",  387, 416, 213, 124)
+        THIS.CriarImagemAba(loc_oP2, "img_4c_FigJpgr", 387, 698, 213, 124)
+
+        *-- cmdgFigura/cmdgFigurar/cmdgSedex: CommandGroup de 1 botao 40x40
+        *-- (Top/Left do grupo + 5)
+        THIS.CriarBotaoIconeAba(loc_oP2, "cmd_4c_Figura",  468, 364, "geral_picture_26.jpg",  "Figura")
+        THIS.CriarBotaoIconeAba(loc_oP2, "cmd_4c_Figurar", 468, 646, "geral_picture_26.jpg",  "Figura")
+        THIS.CriarBotaoIconeAba(loc_oP2, "cmd_4c_Sedex",   370, 250, "geral_etiqueta_26.jpg", "Etiquetas Sedex")
+        BINDEVENT(loc_oP2.cmd_4c_Figura,  "Click", THIS, "BtnFiguraClick")
+        BINDEVENT(loc_oP2.cmd_4c_Figurar, "Click", THIS, "BtnFigurarClick")
+        BINDEVENT(loc_oP2.cmd_4c_Sedex,   "Click", THIS, "BtnSedexClick")
+
+        *-- Fiscal: grade de linhas da tabela de lancamentos e linha do NF-e
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape1",  152,   9, 722, 158)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape2",  152,  60,   2, 158)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape9",  152, 363,   1, 158)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape11", 153, 681,   1, 157)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape10", 173, 446,   2, 137)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape4",  173, 144,   2, 136)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape8",  173,   9, 720,   1)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape7",  190,  60, 622,   1)
+        THIS.CriarLinha(loc_oP3, "shp_4c_Shape3",  394,   6, 984,   1)
+
+        *-- Cnt_Assina: Assinatura Eletronica (coluna resp_visto)
+        loc_oP3.AddObject("cnt_4c_Assina", "Container")
+        WITH loc_oP3.cnt_4c_Assina
+            .Top         = 133
+            .Left        = 728
+            .Width       = 258
+            .Height      = 192
+            .BackStyle   = 0
+            .BorderWidth = 0
+            .Visible     = .T.
+        ENDWITH
+        THIS.CriarLabelAba(loc_oP3.cnt_4c_Assina, "lbl_4c_Label26", 2, 63, 193, "Assinatura Eletr" + CHR(244) + "nica")
+        THIS.CriarLinha(loc_oP3.cnt_4c_Assina, "shp_4c_Shape1", 19, 63, 195, 158)
+        THIS.CriarImagemAba(loc_oP3.cnt_4c_Assina, "img_4c_FigJpg", 20, 64, 193, 156)
+        THIS.CriarBotaoIconeAba(loc_oP3.cnt_4c_Assina, "cmd_4c_Figura", 131, 15, "geral_picture_26.jpg", "Figura")
+        BINDEVENT(loc_oP3.cnt_4c_Assina.cmd_4c_Figura, "Click", THIS, "BtnAssinaturaClick")
+
+        *-- Fwbtnp1 "..." do Logotipo da Empresa (GETFILE)
+        loc_oP3.AddObject("cmd_4c_Fwbtnp1", "CommandButton")
+        WITH loc_oP3.cmd_4c_Fwbtnp1
+            .Top      = 512
+            .Left     = 466
+            .Width    = 26
+            .Height   = 22
+            .Caption  = "..."
+            .FontName = "Tahoma"
+            .FontSize = 8
+            .Visible  = .T.
+        ENDWITH
+        BINDEVENT(loc_oP3.cmd_4c_Fwbtnp1, "Click", THIS, "BtnLogoClick")
+
+        *-- Configura GNE
+        BINDEVENT(loc_oP4.cmd_4c_ConfGne, "Click", THIS, "BtnConfGneClick")
+
+        *-- Saida de campo (Valid do legado)
+        BINDEVENT(loc_oP2.txt_4c__CodServs, "LostFocus", THIS, "ValidarCodServs")
+        BINDEVENT(loc_oP2.txt_4c_Dservs,    "LostFocus", THIS, "ValidarDservs")
+        BINDEVENT(loc_oP2.txt_4c__TpTrans,  "LostFocus", THIS, "ValidarTpTrans")
+        BINDEVENT(loc_oP2.txt_4c_Dope_int,  "LostFocus", THIS, "ValidarDopeInt")
+        BINDEVENT(loc_oP2.txt_4c_Saicol,    "LostFocus", THIS, "ValidarSaicol")
+        BINDEVENT(loc_oP3.txt_4c_Cfo_Int,   "LostFocus", THIS, "ValidarCfoInt")
+        BINDEVENT(loc_oP3.txt_4c_Mctotal,   "LostFocus", THIS, "ValidarMctotal")
+        BINDEVENT(loc_oP3.txt_4c_Perfil,    "LostFocus", THIS, "ValidarPerfil")
+        BINDEVENT(loc_oP3.txt_4c_RegEsps,   "LostFocus", THIS, "ValidarRegEsps")
+        FOR loc_nI = 1 TO GETWORDCOUNT(THIS.this_cLinhasFiscais, ";")
+            loc_cLinha = GETWORDNUM(THIS.this_cLinhasFiscais, loc_nI, ";")
+            BINDEVENT(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 1, ",")), "LostFocus", THIS, "ValidarGrupoFiscal")
+            BINDEVENT(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 2, ",")), "LostFocus", THIS, "ValidarContaFiscal")
+            BINDEVENT(EVALUATE("loc_oP3.txt_4c_"  + GETWORDNUM(loc_cLinha, 3, ",")), "LostFocus", THIS, "ValidarDescContaFiscal")
+        ENDFOR
+
+        *-- Labels "say" sem cor propria saiam pretos (regra #12) e com fundo
+        *-- opaco - a classe say do legado eh BackStyle = 0 (transparente).
+        *-- Varre a pagina inteira (containers das 4 abas e o que estiver solto).
+        THIS.AplicarCorLabels(par_oPagina)
+    ENDPROC
+
+    *===========================================================================
+    * Helpers de criacao das abas
+    *===========================================================================
+    PROTECTED PROCEDURE CriarImagemAba(par_oCnt, par_cNome, par_nTop, par_nLeft, par_nWidth, par_nHeight)
+        par_oCnt.AddObject(par_cNome, "Image")
+        WITH EVALUATE("par_oCnt." + par_cNome)
+            .Top     = par_nTop
+            .Left    = par_nLeft
+            .Width   = par_nWidth
+            .Height  = par_nHeight
+            .Stretch = 1
+            .Visible = .F.
+        ENDWITH
+    ENDPROC
+
+    PROTECTED PROCEDURE CriarBotaoIconeAba(par_oCnt, par_cNome, par_nTop, par_nLeft, par_cIcone, par_cDica)
+        par_oCnt.AddObject(par_cNome, "CommandButton")
+        WITH EVALUATE("par_oCnt." + par_cNome)
+            .Top         = par_nTop
+            .Left        = par_nLeft
+            .Width       = 40
+            .Height      = 40
+            .Caption     = ""
+            .Picture     = gc_4c_CaminhoIcones + par_cIcone
+            .ToolTipText = par_cDica
+            .BackColor   = RGB(255, 255, 255)
+            .Themes      = .F.
+            .Visible     = .T.
+        ENDWITH
+    ENDPROC
+
+    PROTECTED PROCEDURE AplicarCorLabels(par_oCnt)
+        LOCAL loc_nI, loc_oCtrl, loc_oPag
+        FOR loc_nI = 1 TO par_oCnt.ControlCount
+            loc_oCtrl = par_oCnt.Controls(loc_nI)
+            DO CASE
+                CASE INLIST(UPPER(loc_oCtrl.BaseClass), "LABEL", "CHECKBOX")
+                    IF loc_oCtrl.ForeColor = RGB(0, 0, 0)
+                        loc_oCtrl.ForeColor = RGB(90, 90, 90)
                     ENDIF
-                    IF USED("cursor_4c_BuscaOpe")
-                        USE IN cursor_4c_BuscaOpe
-                    ENDIF
-                    loc_oForm.Release()
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressCodServs")
-            ENDTRY
-            par_nKeyCode = 0
+                    loc_oCtrl.BackStyle = 0
+                CASE INLIST(UPPER(loc_oCtrl.BaseClass), "CONTAINER", "PAGE")
+                    THIS.AplicarCorLabels(loc_oCtrl)
+                CASE UPPER(loc_oCtrl.BaseClass) == "PAGEFRAME"
+                    FOR EACH loc_oPag IN loc_oCtrl.Pages
+                        THIS.AplicarCorLabels(loc_oPag)
+                    ENDFOR
+            ENDCASE
+        ENDFOR
+    ENDPROC
+
+    *===========================================================================
+    * AtualizarEdicaoAbas - When do legado nos campos de descricao e nos
+    * botoes de imagem (so INSERIR/ALTERAR). Chamado ao trocar de modo e
+    * depois de cada validacao que mexe no par codigo/descricao.
+    *===========================================================================
+    PROCEDURE AtualizarEdicaoAbas()
+        LOCAL loc_oP2, loc_oP3, loc_lEdicao, loc_nI, loc_cLinha, loc_oGrupo, loc_oConta, loc_oDesc
+        loc_oP2     = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
+        loc_oP3     = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
+        loc_lEdicao = INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+
+        *-- Get_dservs.When: Empty(Get_CodServs.Value)
+        loc_oP2.txt_4c_Dservs.ReadOnly = !(loc_lEdicao AND EMPTY(ALLTRIM(loc_oP2.txt_4c__CodServs.Value)))
+
+        *-- conta: When !Empty(grupo); descricao: When !Empty(grupo) And Empty(conta)
+        FOR loc_nI = 1 TO GETWORDCOUNT(THIS.this_cLinhasFiscais, ";")
+            loc_cLinha = GETWORDNUM(THIS.this_cLinhasFiscais, loc_nI, ";")
+            loc_oGrupo = EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 1, ","))
+            loc_oConta = EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 2, ","))
+            loc_oDesc  = EVALUATE("loc_oP3.txt_4c_"  + GETWORDNUM(loc_cLinha, 3, ","))
+            loc_oConta.ReadOnly = !(loc_lEdicao AND !EMPTY(ALLTRIM(loc_oGrupo.Value)))
+            loc_oDesc.ReadOnly  = !(loc_lEdicao AND !EMPTY(ALLTRIM(loc_oGrupo.Value)) AND EMPTY(ALLTRIM(loc_oConta.Value)))
+        ENDFOR
+
+        *-- botoes de imagem/SEDEX/logo: so em INSERIR/ALTERAR (legado)
+        loc_oP2.cmd_4c_Figura.Visible               = loc_lEdicao
+        loc_oP2.cmd_4c_Figurar.Visible              = loc_lEdicao
+        loc_oP2.cmd_4c_Sedex.Enabled                = loc_lEdicao
+        loc_oP3.cnt_4c_Assina.cmd_4c_Figura.Visible = loc_lEdicao
+        loc_oP3.cmd_4c_Fwbtnp1.Enabled              = loc_lEdicao
+    ENDPROC
+
+    *===========================================================================
+    * MarcarCamposValidados - guarda em .Tag o valor carregado, para o
+    * LostFocus nao revalidar (nem abrir picker) quando so se passa pelo campo
+    *===========================================================================
+    PROCEDURE MarcarCamposValidados()
+        LOCAL loc_oP2, loc_oP3, loc_nI, loc_cLinha, loc_nJ, loc_oCampo
+        loc_oP2 = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
+        loc_oP3 = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
+        loc_oP2.txt_4c__CodServs.Tag = ALLTRIM(loc_oP2.txt_4c__CodServs.Value)
+        loc_oP2.txt_4c_Dservs.Tag    = ALLTRIM(loc_oP2.txt_4c_Dservs.Value)
+        loc_oP2.txt_4c__TpTrans.Tag  = ALLTRIM(loc_oP2.txt_4c__TpTrans.Value)
+        loc_oP2.txt_4c_Dope_int.Tag  = ALLTRIM(loc_oP2.txt_4c_Dope_int.Value)
+        loc_oP2.txt_4c_Saicol.Tag    = ALLTRIM(loc_oP2.txt_4c_Saicol.Value)
+        loc_oP3.txt_4c_Cfo_Int.Tag   = ALLTRIM(loc_oP3.txt_4c_Cfo_Int.Value)
+        loc_oP3.txt_4c_Mctotal.Tag   = ALLTRIM(loc_oP3.txt_4c_Mctotal.Value)
+        loc_oP3.txt_4c_RegEsps.Tag   = ALLTRIM(loc_oP3.txt_4c_RegEsps.Value)
+        FOR loc_nI = 1 TO GETWORDCOUNT(THIS.this_cLinhasFiscais, ";")
+            loc_cLinha = GETWORDNUM(THIS.this_cLinhasFiscais, loc_nI, ";")
+            FOR loc_nJ = 1 TO 3
+                loc_oCampo = EVALUATE("loc_oP3.txt_4c_" + IIF(loc_nJ < 3, "_", "") + GETWORDNUM(loc_cLinha, loc_nJ, ","))
+                loc_oCampo.Tag = ALLTRIM(loc_oCampo.Value)
+            ENDFOR
+        ENDFOR
+        THIS.AtualizarEdicaoAbas()
+    ENDPROC
+
+    *===========================================================================
+    * CampoMudou - .T. se o campo deve ser validado (modo de edicao, fora de
+    * outro lookup e valor diferente do ultimo validado)
+    *===========================================================================
+    PROTECTED PROCEDURE CampoMudou(par_oCampo)
+        LOCAL loc_lMudou
+        loc_lMudou = INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR") AND !THIS.this_lEmLookup AND ;
+            !(ALLTRIM(par_oCampo.Value) == ALLTRIM(par_oCampo.Tag))
+        RETURN loc_lMudou
+    ENDPROC
+
+    *===========================================================================
+    * AbrirBuscaAba - FormBuscaAuxiliar com o contrato da regra #37: Show() so
+    * se o match exato nao resolveu; .T. so se o usuario escolheu. O registro
+    * escolhido fica posicionado em cursor_4c_BuscaAba.
+    * par_cColunas: "campo|mascara|titulo;campo|mascara|titulo"
+    *===========================================================================
+    PROTECTED PROCEDURE AbrirBuscaAba(par_cTabela, par_cCampo, par_cValor, par_cTitulo, par_cColunas)
+        LOCAL loc_oBusca, loc_lEscolheu, loc_nI, loc_cCol, loc_oErro
+        loc_lEscolheu = .F.
+        IF USED("cursor_4c_BuscaAba")
+            USE IN cursor_4c_BuscaAba
         ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
+        THIS.this_lEmLookup = .T.
+        TRY
+            loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, par_cTabela, "cursor_4c_BuscaAba", ;
+                par_cCampo, ALLTRIM(par_cValor), par_cTitulo)
+            IF VARTYPE(loc_oBusca) = "O"
+                IF !loc_oBusca.this_lAchouRegistro
+                    FOR loc_nI = 1 TO GETWORDCOUNT(par_cColunas, ";")
+                        loc_cCol = GETWORDNUM(par_cColunas, loc_nI, ";")
+                        loc_oBusca.mAddColuna(GETWORDNUM(loc_cCol, 1, "|"), GETWORDNUM(loc_cCol, 2, "|"), GETWORDNUM(loc_cCol, 3, "|"))
+                    ENDFOR
+                    loc_oBusca.Show()
+                ENDIF
+                loc_lEscolheu = loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaAba")
+                IF loc_lEscolheu
+                    SELECT cursor_4c_BuscaAba
+                ENDIF
+                loc_oBusca.Release()
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "Formemp.AbrirBuscaAba")
+        ENDTRY
+        THIS.this_lEmLookup = .F.
+        RETURN loc_lEscolheu
+    ENDPROC
+
+    *===========================================================================
+    * Configuracao - Valid dos lookups
+    *===========================================================================
+    *-- get_CodServs.Valid: SigCdSrv, preenche Get_dservs
+    PROCEDURE ValidarCodServs()
+        LOCAL loc_oP2
+        loc_oP2 = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
+        IF THIS.CampoMudou(loc_oP2.txt_4c__CodServs)
+            IF EMPTY(ALLTRIM(loc_oP2.txt_4c__CodServs.Value))
+                loc_oP2.txt_4c_Dservs.Value = ""
+            ELSE
+                IF THIS.AbrirBuscaAba("SigCdSrv", "CodServs", loc_oP2.txt_4c__CodServs.Value, "Sele" + CHR(231) + CHR(227) + "o", ;
+                        "CodServs|XXXXXXXXXX|C" + CHR(243) + "digo;DescServs||Descri" + CHR(231) + CHR(227) + "o")
+                    loc_oP2.txt_4c__CodServs.Value = ALLTRIM(cursor_4c_BuscaAba.CodServs)
+                    loc_oP2.txt_4c_Dservs.Value    = ALLTRIM(cursor_4c_BuscaAba.DescServs)
+                ENDIF
+            ENDIF
+            loc_oP2.txt_4c__CodServs.Tag = ALLTRIM(loc_oP2.txt_4c__CodServs.Value)
+            loc_oP2.txt_4c_Dservs.Tag    = ALLTRIM(loc_oP2.txt_4c_Dservs.Value)
+            THIS.AtualizarEdicaoAbas()
+        ENDIF
+    ENDPROC
+
+    *-- Get_dservs.Valid (When: codigo vazio): busca o servico pela descricao
+    PROCEDURE ValidarDservs()
+        LOCAL loc_oP2
+        loc_oP2 = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
+        IF !loc_oP2.txt_4c_Dservs.ReadOnly AND THIS.CampoMudou(loc_oP2.txt_4c_Dservs)
+            IF EMPTY(ALLTRIM(loc_oP2.txt_4c_Dservs.Value))
+                loc_oP2.txt_4c__CodServs.Value = ""
+            ELSE
+                IF THIS.AbrirBuscaAba("SigCdSrv", "DescServs", loc_oP2.txt_4c_Dservs.Value, "Sele" + CHR(231) + CHR(227) + "o", ;
+                        "DescServs||Descri" + CHR(231) + CHR(227) + "o;CodServs|XXXXXXXXXX|C" + CHR(243) + "digo")
+                    loc_oP2.txt_4c_Dservs.Value    = ALLTRIM(cursor_4c_BuscaAba.DescServs)
+                    loc_oP2.txt_4c__CodServs.Value = ALLTRIM(cursor_4c_BuscaAba.CodServs)
+                ENDIF
+            ENDIF
+            loc_oP2.txt_4c__CodServs.Tag = ALLTRIM(loc_oP2.txt_4c__CodServs.Value)
+            loc_oP2.txt_4c_Dservs.Tag    = ALLTRIM(loc_oP2.txt_4c_Dservs.Value)
+            THIS.AtualizarEdicaoAbas()
+        ENDIF
+    ENDPROC
+
+    *-- get_TpTrans.Valid: SigPrTrn
+    PROCEDURE ValidarTpTrans()
+        LOCAL loc_oCampo
+        loc_oCampo = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2.txt_4c__TpTrans
+        IF THIS.CampoMudou(loc_oCampo) AND !EMPTY(ALLTRIM(loc_oCampo.Value))
+            IF THIS.AbrirBuscaAba("SigPrTrn", "Codigos", loc_oCampo.Value, "Tipo Transporte", ;
+                    "Codigos|XXXXXX|C" + CHR(243) + "digo;Descrs|XXXXXXXXXXXXXXXXXXXX|Descri" + CHR(231) + CHR(227) + "o")
+                loc_oCampo.Value = ALLTRIM(cursor_4c_BuscaAba.Codigos)
+            ENDIF
+        ENDIF
+        loc_oCampo.Tag = ALLTRIM(loc_oCampo.Value)
+    ENDPROC
+
+    *-- Get_dope_int.Valid / Get_saicol.Valid: operacao da SigCdOpe
+    PROCEDURE ValidarDopeInt()
+        THIS.ValidarOperacaoAba(THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2.txt_4c_Dope_int, "Opera" + CHR(231) + CHR(227) + "o")
+    ENDPROC
+
+    PROCEDURE ValidarSaicol()
+        THIS.ValidarOperacaoAba(THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2.txt_4c_Saicol, "Movimenta" + CHR(231) + CHR(227) + "o")
+    ENDPROC
+
+    PROTECTED PROCEDURE ValidarOperacaoAba(par_oCampo, par_cTitulo)
+        IF THIS.CampoMudou(par_oCampo) AND !EMPTY(ALLTRIM(par_oCampo.Value))
+            IF THIS.AbrirBuscaAba("SigCdOpe", "Dopes", par_oCampo.Value, "Sele" + CHR(231) + CHR(227) + "o", "Dopes||" + par_cTitulo)
+                par_oCampo.Value = ALLTRIM(cursor_4c_BuscaAba.Dopes)
+            ENDIF
+        ENDIF
+        par_oCampo.Tag = ALLTRIM(par_oCampo.Value)
+    ENDPROC
+
+    *===========================================================================
+    * Fiscal - Valid dos lookups
+    *===========================================================================
+    *-- Get_Cfo_Int.Valid: SigCdCfo
+    PROCEDURE ValidarCfoInt()
+        LOCAL loc_oCampo
+        loc_oCampo = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3.txt_4c_Cfo_Int
+        IF THIS.CampoMudou(loc_oCampo) AND !EMPTY(ALLTRIM(loc_oCampo.Value))
+            IF THIS.AbrirBuscaAba("SigCdCfo", "Codigos", loc_oCampo.Value, "Codigos", ;
+                    "Codigos|XXXXXXXXX|CFO;descricaos||Descri" + CHR(231) + CHR(227) + "o")
+                loc_oCampo.Value = ALLTRIM(cursor_4c_BuscaAba.Codigos)
+            ENDIF
+        ENDIF
+        loc_oCampo.Tag = ALLTRIM(loc_oCampo.Value)
+    ENDPROC
+
+    *-- getMctotal.Valid: SigCdMoe
+    PROCEDURE ValidarMctotal()
+        LOCAL loc_oCampo
+        loc_oCampo = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3.txt_4c_Mctotal
+        IF THIS.CampoMudou(loc_oCampo) AND !EMPTY(ALLTRIM(loc_oCampo.Value))
+            IF THIS.AbrirBuscaAba("SigCdMoe", "Cmoes", loc_oCampo.Value, "Sele" + CHR(231) + CHR(227) + "o", ;
+                    "CMoes||C" + CHR(243) + "digo;DMoes||Descri" + CHR(231) + CHR(227) + "o")
+                loc_oCampo.Value = ALLTRIM(cursor_4c_BuscaAba.CMoes)
+            ENDIF
+        ENDIF
+        loc_oCampo.Tag = ALLTRIM(loc_oCampo.Value)
+    ENDPROC
+
+    *-- getperfil.Valid: so A/B/C
+    PROCEDURE ValidarPerfil()
+        LOCAL loc_oCampo
+        loc_oCampo = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3.txt_4c_Perfil
+        IF INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR") AND !EMPTY(ALLTRIM(loc_oCampo.Value)) AND ;
+                !INLIST(UPPER(ALLTRIM(loc_oCampo.Value)), "A", "B", "C")
+            MsgAviso("Perfil n" + CHR(227) + "o aceito.", "Aviso")
+            loc_oCampo.Value = ""
+        ENDIF
+    ENDPROC
+
+    *-- getRegEsps.Valid: lista fixa crRegEsps do Init do legado
+    PROCEDURE ValidarRegEsps()
+        LOCAL loc_oCampo, loc_oBusca, loc_cValor, loc_oErro
+        loc_oCampo = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3.txt_4c_RegEsps
+        IF THIS.CampoMudou(loc_oCampo) AND !EMPTY(ALLTRIM(loc_oCampo.Value))
+            THIS.CriarCursorRegEsps()
+            loc_cValor = PADR(ALLTRIM(loc_oCampo.Value), 2)
+            IF !SEEK(loc_cValor, "cursor_4c_RegEsps", "Cods")
+                THIS.this_lEmLookup = .T.
+                TRY
+                    loc_oBusca = CREATEOBJECT("FormBuscaSimples", "cursor_4c_RegEsps", "RE")
+                    loc_oBusca.mAddColuna("Cods", "", "C" + CHR(243) + "digo")
+                    loc_oBusca.mAddColuna("Descrs", "", "Descri" + CHR(231) + CHR(227) + "o")
+                    loc_oBusca.Show(1)
+                    IF TYPE("loc_oBusca") = "O" AND !ISNULL(loc_oBusca)
+                        loc_oBusca.Release()
+                    ENDIF
+                CATCH TO loc_oErro
+                    MsgErro(loc_oErro.Message, "Formemp.ValidarRegEsps")
+                ENDTRY
+                THIS.this_lEmLookup = .F.
+            ENDIF
+            loc_oCampo.Value = cursor_4c_RegEsps.Cods
+        ENDIF
+        loc_oCampo.Tag = ALLTRIM(loc_oCampo.Value)
+    ENDPROC
+
+    PROTECTED PROCEDURE CriarCursorRegEsps()
+        LOCAL loc_nArea
+        IF !USED("cursor_4c_RegEsps")
+            loc_nArea = SELECT()
+            CREATE CURSOR cursor_4c_RegEsps (Cods C(2), Descrs C(40))
+            INSERT INTO cursor_4c_RegEsps VALUES ("00", "Nenhum")
+            INSERT INTO cursor_4c_RegEsps VALUES ("01", "Microempresa Municipal")
+            INSERT INTO cursor_4c_RegEsps VALUES ("02", "Estimativa")
+            INSERT INTO cursor_4c_RegEsps VALUES ("03", "Sociedade de Profissionais")
+            INSERT INTO cursor_4c_RegEsps VALUES ("04", "Cooperativa")
+            INSERT INTO cursor_4c_RegEsps VALUES ("05", "Microempreendedor Individual")
+            INSERT INTO cursor_4c_RegEsps VALUES ("06", "Art. 33, inc. II, item 8, Lei n" + CHR(186) + " 691/84")
+            INDEX ON Cods TAG Cods
+            INDEX ON Descrs TAG Descrs
+            SET ORDER TO Cods
+            SELECT (loc_nArea)
         ENDIF
     ENDPROC
 
     *===========================================================================
-    * KeyPressTpTrans - F4/F5: lookup Tipo Transporte (SigPrTrn.Codigos)
+    * Linhas da tabela de Lancamentos Fiscais: grupo, conta, descricao
     *===========================================================================
-    PROCEDURE KeyPressTpTrans(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                    "SigPrTrn", "cursor_4c_BuscaTtp", "Codigos", ;
-                    ALLTRIM(loc_oCnt.txt_4c__TpTrans.Value), ;
-                    "Tipo Transporte")
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.mAddColuna("Codigos",  "XXXXXX", "C" + CHR(243) + "d.")
-                    loc_oForm.mAddColuna("Descrs",   "@!!!!!!!!!!!!!!!!!!!!!!!!!", "Descri" + CHR(231) + CHR(227) + "o")
-                    loc_oForm.Show()
-                    IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaTtp")
-                        SELECT cursor_4c_BuscaTtp
-                        loc_oCnt.txt_4c__TpTrans.Value = ALLTRIM(cursor_4c_BuscaTtp.Codigos)
-                    ENDIF
-                    IF USED("cursor_4c_BuscaTtp")
-                        USE IN cursor_4c_BuscaTtp
-                    ENDIF
-                    loc_oForm.Release()
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressTpTrans")
-            ENDTRY
-            par_nKeyCode = 0
+    PROTECTED PROCEDURE LinhaFiscalDoCampo(par_cNome)
+        LOCAL loc_nI, loc_cLinha, loc_cAchou, loc_cNome
+        loc_cAchou = ""
+        loc_cNome  = UPPER(STRTRAN(STRTRAN(UPPER(par_cNome), "TXT_4C__", ""), "TXT_4C_", ""))
+        FOR loc_nI = 1 TO GETWORDCOUNT(THIS.this_cLinhasFiscais, ";")
+            loc_cLinha = GETWORDNUM(THIS.this_cLinhasFiscais, loc_nI, ";")
+            IF INLIST(loc_cNome, UPPER(GETWORDNUM(loc_cLinha, 1, ",")), UPPER(GETWORDNUM(loc_cLinha, 2, ",")), ;
+                    UPPER(GETWORDNUM(loc_cLinha, 3, ",")))
+                loc_cAchou = loc_cLinha
+                EXIT
+            ENDIF
+        ENDFOR
+        RETURN loc_cAchou
+    ENDPROC
+
+    *-- GET_GRU*.Valid: fAcessoContab; vazio limpa a conta e a descricao
+    PROCEDURE ValidarGrupoFiscal(par_oCampo)
+        LOCAL loc_aEv[1], loc_oGrupo, loc_cLinha, loc_oP3
+        IF VARTYPE(par_oCampo) = "O"
+            loc_oGrupo = par_oCampo
+        ELSE
+            AEVENTS(loc_aEv, 0)
+            loc_oGrupo = loc_aEv[1]
         ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
+        loc_oP3    = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
+        loc_cLinha = THIS.LinhaFiscalDoCampo(loc_oGrupo.Name)
+        IF !EMPTY(loc_cLinha) AND THIS.CampoMudou(loc_oGrupo)
+            IF EMPTY(ALLTRIM(loc_oGrupo.Value))
+                STORE "" TO ("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 2, ",") + ".Value")
+                STORE "" TO ("loc_oP3.txt_4c_"  + GETWORDNUM(loc_cLinha, 3, ",") + ".Value")
+            ELSE
+                THIS.this_lEmLookup = .T.
+                fAcessoContab(gc_4c_UsuarioLogado, "C", loc_oGrupo.Value, loc_oGrupo)
+                THIS.this_lEmLookup = .F.
+            ENDIF
+            loc_oGrupo.Tag = ALLTRIM(loc_oGrupo.Value)
+            THIS.AtualizarEdicaoAbas()
+        ENDIF
+    ENDPROC
+
+    *-- GET_CON*.Valid: fAcessoContas(grupo, 'C'); recusa -> "Acesso Negado !!"
+    PROCEDURE ValidarContaFiscal(par_oCampo)
+        LOCAL loc_aEv[1], loc_oConta, loc_oGrupo, loc_oDesc, loc_cLinha, loc_oP3, loc_lOk
+        IF VARTYPE(par_oCampo) = "O"
+            loc_oConta = par_oCampo
+        ELSE
+            AEVENTS(loc_aEv, 0)
+            loc_oConta = loc_aEv[1]
+        ENDIF
+        loc_oP3    = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
+        loc_cLinha = THIS.LinhaFiscalDoCampo(loc_oConta.Name)
+        IF !EMPTY(loc_cLinha) AND !loc_oConta.ReadOnly AND THIS.CampoMudou(loc_oConta)
+            loc_oGrupo = EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 1, ","))
+            loc_oDesc  = EVALUATE("loc_oP3.txt_4c_"  + GETWORDNUM(loc_cLinha, 3, ","))
+            IF EMPTY(ALLTRIM(loc_oConta.Value))
+                loc_oDesc.Value = ""
+            ELSE
+                THIS.this_lEmLookup = .T.
+                loc_lOk = fAcessoContas(gc_4c_UsuarioLogado, ALLTRIM(loc_oGrupo.Value), "C", loc_oConta.Value, loc_oConta, loc_oDesc)
+                THIS.this_lEmLookup = .F.
+                IF !loc_lOk
+                    MsgAviso("Acesso Negado !!", "")
+                    loc_oConta.Value = ""
+                    loc_oDesc.Value  = ""
+                ENDIF
+            ENDIF
+            loc_oConta.Tag = ALLTRIM(loc_oConta.Value)
+            loc_oDesc.Tag  = ALLTRIM(loc_oDesc.Value)
+            THIS.AtualizarEdicaoAbas()
+        ENDIF
+    ENDPROC
+
+    *-- Get_dcon*.Valid (When: grupo preenchido e conta vazia): fAcessoContas 'D'
+    PROCEDURE ValidarDescContaFiscal()
+        LOCAL loc_aEv[1], loc_oConta, loc_oGrupo, loc_oDesc, loc_cLinha, loc_oP3, loc_lOk
+        AEVENTS(loc_aEv, 0)
+        loc_oDesc  = loc_aEv[1]
+        loc_oP3    = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
+        loc_cLinha = THIS.LinhaFiscalDoCampo(loc_oDesc.Name)
+        IF !EMPTY(loc_cLinha) AND !loc_oDesc.ReadOnly AND THIS.CampoMudou(loc_oDesc)
+            loc_oGrupo = EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 1, ","))
+            loc_oConta = EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 2, ","))
+            IF EMPTY(ALLTRIM(loc_oDesc.Value))
+                loc_oConta.Value = ""
+            ELSE
+                THIS.this_lEmLookup = .T.
+                loc_lOk = fAcessoContas(gc_4c_UsuarioLogado, ALLTRIM(loc_oGrupo.Value), "D", loc_oDesc.Value, loc_oConta, loc_oDesc)
+                THIS.this_lEmLookup = .F.
+                IF !loc_lOk
+                    MsgAviso("Acesso Negado !!", "")
+                    loc_oDesc.Value  = ""
+                    loc_oConta.Value = ""
+                ENDIF
+            ENDIF
+            loc_oConta.Tag = ALLTRIM(loc_oConta.Value)
+            loc_oDesc.Tag  = ALLTRIM(loc_oDesc.Value)
+            THIS.AtualizarEdicaoAbas()
+        ENDIF
+    ENDPROC
+
+    *-- Descricoes das contas fiscais ao carregar (legado: rClis da SigCdCli)
+    PROTECTED PROCEDURE CarregarDescricoesFiscais()
+        LOCAL loc_oP3, loc_nI, loc_cLinha, loc_oConta, loc_oDesc
+        loc_oP3 = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
+        FOR loc_nI = 1 TO GETWORDCOUNT(THIS.this_cLinhasFiscais, ";")
+            loc_cLinha = GETWORDNUM(THIS.this_cLinhasFiscais, loc_nI, ";")
+            loc_oConta = EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinha, 2, ","))
+            loc_oDesc  = EVALUATE("loc_oP3.txt_4c_"  + GETWORDNUM(loc_cLinha, 3, ","))
+            loc_oDesc.Value = ""
+            IF !EMPTY(ALLTRIM(loc_oConta.Value))
+                IF SQLEXEC(gnConnHandle, "SELECT rClis FROM SigCdCli WHERE iClis = " + ;
+                        EscaparSQL(loc_oConta.Value), "cursor_4c_DescConta") > 0
+                    IF RECCOUNT("cursor_4c_DescConta") > 0
+                        loc_oDesc.Value = ALLTRIM(NVL(cursor_4c_DescConta.rClis, ""))
+                    ENDIF
+                ENDIF
+                IF USED("cursor_4c_DescConta")
+                    USE IN cursor_4c_DescConta
+                ENDIF
+            ENDIF
+        ENDFOR
+    ENDPROC
+
+    *===========================================================================
+    * Imagens (Figura/Figurar/Assinatura) - FILETOSTR na coluna text, exibida
+    * por arquivo temporario como no legado
+    *===========================================================================
+    PROCEDURE BtnFiguraClick()
+        THIS.TrocarImagemEmpresa("this_cLogos", THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2.img_4c_FigJpg, .T.)
+    ENDPROC
+
+    PROCEDURE BtnFigurarClick()
+        THIS.TrocarImagemEmpresa("this_cLogoRels", THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2.img_4c_FigJpgr, .T.)
+    ENDPROC
+
+    PROCEDURE BtnAssinaturaClick()
+        *-- Cnt_Assina.cmdgFigura do legado nao oferece "retirar a imagem"
+        THIS.TrocarImagemEmpresa("this_cRespVisto", THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3.cnt_4c_Assina.img_4c_FigJpg, .F.)
+    ENDPROC
+
+    PROTECTED PROCEDURE TrocarImagemEmpresa(par_cPropriedade, par_oImagem, par_lPermiteRetirar)
+        LOCAL loc_cFigura, loc_cDirAnt, loc_oBO, loc_oErro
+        IF INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            loc_oBO = THIS.this_oBusinessObject
+            TRY
+                loc_cDirAnt = SYS(5) + SYS(2003)
+                IF TYPE("goSistema.DirImagens") = "C" AND DIRECTORY(goSistema.DirImagens)
+                    SET DEFAULT TO (goSistema.DirImagens)
+                ENDIF
+                loc_cFigura = ALLTRIM(GETPICT("Formato Jpeg:JPG;Formato Bitmap:BMP", "Nome do Arquivo:", "Selecionar"))
+                SET DEFAULT TO (loc_cDirAnt)
+                IF !EMPTY(loc_cFigura) AND FILE(loc_cFigura)
+                    IF MsgConfirma("Confirma a Transfer" + CHR(234) + "ncia da Imagem ?", "")
+                        WAIT WINDOW "Aguarde!!! Transferindo a Imagem..." NOWAIT
+                        STORE FILETOSTR(loc_cFigura) TO ("loc_oBO." + par_cPropriedade)
+                        WAIT CLEAR
+                        loc_oBO.this_lImagensAlteradas = .T.
+                    ENDIF
+                ELSE
+                    IF par_lPermiteRetirar AND MsgConfirma("Deseja Retirar a Imagem da Base de Dados?", "")
+                        STORE "" TO ("loc_oBO." + par_cPropriedade)
+                        loc_oBO.this_lImagensAlteradas = .T.
+                    ENDIF
+                ENDIF
+                THIS.ExibirImagem(par_oImagem, EVALUATE("loc_oBO." + par_cPropriedade))
+            CATCH TO loc_oErro
+                MsgErro(loc_oErro.Message, "Formemp.TrocarImagemEmpresa")
+            ENDTRY
+        ENDIF
+    ENDPROC
+
+    PROTECTED PROCEDURE ExibirImagem(par_oImagem, par_cConteudo)
+        LOCAL loc_cArquivo
+        CLEAR RESOURCES
+        par_oImagem.Picture = ""
+        par_oImagem.Visible = .F.
+        IF !EMPTY(NVL(par_cConteudo, ""))
+            loc_cArquivo = ADDBS(SYS(2023)) + "4c_" + SYS(2015) + ".jpg"
+            IF STRTOFILE(par_cConteudo, loc_cArquivo) > 0
+                par_oImagem.Picture = loc_cArquivo
+                par_oImagem.Visible = .T.
+                DELETE FILE (loc_cArquivo)
+            ENDIF
+        ENDIF
+    ENDPROC
+
+    PROTECTED PROCEDURE ExibirImagensEmpresa()
+        LOCAL loc_oBO
+        loc_oBO = THIS.this_oBusinessObject
+        THIS.ExibirImagem(THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2.img_4c_FigJpg, loc_oBO.this_cLogos)
+        THIS.ExibirImagem(THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2.img_4c_FigJpgr, loc_oBO.this_cLogoRels)
+        THIS.ExibirImagem(THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3.cnt_4c_Assina.img_4c_FigJpg, loc_oBO.this_cRespVisto)
+    ENDPROC
+
+    *-- Fwbtnp1: escolhe o arquivo do logotipo da NF-e
+    PROCEDURE BtnLogoClick()
+        LOCAL loc_oCampo
+        IF INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            loc_oCampo = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3.txt_4c_Logo
+            loc_oCampo.Value = GETFILE("jpg;jpeg;bmp", "Selecione o arquivo de logo", "Abrir")
+            loc_oCampo.SetFocus()
+        ENDIF
+    ENDPROC
+
+    *-- cmdgSedex: Do Form SigCdSed With ThisForm (When: INSERIR/ALTERAR)
+    PROCEDURE BtnSedexClick()
+        LOCAL loc_oForm, loc_oErro
+        loc_oForm = .NULL.
+        IF INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            TRY
+                loc_oForm = CREATEOBJECT("FormSed", THIS, THIS.this_cModoAtual)
+            CATCH TO loc_oErro
+                MsgErro(loc_oErro.Message, "Formemp.BtnSedexClick")
+                loc_oForm = .NULL.
+            ENDTRY
+            IF VARTYPE(loc_oForm) = "O"
+                loc_oForm.Show(1)
+            ENDIF
         ENDIF
     ENDPROC
 
     *===========================================================================
-    * KeyPressDopEInt - F4/F5: lookup Operacao Cupom Fiscal (SigCdOpe.Dopes)
+    * BtnConfGneClick - ConfGne.Click do legado: grava na DarumaFramework a
+    * configuracao NFC-e com os dados do cadastro da empresa
     *===========================================================================
-    PROCEDURE KeyPressDopEInt(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
+    PROCEDURE BtnConfGneClick()
+        LOCAL loc_oBO, loc_oErro, loc_lOk, loc_cSer, loc_cUFO, loc_cRaz, loc_cFan, loc_cIes, loc_cCpf
+        LOCAL loc_cLgr, loc_cNro, loc_cCpl, loc_cBai, loc_cCid, loc_cCEP, loc_cRegime, loc_cUfIbge, loc_cCidIbge
+        loc_oBO = THIS.this_oBusinessObject
+        loc_lOk = .T.
+        TRY
+            DECLARE INTEGER regAlterarValor_Daruma IN "DarumaFramework" STRING StrTagNFCe, STRING StrValorTagNFCe
+            DECLARE INTEGER regAlterarValor_NFCe_Daruma IN "DarumaFramework" STRING StrTagNFCe, STRING StrValorTagNFCe
+        CATCH TO loc_oErro
+            MsgErro("DarumaFramework n" + CHR(227) + "o encontrada: " + loc_oErro.Message, "Configura GNE")
+            loc_lOk = .F.
+        ENDTRY
+
+        IF loc_lOk AND INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            *-- legado le crSigCdEmp, que ja reflete o que esta na tela
+            THIS.FormParaBO()
+        ENDIF
+
+        IF loc_lOk
             TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                    "SigCdOpe", "cursor_4c_BuscaDop", "Dopes", ;
-                    ALLTRIM(loc_oCnt.txt_4c_Dope_int.Value), ;
-                    "Opera" + CHR(231) + CHR(227) + "o Cupom Fiscal")
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.mAddColuna("Dopes", "@!!!!!!!!!!!!!!!!!!!!!!!!!", "Opera" + CHR(231) + CHR(227) + "o")
-                    loc_oForm.Show()
-                    IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaDop")
-                        SELECT cursor_4c_BuscaDop
-                        loc_oCnt.txt_4c_Dope_int.Value = ALLTRIM(cursor_4c_BuscaDop.Dopes)
+                loc_cSer = "3"
+                IF SQLEXEC(gnConnHandle, "SELECT cods, ctiponfs, emps FROM SigCdSer WHERE ctiponfs = 'NFCE' AND emps = " + ;
+                        EscaparSQL(ALLTRIM(loc_oBO.this_cCodigo)), "cursor_4c_LocalSerie") < 1
+                    MsgErro("Favor Reinicializar o Processo!!!", "Falha na Conex" + CHR(227) + "o (LocalSerie)")
+                    loc_lOk = .F.
+                ELSE
+                    IF RECCOUNT("cursor_4c_LocalSerie") > 0
+                        *-- serie alfa vira 1
+                        loc_cSer = ALLTRIM(cursor_4c_LocalSerie.cods)
+                        loc_cSer = IIF(LEN(loc_cSer) = 1, "00" + loc_cSer, IIF(LEN(loc_cSer) = 2, "0" + loc_cSer, loc_cSer))
+                        loc_cSer = ALLTRIM(STR(VAL(IIF(ISDIGIT(SUBSTR(loc_cSer, 1, 1)) AND ISDIGIT(SUBSTR(loc_cSer, 2, 1)) AND ;
+                            ISDIGIT(SUBSTR(loc_cSer, 3, 1)), loc_cSer, "1"))))
                     ENDIF
-                    IF USED("cursor_4c_BuscaDop")
-                        USE IN cursor_4c_BuscaDop
+                    USE IN cursor_4c_LocalSerie
+                ENDIF
+
+                IF loc_lOk
+                    loc_cUFO = ALLTRIM(fLimpaTexto(loc_oBO.this_cEstado))
+                    loc_cRaz = ALLTRIM(fLimpaTexto(STRTRAN(PADR(IIF(!EMPTY(loc_oBO.this_cRazaoSocial), loc_oBO.this_cRazaoSocial, ;
+                        loc_oBO.this_cNomeFantasia), 60), "|", " ")))
+                    loc_cFan = ALLTRIM(fLimpaTexto(STRTRAN(loc_oBO.this_cNomeFantasia, "|", " ")))
+                    loc_cIes = ALLTRIM(fLimpaTexto(loc_oBO.this_cIe))
+                    loc_cIes = ALLTRIM(fLimpaTexto(STRTRAN(STRTRAN(loc_cIes, ".", ""), "-", "")))
+                    loc_cCpf = ALLTRIM(fLimpaTexto(STRTRAN(STRTRAN(STRTRAN(loc_oBO.this_cCgc, ".", ""), "-", ""), "/", "")))
+                    loc_cLgr = ALLTRIM(fLimpaTexto(STRTRAN(loc_oBO.this_cEndereco, "|", " ")))
+                    loc_cNro = ALLTRIM(fLimpaTexto(ALLTRIM(loc_oBO.this_cNumEndereco)))
+                    loc_cCpl = ALLTRIM(fLimpaTexto(STRTRAN(loc_oBO.this_cComplemento, "|", " ")))
+                    loc_cBai = ALLTRIM(fLimpaTexto(STRTRAN(loc_oBO.this_cBairro, "|", " ")))
+                    loc_cCid = ALLTRIM(fLimpaTexto(STRTRAN(STRTRAN(loc_oBO.this_cCidade, "'", " "), "|", " ")))
+                    loc_cCEP = ALLTRIM(fLimpaTexto(PADR(STRTRAN(loc_oBO.this_cCep, "-", ""), 8)))
+                    loc_cCEP = ALLTRIM(fLimpaTexto(IIF(VAL(loc_cCEP) = 0, "", loc_cCEP)))
+                    loc_cRegime  = ALLTRIM(STR(loc_oBO.this_nRegimeTrib))
+                    loc_cUfIbge  = THIS.CodigoIbgeUF(loc_cUFO)
+                    loc_cCidIbge = THIS.CodigoIbgeCidade(loc_cCid, loc_cUFO)
+
+                    THIS.GravarTagDaruma(.T., "CONFIGURACAO\EmpPK", ALLTRIM(loc_oBO.this_cChaveParceiro))
+                    THIS.GravarTagDaruma(.T., "CONFIGURACAO\EmpCK", ALLTRIM(loc_oBO.this_cChaveContrib))
+                    THIS.GravarTagDaruma(.T., "CONFIGURACAO\IDTokenSefaz", "000001")
+                    THIS.GravarTagDaruma(.T., "CONFIGURACAO\TokenSefaz", ALLTRIM(loc_oBO.this_cCsc))
+                    THIS.GravarTagDaruma(.T., "CONFIGURACAO\TipoAmbiente", "1")
+                    THIS.GravarTagDaruma(.T., "CONFIGURACAO\PathXMLRetorno", ".\XML_NFCE\")
+                    IF !DIRECTORY(".\XML_NFCE")
+                        MD (".\XML_NFCE")
                     ENDIF
-                    loc_oForm.Release()
+                    THIS.GravarTagDaruma(.T., "IDE\cUF", loc_cUfIbge)
+                    THIS.GravarTagDaruma(.T., "IDE\cMunFG", loc_cCidIbge)
+                    THIS.GravarTagDaruma(.T., "IDE\nNF", "999999")
+                    THIS.GravarTagDaruma(.T., "IDE\Serie", loc_cSer)
+                    THIS.GravarTagDaruma(.T., "EMIT\CNPJ", loc_cCpf)
+                    THIS.GravarTagDaruma(.T., "EMIT\CPF", "22222222222")
+                    THIS.GravarTagDaruma(.T., "EMIT\xNome", loc_cRaz)
+                    THIS.GravarTagDaruma(.T., "EMIT\xFant", loc_cFan)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\xLgr", loc_cLgr)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\Nro", loc_cNro)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\xCpl", loc_cCpl)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\xBairro", loc_cBai)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\cMun", loc_cCidIbge)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\xMun", loc_cCid)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\UF", loc_cUFO)
+                    THIS.GravarTagDaruma(.T., "EMIT\enderEmit\CEP", loc_cCEP)
+                    THIS.GravarTagDaruma(.T., "EMIT\IE", loc_cIes)
+                    THIS.GravarTagDaruma(.T., "EMIT\CRT", loc_cRegime)
+                    THIS.GravarTagDaruma(.F., "NFCE\IMPRESSORA\ControleAutomatico", "1")
+                    MsgAviso("Configura" + CHR(231) + CHR(227) + "o executada com sucesso", "Configura GNE")
                 ENDIF
             CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressDopEInt")
+                MsgErro(loc_oErro.Message, "Formemp.BtnConfGneClick")
             ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
         ENDIF
     ENDPROC
 
-    *===========================================================================
-    * KeyPressSaicol - F4/F5: lookup Distribuicao de Estoque (SigCdEmp.Cemps)
-    *===========================================================================
-    PROCEDURE KeyPressSaicol(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page2
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                    "SigCdEmp", "cursor_4c_BuscaSai", "Cemps", ;
-                    ALLTRIM(loc_oCnt.txt_4c_Saicol.Value), ;
-                    "Distribui" + CHR(231) + CHR(227) + "o de Estoque")
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.mAddColuna("Cemps",    "!!!", "C" + CHR(243) + "d.")
-                    loc_oForm.mAddColuna("razsocs",  "@!!!!!!!!!!!!!!!!!!!!!!!!!", "Raz" + CHR(227) + "o Social")
-                    loc_oForm.Show()
-                    IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaSai")
-                        SELECT cursor_4c_BuscaSai
-                        loc_oCnt.txt_4c_Saicol.Value = ALLTRIM(cursor_4c_BuscaSai.Cemps)
-                    ENDIF
-                    IF USED("cursor_4c_BuscaSai")
-                        USE IN cursor_4c_BuscaSai
-                    ENDIF
-                    loc_oForm.Release()
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressSaicol")
-            ENDTRY
-            par_nKeyCode = 0
+    *-- regAlterarValor(_NFCe)_Daruma + MostraErro do legado (retorno <> 0)
+    PROTECTED PROCEDURE GravarTagDaruma(par_lNfce, par_cTag, par_cValor)
+        LOCAL loc_nRet
+        IF par_lNfce
+            loc_nRet = regAlterarValor_NFCe_Daruma(par_cTag, par_cValor)
+        ELSE
+            loc_nRet = regAlterarValor_Daruma(par_cTag, par_cValor)
         ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
+        IF loc_nRet <> 0
+            MsgErro("DarumaFramework devolveu " + TRANSFORM(loc_nRet) + " ao gravar " + par_cTag + ".", "Configura GNE")
         ENDIF
     ENDPROC
 
-    *===========================================================================
-    * KeyPressMctotal - F4/F5: lookup Moeda (SigCdMoe.Cmoes)
-    *===========================================================================
-    PROCEDURE KeyPressMctotal(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                    "SigCdMoe", "cursor_4c_BuscaMoe", "Cmoes", ;
-                    ALLTRIM(loc_oCnt.txt_4c_Mctotal.Value), ;
-                    "Moeda")
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.mAddColuna("CMoes",  "!!", "C" + CHR(243) + "d.")
-                    loc_oForm.mAddColuna("DMoes",  "@!!!!!!!!!!!!!!!!!!!!!!!!!", "Descri" + CHR(231) + CHR(227) + "o")
-                    loc_oForm.Show()
-                    IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaMoe")
-                        SELECT cursor_4c_BuscaMoe
-                        loc_oCnt.txt_4c_Mctotal.Value = ALLTRIM(cursor_4c_BuscaMoe.CMoes)
-                    ENDIF
-                    IF USED("cursor_4c_BuscaMoe")
-                        USE IN cursor_4c_BuscaMoe
-                    ENDIF
-                    loc_oForm.Release()
+    *-- fCodIbge(2,...) do legado: codigo IBGE da UF (SigCdUfs.UFIBGEs)
+    PROTECTED PROCEDURE CodigoIbgeUF(par_cUF)
+        LOCAL loc_cRetorno
+        loc_cRetorno = ""
+        IF SQLEXEC(gnConnHandle, "SELECT UFIBGEs FROM SigCdUfs WHERE Estados = " + EscaparSQL(par_cUF), "cursor_4c_IbgeUF") > 0
+            IF RECCOUNT("cursor_4c_IbgeUF") > 0 AND NVL(cursor_4c_IbgeUF.UFIBGEs, 0) > 0
+                loc_cRetorno = ALLTRIM(STR(cursor_4c_IbgeUF.UFIBGEs, 2))
+            ENDIF
+            USE IN cursor_4c_IbgeUF
+        ENDIF
+        RETURN loc_cRetorno
+    ENDPROC
+
+    *-- fCodIbge(1,...) do legado: codigo IBGE do municipio (SigCdMun)
+    PROTECTED PROCEDURE CodigoIbgeCidade(par_cCidade, par_cUF)
+        LOCAL loc_cRetorno, loc_cUfIbge
+        loc_cRetorno = ""
+        loc_cUfIbge  = THIS.CodigoIbgeUF(par_cUF)
+        IF !EMPTY(par_cCidade) AND !EMPTY(loc_cUfIbge)
+            IF SQLEXEC(gnConnHandle, "SELECT codigos FROM SigCdMun WHERE descs = " + EscaparSQL(UPPER(par_cCidade)) + ;
+                    " AND ufibges = " + loc_cUfIbge, "cursor_4c_IbgeMun") > 0
+                IF RECCOUNT("cursor_4c_IbgeMun") > 0
+                    loc_cRetorno = ALLTRIM(cursor_4c_IbgeMun.codigos)
                 ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressMctotal")
-            ENDTRY
-            par_nKeyCode = 0
+                USE IN cursor_4c_IbgeMun
+            ENDIF
         ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
+        RETURN loc_cRetorno
     ENDPROC
 
     *===========================================================================
-    * KeyPressCfoInt - F4/F5: lookup CFOP (SigCdCfo.Codigos)
+    * ValidarAntesDeSalvar - Salva.Click do legado (INSERIR/ALTERAR). Leva o
+    * usuario para a aba do campo com problema. Chamado depois do FormParaBO.
     *===========================================================================
-    PROCEDURE KeyPressCfoInt(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                    "SigCdCfo", "cursor_4c_BuscaCfo", "Codigos", ;
-                    ALLTRIM(loc_oCnt.txt_4c_Cfo_Int.Value), ;
-                    "CFOP")
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.mAddColuna("Codigos",    "XXXXXXXXX", "CFOP")
-                    loc_oForm.mAddColuna("descricaos", "@!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "Descri" + CHR(231) + CHR(227) + "o")
-                    loc_oForm.Show()
-                    IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaCfo")
-                        SELECT cursor_4c_BuscaCfo
-                        loc_oCnt.txt_4c_Cfo_Int.Value = ALLTRIM(cursor_4c_BuscaCfo.Codigos)
-                    ENDIF
-                    IF USED("cursor_4c_BuscaCfo")
-                        USE IN cursor_4c_BuscaCfo
-                    ENDIF
-                    loc_oForm.Release()
+    PROTECTED PROCEDURE ValidarAntesDeSalvar()
+        LOCAL loc_oBO, loc_oP3, loc_lOk, loc_cDoc, loc_cIes, loc_nRet, loc_oErro, loc_nI, loc_cRotulo
+        LOCAL loc_lVazio, loc_lPreenchido, loc_cLinhaO, loc_cLinhaD, loc_cPorc
+        loc_oBO = THIS.this_oBusinessObject
+        loc_oP3 = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
+        loc_lOk = .T.
+
+        *-- Estado
+        IF EMPTY(ALLTRIM(loc_oBO.this_cEstado)) OR ;
+                SQLEXEC(gnConnHandle, "SELECT estados FROM SigCdUfs WHERE estados = " + EscaparSQL(loc_oBO.this_cEstado), "cursor_4c_ChkUf") < 1
+            loc_lOk = .F.
+        ELSE
+            loc_lOk = (RECCOUNT("cursor_4c_ChkUf") > 0)
+        ENDIF
+        IF USED("cursor_4c_ChkUf")
+            USE IN cursor_4c_ChkUf
+        ENDIF
+        IF !loc_lOk
+            MsgAviso("Estado Inv" + CHR(225) + "lido !", "Informa" + CHR(231) + CHR(227) + "o Obrigat" + CHR(243) + "ria")
+            THIS.IrParaAba(1, "txt_4c_Est")
+        ENDIF
+
+        IF loc_lOk AND EMPTY(ALLTRIM(loc_oBO.this_cCodigo))
+            MsgAviso("Empresa Inv" + CHR(225) + "lida !!", "")
+            THIS.IrParaAba(1, "txt_4c_Codigo")
+            loc_lOk = .F.
+        ENDIF
+        IF loc_lOk AND EMPTY(ALLTRIM(loc_oBO.this_cNomeFantasia))
+            MsgAviso("Nome da Empresa Inv" + CHR(225) + "lida !!", "")
+            THIS.IrParaAba(1, "txt_4c_Nome")
+            loc_lOk = .F.
+        ENDIF
+        IF loc_lOk AND EMPTY(ALLTRIM(loc_oBO.this_cCodEmpresa))
+            MsgAviso("Entrar com c" + CHR(243) + "digo interno da empresa !!", "")
+            THIS.IrParaAba(1, "txt_4c_CodEmpresa")
+            loc_lOk = .F.
+        ENDIF
+
+        *-- Empresa Sitef ja usada por outra empresa
+        IF loc_lOk AND !EMPTY(ALLTRIM(loc_oBO.this_cEmpSitef))
+            IF SQLEXEC(gnConnHandle, "SELECT cemps FROM SigCdEmp WHERE cempsitefs = " + EscaparSQL(loc_oBO.this_cEmpSitef), ;
+                    "cursor_4c_ChkSitef") > 0
+                IF RECCOUNT("cursor_4c_ChkSitef") = 1 AND !(ALLTRIM(cursor_4c_ChkSitef.cemps) == ALLTRIM(loc_oBO.this_cCodigo))
+                    MsgAviso("Empresa Sitef J" + CHR(225) + " Utilizada.", "")
+                    THIS.IrParaAba(2, "txt_4c_EmpSitef")
+                    loc_lOk = .F.
                 ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressCfoInt")
-            ENDTRY
-            par_nKeyCode = 0
+                USE IN cursor_4c_ChkSitef
+            ENDIF
         ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
+
+        *-- CPF / CNPJ
+        IF loc_lOk
+            loc_cDoc = ALLTRIM(STRTRAN(STRTRAN(STRTRAN(loc_oBO.this_cCgc, ".", ""), "-", ""), "/", ""))
+            IF !EMPTY(loc_cDoc)
+                IF loc_oBO.this_nTipoCgc = 1
+                    IF !fValidarCPF(loc_cDoc)
+                        MsgAviso("CPF Inv" + CHR(225) + "lido.", "Aten" + CHR(231) + CHR(227) + "o!")
+                        THIS.IrParaAba(1, "txt_4c_Cgc")
+                        loc_lOk = .F.
+                    ENDIF
+                ELSE
+                    IF !fValidarCNPJ(loc_cDoc)
+                        MsgAviso("CNPJ Inv" + CHR(225) + "lido.", "Aten" + CHR(231) + CHR(227) + "o!")
+                        THIS.IrParaAba(1, "txt_4c_Cgc")
+                        loc_lOk = .F.
+                    ENDIF
+                ENDIF
+            ENDIF
         ENDIF
+
+        *-- So uma empresa como Escritorio
+        IF loc_lOk AND loc_oBO.this_lEscritorio
+            IF SQLEXEC(gnConnHandle, "SELECT cemps FROM SigCdEmp WHERE chkesc = 1 AND cemps <> " + EscaparSQL(loc_oBO.this_cCodigo), ;
+                    "cursor_4c_ChkEsc") < 1
+                MsgErro("Favor Reiniciar o Processo.", "Falha de Conex" + CHR(227) + "o (csChkEsc)")
+                loc_lOk = .F.
+            ELSE
+                IF RECCOUNT("cursor_4c_ChkEsc") > 0
+                    MsgAviso("J" + CHR(225) + " Existem Empresas informadas Como Escrit" + CHR(243) + "rio", "Favor Verificar.")
+                    THIS.IrParaAba(1, "")
+                    loc_lOk = .F.
+                ENDIF
+                USE IN cursor_4c_ChkEsc
+            ENDIF
+        ENDIF
+
+        *-- Inscricao Estadual (ISENTA -> ISENTO; DllInscE32 por UF)
+        IF loc_lOk
+            loc_cIes = UPPER(ALLTRIM(STRTRAN(STRTRAN(STRTRAN(STRTRAN(loc_oBO.this_cIe, ".", ""), "-", ""), "/", ""), " ", "")))
+            IF loc_cIes == "ISENTA"
+                loc_oBO.this_cIe = "ISENTO"
+            ELSE
+                IF !EMPTY(loc_cIes)
+                    loc_nRet = 0
+                    TRY
+                        DECLARE INTEGER ConsisteInscricaoEstadual IN "DllInscE32.Dll" STRING @Insc, STRING @Uf
+                        loc_nRet = ConsisteInscricaoEstadual(loc_cIes, PADR(loc_oBO.this_cEstado, 2))
+                    CATCH TO loc_oErro
+                        *-- sem a DLL a IE nao eh conferida, como no Init do legado (Try/Catch)
+                        loc_nRet = 0
+                    ENDTRY
+                    IF loc_nRet = 1
+                        MsgAviso("Inscri" + CHR(231) + CHR(227) + "o Estadual Inv" + CHR(225) + "lida Para o Estado " + ;
+                            loc_oBO.this_cEstado + " !!!", "Aten" + CHR(231) + CHR(227) + "o!!!")
+                        THIS.IrParaAba(1, "txt_4c_IES")
+                        loc_lOk = .F.
+                    ENDIF
+                ENDIF
+            ENDIF
+        ENDIF
+
+        *-- Encerramento nao pode ser anterior ao inicio das operacoes
+        IF loc_lOk AND !EMPTY(THIS.DataParaTela(loc_oBO.this_dDtEncerramento)) AND ;
+                THIS.DataParaTela(loc_oBO.this_dDtEncerramento) < THIS.DataParaTela(loc_oBO.this_dDtInicioOperacao)
+            MsgAviso("A data de encerramento n" + CHR(227) + "o pode ser anterior a data de in" + CHR(237) + ;
+                "cio das opera" + CHR(231) + CHR(245) + "es. Verifique!", "Aten" + CHR(231) + CHR(227) + "o")
+            THIS.IrParaAba(1, "txt_4c_DTENCERRAS")
+            loc_lOk = .F.
+        ENDIF
+
+        *-- INCLUIR: empresa ja cadastrada
+        IF loc_lOk AND THIS.this_cModoAtual = "INCLUIR"
+            IF SQLEXEC(gnConnHandle, "SELECT cemps FROM SigCdEmp WHERE cemps = " + EscaparSQL(loc_oBO.this_cCodigo), ;
+                    "cursor_4c_ChkCod") > 0
+                IF RECCOUNT("cursor_4c_ChkCod") > 0
+                    MsgAviso("Empresa j" + CHR(225) + " Cadastrada !!", "")
+                    THIS.IrParaAba(1, "txt_4c_Codigo")
+                    loc_lOk = .F.
+                ENDIF
+                USE IN cursor_4c_ChkCod
+            ENDIF
+        ENDIF
+
+        *-- Fiscal: grupo/conta de debito e credito preenchidos juntos (PIS e
+        *-- COFINS tambem exigem a aliquota)
+        FOR loc_nI = 1 TO 5
+            IF !loc_lOk
+                EXIT
+            ENDIF
+            loc_cLinhaO = GETWORDNUM(THIS.this_cLinhasFiscais, loc_nI, ";")
+            loc_cLinhaD = GETWORDNUM(THIS.this_cLinhasFiscais, loc_nI + 5, ";")
+            loc_cRotulo = GETWORDNUM("Contabil,ICMs,IPI,PIS,COFINS", loc_nI, ",")
+            loc_cPorc   = ICASE(loc_nI = 4, "PORCPIS", loc_nI = 5, "PORCCONS", "")
+            loc_lVazio = EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaO, 1, ",") + ".Value"))) OR ;
+                EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaO, 2, ",") + ".Value"))) OR ;
+                EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaD, 1, ",") + ".Value"))) OR ;
+                EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaD, 2, ",") + ".Value")))
+            IF !EMPTY(loc_cPorc)
+                loc_lVazio = loc_lVazio OR THIS.NumeroDaTela(EVALUATE("loc_oP3.txt_4c__" + loc_cPorc + ".Value")) = 0
+            ENDIF
+            loc_lPreenchido = !EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaO, 1, ",") + ".Value"))) OR ;
+                !EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaO, 2, ",") + ".Value"))) OR ;
+                !EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaD, 1, ",") + ".Value"))) OR ;
+                !EMPTY(ALLTRIM(EVALUATE("loc_oP3.txt_4c__" + GETWORDNUM(loc_cLinhaD, 2, ",") + ".Value")))
+            IF loc_lVazio AND loc_lPreenchido
+                MsgErro("Grupos" + IIF(EMPTY(loc_cPorc), " ou Contas", ", Contas ou Porcentagem") + " do " + ;
+                    loc_cRotulo + " Invalidos !!!", "")
+                THIS.IrParaAba(3, "txt_4c__" + GETWORDNUM(loc_cLinhaO, 1, ","))
+                loc_lOk = .F.
+            ENDIF
+        ENDFOR
+
+        RETURN loc_lOk
     ENDPROC
 
-    *===========================================================================
-    * KeyPressGrupoContabil - F4/F5: lookup Grupo Contabil (SIGSYACC.grcontas)
-    * Handler generico para todos os campos GRUxxx na Page3
-    *===========================================================================
-    PROCEDURE KeyPressGrupoContabil(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm, loc_oCtrl
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
-                loc_oCtrl = THIS.ActiveControl
-                IF VARTYPE(loc_oCtrl) = "O"
-                    loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                        "SIGSYACC", "cursor_4c_BuscaGrp", "grcontas", ;
-                        ALLTRIM(loc_oCtrl.Value), ;
-                        "Grupo Cont" + CHR(225) + "bil")
-                    IF VARTYPE(loc_oForm) = "O"
-                        loc_oForm.mAddColuna("grcontas",  "!!!!!!!!!!", "Grupo Cont" + CHR(225) + "bil")
-                        loc_oForm.mAddColuna("cdcontas",  "!!!!!!!!!!!", "Conta")
-                        loc_oForm.Show()
-                        IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaGrp")
-                            SELECT cursor_4c_BuscaGrp
-                            loc_oCtrl.Value = ALLTRIM(cursor_4c_BuscaGrp.grcontas)
-                        ENDIF
-                        IF USED("cursor_4c_BuscaGrp")
-                            USE IN cursor_4c_BuscaGrp
-                        ENDIF
-                        loc_oForm.Release()
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressGrupoContabil")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    *===========================================================================
-    * KeyPressContaContabil - F4/F5: lookup Conta Contabil (SIGSYACC.cdcontas)
-    * Handler generico para todos os campos CONxxx na Page3
-    *===========================================================================
-    PROCEDURE KeyPressContaContabil(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oCnt, loc_oForm, loc_oCtrl
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oCnt  = THIS.pgf_4c_Paginas.Page2.cnt_4c_Page3
-                loc_oCtrl = THIS.ActiveControl
-                IF VARTYPE(loc_oCtrl) = "O"
-                    loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-                        "SIGSYACC", "cursor_4c_BuscaCon", "cdcontas", ;
-                        ALLTRIM(loc_oCtrl.Value), ;
-                        "Conta Cont" + CHR(225) + "bil")
-                    IF VARTYPE(loc_oForm) = "O"
-                        loc_oForm.mAddColuna("cdcontas",  "!!!!!!!!!!!!!", "Conta")
-                        loc_oForm.mAddColuna("grcontas",  "!!!!!!!!!!!", "Grupo")
-                        loc_oForm.Show()
-                        IF loc_oForm.this_lSelecionou AND USED("cursor_4c_BuscaCon")
-                            SELECT cursor_4c_BuscaCon
-                            loc_oCtrl.Value = ALLTRIM(cursor_4c_BuscaCon.cdcontas)
-                        ENDIF
-                        IF USED("cursor_4c_BuscaCon")
-                            USE IN cursor_4c_BuscaCon
-                        ENDIF
-                        loc_oForm.Release()
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "Formemp.KeyPressContaContabil")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
+    *-- leva o usuario para a aba e o campo do erro
+    PROTECTED PROCEDURE IrParaAba(par_nAba, par_cCampo)
+        LOCAL loc_oCnt, loc_oCampo
+        THIS.pgf_4c_Paginas.Page2.opt_4c_Guia.Value = par_nAba
+        THIS.AlternarSubPagina(par_nAba)
+        loc_oCnt = EVALUATE("THIS.pgf_4c_Paginas.Page2.cnt_4c_Page" + TRANSFORM(par_nAba))
+        IF !EMPTY(par_cCampo) AND PEMSTATUS(loc_oCnt, par_cCampo, 5)
+            loc_oCampo = EVALUATE("loc_oCnt." + par_cCampo)
+            IF loc_oCampo.Visible AND loc_oCampo.Enabled AND THIS.Visible
+                loc_oCampo.SetFocus()
+            ENDIF
         ENDIF
     ENDPROC
 

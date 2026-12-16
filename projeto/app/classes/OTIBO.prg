@@ -203,6 +203,8 @@ DEFINE CLASS OTIBO AS BusinessBase
                 loc_lResultado = .F.
             ENDIF
 
+            *-- congvs eh bit (chega Logico); as demais flags sao numeric(1,0). Comparar o bit com 0
+            *-- estourava 'Operator/operand type mismatch' no Visualizar/Alterar.
             THIS.this_cDopes      = ALLTRIM(dopes)
             THIS.this_nNdopes     = ndopes
             THIS.this_cOpers      = ALLTRIM(opers)
@@ -252,17 +254,17 @@ DEFINE CLASS OTIBO AS BusinessBase
             THIS.this_cTxt02      = ALLTRIM(txt02)
             THIS.this_cTxt03      = ALLTRIM(txt03)
             THIS.this_cTxt04      = ALLTRIM(txt04)
-            THIS.this_lCongvs     = (congvs <> 0)
-            THIS.this_lBlqTits    = (blqtits <> 0)
-            THIS.this_lEspobrigs  = (espobrigs <> 0)
-            THIS.this_lLancCCEs   = (lancCCEs <> 0)
-            THIS.this_lLancCCAs   = (lancCCAs <> 0)
-            THIS.this_lObsobrigs  = (obsobrigs <> 0)
-            THIS.this_lObrigC1    = (obrigc1 <> 0)
-            THIS.this_lObrigC2    = (obrigc2 <> 0)
-            THIS.this_lObrigC3    = (obrigc3 <> 0)
-            THIS.this_lObrigC4    = (obrigc4 <> 0)
-            THIS.this_lObrCompet  = (obrcompet <> 0)
+            THIS.this_lCongvs     = ConverterParaLogico(congvs)
+            THIS.this_lBlqTits    = ConverterParaLogico(blqtits)
+            THIS.this_lEspobrigs  = ConverterParaLogico(espobrigs)
+            THIS.this_lLancCCEs   = ConverterParaLogico(lancCCEs)
+            THIS.this_lLancCCAs   = ConverterParaLogico(lancCCAs)
+            THIS.this_lObsobrigs  = ConverterParaLogico(obsobrigs)
+            THIS.this_lObrigC1    = ConverterParaLogico(obrigc1)
+            THIS.this_lObrigC2    = ConverterParaLogico(obrigc2)
+            THIS.this_lObrigC3    = ConverterParaLogico(obrigc3)
+            THIS.this_lObrigC4    = ConverterParaLogico(obrigc4)
+            THIS.this_lObrCompet  = ConverterParaLogico(obrcompet)
 
             THIS.this_cDGrpCad1s  = THIS.BuscarDescricaoGrpCad(THIS.this_cGrpCad1s)
             THIS.this_cDGrpCad2s  = THIS.BuscarDescricaoGrpCad(THIS.this_cGrpCad2s)

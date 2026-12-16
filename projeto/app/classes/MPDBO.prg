@@ -258,10 +258,10 @@ DEFINE CLASS MPDBO AS BusinessBase
       THIS.this_nCrepls       = TratarNulo(CRepls,       "N")
       THIS.this_nOrigems      = TratarNulo(Origems,      "N")
       THIS.this_nVends        = TratarNulo(Vends,        "N")
-      THIS.this_nFixgorigs    = TratarNulo(FixGOrigs,    "N")
-      THIS.this_nFixcorigs    = TratarNulo(FixCOrigs,    "N")
-      THIS.this_nFixgdests    = TratarNulo(FixGDests,    "N")
-      THIS.this_nFixcdests    = TratarNulo(FixCDests,    "N")
+      THIS.this_nFixgorigs    = IIF(ConverterParaLogico(FixGOrigs), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
+      THIS.this_nFixcorigs    = IIF(ConverterParaLogico(FixCOrigs), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
+      THIS.this_nFixgdests    = IIF(ConverterParaLogico(FixGDests), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
+      THIS.this_nFixcdests    = IIF(ConverterParaLogico(FixCDests), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
       THIS.this_nConosubs     = TratarNulo(conosubs,     "N")
       THIS.this_nCondsubs     = TratarNulo(condsubs,     "N")
       THIS.this_nBxoests      = TratarNulo(BxOEsts,      "N")
@@ -271,7 +271,7 @@ DEFINE CLASS MPDBO AS BusinessBase
       THIS.this_cGrvends      = TratarNulo(grvends,      "C")
       THIS.this_cConorigs     = TratarNulo(ConOrigs,     "C")
       THIS.this_cCondests     = TratarNulo(ConDests,     "C")
-      THIS.this_nFixgvends    = TratarNulo(FixGVends,    "N")
+      THIS.this_nFixgvends    = IIF(ConverterParaLogico(FixGVends), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
       THIS.this_nSenhaos      = TratarNulo(Senhaos,      "N")
       THIS.this_nSenhads      = TratarNulo(Senhads,      "N")
       THIS.this_cMascos       = TratarNulo(mascos,       "C")
@@ -329,9 +329,9 @@ DEFINE CLASS MPDBO AS BusinessBase
       THIS.this_cGrufins      = TratarNulo(grufins,     "C")
       THIS.this_nChkpesotot   = TratarNulo(chkPesoTot, "N")
       THIS.this_cDopcs        = TratarNulo(dopcs,       "C")
-      THIS.this_nPccs         = TratarNulo(pccs,        "N")
-      THIS.this_nPesmatps     = TratarNulo(pesmatps,    "N")
-      THIS.this_nInibAlts     = TratarNulo(InibAlts,    "N")
+      THIS.this_nPccs         = IIF(ConverterParaLogico(pccs), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
+      THIS.this_nPesmatps     = IIF(ConverterParaLogico(pesmatps), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
+      THIS.this_nInibAlts     = IIF(ConverterParaLogico(InibAlts), 1, 0)   && bit chega Logico: CheckBox numerico exige 0/1
       THIS.this_nChkctdes     = TratarNulo(ChkCtDes,   "N")
       THIS.this_cCodtgops     = TratarNulo(CodTgOps,   "C")
       THIS.this_cGruccus      = TratarNulo(gruccus,    "C")
@@ -350,27 +350,34 @@ DEFINE CLASS MPDBO AS BusinessBase
     LOCAL loc_cSQL, loc_nResultado, loc_lSucesso
     loc_lSucesso = .F.
     TRY
-      *-- cidchaves eh a PRIMARY KEY CLUSTERED de SigCdOpd (char 20) e nao tem
-      *-- campo na tela: o legado a gera com fUniqueIds() no AddCursor. Gravada
-      *-- em branco, o 2o registro colidia na PK (regra #22).
-      THIS.this_cCidchaves = fUniqueIds()
-
-      *-- O legado grava o registro INTEIRO (AddCursor sem query = Select * +
-      *-- TableUpdate), entao coluna que nao aparece na tela continua sendo
-      *-- gravada com o valor do registro em BRANCO. As 82 colunas do fim da
-      *-- lista sao NOT NULL sem DEFAULT em SigCdOpd e nao sao citadas em lugar
-      *-- nenhum do dump legado: sem elas o SQL Server recusava TODO o INSERT
-      *-- ("nao e possivel inserir o valor NULL na coluna ...") e o cadastro nao
-      *-- incluia nada. Valor fiel ao AppendBlank: 0 nos numericos, branco nos
-      *-- char (regra #22).
-      *--
-      *-- O comando esta quebrado em QUATRO atribuicoes de propsito: com 206
-      *-- colunas o comando unico passava de 10.291 caracteres e o VFP9 recusa
-      *-- em COMPILACAO com "Line is too long" (o limite de 8192 vale para o
-      *-- comando inteiro depois de juntar as continuacoes, nao para a linha
-      *-- fisica). Consequencia a saber: o VerificarInsertNotNull.ps1 so le
-      *-- ate a primeira atribuicao, entao esta tabela precisa ser conferida
-      *-- a mao (ou contra o INFORMATION_SCHEMA).
+      *-- Colunas NOT NULL fora da tela (em branco): o legado grava o registro inteiro (regra #22).
+      *-- Ficam em variaveis proprias: somadas ao INSERT num comando so, a linha logica passava do
+      *-- limite do VFP e o COMPILE gerava um .fxp invalido ("not an object file") sem acusar erro.
+      LOCAL loc_cColsExtra, loc_cValsExtra
+      loc_cColsExtra = ;
+                 ", copers, opers, docdig, docvend, docorig, docdest, docdata, dochora" + ;
+                 ", docobs, docsubt, docenca, docdesco, doctota, docnite, docprze, docobsg" + ;
+                 ", docitem, docbarra, docqtd, doccod, docdescr, doccoef, docunit, doctoti" + ;
+                 ", docobsi, docpag, dckdig, dckvend, dckori, dckdest, dckdata, dckhora" + ;
+                 ", dckobs, dcksubt, dckenca, dckdesco, dcktota, dcknite, dckprze, dckobsg" + ;
+                 ", dckitem, dckqtd, dckcod, dckdescr, dckcoef, dckunit, dcktoti, dckobsi" + ;
+                 ", dckpag, dckbarra, dcknvend, dcknori, dckndest, dckfori, dckfdest, dckdevo" + ;
+                 ", docdevo, dckacres, docacres, dcktit, dckcbar, dckpaga, qtddocs, doctit" + ;
+                 ", dcklinad, dcktacor, doctacor, ctipos, bxoest, bxdest, opcdata, tipos" + ;
+                 ", edits, unifics, bolservs, digobs, doppservs, gradeservs, anaesgrps, alertas" + ;
+                 ", nseqs, cpofasant"
+      loc_cValsExtra = ;
+                 ", 0, 0, '', '', '', '', '', ''" + ;
+                 ", '', '', '', '', '', '', '', ''" + ;
+                 ", '', '', '', '', '', '', '', ''" + ;
+                 ", '', '', 0, 0, 0, 0, 0, 0" + ;
+                 ", 0, 0, 0, 0, 0, 0, 0, 0" + ;
+                 ", 0, 0, 0, 0, 0, 0, 0, 0" + ;
+                 ", 0, 0, 0, 0, 0, 0, 0, 0" + ;
+                 ", '', 0, '', 0, 0, 0, 0, ''" + ;
+                 ", 0, 0, '', 0, 0, 0, 0, ''" + ;
+                 ", 0, 0, 0, 0, '', 0, 0, 0" + ;
+                 ", 0, 0"
       loc_cSQL = "INSERT INTO SigCdOpd (" + ;
                  "Dopps, Ndopps, Ordes, Cidchaves," + ;
                  " subns, agregas, nivels, Tnivels, Artigos, cArqIcones," + ;
@@ -391,23 +398,9 @@ DEFINE CLASS MPDBO AS BusinessBase
                  " dckcabec, dckItens, dckResu," + ;
                  " CasQtds, obspads, obsinis, obsfins, CtrLotes, AcEnvs, envelopes," + ;
                  " chkunis, grufins, chkPesoTot, dopcs, pccs, pesmatps, InibAlts," + ;
-                 " ChkCtDes, CodTgOps, gruccus, contaccus, chkoplts, dopsemis, chksenexc, tpsenexc,"
-      loc_cSQL = loc_cSQL + ;
-                 " copers, opers, docdig, docvend, docorig, docdest," + ;
-                 " docdata, dochora, docobs, docsubt, docenca, docdesco," + ;
-                 " doctota, docnite, docprze, docobsg, docitem, docbarra," + ;
-                 " docqtd, doccod, docdescr, doccoef, docunit, doctoti," + ;
-                 " docobsi, docpag, dckdig, dckvend, dckori, dckdest," + ;
-                 " dckdata, dckhora, dckobs, dcksubt, dckenca, dckdesco," + ;
-                 " dcktota, dcknite, dckprze, dckobsg, dckitem, dckqtd," + ;
-                 " dckcod, dckdescr, dckcoef, dckunit, dcktoti, dckobsi," + ;
-                 " dckpag, dckbarra, dcknvend, dcknori, dckndest, dckfori," + ;
-                 " dckfdest, dckdevo, docdevo, dckacres, docacres, dcktit," + ;
-                 " dckcbar, dckpaga, qtddocs, doctit, dcklinad, dcktacor," + ;
-                 " doctacor, ctipos, bxoest, bxdest, opcdata, tipos," + ;
-                 " edits, unifics, bolservs, digobs, doppservs, gradeservs," + ;
-                 " anaesgrps, alertas, nseqs, cpofasant"
-      loc_cSQL = loc_cSQL + ") VALUES (" + ;
+                 " ChkCtDes, CodTgOps, gruccus, contaccus, chkoplts, dopsemis, chksenexc, tpsenexc" + ;
+                 loc_cColsExtra + ;
+                 ") VALUES (" + ;
                  EscaparSQL(THIS.this_cDopps) + "," + ;
                  FormatarNumeroSQL(THIS.this_nNdopps) + "," + ;
                  FormatarNumeroSQL(THIS.this_nOrdes) + "," + ;
@@ -531,90 +524,8 @@ DEFINE CLASS MPDBO AS BusinessBase
                  FormatarNumeroSQL(THIS.this_nChkoplts) + "," + ;
                  EscaparSQL(THIS.this_cDopsemis) + "," + ;
                  FormatarNumeroSQL(THIS.this_nChksenexc) + "," + ;
-                 FormatarNumeroSQL(THIS.this_nTpsenexc) + ","
-      loc_cSQL = loc_cSQL + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 EscaparSQL("") + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 EscaparSQL("") + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 EscaparSQL("") + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 EscaparSQL("") + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 EscaparSQL("") + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 EscaparSQL("") + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 EscaparSQL("") + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + "," + ;
-                 FormatarNumeroSQL(0, 0) + ;
+                 FormatarNumeroSQL(THIS.this_nTpsenexc) + ;
+                 loc_cValsExtra + ;
                  ")"
       loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
       IF loc_nResultado >= 0

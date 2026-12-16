@@ -20,8 +20,9 @@
 DEFINE CLASS FormBuscaSimples AS Form
 
     *-- Propriedades do form
-    Height = 319
+    Height = 335      && fwbuscaint.Init: This.Height = 335 (largura recalculada no Show)
     Width = 374
+    KeyPreview = .T.  && Enter escolhe / ESC sai (fwbuscaint.KeyPress)
     Caption = "Procura"
     AutoCenter = .T.
     BorderStyle = 2
@@ -69,134 +70,84 @@ DEFINE CLASS FormBuscaSimples AS Form
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * CriarControles - Cria controles visuais
+    * CriarControles - aparencia do fwbuscaint (framework.vcx): faixa
+    * cntSombra e GridProc, SEM botoes (Enter/duplo clique escolhe, ESC sai)
     *--------------------------------------------------------------------------
     PROTECTED PROCEDURE CriarControles()
-        LOCAL loc_cIconPath
-        loc_cIconPath = gc_4c_CaminhoIcones
 
-        *-- Container do cabecalho
         THIS.AddObject("cnt_4c_Cabecalho", "Container")
         WITH THIS.cnt_4c_Cabecalho
             .Top = 0
             .Left = 0
-            .Width = THIS.Width
+            .Width = 1164
             .Height = 80
             .BackColor = RGB(100, 100, 100)
             .BorderWidth = 0
         ENDWITH
 
-        *-- Label sombra do titulo
         THIS.cnt_4c_Cabecalho.AddObject("lbl_4c_Sombra", "Label")
         WITH THIS.cnt_4c_Cabecalho.lbl_4c_Sombra
             .Caption = THIS.this_cTitulo
             .FontName = "Tahoma"
             .FontSize = 18
             .FontBold = .T.
+            .WordWrap = .T.
+            .Alignment = 0
             .ForeColor = RGB(0, 0, 0)
             .BackStyle = 0
+            .AutoSize = .F.
             .Left = 10
             .Top = 18
-            .AutoSize = .T.
+            .Width = 769
+            .Height = 40
             .Visible = .T.
         ENDWITH
 
-        *-- Label titulo
         THIS.cnt_4c_Cabecalho.AddObject("lbl_4c_Titulo", "Label")
         WITH THIS.cnt_4c_Cabecalho.lbl_4c_Titulo
             .Caption = THIS.this_cTitulo
             .FontName = "Tahoma"
             .FontSize = 18
             .FontBold = .T.
+            .WordWrap = .T.
+            .Alignment = 0
             .ForeColor = RGB(255, 255, 255)
             .BackStyle = 0
+            .AutoSize = .F.
             .Left = 10
             .Top = 17
-            .AutoSize = .T.
+            .Width = 769
+            .Height = 46
             .Visible = .T.
         ENDWITH
 
-        *-- Grid de selecao
+        *-- GridProc do fwbuscaint (Init: Height 240; Show: cabecalho/linha 16)
         THIS.AddObject("grd_4c_Lista", "Grid")
         WITH THIS.grd_4c_Lista
             .Left = 3
             .Top = 82
             .Width = THIS.Width - 6
-            .Height = 224
-            .FontName = "Tahoma"
+            .Height = 240
+            .FontName = "Verdana"
             .FontSize = 8
             .RecordSourceType = 1
             .ReadOnly = .T.
             .DeleteMark = .F.
-            .RecordMark = .F.
             .AllowHeaderSizing = .F.
             .AllowRowSizing = .F.
+            .HeaderHeight = 16
             .RowHeight = 16
             .ScrollBars = 2
             .GridLineColor = RGB(238, 238, 238)
-            .ForeColor = RGB(90, 90, 90)
-            .BackColor = RGB(255, 255, 255)
             .HighlightStyle = 2
+            .HighlightBackColor = RGB(0, 255, 255)
+            .HighlightForeColor = RGB(0, 0, 0)
             .Visible = .T.
         ENDWITH
 
-        *-- Container dos botoes
-        THIS.AddObject("cnt_4c_Botoes", "Container")
-        WITH THIS.cnt_4c_Botoes
-            .Top = 252
-            .Left = 232
-            .Width = 138
-            .Height = 56
-            .BackStyle = 0
-            .BorderWidth = 0
-        ENDWITH
-
-        *-- Botao Selecionar
-        THIS.cnt_4c_Botoes.AddObject("cmd_4c_Selecionar", "CommandButton")
-        WITH THIS.cnt_4c_Botoes.cmd_4c_Selecionar
-            .Caption = "Selecionar"
-            .Left = 5
-            .Top = 5
-            .Width = 64
-            .Height = 46
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .FontBold = .T.
-            .Themes = .F.
-            .SpecialEffect = 0
-            .BackColor = RGB(255, 255, 255)
-            .ForeColor = RGB(90, 90, 90)
-            .Default = .T.
-            .Visible = .T.
-        ENDWITH
-
-        *-- Botao Cancelar
-        THIS.cnt_4c_Botoes.AddObject("cmd_4c_Cancelar", "CommandButton")
-        WITH THIS.cnt_4c_Botoes.cmd_4c_Cancelar
-            .Caption = "Cancelar"
-            .Left = 69
-            .Top = 5
-            .Width = 64
-            .Height = 46
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .FontBold = .T.
-            .Themes = .F.
-            .SpecialEffect = 0
-            .BackColor = RGB(255, 255, 255)
-            .ForeColor = RGB(90, 90, 90)
-            .Cancel = .T.
-            .Visible = .T.
-        ENDWITH
-
-        *-- Bind events
-        BINDEVENT(THIS.cnt_4c_Botoes.cmd_4c_Selecionar, "Click", THIS, "BtnSelecionarClick")
-        BINDEVENT(THIS.cnt_4c_Botoes.cmd_4c_Cancelar, "Click", THIS, "BtnCancelarClick")
         BINDEVENT(THIS.grd_4c_Lista, "DblClick", THIS, "GridDblClick")
 
-        *-- Torna controles visiveis
         THIS.cnt_4c_Cabecalho.Visible = .T.
-        THIS.cnt_4c_Botoes.Visible = .T.
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -207,8 +158,8 @@ DEFINE CLASS FormBuscaSimples AS Form
 
         DIMENSION THIS.this_aColunas[THIS.this_nColunas, 3]
         THIS.this_aColunas[THIS.this_nColunas, 1] = par_cCampo
-        THIS.this_aColunas[THIS.this_nColunas, 2] = par_cMascara
-        THIS.this_aColunas[THIS.this_nColunas, 3] = par_cTitulo
+        THIS.this_aColunas[THIS.this_nColunas, 2] = IIF(VARTYPE(par_cMascara) = "C", par_cMascara, "")
+        THIS.this_aColunas[THIS.this_nColunas, 3] = IIF(VARTYPE(par_cTitulo) = "C", par_cTitulo, "")
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -216,44 +167,100 @@ DEFINE CLASS FormBuscaSimples AS Form
     *--------------------------------------------------------------------------
     PROCEDURE Show(par_nStyle)
         THIS.ConfigurarGrid()
+        *-- sombra preta sempre com o MESMO texto do titulo branco
+        THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption
+        *-- grade nunca passa do form (fwbuscaint nao tem botoes; nada fica por tras dela)
+        THIS.Height = MAX(THIS.Height, THIS.grd_4c_Lista.Top + THIS.grd_4c_Lista.Height + 13)
         DODEFAULT(par_nStyle)
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * ConfigurarGrid - Configura colunas do grid
+    * ConfigurarGrid - colunas como o fwbuscaint.mAddColuna (Courier New 9,
+    * cabecalho Arial 8 centralizado, largura = tamanho * 7 + 10) e tamanho do
+    * form como o fwbuscaint.Show: grade = 45 + soma das colunas, form = grade + 5,
+    * altura 335 (Init).
     *--------------------------------------------------------------------------
     PROTECTED PROCEDURE ConfigurarGrid()
-        LOCAL loc_nI, loc_cCampo, loc_cTitulo, loc_nLarguraTotal, loc_nLargura
+        LOCAL loc_nI, loc_cCampo, loc_cTitulo, loc_cMascara, loc_nLargura, loc_nLarguraGrade
 
         IF !USED(THIS.this_cCursorOrigem)
             RETURN
         ENDIF
 
+        THIS.LockScreen = .T.
+        loc_nLarguraGrade = 45
         WITH THIS.grd_4c_Lista
             .RecordSource = THIS.this_cCursorOrigem
             .ColumnCount = THIS.this_nColunas
 
-            * Calcula largura proporcional
-            loc_nLarguraTotal = .Width - 20
-
             FOR loc_nI = 1 TO THIS.this_nColunas
-                loc_cCampo = THIS.this_aColunas[loc_nI, 1]
-                loc_cTitulo = THIS.this_aColunas[loc_nI, 3]
+                loc_cCampo   = THIS.this_aColunas[loc_nI, 1]
+                loc_cMascara = THIS.this_aColunas[loc_nI, 2]
+                loc_cTitulo  = THIS.this_aColunas[loc_nI, 3]
+                loc_nLargura = THIS.LarguraColunaLegado(THIS.this_cCursorOrigem, loc_cCampo, loc_cMascara)
 
-                * Primeira coluna menor, demais dividem o restante
-                IF loc_nI = 1
-                    loc_nLargura = 80
-                ELSE
-                    loc_nLargura = (loc_nLarguraTotal - 80) / (THIS.this_nColunas - 1)
+                WITH .Columns(loc_nI)
+                    .ControlSource = THIS.this_cCursorOrigem + "." + loc_cCampo
+                    .Movable   = .F.
+                    .Resizable = .F.
+                    .FontName  = "Courier New"
+                    .FontSize  = 9
+                    .Alignment = 3
+                    IF !EMPTY(loc_cMascara) AND (TYPE(THIS.this_cCursorOrigem + "." + loc_cCampo) != "N" OR LEFT(loc_cMascara, 1) = "9")
+                        .InputMask = loc_cMascara
+                    ENDIF
+                    .Header1.Caption   = ALLTRIM(loc_cTitulo)
+                    .Header1.FontName  = "Arial"
+                    .Header1.FontSize  = 8
+                    .Header1.Alignment = 2
+                    .Text1.SelectedBackColor = RGB(0, 255, 255)   && celula corrente ciano (legado)
+                    .Text1.SelectedForeColor = RGB(0, 0, 0)
+                    .Width = loc_nLargura
+                ENDWITH
+                *-- duplo clique na CELULA chega ao Text1, nao ao Grid
+                IF PEMSTATUS(.Columns(loc_nI), "Text1", 5)
+                    BINDEVENT(.Columns(loc_nI).Text1, "DblClick", THIS, "GridDblClick")
                 ENDIF
-
-                .Columns(loc_nI).ControlSource = THIS.this_cCursorOrigem + "." + loc_cCampo
-                .Columns(loc_nI).Header1.Caption = loc_cTitulo
-                .Columns(loc_nI).Width = loc_nLargura
+                loc_nLarguraGrade = loc_nLarguraGrade + loc_nLargura
             ENDFOR
-
-            .Refresh()
+            .Width = loc_nLarguraGrade
         ENDWITH
+
+        THIS.Width  = THIS.grd_4c_Lista.Width + 5
+        THIS.Height = 335
+        THIS.AutoCenter = .T.
+        THIS.grd_4c_Lista.Refresh()
+        THIS.LockScreen = .F.
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * LarguraColunaLegado - mesma formula do fwbuscaint.mAddColuna
+    * (ver FormBuscaAuxiliar.LarguraColunaLegado para os desvios)
+    *--------------------------------------------------------------------------
+    PROCEDURE LarguraColunaLegado(par_cCursor, par_cCampo, par_cMascara)
+        LOCAL loc_cTipo, loc_nTam, loc_oErro
+        loc_nTam = 10
+        TRY
+            loc_cTipo = TYPE(par_cCursor + "." + par_cCampo)
+            DO CASE
+                CASE LEN(par_cMascara) > 2 OR (!INLIST(loc_cTipo, "C", "D") AND !EMPTY(par_cMascara))
+                    loc_nTam = LEN(par_cMascara)
+                CASE loc_cTipo = "C"
+                    loc_nTam = FSIZE(par_cCampo, par_cCursor)
+                CASE loc_cTipo = "D"
+                    loc_nTam = 10
+                CASE loc_cTipo = "T"
+                    loc_nTam = 19
+                CASE INLIST(loc_cTipo, "N", "I", "Y", "B", "F")
+                    loc_nTam = MAX(FSIZE(par_cCampo, par_cCursor), 4)
+                CASE loc_cTipo = "L"
+                    loc_nTam = 3
+            ENDCASE
+        CATCH TO loc_oErro
+            loc_nTam = 10
+        ENDTRY
+        loc_nTam = MIN(MAX(loc_nTam, 1), 80)
+        RETURN INT(loc_nTam * 7) + 10
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -284,8 +291,10 @@ DEFINE CLASS FormBuscaSimples AS Form
     * KeyPress - Trata ESC
     *--------------------------------------------------------------------------
     PROCEDURE KeyPress(par_nKeyCode, par_nShiftAltCtrl)
-        IF par_nKeyCode = 27
-            THIS.this_lSelecionou = .F.
+        *-- fwbuscaint.KeyPress: Enter e ESC (sem Shift/Alt/Ctrl) fecham; Enter fica com a linha
+        IF par_nShiftAltCtrl = 0 AND INLIST(par_nKeyCode, 13, 27)
+            NODEFAULT
+            THIS.this_lSelecionou = (par_nKeyCode = 13)
             THIS.Hide()
         ENDIF
     ENDPROC

@@ -407,50 +407,6 @@ DEFINE CLASS FormMtp AS FormBase
 
         *-- Fundo padrao do framework frmcadastro (sem isso a pagina fica branca)
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
-        *-- Cabecalho cinza (identico ao da pagina Lista) - Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-        ENDWITH
 
 
 
@@ -1170,20 +1126,9 @@ DEFINE CLASS FormMtp AS FormBase
                     IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_Gcr")
                         SELECT cursor_4c_Gcr
                         THIS.pgf_4c_Paginas.Page2.txt_4c_Grupo.Value = ALLTRIM(cursor_4c_Gcr.codigos)
+                    ELSE
+                        THIS.pgf_4c_Paginas.Page2.txt_4c_Grupo.Value = ""
                     ENDIF
-                    *-- Sem ELSE de proposito. O legado (Get_grupo.Valid) so
-                    *-- ATRIBUI quando a selecao nao foi cancelada:
-                    *--     If Lastkey()#27
-                    *--         This.Value = crSigCdGcr.Codigos
-                    *--     Endif
-                    *-- ou seja, desistindo da lista o codigo DIGITADO fica no
-                    *-- campo. O ELSE que havia aqui zerava o campo sempre que
-                    *-- o usuario fechasse o picker - e como o universo deste
-                    *-- lookup hoje esta VAZIO no banco (SigCdGcr tem 44 linhas
-                    *-- e nenhuma com gerbals=1), a lista abria vazia e o campo
-                    *-- era apagado em seguida, sem o usuario ter como preencher
-                    *-- o Grupo (regra #50). Diferente do lookup de Moeda, onde
-                    *-- o legado APAGA mesmo no ESC - la o clear esta correto.
                 ENDIF
                 loc_oBusca.Release()
             ENDIF
@@ -1348,7 +1293,7 @@ DEFINE CLASS FormMtp AS FormBase
         THIS.this_oBusinessObject.this_nFmaxs   = loc_oPag2.txt_4c_Fmaxs.Value
         THIS.this_oBusinessObject.this_nValors  = loc_oPag2.txt_4c_Valors.Value
         THIS.this_oBusinessObject.this_cMoedas  = ALLTRIM(loc_oPag2.txt_4c_Moedas.Value)
-        THIS.this_oBusinessObject.this_lGanhos  = (loc_oPag2.chk_4c_Ganhos.Value = 1)
+        THIS.this_oBusinessObject.this_lGanhos  = ConverterParaLogico(loc_oPag2.chk_4c_Ganhos.Value)   && CheckBox numerico (1/0): IIF no BO exige logico
     ENDPROC
 
     *===========================================================================

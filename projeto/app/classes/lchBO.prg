@@ -208,7 +208,7 @@ DEFINE CLASS lchBO AS BusinessBase
                 " a.grucarts, a.concarts, a.iclis, a.grclis, a.usuarios," + ;
                 " a.concs, a.numloteFps, a.cotusus," + ;
                 " a.grupoccs, a.contaccs, a.grupems, a.contems," + ;
-                " a.gratends, a.atends, a.obs" + ;
+                " a.gratends, a.atends, a.obs, a.autos" + ;
                 " FROM SigChLcq a" + ;
                 " WHERE 1=1"
 
@@ -285,37 +285,97 @@ DEFINE CLASS lchBO AS BusinessBase
 
         IF USED(par_cAliasCursor)
             SELECT (par_cAliasCursor)
-            THIS.this_nNumLotes    = TratarNulo(numlotes,   "N")
-            THIS.this_nNumLoteFPs  = TratarNulo(numloteFps, "N")
-            THIS.this_cCodigos     = TratarNulo(codigos,    "C")
-            THIS.this_cEmps        = TratarNulo(emps,       "C")
-            THIS.this_cUsuar       = TratarNulo(usuarios,   "C")
-            THIS.this_cMoeds       = TratarNulo(moeds,      "C")
-            THIS.this_nCotas       = TratarNulo(cotas,      "N")
-            THIS.this_cCotUsus     = TratarNulo(cotusus,    "C")
-            THIS.this_nValTots     = TratarNulo(valtots,    "N")
-            THIS.this_nValConvs    = TratarNulo(valconvs,   "N")
-            THIS.this_dDtEnts      = TratarNulo(dtents,     "D")
-            THIS.this_dDataTrans   = TratarNulo(datatrans,  "D")
-            THIS.this_cGrupos      = TratarNulo(grupos,     "C")
-            THIS.this_cContas      = TratarNulo(contas,     "C")
-            THIS.this_cIclis       = TratarNulo(iclis,      "C")
-            THIS.this_cGrclis      = TratarNulo(grclis,     "C")
-            THIS.this_cObss        = TratarNulo(obs,        "C")
-            THIS.this_cGruCart     = TratarNulo(grucarts,   "C")
-            THIS.this_cConCart     = TratarNulo(concarts,   "C")
-            THIS.this_cGruOrig     = TratarNulo(gruorigs,   "C")
-            THIS.this_cConOrig     = TratarNulo(conorigs,   "C")
-            THIS.this_cGruCCs      = TratarNulo(grupoccs,   "C")
-            THIS.this_cConCCs      = TratarNulo(contaccs,   "C")
-            THIS.this_cGruEmts     = TratarNulo(grupems,    "C")
-            THIS.this_cConEmts     = TratarNulo(contems,    "C")
-            THIS.this_cGruRes      = TratarNulo(gratends,   "C")
-            THIS.this_cConRes      = TratarNulo(atends,     "C")
+            THIS.this_nNumLotes    = TratarNulo(numlotes,   0)
+            THIS.this_nNumLoteFPs  = TratarNulo(numloteFps, 0)
+            THIS.this_cCodigos     = TratarNulo(codigos,    "")
+            THIS.this_cEmps        = TratarNulo(emps,       "")
+            THIS.this_cUsuar       = TratarNulo(usuarios,   "")
+            THIS.this_cMoeds       = TratarNulo(moeds,      "")
+            THIS.this_nCotas       = TratarNulo(cotas,      0)
+            THIS.this_cCotUsus     = TratarNulo(cotusus,    "")
+            THIS.this_nValTots     = TratarNulo(valtots,    0)
+            THIS.this_nValConvs    = TratarNulo(valconvs,   0)
+            THIS.this_dDtEnts      = TratarNulo(dtents,     {})
+            THIS.this_dDataTrans   = TratarNulo(datatrans,  {})
+            THIS.this_cGrupos      = TratarNulo(grupos,     "")
+            THIS.this_cContas      = TratarNulo(contas,     "")
+            THIS.this_cIclis       = TratarNulo(iclis,      "")
+            THIS.this_cGrclis      = TratarNulo(grclis,     "")
+            THIS.this_cObss        = TratarNulo(obs,        "")
+            THIS.this_cGruCart     = TratarNulo(grucarts,   "")
+            THIS.this_cConCart     = TratarNulo(concarts,   "")
+            THIS.this_cGruOrig     = TratarNulo(gruorigs,   "")
+            THIS.this_cConOrig     = TratarNulo(conorigs,   "")
+            THIS.this_cGruCCs      = TratarNulo(grupoccs,   "")
+            THIS.this_cConCCs      = TratarNulo(contaccs,   "")
+            THIS.this_cGruEmts     = TratarNulo(grupems,    "")
+            THIS.this_cConEmts     = TratarNulo(contems,    "")
+            THIS.this_cGruRes      = TratarNulo(gratends,   "")
+            THIS.this_cConRes      = TratarNulo(atends,     "")
+            *-- Emissor do lote = cliente (Grclis/Iclis), como no CntEmissor do legado
+            THIS.this_cGruEmiss    = THIS.this_cGrclis
+            THIS.this_cConEmiss    = THIS.this_cIclis
+            THIS.PreencherDescricoes()
             loc_lSucesso = .T.
         ENDIF
 
         RETURN loc_lSucesso
+    ENDFUNC
+
+    *==========================================================================
+    * PreencherDescricoes - descricoes dos grupos (SigCdGcr.Descrs) e contas
+    * (SigCdCli.RClis) dos blocos da tela, que o legado resolve por Seek em
+    * crSigCdGcr / consulta a SigCdCli ao posicionar o lote.
+    *==========================================================================
+    PROTECTED PROCEDURE PreencherDescricoes()
+        THIS.this_cDGruOrig  = THIS.DescricaoGrupo(THIS.this_cGruOrig)
+        THIS.this_cDConOrig  = THIS.DescricaoConta(THIS.this_cConOrig)
+        THIS.this_cDGruDest  = THIS.DescricaoGrupo(THIS.this_cGrupos)
+        THIS.this_cDConDest  = THIS.DescricaoConta(THIS.this_cContas)
+        THIS.this_cDGruCart  = THIS.DescricaoGrupo(THIS.this_cGruCart)
+        THIS.this_cDConCart  = THIS.DescricaoConta(THIS.this_cConCart)
+        THIS.this_cDGruEmiss = THIS.DescricaoGrupo(THIS.this_cGruEmiss)
+        THIS.this_cDConEmiss = THIS.DescricaoConta(THIS.this_cConEmiss)
+        THIS.this_cNomeEmiss = THIS.this_cDConEmiss
+        THIS.this_cDGruEmts  = THIS.DescricaoGrupo(THIS.this_cGruEmts)
+        THIS.this_cDConEmts  = THIS.DescricaoConta(THIS.this_cConEmts)
+        THIS.this_cDGruCCs   = THIS.DescricaoGrupo(THIS.this_cGruCCs)
+        THIS.this_cDConCCs   = THIS.DescricaoConta(THIS.this_cConCCs)
+        THIS.this_cDConRes   = THIS.DescricaoConta(THIS.this_cConRes)
+    ENDPROC
+
+    PROTECTED FUNCTION DescricaoGrupo(par_cGrupo)
+        LOCAL loc_cDesc, loc_nSel
+        loc_cDesc = ""
+        IF !EMPTY(par_cGrupo)
+            loc_nSel = SELECT()
+            IF SQLEXEC(gnConnHandle, "SELECT Descrs FROM SigCdGcr WHERE Codigos = " + ;
+                    EscaparSQL(par_cGrupo), "cursor_4c_DescGru") > 0
+                IF RECCOUNT("cursor_4c_DescGru") > 0
+                    loc_cDesc = ALLTRIM(NVL(cursor_4c_DescGru.Descrs, ""))
+                ENDIF
+                USE IN cursor_4c_DescGru
+            ENDIF
+            SELECT (loc_nSel)
+        ENDIF
+        RETURN loc_cDesc
+    ENDFUNC
+
+    PROTECTED FUNCTION DescricaoConta(par_cConta)
+        LOCAL loc_cDesc, loc_nSel
+        loc_cDesc = ""
+        IF !EMPTY(par_cConta)
+            loc_nSel = SELECT()
+            IF SQLEXEC(gnConnHandle, "SELECT RClis FROM SigCdCli WHERE IClis = " + ;
+                    EscaparSQL(par_cConta), "cursor_4c_DescCta") > 0
+                IF RECCOUNT("cursor_4c_DescCta") > 0
+                    loc_cDesc = ALLTRIM(NVL(cursor_4c_DescCta.RClis, ""))
+                ENDIF
+                USE IN cursor_4c_DescCta
+            ENDIF
+            SELECT (loc_nSel)
+        ENDIF
+        RETURN loc_cDesc
     ENDFUNC
 
     *==========================================================================
@@ -326,14 +386,21 @@ DEFINE CLASS lchBO AS BusinessBase
         loc_lSucesso = .F.
 
         TRY
+            *-- Legado (SIGCDLCH): cheques do LOTE vem de SigCqChm (b.NumLotes),
+            *-- ligados a SigChe por Numos+Nums (Grupo_op.Click monta o TempChq):
+            *-- Protocolo/Alinea de SigCqChm; Dt. Emissao = SigChe.Datas; cliente
+            *-- de SigChe quando a operacao (SigCdOpt.Ordens) nao eh 1.
             loc_cSQL = "SELECT a.nums, a.bancos, a.agencias, a.ncontas, a.ncheques," + ;
-                " a.valors, a.valpags, a.vencs, a.datas, a.dtemis, a.nalineas," + ;
-                " a.emps, a.iclis, a.grclis, a.grupos, a.contas," + ;
+                " a.valors, a.valpags, a.vencs, a.datas, a.datas AS dtemis, b.nalineas," + ;
+                " a.emps, CASE WHEN ISNULL(o.ordens, 0) <> 1 THEN a.iclis ELSE b.iclis END AS iclis," + ;
+                " a.grclis, a.grupos, a.contas," + ;
                 " a.gruorigs, a.conorigs, a.grucarts, a.concarts," + ;
-                " a.grures, a.conres, a.protocolos, a.leituras, a.numeros" + ;
-                " FROM SIGCHE a" + ;
-                " WHERE a.numos = " + FormatarNumeroSQL(par_nNumLotes) + ;
-                " ORDER BY a.bancos, a.agencias, a.ncontas, a.ncheques"
+                " a.grures, a.conres, b.protocolos, a.leituras, a.numeros, b.empdopnums, b.cmc7" + ;
+                " FROM SigCqChm b" + ;
+                " JOIN SigChe a ON a.numos = b.numos AND a.nums = b.nums" + ;
+                " LEFT JOIN SigCdOpt o ON o.operacaos = b.codigos" + ;
+                " WHERE b.numlotes = " + FormatarNumeroSQL(par_nNumLotes) + ;
+                " ORDER BY a.vencs"
 
             IF USED("cursor_4c_Cheques")
                 USE IN cursor_4c_Cheques

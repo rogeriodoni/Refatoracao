@@ -34,6 +34,8 @@ DEFINE CLASS FormSigReAiv AS FormBase
     *-- BO de relat[o]rio (instanciado em InicializarForm)
     this_oRelatorio    = .NULL.
     this_cMensagemErro = ""
+    *-- Guarda de reentrancia: picker MODAL tira o foco e redispara o LostFocus
+    this_lEmLookup     = .F.
 
     *--------------------------------------------------------------------------
     * Init - Delega para FormBase.Init() que chama THIS.InicializarForm()
@@ -158,7 +160,7 @@ DEFINE CLASS FormSigReAiv AS FormBase
             .ButtonCount   = 4
             .BackStyle     = 0
             .BorderStyle   = 0
-            .BorderColor   = RGB(136, 189, 188)
+            .BorderColor   = RGB(90, 90, 90)
             .SpecialEffect = 1
             .Themes        = .F.
             .Visible       = .T.
@@ -399,9 +401,15 @@ DEFINE CLASS FormSigReAiv AS FormBase
             .Visible   = .T.
         ENDWITH
 
-        *-- KeyPress: F4(115)=lookup direto, ENTER(13)/TAB(9)=validar, ESC(27)=limpar
+        *-- KeyPress: F4(115)=lookup direto, ESC(27)=limpar
         BINDEVENT(loc_oPg.txt_4c_Empresa, "KeyPress", THIS, "TeclaEmpresa")
         BINDEVENT(loc_oPg.txt_4c_Inv1,    "KeyPress", THIS, "TeclaInv1")
+
+        *-- LostFocus: replica o Valid do legado (valida ao SAIR do campo,
+        *   inclusive com o mouse - so ENTER/TAB deixava a descricao vazia)
+        BINDEVENT(loc_oPg.txt_4c_Empresa,  "LostFocus", THIS, "EmpresaLostFocus")
+        BINDEVENT(loc_oPg.txt_4c_Dempresa, "LostFocus", THIS, "DempresaLostFocus")
+        BINDEVENT(loc_oPg.txt_4c_Inv1,     "LostFocus", THIS, "Inv1LostFocus")
 
         *-- DblClick: abre lookup diretamente
         BINDEVENT(loc_oPg.txt_4c_Empresa, "DblClick", THIS, "AbrirBuscaEmpresa")
@@ -519,8 +527,11 @@ DEFINE CLASS FormSigReAiv AS FormBase
             ENDWITH
         ENDWITH
 
-        *-- KeyPress: F4(115)=lookup direto, ENTER(13)/TAB(9)=validar, ESC(27)=limpar
+        *-- KeyPress: F4(115)=lookup direto, ESC(27)=limpar
         BINDEVENT(loc_oPg.txt_4c_Inv2, "KeyPress", THIS, "TeclaInv2")
+
+        *-- LostFocus: replica o Valid do legado
+        BINDEVENT(loc_oPg.txt_4c_Inv2, "LostFocus", THIS, "Inv2LostFocus")
 
         *-- DblClick: abre lookup diretamente
         BINDEVENT(loc_oPg.txt_4c_Inv2, "DblClick", THIS, "AbrirBuscaInv2")
@@ -571,7 +582,8 @@ DEFINE CLASS FormSigReAiv AS FormBase
         TRY
             loc_oPg = THIS.pgf_4c_Paginas.Page1
             IF PEMSTATUS(loc_oPg, "txt_4c_Dempresa", 5)
-                loc_oPg.txt_4c_Dempresa.ReadOnly = EMPTY(ALLTRIM(loc_oPg.txt_4c_Empresa.Value))
+                *-- Legado: When = Empty(Get_Empresa) -> editavel (busca por nome) SO com codigo vazio
+                loc_oPg.txt_4c_Dempresa.ReadOnly = !EMPTY(ALLTRIM(loc_oPg.txt_4c_Empresa.Value))
             ENDIF
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Erro")
@@ -606,9 +618,6 @@ DEFINE CLASS FormSigReAiv AS FormBase
         IF par_nKeyCode = 115
             THIS.AbrirBuscaEmpresa()
         ENDIF
-        IF par_nKeyCode = 13 OR par_nKeyCode = 9
-            THIS.ValidarEmpresa()
-        ENDIF
         IF par_nKeyCode = 27
             THIS.pgf_4c_Paginas.Page1.txt_4c_Empresa.Value  = ""
             THIS.pgf_4c_Paginas.Page1.txt_4c_Dempresa.Value = ""
@@ -620,9 +629,6 @@ DEFINE CLASS FormSigReAiv AS FormBase
         IF par_nKeyCode = 115
             THIS.AbrirBuscaInv1()
         ENDIF
-        IF par_nKeyCode = 13 OR par_nKeyCode = 9
-            THIS.ValidarInv1()
-        ENDIF
         IF par_nKeyCode = 27
             THIS.pgf_4c_Paginas.Page1.txt_4c_Inv1.Value    = 0
             THIS.pgf_4c_Paginas.Page1.lbl_4c_Label2.Caption = ""
@@ -633,17 +639,89 @@ DEFINE CLASS FormSigReAiv AS FormBase
         IF par_nKeyCode = 115
             THIS.AbrirBuscaInv2()
         ENDIF
-        IF par_nKeyCode = 13 OR par_nKeyCode = 9
-            THIS.ValidarInv2()
-        ENDIF
         IF par_nKeyCode = 27
             THIS.pgf_4c_Paginas.Page1.txt_4c_Inv2.Value    = 0
             THIS.pgf_4c_Paginas.Page1.lbl_4c_Label5.Caption = ""
         ENDIF
     ENDPROC
 
+    *--------------------------------------------------------------------------
+    * Handlers de LostFocus (PUBLIC - contrato BINDEVENT). Wrapper fino: a
+    * guarda fica fora do corpo, imune a RETURN antecipado do Validar*.
+    *--------------------------------------------------------------------------
+    PROCEDURE EmpresaLostFocus()
+        IF THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarEmpresa()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
+
+    PROCEDURE DempresaLostFocus()
+        IF THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarDempresa()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
+
+    PROCEDURE Inv1LostFocus()
+        IF THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarInv1()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
+
+    PROCEDURE Inv2LostFocus()
+        IF THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarInv2()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ValidarDempresa - Busca empresa pelo NOME (SigCdEmP.Razas)
+    *   Replica Get_Dempresa.Valid do original: fAcessoEmpresa modo 'D'
+    *   So age com o codigo vazio (When do legado)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ValidarDempresa()
+        LOCAL loc_oPg, loc_cNome, loc_oBusca
+        loc_oPg   = THIS.pgf_4c_Paginas.Page1
+        loc_cNome = ALLTRIM(loc_oPg.txt_4c_Dempresa.Value)
+        IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_Empresa.Value)) OR EMPTY(loc_cNome)
+            RETURN
+        ENDIF
+        loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
+            "SigCdEmP", "cursor_4c_BuscaEmpNome", "Razas", loc_cNome, ;
+            "Sele" + CHR(231) + CHR(227) + "o de Empresa", ;
+            .F., .T., "")
+        IF VARTYPE(loc_oBusca) = "O"
+            IF !loc_oBusca.this_lAchouRegistro
+                loc_oBusca.mAddColuna("Cemps", "XXX", "C" + CHR(243) + "digo")
+                loc_oBusca.mAddColuna("Razas", "", "Nome")
+                loc_oBusca.Show()
+            ENDIF
+            IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaEmpNome")
+                SELECT cursor_4c_BuscaEmpNome
+                loc_oPg.txt_4c_Empresa.Value  = ALLTRIM(cursor_4c_BuscaEmpNome.Cemps)
+                loc_oPg.txt_4c_Dempresa.Value = ALLTRIM(cursor_4c_BuscaEmpNome.Razas)
+            ENDIF
+            loc_oBusca.Release()
+        ENDIF
+        IF USED("cursor_4c_BuscaEmpNome")
+            USE IN cursor_4c_BuscaEmpNome
+        ENDIF
+        THIS.AtualizarEstadoCampos()
+    ENDPROC
+
     *==========================================================================
-    * VALIDA[C][A]O (ENTER/TAB em campo de c[o]digo)
+    * VALIDA[C][A]O (ao sair do campo de c[o]digo)
     *==========================================================================
 
     *--------------------------------------------------------------------------
@@ -745,7 +823,9 @@ DEFINE CLASS FormSigReAiv AS FormBase
     *   Replica Get_Empresa.Valid do original: fAcessoEmpresa modo 'C'
     *--------------------------------------------------------------------------
     PROCEDURE AbrirBuscaEmpresa()
-        LOCAL loc_cValor, loc_oBusca, loc_oPg
+        LOCAL loc_cValor, loc_oBusca, loc_oPg, loc_lEmLookupAnt
+        loc_lEmLookupAnt    = THIS.this_lEmLookup
+        THIS.this_lEmLookup = .T.
         loc_oPg    = THIS.pgf_4c_Paginas.Page1
         loc_cValor = ALLTRIM(loc_oPg.txt_4c_Empresa.Value)
         loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
@@ -776,6 +856,7 @@ DEFINE CLASS FormSigReAiv AS FormBase
             USE IN cursor_4c_BuscaEmp
         ENDIF
         THIS.AtualizarEstadoCampos()
+        THIS.this_lEmLookup = loc_lEmLookupAnt
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -785,7 +866,9 @@ DEFINE CLASS FormSigReAiv AS FormBase
     *   Descri[c][a]o ap[o]s sele[c][a]o: lbl_4c_Label2.Caption = Grupos + " - " + Contas
     *--------------------------------------------------------------------------
     PROCEDURE AbrirBuscaInv1()
-        LOCAL loc_nValor, loc_oBusca, loc_oPg, loc_cWhere, loc_cCodStr
+        LOCAL loc_nValor, loc_oBusca, loc_oPg, loc_cWhere, loc_cCodStr, loc_lEmLookupAnt
+        loc_lEmLookupAnt    = THIS.this_lEmLookup
+        THIS.this_lEmLookup = .T.
         loc_oPg     = THIS.pgf_4c_Paginas.Page1
         loc_nValor  = loc_oPg.txt_4c_Inv1.Value
         loc_cCodStr = IIF(loc_nValor = 0, "", ALLTRIM(STR(loc_nValor)))
@@ -820,6 +903,7 @@ DEFINE CLASS FormSigReAiv AS FormBase
         IF USED("cursor_4c_BuscaBal1")
             USE IN cursor_4c_BuscaBal1
         ENDIF
+        THIS.this_lEmLookup = loc_lEmLookupAnt
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -829,7 +913,9 @@ DEFINE CLASS FormSigReAiv AS FormBase
     *   Descri[c][a]o ap[o]s sele[c][a]o: lbl_4c_Label5.Caption = Grupos + " - " + Contas
     *--------------------------------------------------------------------------
     PROCEDURE AbrirBuscaInv2()
-        LOCAL loc_nValor, loc_oBusca, loc_oPg, loc_cWhere, loc_cCodStr
+        LOCAL loc_nValor, loc_oBusca, loc_oPg, loc_cWhere, loc_cCodStr, loc_lEmLookupAnt
+        loc_lEmLookupAnt    = THIS.this_lEmLookup
+        THIS.this_lEmLookup = .T.
         loc_oPg     = THIS.pgf_4c_Paginas.Page1
         loc_nValor  = loc_oPg.txt_4c_Inv2.Value
         loc_cCodStr = IIF(loc_nValor = 0, "", ALLTRIM(STR(loc_nValor)))
@@ -864,6 +950,7 @@ DEFINE CLASS FormSigReAiv AS FormBase
         IF USED("cursor_4c_BuscaBal2")
             USE IN cursor_4c_BuscaBal2
         ENDIF
+        THIS.this_lEmLookup = loc_lEmLookupAnt
     ENDPROC
 
     *==========================================================================

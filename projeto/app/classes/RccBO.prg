@@ -48,9 +48,7 @@ DEFINE CLASS RccBO AS BusinessBase
 
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_Dados")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Dados") > 1
-                    TABLEREVERT(.T., "cursor_4c_Dados")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_Dados")
                 USE IN cursor_4c_Dados
             ENDIF
 
@@ -81,9 +79,7 @@ DEFINE CLASS RccBO AS BusinessBase
 
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_Carrega")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Carrega") > 1
-                    TABLEREVERT(.T., "cursor_4c_Carrega")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_Carrega")
                 USE IN cursor_4c_Carrega
             ENDIF
 
@@ -143,9 +139,7 @@ DEFINE CLASS RccBO AS BusinessBase
 
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_Itens")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Itens") > 1
-                    TABLEREVERT(.T., "cursor_4c_Itens")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_Itens")
                 USE IN cursor_4c_Itens
             ENDIF
 
@@ -197,9 +191,7 @@ DEFINE CLASS RccBO AS BusinessBase
 
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_RateioEditTemp")
-                IF CURSORGETPROP("Buffering", "cursor_4c_RateioEditTemp") > 1
-                    TABLEREVERT(.T., "cursor_4c_RateioEditTemp")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_RateioEditTemp")
                 USE IN cursor_4c_RateioEditTemp
             ENDIF
 
@@ -213,6 +205,10 @@ DEFINE CLASS RccBO AS BusinessBase
                     THIS.MarcarItensExistentes(par_cDescRatsExistente)
                 ENDIF
 
+                *-- legado: Index on Descs tag Descs / Set Order To Tag Descs
+                SELECT cursor_4c_RateioEdit
+                INDEX ON Descs TAG Descs ADDITIVE
+                SET ORDER TO TAG Descs
                 GO TOP IN cursor_4c_RateioEdit
                 loc_lSucesso = .T.
             ELSE
@@ -244,9 +240,7 @@ DEFINE CLASS RccBO AS BusinessBase
 
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_RciExist")
-                IF CURSORGETPROP("Buffering", "cursor_4c_RciExist") > 1
-                    TABLEREVERT(.T., "cursor_4c_RciExist")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_RciExist")
                 USE IN cursor_4c_RciExist
             ENDIF
 
@@ -258,8 +252,9 @@ DEFINE CLASS RccBO AS BusinessBase
                 SELECT cursor_4c_RciExist
                 GO TOP
                 DO WHILE !EOF("cursor_4c_RciExist")
-                    loc_cGrupos = ALLTRIM(cursor_4c_RciExist.Grupos)
-                    loc_cContas = ALLTRIM(cursor_4c_RciExist.Contas)
+                    *-- chave posicional: o indice eh Grupos C(20) + Contas C(20) (CLAUDE.md #42)
+                    loc_cGrupos = PADR(ALLTRIM(cursor_4c_RciExist.Grupos), 20)
+                    loc_cContas = PADR(ALLTRIM(cursor_4c_RciExist.Contas), 20)
                     loc_nPerc   = cursor_4c_RciExist.PercRats
 
                     IF SEEK(loc_cGrupos + loc_cContas, "cursor_4c_RateioEdit", "GruConta")
@@ -379,9 +374,7 @@ DEFINE CLASS RccBO AS BusinessBase
                        EscaparSQL(par_cDescRats)
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_ChkExist")
-                IF CURSORGETPROP("Buffering", "cursor_4c_ChkExist") > 1
-                    TABLEREVERT(.T., "cursor_4c_ChkExist")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_ChkExist")
                 USE IN cursor_4c_ChkExist
             ENDIF
 
@@ -609,8 +602,43 @@ DEFINE CLASS RccBO AS BusinessBase
         RETURN loc_lSucesso
     ENDFUNC
 
-    *--------------------------------------------------------------------------
-    * Destroy
+    *==========================================================================
+    * FiltroEmpresas - universo do fAcessoEmpresa (Framework\sigacess.PRG):
+    * empresas do usuario em SigCdAcE; sem nenhuma (ou usuario 4CONTROL) libera
+    * todas; SigCdPam.BlqmEmps restringe a empresa logada (mesma regra do COMBO)
+    *==========================================================================
+    FUNCTION FiltroEmpresas(par_cUsuario)
+        LOCAL loc_cUsu, loc_lBlq, loc_cBlq, loc_nQtd, loc_cFiltro
+        loc_cUsu = PADR(IIF(VARTYPE(par_cUsuario) = "C", par_cUsuario, ""), 10)
+        loc_lBlq = .F.
+        IF SQLEXEC(gnConnHandle, "SELECT BlqmEmps FROM SigCdPam", "cursor_4c_PamEmp") > 0
+            IF !EOF("cursor_4c_PamEmp")
+                loc_lBlq = IIF(VARTYPE(cursor_4c_PamEmp.BlqmEmps) = "L", cursor_4c_PamEmp.BlqmEmps, ;
+                    NVL(cursor_4c_PamEmp.BlqmEmps, 0) = 1)
+            ENDIF
+            USE IN cursor_4c_PamEmp
+        ENDIF
+        loc_cBlq = IIF(loc_lBlq AND TYPE("go_4c_Sistema.cCodEmpresa") = "C", ;
+            "Cemps = " + EscaparSQL(go_4c_Sistema.cCodEmpresa), "")
+
+        loc_nQtd = 0
+        IF UPPER(ALLTRIM(loc_cUsu)) <> "4CONTROL"
+            IF SQLEXEC(gnConnHandle, "SELECT COUNT(*) AS qtd FROM SigCdEmp a INNER JOIN SigCdAcE b ON b.Emps = a.Cemps" + ;
+                    " WHERE b.Usuarios = " + EscaparSQL(loc_cUsu) + ;
+                    IIF(EMPTY(loc_cBlq), "", " AND a." + loc_cBlq), "cursor_4c_AcEmp") > 0
+                loc_nQtd = NVL(cursor_4c_AcEmp.qtd, 0)
+                USE IN cursor_4c_AcEmp
+            ENDIF
+        ENDIF
+
+        IF loc_nQtd < 1
+            loc_cFiltro = loc_cBlq
+        ELSE
+            loc_cFiltro = "Cemps IN (SELECT Emps FROM SigCdAcE WHERE Usuarios = " + EscaparSQL(loc_cUsu) + ")" + ;
+                IIF(EMPTY(loc_cBlq), "", " AND " + loc_cBlq)
+        ENDIF
+        RETURN loc_cFiltro
+    ENDFUNC
     *--------------------------------------------------------------------------
     PROCEDURE Destroy()
         IF USED("cursor_4c_RateioEdit")

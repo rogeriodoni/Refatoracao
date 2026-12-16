@@ -16,6 +16,9 @@ DEFINE CLASS SigPrTarBO AS BusinessBase
     this_dDataInicio   = {}    && dtinis datetime
     this_dDataFim      = {}    && dtfims datetime
     this_cObservacao   = ""    && obstars text (memo) - observacao de inspecao
+    *-- carregador do EditBox "Obs. Inspecao": FormParaBO escreve, BOParaForm le.
+    *-- O FormSigPrTar usa esta property e nenhum dos dois lados a declarava.
+    this_cObsInsp      = ""
     this_cUsuario      = ""    && usuars char(10)
 
     *====================================================================

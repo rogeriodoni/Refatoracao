@@ -10,7 +10,7 @@ DEFINE CLASS Formtra AS FormBase
     *-- Height ampliada de 600 para 700 (CLAUDE.md regra #11: faixa do cabecalho nas
     *-- duas paginas exige re-layout; a Pagina Dados deste form tem ~40 controles e
     *-- nao cabe nos 600px originais apos o deslocamento +88 para abrir espaco a faixa)
-    Height      = 700
+    Height      = 600
     Width       = 1000
     Caption     = "Cadastro de Transportadoras"
     AutoCenter  = .T.
@@ -464,49 +464,8 @@ DEFINE CLASS Formtra AS FormBase
 
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho (faixa cinza) tambem na pagina Dados - CLAUDE.md regra #11
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top         = 29
-            .Left        = 0
-            .Width       = THIS.Width
-            .Height      = 80
-            .BackColor   = RGB(100, 100, 100)
-            .BorderWidth = 0
-            .Visible     = .T.
-        ENDWITH
 
-        loc_oPagina.cnt_4c_Cabecalho.AddObject("lbl_4c_Sombra", "Label")
-        WITH loc_oPagina.cnt_4c_Cabecalho.lbl_4c_Sombra
-            .Caption   = THIS.Caption
-            .Top       = 15
-            .Left      = 10
-            .Width     = 769
-            .Height    = 40
-            .FontName  = "Tahoma"
-            .FontSize  = 16
-            .FontBold  = .T.
-            .ForeColor = RGB(0, 0, 0)
-            .BackStyle = 0
-            .AutoSize  = .F.
-            .Visible   = .T.
-        ENDWITH
 
-        loc_oPagina.cnt_4c_Cabecalho.AddObject("lbl_4c_Titulo", "Label")
-        WITH loc_oPagina.cnt_4c_Cabecalho.lbl_4c_Titulo
-            .Caption   = THIS.Caption
-            .Top       = 18
-            .Left      = 10
-            .Width     = 769
-            .Height    = 46
-            .FontName  = "Tahoma"
-            .FontSize  = 16
-            .FontBold  = .T.
-            .ForeColor = RGB(255, 255, 255)
-            .BackStyle = 0
-            .AutoSize  = .F.
-            .Visible   = .T.
-        ENDWITH
 
         *-- Container de botoes de acao (Grupo_Salva no legado) - populado na Fase 6
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
@@ -532,7 +491,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label1", "Label")
         WITH loc_oPagina.lbl_4c_Label1
             .Caption   = "C" + CHR(243) + "digo :"
-            .Top       = 118
+            .Top       = 59
             .Left      = 76
             .Width     = 42
             .Height    = 15
@@ -548,7 +507,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_Itra", "TextBox")
         WITH loc_oPagina.txt_4c_Itra
             .Value         = ""
-            .Top           = 115
+            .Top           = 56
             .Left          = 123
             .Width         = 80
             .Height        = 25
@@ -568,7 +527,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label25", "Label")
         WITH loc_oPagina.lbl_4c_Label25
             .Caption   = "ID E-Commerce :"
-            .Top       = 119
+            .Top       = 60
             .Left      = 246
             .Width     = 83
             .Height    = 15
@@ -584,7 +543,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_Idtransp", "TextBox")
         WITH loc_oPagina.txt_4c_Idtransp
             .Value         = ""
-            .Top           = 115
+            .Top           = 56
             .Left          = 333
             .Width         = 80
             .Height        = 25
@@ -603,7 +562,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label2", "Label")
         WITH loc_oPagina.lbl_4c_Label2
             .Caption   = "Razao Social :"
-            .Top       = 148
+            .Top       = 89
             .Left      = 49
             .Width     = 69
             .Height    = 15
@@ -620,7 +579,7 @@ DEFINE CLASS Formtra AS FormBase
         WITH loc_oPagina.txt_4c_Razao
             .Value         = ""
             .InputMask = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-            .Top           = 143
+            .Top           = 84
             .Left          = 123
             .Width         = 290
             .Height        = 25
@@ -639,7 +598,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label3", "Label")
         WITH loc_oPagina.lbl_4c_Label3
             .Caption   = "Endere" + CHR(231) + "o :"
-            .Top       = 176
+            .Top       = 117
             .Left      = 64
             .Width     = 54
             .Height    = 15
@@ -656,7 +615,7 @@ DEFINE CLASS Formtra AS FormBase
         WITH loc_oPagina.txt_4c_Endereco
             .Value         = ""
             .InputMask = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-            .Top           = 171
+            .Top           = 112
             .Left          = 123
             .Width         = 290
             .Height        = 25
@@ -673,7 +632,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label4", "Label")
         WITH loc_oPagina.lbl_4c_Label4
             .Caption   = "Bairro :"
-            .Top       = 204
+            .Top       = 145
             .Left      = 81
             .Width     = 37
             .Height    = 15
@@ -690,7 +649,7 @@ DEFINE CLASS Formtra AS FormBase
         WITH loc_oPagina.txt_4c_Bairro
             .Value         = ""
             .InputMask = "XXXXXXXXXXXXXXXXXXXX"
-            .Top           = 199
+            .Top           = 140
             .Left          = 123
             .Width         = 150
             .Height        = 25
@@ -707,7 +666,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label9", "Label")
         WITH loc_oPagina.lbl_4c_Label9
             .Caption   = "CEP :"
-            .Top       = 232
+            .Top       = 173
             .Left      = 90
             .Width     = 28
             .Height    = 15
@@ -723,7 +682,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_Cep", "TextBox")
         WITH loc_oPagina.txt_4c_Cep
             .Value         = ""
-            .Top           = 227
+            .Top           = 168
             .Left          = 123
             .Width         = 73
             .Height        = 25
@@ -742,7 +701,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label5", "Label")
         WITH loc_oPagina.lbl_4c_Label5
             .Caption   = "Cidade :"
-            .Top       = 259
+            .Top       = 200
             .Left      = 76
             .Width     = 42
             .Height    = 15
@@ -758,7 +717,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_Cidade", "TextBox")
         WITH loc_oPagina.txt_4c_Cidade
             .Value         = ""
-            .Top           = 254
+            .Top           = 195
             .Left          = 123
             .Width         = 220
             .Height        = 25
@@ -774,7 +733,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label10", "Label")
         WITH loc_oPagina.lbl_4c_Label10
             .Caption   = "U.F. :"
-            .Top       = 286
+            .Top       = 227
             .Left      = 299
             .Width     = 30
             .Height    = 15
@@ -790,7 +749,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_Uf", "TextBox")
         WITH loc_oPagina.txt_4c_Uf
             .Value         = ""
-            .Top           = 282
+            .Top           = 223
             .Left          = 332
             .Width         = 24
             .Height        = 25
@@ -809,7 +768,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label6", "Label")
         WITH loc_oPagina.lbl_4c_Label6
             .Caption   = "Telefone (1) :"
-            .Top       = 287
+            .Top       = 228
             .Left      = 50
             .Width     = 68
             .Height    = 15
@@ -826,7 +785,7 @@ DEFINE CLASS Formtra AS FormBase
         WITH loc_oPagina.txt_4c_Tel1
             .Value         = ""
             .InputMask = "XXXXXXXXXXXXXXXXXXXX"
-            .Top           = 282
+            .Top           = 223
             .Left          = 123
             .Width         = 150
             .Height        = 25
@@ -843,7 +802,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label7", "Label")
         WITH loc_oPagina.lbl_4c_Label7
             .Caption   = "Telefone (2) :"
-            .Top       = 315
+            .Top       = 256
             .Left      = 50
             .Width     = 68
             .Height    = 15
@@ -860,7 +819,7 @@ DEFINE CLASS Formtra AS FormBase
         WITH loc_oPagina.txt_4c_Tel2
             .Value         = ""
             .InputMask = "XXXXXXXXXXXXXXXXXXXX"
-            .Top           = 310
+            .Top           = 251
             .Left          = 123
             .Width         = 150
             .Height        = 25
@@ -877,7 +836,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label11", "Label")
         WITH loc_oPagina.lbl_4c_Label11
             .Caption   = "C.G.C. :"
-            .Top       = 314
+            .Top       = 255
             .Left      = 287
             .Width     = 42
             .Height    = 15
@@ -893,7 +852,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_Cgc", "TextBox")
         WITH loc_oPagina.txt_4c_Cgc
             .Value         = ""
-            .Top           = 310
+            .Top           = 251
             .Left          = 332
             .Width         = 136
             .Height        = 25
@@ -911,7 +870,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label12", "Label")
         WITH loc_oPagina.lbl_4c_Label12
             .Caption   = "I.E. :"
-            .Top       = 342
+            .Top       = 283
             .Left      = 302
             .Width     = 27
             .Height    = 15
@@ -928,7 +887,7 @@ DEFINE CLASS Formtra AS FormBase
         WITH loc_oPagina.txt_4c_Ies
             .Value         = ""
             .InputMask = "XXXXXXXXXXXXXXXXXXXX"
-            .Top           = 338
+            .Top           = 279
             .Left          = 332
             .Width         = 150
             .Height        = 25
@@ -952,7 +911,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label8", "Label")
         WITH loc_oPagina.lbl_4c_Label8
             .Caption   = "Servi" + CHR(231) + "o :"
-            .Top       = 540
+            .Top       = 481
             .Left      = 347
             .Width     = 44
             .Height    = 15
@@ -969,7 +928,7 @@ DEFINE CLASS Formtra AS FormBase
         WITH loc_oPagina.txt_4c_Fax
             .Value         = ""
             .InputMask = "XXXXXXXXXXXXXXXXXXXX"
-            .Top           = 535
+            .Top           = 476
             .Left          = 395
             .Width         = 87
             .Height        = 25
@@ -986,7 +945,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label14", "Label")
         WITH loc_oPagina.lbl_4c_Label14
             .Caption   = " Configura" + CHR(231) + CHR(227) + "o da " + CHR(193) + "rea do FTP "
-            .Top       = 368
+            .Top       = 309
             .Left      = 8
             .Width     = 194
             .Height    = 18
@@ -1004,7 +963,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label17", "Label")
         WITH loc_oPagina.lbl_4c_Label17
             .Caption   = "Gera" + CHR(231) + CHR(227) + "o :"
-            .Top       = 389
+            .Top       = 330
             .Left      = 69
             .Width     = 49
             .Height    = 15
@@ -1020,7 +979,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_DriveGeracao", "TextBox")
         WITH loc_oPagina.txt_4c_DriveGeracao
             .Value         = ""
-            .Top           = 385
+            .Top           = 326
             .Left          = 123
             .Width         = 359
             .Height        = 23
@@ -1037,7 +996,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label21", "Label")
         WITH loc_oPagina.lbl_4c_Label21
             .Caption   = "Leitura :"
-            .Top       = 414
+            .Top       = 355
             .Left      = 76
             .Width     = 42
             .Height    = 15
@@ -1053,7 +1012,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_DriveLeitura", "TextBox")
         WITH loc_oPagina.txt_4c_DriveLeitura
             .Value         = ""
-            .Top           = 410
+            .Top           = 351
             .Left          = 123
             .Width         = 359
             .Height        = 23
@@ -1070,7 +1029,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label15", "Label")
         WITH loc_oPagina.lbl_4c_Label15
             .Caption   = "Tipo de Conex" + CHR(227) + "o :"
-            .Top       = 439
+            .Top       = 380
             .Left      = 28
             .Width     = 90
             .Height    = 15
@@ -1086,7 +1045,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_TpConexao", "TextBox")
         WITH loc_oPagina.txt_4c_TpConexao
             .Value         = ""
-            .Top           = 435
+            .Top           = 376
             .Left          = 123
             .Width         = 28
             .Height        = 23
@@ -1102,7 +1061,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label19", "Label")
         WITH loc_oPagina.lbl_4c_Label19
             .Caption   = "(D/B) Dial-Up / Banda Larga"
-            .Top       = 439
+            .Top       = 380
             .Left      = 156
             .Width     = 159
             .Height    = 15
@@ -1120,7 +1079,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label16", "Label")
         WITH loc_oPagina.lbl_4c_Label16
             .Caption   = "Endere" + CHR(231) + "o FTP :"
-            .Top       = 464
+            .Top       = 405
             .Left      = 43
             .Width     = 75
             .Height    = 15
@@ -1136,7 +1095,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_FtpEndereco", "TextBox")
         WITH loc_oPagina.txt_4c_FtpEndereco
             .Value         = ""
-            .Top           = 460
+            .Top           = 401
             .Left          = 123
             .Width         = 359
             .Height        = 23
@@ -1153,7 +1112,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label18", "Label")
         WITH loc_oPagina.lbl_4c_Label18
             .Caption   = "Pasta p/ Envio :"
-            .Top       = 489
+            .Top       = 430
             .Left      = 40
             .Width     = 78
             .Height    = 15
@@ -1169,7 +1128,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_DirFtpEnvio", "TextBox")
         WITH loc_oPagina.txt_4c_DirFtpEnvio
             .Value         = ""
-            .Top           = 485
+            .Top           = 426
             .Left          = 123
             .Width         = 359
             .Height        = 23
@@ -1186,7 +1145,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label20", "Label")
         WITH loc_oPagina.lbl_4c_Label20
             .Caption   = "Pasta p/Recep" + CHR(231) + CHR(227) + "o :"
-            .Top       = 514
+            .Top       = 455
             .Left      = 22
             .Width     = 96
             .Height    = 15
@@ -1202,7 +1161,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_DirFtpRecepcao", "TextBox")
         WITH loc_oPagina.txt_4c_DirFtpRecepcao
             .Value         = ""
-            .Top           = 510
+            .Top           = 451
             .Left          = 123
             .Width         = 359
             .Height        = 23
@@ -1219,7 +1178,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label23", "Label")
         WITH loc_oPagina.lbl_4c_Label23
             .Caption   = "Usu" + CHR(225) + "rio :"
-            .Top       = 539
+            .Top       = 480
             .Left      = 73
             .Width     = 45
             .Height    = 15
@@ -1235,7 +1194,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_FtpUsuario", "TextBox")
         WITH loc_oPagina.txt_4c_FtpUsuario
             .Value         = ""
-            .Top           = 535
+            .Top           = 476
             .Left          = 123
             .Width         = 160
             .Height        = 25
@@ -1252,7 +1211,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label27", "Label")
         WITH loc_oPagina.lbl_4c_Label27
             .Caption   = "Modelo :"
-            .Top       = 561
+            .Top       = 502
             .Left      = 347
             .Width     = 43
             .Height    = 15
@@ -1267,7 +1226,7 @@ DEFINE CLASS Formtra AS FormBase
 
         loc_oPagina.AddObject("opt_4c_TipoTransporte", "OptionGroup")
         WITH loc_oPagina.opt_4c_TipoTransporte
-            .Top         = 558
+            .Top         = 499
             .Left        = 390
             .Width       = 137
             .Height      = 53
@@ -1338,7 +1297,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label24", "Label")
         WITH loc_oPagina.lbl_4c_Label24
             .Caption   = "Senha :"
-            .Top       = 566
+            .Top       = 507
             .Left      = 79
             .Width     = 39
             .Height    = 15
@@ -1354,7 +1313,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_FtpSenha", "TextBox")
         WITH loc_oPagina.txt_4c_FtpSenha
             .Value         = ""
-            .Top           = 562
+            .Top           = 503
             .Left          = 123
             .Width         = 130
             .Height        = 23
@@ -1372,7 +1331,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label22", "Label")
         WITH loc_oPagina.lbl_4c_Label22
             .Caption   = "Redigita :"
-            .Top       = 591
+            .Top       = 532
             .Left      = 70
             .Width     = 48
             .Height    = 15
@@ -1388,7 +1347,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_Senha2", "TextBox")
         WITH loc_oPagina.txt_4c_Senha2
             .Value         = ""
-            .Top           = 587
+            .Top           = 528
             .Left          = 123
             .Width         = 130
             .Height        = 23
@@ -1405,7 +1364,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("chk_4c_LimpaDiretorioFtp", "CheckBox")
         WITH loc_oPagina.chk_4c_LimpaDiretorioFtp
             .Caption   = "Limpa diret" + CHR(243) + "rio do FTP"
-            .Top       = 611
+            .Top       = 552
             .Left      = 123
             .Width     = 160
             .Height    = 17
@@ -1421,7 +1380,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("chk_4c_LimpaDiretorioLocal", "CheckBox")
         WITH loc_oPagina.chk_4c_LimpaDiretorioLocal
             .Caption   = "Limpa diret" + CHR(243) + "rio de envio"
-            .Top       = 611
+            .Top       = 552
             .Left      = 279
             .Width     = 160
             .Height    = 17
@@ -1438,7 +1397,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label26", "Label")
         WITH loc_oPagina.lbl_4c_Label26
             .Caption   = "Url Tracking :"
-            .Top       = 628
+            .Top       = 569
             .Left      = 53
             .Width     = 65
             .Height    = 15
@@ -1454,7 +1413,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("txt_4c_UrlTransp", "EditBox")
         WITH loc_oPagina.txt_4c_UrlTransp
             .Value         = ""
-            .Top           = 628
+            .Top           = 569
             .Left          = 122
             .Width         = 359
             .Height        = 53
@@ -1472,7 +1431,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("lbl_4c_Label13", "Label")
         WITH loc_oPagina.lbl_4c_Label13
             .Caption   = "Valor por estado e varia" + CHR(231) + CHR(227) + "o de peso (Gr) :"
-            .Top       = 194
+            .Top       = 135
             .Left      = 503
             .Width     = 204
             .Height    = 15
@@ -1491,7 +1450,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.AddObject("grd_4c_Estados", "Grid")
         loc_oPagina.grd_4c_Estados.ColumnCount = 5
         WITH loc_oPagina.grd_4c_Estados
-            .Top           = 211
+            .Top           = 152
             .Left          = 500
             .Width         = 490
             .Height        = 419
@@ -1525,6 +1484,8 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.grd_4c_Estados.Column1.CurrentControl = "txt_4c_ColUf"
         loc_oPagina.grd_4c_Estados.Column1.Sparse         = .F.
         BINDEVENT(loc_oPagina.grd_4c_Estados.Column1.txt_4c_ColUf, "LostFocus", THIS, "ValidarUfEstado")
+        *-- Legado When: this.Tag = this.Value (o Valid so age se o valor mudou)
+        BINDEVENT(loc_oPagina.grd_4c_Estados.Column1.txt_4c_ColUf, "GotFocus", THIS, "GuardarValorCelula")
 
         *-- Coluna Municipio (Column5) - controle customizado com lookup no LostFocus
         loc_oPagina.grd_4c_Estados.Column5.AddObject("txt_4c_ColMunicipio", "TextBox")
@@ -1539,6 +1500,7 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPagina.grd_4c_Estados.Column5.CurrentControl = "txt_4c_ColMunicipio"
         loc_oPagina.grd_4c_Estados.Column5.Sparse         = .F.
         BINDEVENT(loc_oPagina.grd_4c_Estados.Column5.txt_4c_ColMunicipio, "LostFocus", THIS, "ValidarMunicipioEstado")
+        BINDEVENT(loc_oPagina.grd_4c_Estados.Column5.txt_4c_ColMunicipio, "GotFocus", THIS, "GuardarValorCelula")
 
         *-- Grid.ReadOnly ANTES de Column.ReadOnly (regra #18 - senao o Grid sobrescreve)
         loc_oPagina.grd_4c_Estados.ReadOnly  = .F.
@@ -1551,7 +1513,7 @@ DEFINE CLASS Formtra AS FormBase
         *-- Botao Incluir linha de estado (inserir no legado)
         loc_oPagina.AddObject("cmd_4c_IncluirEstado", "CommandButton")
         WITH loc_oPagina.cmd_4c_IncluirEstado
-            .Top           = 633
+            .Top           = 574
             .Left          = 502
             .Width         = 45
             .Height        = 45
@@ -1561,7 +1523,7 @@ DEFINE CLASS Formtra AS FormBase
             .FontBold      = .T.
             .FontName      = "Verdana"
             .FontSize      = 8
-            .ForeColor     = RGB(36, 84, 155)
+            .ForeColor     = RGB(90, 90, 90)
             .BackColor     = RGB(255, 255, 255)
             .Themes        = .F.
             .SpecialEffect = 0
@@ -1572,7 +1534,7 @@ DEFINE CLASS Formtra AS FormBase
         *-- Botao Excluir linha de estado (excluir no legado)
         loc_oPagina.AddObject("cmd_4c_ExcluirEstado", "CommandButton")
         WITH loc_oPagina.cmd_4c_ExcluirEstado
-            .Top           = 633
+            .Top           = 574
             .Left          = 548
             .Width         = 45
             .Height        = 45
@@ -1582,7 +1544,7 @@ DEFINE CLASS Formtra AS FormBase
             .FontBold      = .T.
             .FontName      = "Verdana"
             .FontSize      = 8
-            .ForeColor     = RGB(36, 84, 155)
+            .ForeColor     = RGB(90, 90, 90)
             .BackColor     = RGB(255, 255, 255)
             .Themes        = .F.
             .SpecialEffect = 0
@@ -1713,9 +1675,8 @@ DEFINE CLASS Formtra AS FormBase
                 loc_oGrid.Column3.ControlSource = "cursor_4c_Estados.pesomins"
                 loc_oGrid.Column4.ControlSource = "cursor_4c_Estados.pesomaxs"
                 loc_oGrid.Column5.ControlSource = "cursor_4c_Estados.munici"
-
-                loc_oGrid.Column1.txt_4c_ColUf.ControlSource        = "cursor_4c_Estados.uf"
-                loc_oGrid.Column5.txt_4c_ColMunicipio.ControlSource = "cursor_4c_Estados.munici"
+                *-- O TextBox dentro da coluna herda o ControlSource da Column; atribuir
+                *-- direto nele da "Parent object will not allow this property setting"
 
                 loc_oGrid.Column1.Width = 50
                 loc_oGrid.Column2.Width = 90
@@ -1857,6 +1818,13 @@ DEFINE CLASS Formtra AS FormBase
     *-- para que a flag seja SEMPRE liberada, inclusive nos RETURN antecipados.
     *-- Ligado a "KeyPress" o lookup abria a cada tecla, antes de o usuario
     *-- terminar de digitar o codigo (Erro195). Legado valida no Valid do campo.
+    PROCEDURE GuardarValorCelula()
+        LOCAL loc_aObj[1]
+        IF AEVENTS(loc_aObj, 0) > 0 AND VARTYPE(loc_aObj[1]) = "O"
+            loc_aObj[1].Tag = ALLTRIM(TRANSFORM(loc_aObj[1].Value))
+        ENDIF
+    ENDPROC
+
     PROCEDURE ValidarUfEstado()
         IF THIS.this_lEmLookup
             RETURN
@@ -1875,6 +1843,11 @@ DEFINE CLASS Formtra AS FormBase
 
         SELECT cursor_4c_Estados
         loc_cUf = UPPER(ALLTRIM(cursor_4c_Estados.uf))
+
+        *-- Legado: If this.Tag <> Padr(this.Value,2) - sem mudanca nao busca nem zera a linha
+        IF UPPER(ALLTRIM(THIS.pgf_4c_Paginas.Page2.grd_4c_Estados.Column1.txt_4c_ColUf.Tag)) == loc_cUf
+            RETURN
+        ENDIF
 
         IF EMPTY(loc_cUf)
             REPLACE uf WITH "", ufibges WITH 0, munici WITH "", codibges WITH "", ;
@@ -1945,7 +1918,15 @@ DEFINE CLASS Formtra AS FormBase
         loc_cUf        = UPPER(ALLTRIM(cursor_4c_Estados.uf))
         loc_cMunicipio = ALLTRIM(cursor_4c_Estados.munici)
 
+        *-- Legado: If this.Tag <> this.Value - sem mudanca nao faz nada
+        IF ALLTRIM(THIS.pgf_4c_Paginas.Page2.grd_4c_Estados.Column5.txt_4c_ColMunicipio.Tag) == loc_cMunicipio
+            RETURN
+        ENDIF
+
         IF EMPTY(loc_cUf) OR EMPTY(loc_cMunicipio)
+            *-- Legado (Else): mudou para vazio -> zera valor e pesos da linha
+            REPLACE valfretes WITH 0, pesomins WITH 0, pesomaxs WITH 0 IN cursor_4c_Estados
+            THIS.pgf_4c_Paginas.Page2.grd_4c_Estados.Refresh()
             RETURN
         ENDIF
 
@@ -2067,8 +2048,8 @@ DEFINE CLASS Formtra AS FormBase
         loc_oPg.txt_4c_DirFtpRecepcao.Value        = loc_oBo.this_cDirFtpRecepcao
         loc_oPg.txt_4c_DriveGeracao.Value          = loc_oBo.this_cDriveGeracao
         loc_oPg.txt_4c_DriveLeitura.Value          = loc_oBo.this_cDriveLeitura
-        loc_oPg.chk_4c_LimpaDiretorioFtp.Value     = IIF(loc_oBo.this_lLimpaDiretorioFtp, 1, 0)
-        loc_oPg.chk_4c_LimpaDiretorioLocal.Value   = IIF(loc_oBo.this_lLimpaDiretorioLocal, 1, 0)
+        loc_oPg.chk_4c_LimpaDiretorioFtp.Value     = loc_oBo.this_lLimpaDiretorioFtp
+        loc_oPg.chk_4c_LimpaDiretorioLocal.Value   = loc_oBo.this_lLimpaDiretorioLocal
         loc_oPg.txt_4c_UrlTransp.Value             = loc_oBo.this_cUrlTransp
         loc_oPg.opt_4c_TipoTransporte.Value        = IIF(loc_oBo.this_nTipoTransporte >= 1 ;
             AND loc_oBo.this_nTipoTransporte <= 4, loc_oBo.this_nTipoTransporte, 1)

@@ -55,6 +55,82 @@ DEFINE CLASS TbvBO AS BusinessBase
 	ENDFUNC
 
 	*====================================================================
+	* LimparDados - chamado por NovoRegistro(). Sem ele o Incluir herdava
+	* o codigo do ultimo registro visto e recarregava composicao/comissoes/
+	* faixas DELE na tabela nova (e o contador nchvtbds tambem)
+	*====================================================================
+	PROCEDURE LimparDados()
+		DODEFAULT()
+		THIS.this_cCodigo          = ""
+		THIS.this_cDescricao       = ""
+		THIS.this_cMoeRef          = ""
+		THIS.this_nDesconto        = 0
+		THIS.this_cObservacao      = ""
+		THIS.this_nRelDesconto     = 0
+		THIS.this_dDataTermino     = {}
+		THIS.this_nPrazoMedio      = 0
+		THIS.this_nChkAcesso       = 0
+		THIS.this_nChkRetorno      = 0
+		THIS.this_nAjuste          = 0
+		THIS.this_nFator           = 0
+		THIS.this_cMoedaFator      = ""
+		THIS.this_nChaveTabDesc    = 0
+		THIS.this_nDescontoMaximo  = 0
+		THIS.this_nAbateCusto      = 0
+		THIS.this_nAgrupaComissao  = 0
+		THIS.this_nParcelas        = 0
+		THIS.this_nParcelas2       = 0
+		THIS.this_cListaEmpresas   = ""
+		THIS.this_nTipoDesconto    = 0
+		THIS.this_cMoeRefDescricao = ""
+	ENDPROC
+
+	*====================================================================
+	* GravarHistorico - montatabdi do legado: em ALTERAR/EXCLUIR guarda como
+	* a tabela ESTAVA (SigOpTdz->SigOpTdb, Tdt->Tda, Tdi->Tdc, Tds->Tdd) com
+	* data/hora/usuario. Chamar ANTES do UPDATE/DELETE. Colunas = as comuns
+	* entre a tabela e o historico (o historico nao tem as colunas novas).
+	*====================================================================
+	FUNCTION GravarHistorico(par_cCodigo)
+		LOCAL loc_lResultado, loc_cWhere, loc_cExtras, loc_cExtrasSel, loc_cCols, loc_aSQL[4], loc_nI
+		loc_lResultado = .T.
+		loc_cWhere     = " FROM %T WHERE codigos = " + EscaparSQL(par_cCodigo)
+		loc_cExtras    = ", dataalts, horaalts, usualts, cidchaves"
+		loc_cExtrasSel = ", GETDATE(), CONVERT(char(8), GETDATE(), 108), " + ;
+						 EscaparSQL(LEFT(ALLTRIM(gc_4c_UsuarioLogado), 10)) + ;
+						 ", LEFT(REPLACE(CONVERT(varchar(36), NEWID()), '-', ''), 20)"
+
+		loc_cCols = "nparcs, codigos, descos, descrs, moerefs, obss, rel_descs, dtterms," + ;
+					" prazoms, chkactb, chkrets, ajustes, fators, moefats, nchvtbds"
+		loc_aSQL[1] = "INSERT INTO SigOpTdb (" + loc_cCols + loc_cExtras + ") SELECT " + loc_cCols + ;
+					  loc_cExtrasSel + STRTRAN(loc_cWhere, "%T", "SigOpTdz")
+
+		loc_cCols = "campo1t1s, campo1t2s, campo2t1s, campo2t2s, campo3t1s, campo3t2s, codigos, codtips," + ;
+					" const1t1s, const1t2s, const2t1s, const2t2s, const3t1s, const3t2s, descos, dfators," + ;
+					" moeda1s, moeda2s, oper1t1s, oper1t2s, oper2t1s, oper2t2s, tipos, tpcomis, texclus, tipods"
+		loc_aSQL[2] = "INSERT INTO SigOpTda (" + loc_cCols + loc_cExtras + ") SELECT " + loc_cCols + ;
+					  loc_cExtrasSel + STRTRAN(loc_cWhere, "%T", "SigOpTdt")
+
+		loc_cCols = "codigos, codtips, contas, grupos, moedas, patendes, pdivididas, pintegrals, tipos"
+		loc_aSQL[3] = "INSERT INTO SigOpTdc (" + loc_cCols + loc_cExtras + ") SELECT " + loc_cCols + ;
+					  loc_cExtrasSel + STRTRAN(loc_cWhere, "%T", "SigOpTdi")
+
+		loc_cCols = "campo1fs, campo1is, campo2fs, campo2is, campo3fs, campo3is, campo4fs, campo4is," + ;
+					" codigos, codtips, descos, dfators, nchvtbds, tipods, tipos"
+		loc_aSQL[4] = "INSERT INTO SigOpTdd (" + loc_cCols + loc_cExtras + ") SELECT " + loc_cCols + ;
+					  loc_cExtrasSel + STRTRAN(loc_cWhere, "%T", "SigOpTds")
+
+		FOR loc_nI = 1 TO 4
+			IF loc_lResultado AND SQLEXEC(gnConnHandle, loc_aSQL[loc_nI]) < 0
+				MsgErro("Erro ao gravar hist" + CHR(243) + "rico da tabela de desconto:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+				loc_lResultado = .F.
+			ENDIF
+		ENDFOR
+
+		RETURN loc_lResultado
+	ENDFUNC
+
+	*====================================================================
 	* Buscar - SELECT dos registros de SigOpTdz (filtro opcional por descricao)
 	*====================================================================
 	FUNCTION Buscar(par_cFiltro)
@@ -62,7 +138,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 		loc_lResultado = .F.
 
 		TRY
-			loc_cSQL = "SELECT codigos, descrs, moerefs, descos" + ;
+			loc_cSQL = "SELECT codigos, descrs, moerefs, descos, nparcs, obss, tpdesc, dtterms" + ;
 					   " FROM SigOpTdz"
 
 			IF VARTYPE(par_cFiltro) = "C" AND !EMPTY(par_cFiltro)
@@ -212,9 +288,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 
 			*-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
 			IF USED("cursor_4c_Ins")
-				IF CURSORGETPROP("Buffering", "cursor_4c_Ins") > 1
-				    TABLEREVERT(.T., "cursor_4c_Ins")
-				ENDIF
+				TABLEREVERT(.T., "cursor_4c_Ins")
 				USE IN cursor_4c_Ins
 			ENDIF
 
@@ -269,9 +343,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 
 			*-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
 			IF USED("cursor_4c_Upd")
-				IF CURSORGETPROP("Buffering", "cursor_4c_Upd") > 1
-				    TABLEREVERT(.T., "cursor_4c_Upd")
-				ENDIF
+				TABLEREVERT(.T., "cursor_4c_Upd")
 				USE IN cursor_4c_Upd
 			ENDIF
 
@@ -381,9 +453,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 			*-- Remove registros das grades relacionadas primeiro (formula/comissao/faixas)
 			loc_cSQL = "DELETE FROM SigOpTdt WHERE codigos = " + EscaparSQL(THIS.this_cCodigo)
 			IF USED("cursor_4c_DelTdt")
-				IF CURSORGETPROP("Buffering", "cursor_4c_DelTdt") > 1
-				    TABLEREVERT(.T., "cursor_4c_DelTdt")
-				ENDIF
+				TABLEREVERT(.T., "cursor_4c_DelTdt")
 				USE IN cursor_4c_DelTdt
 			ENDIF
 			loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_DelTdt")
@@ -400,9 +470,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 			IF loc_lContinua
 				loc_cSQL = "DELETE FROM SigOpTdi WHERE codigos = " + EscaparSQL(THIS.this_cCodigo)
 				IF USED("cursor_4c_DelTdi")
-					IF CURSORGETPROP("Buffering", "cursor_4c_DelTdi") > 1
-					    TABLEREVERT(.T., "cursor_4c_DelTdi")
-					ENDIF
+					TABLEREVERT(.T., "cursor_4c_DelTdi")
 					USE IN cursor_4c_DelTdi
 				ENDIF
 				loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_DelTdi")
@@ -420,9 +488,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 			IF loc_lContinua
 				loc_cSQL = "DELETE FROM SigOpTds WHERE codigos = " + EscaparSQL(THIS.this_cCodigo)
 				IF USED("cursor_4c_DelTds")
-					IF CURSORGETPROP("Buffering", "cursor_4c_DelTds") > 1
-					    TABLEREVERT(.T., "cursor_4c_DelTds")
-					ENDIF
+					TABLEREVERT(.T., "cursor_4c_DelTds")
 					USE IN cursor_4c_DelTds
 				ENDIF
 				loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_DelTds")
@@ -441,9 +507,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 				*-- Remove o registro principal
 				loc_cSQL = "DELETE FROM SigOpTdz WHERE codigos = " + EscaparSQL(THIS.this_cCodigo)
 				IF USED("cursor_4c_Del")
-					IF CURSORGETPROP("Buffering", "cursor_4c_Del") > 1
-					    TABLEREVERT(.T., "cursor_4c_Del")
-					ENDIF
+					TABLEREVERT(.T., "cursor_4c_Del")
 					USE IN cursor_4c_Del
 				ENDIF
 				loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Del")
@@ -596,7 +660,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 				loc_lResultado = .F.
 			ENDIF
 
-			loc_lResultado = .T.
+			loc_lResultado = (loc_nResultado >= 0)   && DELETE falhou: nao inserir por cima
 
 			SELECT cursor_4c_Tds
 			*-- O form filtra localmente (SET FILTER) pela combinacao
@@ -604,11 +668,11 @@ DEFINE CLASS TbvBO AS BusinessBase
 			*-- e preciso considerar TODAS as combinacoes, nao so a ultima
 			*-- filtrada
 			SET FILTER TO
-			SCAN FOR !DELETED()
+			SCAN FOR !DELETED() AND loc_lResultado
 				loc_cSQL = "INSERT INTO SigOpTds (cidchaves, codigos, tipos, codtips, tipods," + ;
 						   " campo1is, campo1fs, campo2is, campo2fs, campo3is, campo3fs," + ;
 						   " campo4is, campo4fs, descos, dfators, nchvtbds) VALUES (" + ;
-						   EscaparSQL(NVL(cursor_4c_Tds.cidchaves, fUniqueIds())) + ", " + ;
+						   EscaparSQL(IIF(EMPTY(NVL(cursor_4c_Tds.cidchaves, "")), fUniqueIds(), cursor_4c_Tds.cidchaves)) + ", " + ;
 						   EscaparSQL(par_cCodigo) + ", " + ;
 						   FormatarNumeroSQL(cursor_4c_Tds.tipos, 0) + ", " + ;
 						   EscaparSQL(cursor_4c_Tds.codtips) + ", " + ;
@@ -713,10 +777,10 @@ DEFINE CLASS TbvBO AS BusinessBase
 				loc_lResultado = .F.
 			ENDIF
 
-			loc_lResultado = .T.
+			loc_lResultado = (loc_nResultado >= 0)   && DELETE falhou: nao inserir por cima
 
 			SELECT cursor_4c_Tdt
-			SCAN FOR !DELETED()
+			SCAN FOR !DELETED() AND loc_lResultado
 				loc_cSQL = "INSERT INTO SigOpTdt (cidchaves, codigos, tipos, codtips, tipods," + ;
 						   " descos, dfators, texclus, faixas, finicias, ffinals," + ;
 						   " campo1t1s, campo2t1s, campo3t1s, oper1t1s, oper2t1s," + ;
@@ -725,7 +789,7 @@ DEFINE CLASS TbvBO AS BusinessBase
 						   " const1t2s, const2t2s, const3t2s, moeda2s, moeda3s," + ;
 						   " tpcomis, descfats, fatorpads, chkcots, tpunidade, chkmultcot)" + ;
 						   " VALUES (" + ;
-						   EscaparSQL(NVL(cursor_4c_Tdt.cidchaves, fUniqueIds())) + ", " + ;
+						   EscaparSQL(IIF(EMPTY(NVL(cursor_4c_Tdt.cidchaves, "")), fUniqueIds(), cursor_4c_Tdt.cidchaves)) + ", " + ;
 						   EscaparSQL(par_cCodigo) + ", " + ;
 						   FormatarNumeroSQL(cursor_4c_Tdt.tipos, 0) + ", " + ;
 						   EscaparSQL(cursor_4c_Tdt.codtips) + ", " + ;
@@ -813,14 +877,14 @@ DEFINE CLASS TbvBO AS BusinessBase
 				loc_lResultado = .F.
 			ENDIF
 
-			loc_lResultado = .T.
+			loc_lResultado = (loc_nResultado >= 0)   && DELETE falhou: nao inserir por cima
 
 			SELECT cursor_4c_Tdi
 			SET FILTER TO
-			SCAN FOR !DELETED()
+			SCAN FOR !DELETED() AND loc_lResultado
 				loc_cSQL = "INSERT INTO SigOpTdi (cidchaves, codigos, tipos, codtips," + ;
 						   " grupos, contas, moedas, pintegrals, pdivididas, patendes) VALUES (" + ;
-						   EscaparSQL(NVL(cursor_4c_Tdi.cidchaves, fUniqueIds())) + ", " + ;
+						   EscaparSQL(IIF(EMPTY(NVL(cursor_4c_Tdi.cidchaves, "")), fUniqueIds(), cursor_4c_Tdi.cidchaves)) + ", " + ;
 						   EscaparSQL(par_cCodigo) + ", " + ;
 						   FormatarNumeroSQL(cursor_4c_Tdi.tipos, 0) + ", " + ;
 						   EscaparSQL(cursor_4c_Tdi.codtips) + ", " + ;

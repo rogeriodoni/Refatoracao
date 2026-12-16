@@ -56,6 +56,7 @@ DEFINE CLASS Formsigrecrt AS FormBase
             ELSE
                 THIS.ConfigurarCabecalho()
                 THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
+                THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
 
                 THIS.ConfigurarBotoes()
                 THIS.ConfigurarPaginaDados()
@@ -163,7 +164,7 @@ DEFINE CLASS Formsigrecrt AS FormBase
             .ButtonCount   = 4
             .BackStyle     = 0
             .BorderStyle   = 0
-            .BorderColor   = RGB(136, 189, 188)
+            .BorderColor   = RGB(90, 90, 90)
             .SpecialEffect = 1
             .Themes        = .F.
             .Visible       = .T.

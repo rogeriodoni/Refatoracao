@@ -166,9 +166,7 @@ DEFINE CLASS FormTCL AS FormBase
             .Left        = 542
             .Width       = 390
             .Height      = 85
-            *-- TRANSPARENTE (Erro312): container opaco pinta um anel em volta dos
-            *-- botoes, por cima da faixa do cabecalho. Canonico: FormCor.
-            .BackStyle   = 0
+            .BackStyle   = 0     && transparente: fundo escuro desenhava moldura preta
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -374,50 +372,8 @@ DEFINE CLASS FormTCL AS FormBase
         LOCAL loc_oPg2, loc_oCab, loc_oBotoesAcao
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
-        *-- Faixa de cabecalho cinza (PRIMEIRO AddObject da pagina)
-        loc_oPg2.AddObject("cnt_4c_Cabecalho", "Container")
-        loc_oCab = loc_oPg2.cnt_4c_Cabecalho
-        WITH loc_oCab
-            .Top         = 29
-            .Left        = 0
-            .Width       = THIS.Width
-            .Height      = 80
-            .BackColor   = RGB(100, 100, 100)
-            .BorderWidth = 0
-            .Visible     = .T.
-        ENDWITH
 
-        loc_oCab.AddObject("lbl_4c_Sombra", "Label")
-        WITH loc_oCab.lbl_4c_Sombra
-            .AutoSize  = .F.
-            .Caption   = THIS.Caption
-            .Top       = 15
-            .Left      = 10
-            .Width     = THIS.Width
-            .Height    = 40
-            .FontName  = "Tahoma"
-            .FontSize  = 16
-            .FontBold  = .T.
-            .ForeColor = RGB(0, 0, 0)
-            .BackStyle = 0
-            .Visible   = .T.
-        ENDWITH
 
-        loc_oCab.AddObject("lbl_4c_Titulo", "Label")
-        WITH loc_oCab.lbl_4c_Titulo
-            .AutoSize  = .F.
-            .Caption   = THIS.Caption
-            .Top       = 18
-            .Left      = 10
-            .Width     = THIS.Width
-            .Height    = 46
-            .FontName  = "Tahoma"
-            .FontSize  = 16
-            .FontBold  = .T.
-            .ForeColor = RGB(255, 255, 255)
-            .BackStyle = 0
-            .Visible   = .T.
-        ENDWITH
 
         *-- Container de botoes de acao (Grupo_Salva no legado) - criado DEPOIS
         *-- da faixa para desenhar por cima (Top=33 fica dentro da area 29..109)
@@ -446,6 +402,7 @@ DEFINE CLASS FormTCL AS FormBase
             .Left          = 448
             .Width         = 17
             .Height        = 25
+            .InputMask     = "9"
             .SpecialEffect = 1
             .BorderColor   = RGB(100, 100, 100)
             .ForeColor     = RGB(0, 0, 0)
@@ -753,7 +710,7 @@ DEFINE CLASS FormTCL AS FormBase
 
     *--------------------------------------------------------------------------
     * AjustarMascaraClasse - Equivalente ao SIGCDTCL.Pagina.Dados.Get_classe.GotFocus
-    * do legado: monta InputMask conforme o nivel (1/2/3 digitos - ver TCLBO.ValidarDados)
+    * do legado: monta InputMask conforme o nivel (1 digito/2 digitos/4 digitos)
     * e limpa o valor se ele nao couber mais na nova mascara.
     * PUBLIC (sem PROTECTED) - OBRIGATORIO para BINDEVENT funcionar (CLAUDE.md #3)
     *--------------------------------------------------------------------------
@@ -773,8 +730,8 @@ DEFINE CLASS FormTCL AS FormBase
                     loc_oPg2.txt_4c_Classe.InputMask = "99"
                     loc_nMaxDig = 2
                 CASE loc_nNivel = 3
-                    loc_oPg2.txt_4c_Classe.InputMask = "999"
-                    loc_nMaxDig = 3
+                    loc_oPg2.txt_4c_Classe.InputMask = "9999"
+                    loc_nMaxDig = 4
             ENDCASE
 
             *-- So limpa o campo se diminuiu o tamanho de digitos possiveis
@@ -919,7 +876,7 @@ DEFINE CLASS FormTCL AS FormBase
 
             THIS.this_oBusinessObject.this_cClasse    = ALLTRIM(TRANSFORM(loc_oPg2.txt_4c_Classe.Value))
             THIS.this_oBusinessObject.this_cDescricao = ALLTRIM(loc_oPg2.txt_4c_Descr.Value)
-            THIS.this_oBusinessObject.this_nNivel     = VAL(TRANSFORM(loc_oPg2.txt_4c_Nivel.Value))
+            THIS.this_oBusinessObject.this_nNivel     = TRANSFORM(loc_oPg2.txt_4c_Nivel.Value)
             THIS.this_oBusinessObject.this_nOpBalanco = loc_oPg2.opt_4c_OpBalanco.Value
             THIS.this_oBusinessObject.this_nInvEmisCc = loc_oPg2.opt_4c_InvEmisCc.Value
         CATCH TO loc_oErro
@@ -949,7 +906,7 @@ DEFINE CLASS FormTCL AS FormBase
                 CASE THIS.this_oBusinessObject.this_nNivel = 2
                     loc_oPg2.txt_4c_Classe.InputMask = "99"
                 CASE THIS.this_oBusinessObject.this_nNivel = 3
-                    loc_oPg2.txt_4c_Classe.InputMask = "999"
+                    loc_oPg2.txt_4c_Classe.InputMask = "9999"
                 OTHERWISE
                     loc_oPg2.txt_4c_Classe.InputMask = ""
             ENDCASE

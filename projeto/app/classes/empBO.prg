@@ -148,6 +148,7 @@ DEFINE CLASS empBO AS BusinessBase
     *-- Page2: E-commerce / Bloqueio / Subtempo / Imagens
     this_nEcommerce         = 0
     this_lBlqDt             = .F.
+    this_nBlqDatas          = 0    && blqdatas cru: op_blqdt tem ControlSource direto (0 = nenhum)
     this_nTempoSub          = 0
     this_cImagemFig         = ""
     this_cImagemFigR        = ""
@@ -214,6 +215,16 @@ DEFINE CLASS empBO AS BusinessBase
     this_cChaveContrib      = ""
     this_cCsc               = ""
 
+    *-- Imagens (colunas text com o arquivo inteiro, FILETOSTR do legado):
+    *-- logos = fundo do sistema, logorels = relatorios, resp_visto = assinatura
+    this_cLogos             = ""
+    this_cLogoRels          = ""
+    this_cRespVisto         = ""
+    this_lImagensAlteradas  = .F.
+
+    *-- Proximo Mapa Resumo (GetMrcf): SigSySeq.conteudo + 1, chave cemps+'SIGMRCF'
+    this_nProxMrcf          = 1
+
     PROCEDURE Init
         DODEFAULT()
         THIS.this_cTabela     = "SigCdEmp"
@@ -233,216 +244,217 @@ DEFINE CLASS empBO AS BusinessBase
             SELECT (par_cAliasCursor)
 
             *-- Identificacao
-            THIS.this_cCodigo           = TratarNulo(cemps,          "C")
-            THIS.this_nNumero           = TratarNulo(nemps,          "N")
+            THIS.this_cCodigo           = TratarNulo(cemps, "")
+            THIS.this_nNumero           = TratarNulo(nemps, 0)
 
             *-- Razao Social / Fantasia
-            THIS.this_cRazaoSocial      = TratarNulo(razsocs,        "C")
-            THIS.this_cNomeFantasia     = TratarNulo(razas,          "C")
-            THIS.this_cNomeReduzido     = TratarNulo(prins,          "C")
+            THIS.this_cRazaoSocial      = TratarNulo(razsocs, "")
+            THIS.this_cNomeFantasia     = TratarNulo(razas, "")
+            THIS.this_cNomeReduzido     = TratarNulo(prins, "")
 
             *-- Documentos
-            THIS.this_cCgc              = TratarNulo(cgcs,           "C")
-            THIS.this_nTipoCgc          = TratarNulo(tpemps,         "N")
-            THIS.this_cIe               = TratarNulo(ies,            "C")
-            THIS.this_cIm               = TratarNulo(ims,            "C")
-            THIS.this_cCnae             = TratarNulo(cnae,           "C")
-            THIS.this_cEan13            = LTRIM(STR(TratarNulo(ean13, "N"), 13, 0))
+            THIS.this_cCgc              = TratarNulo(cgcs, "")
+            THIS.this_nTipoCgc          = TratarNulo(tpemps, 0)
+            THIS.this_cIe               = TratarNulo(ies, "")
+            THIS.this_cIm               = TratarNulo(ims, "")
+            THIS.this_cCnae             = TratarNulo(cnae, "")
+            THIS.this_cEan13            = LTRIM(STR(TratarNulo(ean13, 0), 13, 0))
 
             *-- Endereco
-            THIS.this_cCep              = TratarNulo(ceps,           "C")
-            THIS.this_cPais             = TratarNulo(paises,         "C")
-            THIS.this_cEndereco         = TratarNulo(endes,          "C")
-            THIS.this_cNumEndereco      = TratarNulo(numeros,        "C")
-            THIS.this_cComplemento      = TratarNulo(compls,         "C")
-            THIS.this_cBairro           = TratarNulo(bairs,          "C")
-            THIS.this_cCidade           = TratarNulo(cidas,          "C")
-            THIS.this_cEstado           = TratarNulo(estas,          "C")
-            THIS.this_nFusoHorario      = TratarNulo(nfshora1s,      "N")
-            THIS.this_cRegiao           = TratarNulo(regiaos,        "C")
+            THIS.this_cCep              = TratarNulo(ceps, "")
+            THIS.this_cPais             = TratarNulo(paises, "")
+            THIS.this_cEndereco         = TratarNulo(endes, "")
+            THIS.this_cNumEndereco      = TratarNulo(numeros, "")
+            THIS.this_cComplemento      = TratarNulo(compls, "")
+            THIS.this_cBairro           = TratarNulo(bairs, "")
+            THIS.this_cCidade           = TratarNulo(cidas, "")
+            THIS.this_cEstado           = TratarNulo(estas, "")
+            THIS.this_nFusoHorario      = TratarNulo(nfshora1s, 0)
+            THIS.this_cRegiao           = TratarNulo(regiaos, "")
 
             *-- Contatos
-            THIS.this_cTelefone1        = TratarNulo(tel1s,          "C")
-            THIS.this_cTelefone2        = TratarNulo(tel2s,          "C")
-            THIS.this_cFax              = TratarNulo(faxs,           "C")
-            THIS.this_cEmail            = TratarNulo(emails,         "C")
+            THIS.this_cTelefone1        = TratarNulo(tel1s, "")
+            THIS.this_cTelefone2        = TratarNulo(tel2s, "")
+            THIS.this_cFax              = TratarNulo(faxs, "")
+            THIS.this_cEmail            = TratarNulo(emails, "")
 
             *-- Responsavel
-            THIS.this_cResponsavel      = TratarNulo(resp_nome,      "C")
-            THIS.this_cCargo            = TratarNulo(resp_cargo,     "C")
-            THIS.this_cPostoFiscal      = TratarNulo(pfiscals,       "C")
+            THIS.this_cResponsavel      = TratarNulo(resp_nome, "")
+            THIS.this_cCargo            = TratarNulo(resp_cargo, "")
+            THIS.this_cPostoFiscal      = TratarNulo(pfiscals, "")
 
             *-- Classificacao
-            THIS.this_nSituacao         = TratarNulo(ativas,         "N")
-            THIS.this_cGrupoEmpresarial = TratarNulo(grupo,          "C")
-            THIS.this_cClassificacaoEmp = TratarNulo(class,          "C")
-            THIS.this_cGrupoCC          = TratarNulo(grufranqs,      "C")
-            THIS.this_cContaArls        = TratarNulo(contarls,       "C")
-            THIS.this_cContaC           = TratarNulo(confranqs,      "C")
-            THIS.this_cCEstoque         = TratarNulo(cestoque,       "C")
-            THIS.this_cCodEmpresa       = LTRIM(STR(TratarNulo(codemps, "N"), 4, 0))
-            THIS.this_cCodRepres        = TratarNulo(codrepres,      "C")
-            THIS.this_lEscritorio       = (TratarNulo(chkesc,        "N") <> 0)
-            THIS.this_lAnaVends         = (TratarNulo(oficial1,      "N") <> 0)
+            THIS.this_nSituacao         = TratarNulo(ativas, 0)
+            THIS.this_cGrupoEmpresarial = TratarNulo(grupo, "")
+            THIS.this_cClassificacaoEmp = TratarNulo(class, "")
+            THIS.this_cGrupoCC          = TratarNulo(grufranqs, "")
+            THIS.this_cContaArls        = TratarNulo(contarls, "")
+            THIS.this_cContaC           = TratarNulo(confranqs, "")
+            THIS.this_cCEstoque         = TratarNulo(cestoque, "")
+            THIS.this_cCodEmpresa       = LTRIM(STR(TratarNulo(codemps, 0), 4, 0))
+            THIS.this_cCodRepres        = TratarNulo(codrepres, "")
+            THIS.this_lEscritorio       = (TratarNulo(chkesc, 0) <> 0)
+            THIS.this_lAnaVends         = (TratarNulo(oficial1, 0) <> 0)
 
             *-- Datas e Regime
-            THIS.this_dDtCadastro       = TratarNulo(dtcadas,        "D")
-            THIS.this_dDtEncerramento   = TratarNulo(dtencerras,     "D")
-            THIS.this_dDtInicioOperacao = TratarNulo(dtiniops,       "D")
-            THIS.this_cNumProtBx        = LTRIM(STR(TratarNulo(nnumprotbx, "N"), 8, 0))
-            THIS.this_dDtProtBx         = TratarNulo(dtprotbx,       "D")
-            THIS.this_nRegimeTrib       = TratarNulo(regimes,        "N")
+            THIS.this_dDtCadastro       = TratarNulo(dtcadas, {})
+            THIS.this_dDtEncerramento   = TratarNulo(dtencerras, {})
+            THIS.this_dDtInicioOperacao = TratarNulo(dtiniops, {})
+            THIS.this_cNumProtBx        = LTRIM(STR(TratarNulo(nnumprotbx, 0), 8, 0))
+            THIS.this_dDtProtBx         = TratarNulo(dtprotbx, {})
+            THIS.this_nRegimeTrib       = TratarNulo(regimes, 0)
 
             *-- Aliquotas Page1
-            THIS.this_nAliqIR           = TratarNulo(airs,           "N")
-            THIS.this_nServCSLL         = TratarNulo(scslls,         "N")
-            THIS.this_nServPIS          = TratarNulo(spiss,          "N")
-            THIS.this_nServCofins       = TratarNulo(scofs,          "N")
-            THIS.this_nMercIR           = TratarNulo(mirs,           "N")
-            THIS.this_nMercCSLL         = TratarNulo(mcslls,         "N")
-            THIS.this_nMercPIS          = TratarNulo(mpiss,          "N")
-            THIS.this_nMercCofins       = TratarNulo(mcofs,          "N")
-            THIS.this_nAliqCSLL         = TratarNulo(acslls,         "N")
-            THIS.this_nServIR           = TratarNulo(sirs,           "N")
-            THIS.this_nAliqSimples      = TratarNulo(acsn,           "N")
+            THIS.this_nAliqIR           = TratarNulo(airs, 0)
+            THIS.this_nServCSLL         = TratarNulo(scslls, 0)
+            THIS.this_nServPIS          = TratarNulo(spiss, 0)
+            THIS.this_nServCofins       = TratarNulo(scofs, 0)
+            THIS.this_nMercIR           = TratarNulo(mirs, 0)
+            THIS.this_nMercCSLL         = TratarNulo(mcslls, 0)
+            THIS.this_nMercPIS          = TratarNulo(mpiss, 0)
+            THIS.this_nMercCofins       = TratarNulo(mcofs, 0)
+            THIS.this_nAliqCSLL         = TratarNulo(acslls, 0)
+            THIS.this_nServIR           = TratarNulo(sirs, 0)
+            THIS.this_nAliqSimples      = TratarNulo(acsn, 0)
 
             *-- De Olho
-            THIS.this_nMostraImp        = TratarNulo(mostraim,       "N")
-            THIS.this_nMostraPara       = TratarNulo(mostrapara,     "N")
-            THIS.this_nAliqImpAprox     = TratarNulo(aliqia,         "N")
+            THIS.this_nMostraImp        = TratarNulo(mostraim, 0)
+            THIS.this_nMostraPara       = TratarNulo(mostrapara, 0)
+            THIS.this_nAliqImpAprox     = TratarNulo(aliqia, 0)
 
             *-- Email Alerta
-            THIS.this_cSmtpAlerta       = TratarNulo(aleservs,       "C")
-            THIS.this_nPortaAlerta      = TratarNulo(aleportas,      "N")
-            THIS.this_cEmailAlerta      = TratarNulo(aleemails,      "C")
-            THIS.this_cSenhaAlerta      = TratarNulo(alesenhas,      "C")
+            THIS.this_cSmtpAlerta       = TratarNulo(aleservs, "")
+            THIS.this_nPortaAlerta      = TratarNulo(aleportas, 0)
+            THIS.this_cEmailAlerta      = TratarNulo(aleemails, "")
+            THIS.this_cSenhaAlerta      = TratarNulo(alesenhas, "")
 
             *-- Page2: Impressao e Saida
-            THIS.this_cImpressora       = TratarNulo(impcars,        "C")
-            THIS.this_cCarrAutomatico   = TratarNulo(cautos,         "C")
-            THIS.this_cEtiqProd         = TratarNulo(obsetiqs,       "C")
-            THIS.this_cMemoBoleto       = TratarNulo(obs,            "C")
-            THIS.this_cTipoOf           = LTRIM(STR(TratarNulo(tiponfs,  "N"), 1, 0))
-            THIS.this_nDifPeso          = VAL(ALLTRIM(TratarNulo(difpes,  "C")))
-            THIS.this_cEstoqueCtrl      = LTRIM(STR(TratarNulo(verests,  "N"), 1, 0))
-            THIS.this_cPinPadLinha1     = TratarNulo(pplinha1s,      "C")
-            THIS.this_cPinPadLinha2     = TratarNulo(pplinha2s,      "C")
-            THIS.this_cDopInt           = TratarNulo(dope_int,       "C")
+            THIS.this_cImpressora       = TratarNulo(impcars, "")
+            THIS.this_cCarrAutomatico   = TratarNulo(cautos, "")
+            THIS.this_cEtiqProd         = TratarNulo(obsetiqs, "")
+            THIS.this_cMemoBoleto       = TratarNulo(obs, "")
+            THIS.this_cTipoOf           = LTRIM(STR(TratarNulo(tiponfs, 0), 1, 0))
+            THIS.this_nDifPeso          = VAL(ALLTRIM(TratarNulo(difpes, "")))
+            THIS.this_cEstoqueCtrl      = LTRIM(STR(TratarNulo(verests, 0), 1, 0))
+            THIS.this_cPinPadLinha1     = TratarNulo(pplinha1s, "")
+            THIS.this_cPinPadLinha2     = TratarNulo(pplinha2s, "")
+            THIS.this_cDopInt           = TratarNulo(dope_int, "")
 
             *-- Page2: Comissao
-            THIS.this_nOpcComis         = TratarNulo(comiss,         "N")
-            THIS.this_nPerComis         = TratarNulo(percomis,       "N")
+            THIS.this_nOpcComis         = TratarNulo(comiss, 0)
+            THIS.this_nPerComis         = TratarNulo(percomis, 0)
 
             *-- Page2: Invoice CBD
-            THIS.this_cBanco            = TratarNulo(bancs,          "C")
-            THIS.this_cAgencia          = TratarNulo(agencs,         "C")
-            THIS.this_cConta            = TratarNulo(contas,         "C")
-            THIS.this_cDac              = TratarNulo(emprefs,        "C")
+            THIS.this_cBanco            = TratarNulo(bancs, "")
+            THIS.this_cAgencia          = TratarNulo(agencs, "")
+            THIS.this_cConta            = TratarNulo(contas, "")
+            THIS.this_cDac              = TratarNulo(emprefs, "")
 
             *-- Page2: Sitef / Bonus / Adicional
-            THIS.this_cEmpSitef         = TratarNulo(cempsitefs,     "C")
-            THIS.this_nPercCreds        = TratarNulo(perccrs,        "N")
-            THIS.this_nAdicional        = TratarNulo(adics,          "N")
+            THIS.this_cEmpSitef         = TratarNulo(cempsitefs, "")
+            THIS.this_nPercCreds        = TratarNulo(perccrs, 0)
+            THIS.this_nAdicional        = TratarNulo(adics, 0)
 
             *-- Page2: Transporte
-            THIS.this_nTpTrans          = VAL(ALLTRIM(TratarNulo(tptrans, "C")))
-            THIS.this_nAltTrans         = TratarNulo(nchkmrcfs,      "N")
+            THIS.this_nTpTrans          = VAL(ALLTRIM(TratarNulo(tptrans, "")))
+            THIS.this_nAltTrans         = TratarNulo(nchkmrcfs, 0)
 
             *-- Page2: Servico Saida
-            THIS.this_cCodServSaida     = TratarNulo(codservs,       "C")
-            THIS.this_cDescServSaida    = TratarNulo(descservs,      "C")
+            THIS.this_cCodServSaida     = TratarNulo(codservs, "")
+            THIS.this_cDescServSaida    = TratarNulo(descservs, "")
 
             *-- Page2: Empresa OS / Custo / Mrcf
-            THIS.this_cEmpBal           = TratarNulo(empbals,        "C")
-            THIS.this_nCalcCustos       = TratarNulo(calccustos,     "N")
-            THIS.this_nChkMrcfs         = TratarNulo(nchkmrcfs,      "N")
+            THIS.this_cEmpBal           = TratarNulo(empbals, "")
+            THIS.this_nCalcCustos       = TratarNulo(calccustos, 0)
+            THIS.this_nChkMrcfs         = TratarNulo(nchkmrcfs, 0)
 
             *-- Page2: SEDEX
-            THIS.this_cContratoDef      = TratarNulo(nums,           "C")
-            THIS.this_cAgenciaSedex     = TratarNulo(cfilas,         "C")
-            THIS.this_cCartaoSedex      = TratarNulo(supervs,        "C")
+            THIS.this_cContratoDef      = TratarNulo(nums, "")
+            THIS.this_cAgenciaSedex     = TratarNulo(cfilas, "")
+            THIS.this_cCartaoSedex      = TratarNulo(supervs, "")
 
             *-- Page2: Supervisor / Distribuicao / CDL / Briefing
-            THIS.this_cSupervisor       = TratarNulo(supervs,        "C")
-            THIS.this_cSaiCol           = TratarNulo(dircolouts,     "C")
-            THIS.this_cCdlSenha         = TratarNulo(cdlsenhas,      "C")
-            THIS.this_nBriefing         = TratarNulo(divnotas,       "N")
+            THIS.this_cSupervisor       = TratarNulo(supervs, "")
+            THIS.this_cSaiCol           = TratarNulo(dircolouts, "")
+            THIS.this_cCdlSenha         = TratarNulo(cdlsenhas, "")
+            THIS.this_nBriefing         = TratarNulo(divnotas, 0)
 
             *-- Page2: Email Padrao
-            THIS.this_cSmtpEmail        = TratarNulo(padservs,       "C")
-            THIS.this_cEmailPad         = TratarNulo(pademails,      "C")
-            THIS.this_cSenhaEmail       = TratarNulo(padsenhas,      "C")
-            THIS.this_nPortaEmail       = TratarNulo(padportas,      "N")
+            THIS.this_cSmtpEmail        = TratarNulo(padservs, "")
+            THIS.this_cEmailPad         = TratarNulo(pademails, "")
+            THIS.this_cSenhaEmail       = TratarNulo(padsenhas, "")
+            THIS.this_nPortaEmail       = TratarNulo(padportas, 0)
 
             *-- Page2: E-commerce / Bloqueio / Subtempo / Imagens
-            THIS.this_nEcommerce        = TratarNulo(nchkecomm,      "N")
+            THIS.this_nEcommerce        = TratarNulo(nchkecomm, 0)
             *-- Erro180 (sweep): blqdatas eh numeric de DUAS opcoes (op_blqdt:
             *-- ButtonCount = 2, Option1 = "Sim"), logo vale 1 ou 2 - nunca 0.
             *-- Com "<> 0" o valor 2 ("Nao") era lido como .T. ("Sim").
-            THIS.this_lBlqDt            = (TratarNulo(blqdatas,      "N") = 1)
-            THIS.this_nTempoSub         = TratarNulo(nrlocsorts,     "N")
+            THIS.this_lBlqDt            = (TratarNulo(blqdatas, 0) = 1)
+            THIS.this_nBlqDatas         = TratarNulo(blqdatas, 0)
+            THIS.this_nTempoSub         = TratarNulo(nrlocsorts, 0)
 
             *-- Page3: CFOP / Moeda / Mrcf
-            THIS.this_cCfoInt           = TratarNulo(cfis_int,       "C")
-            THIS.this_cMcTotal          = TratarNulo(moedas,         "C")
-            THIS.this_nMrcf             = TratarNulo(nchkmrcfs,      "N")
+            THIS.this_cCfoInt           = TratarNulo(cfis_int, "")
+            THIS.this_cMcTotal          = TratarNulo(moedas, "")
+            THIS.this_nMrcf             = TratarNulo(nchkmrcfs, 0)
 
             *-- Page3: Grupos e Contas Contabeis
-            THIS.this_cGrupoIcmsOrig    = TratarNulo(gruorigs,       "C")
-            THIS.this_cContaIcmsOrig    = TratarNulo(conorigs,       "C")
-            THIS.this_cGrupoIcmsDeb     = TratarNulo(gruicmos,       "C")
-            THIS.this_cContaIcmsDeb     = TratarNulo(conicmos,       "C")
-            THIS.this_cGrupoPis         = TratarNulo(grupisos,       "C")
-            THIS.this_cContaPis         = TratarNulo(conpisos,       "C")
-            THIS.this_cGrupoCofins      = TratarNulo(gruconos,       "C")
-            THIS.this_cContaCofins      = TratarNulo(conconos,       "C")
-            THIS.this_cGrupoIpi         = TratarNulo(gruipios,       "C")
-            THIS.this_cContaIpi         = TratarNulo(conipios,       "C")
-            THIS.this_cGrupoIcmsDevOrig = TratarNulo(grudests,       "C")
-            THIS.this_cContaIcmsDevOrig = TratarNulo(condests,       "C")
-            THIS.this_cGrupoIcmsDevDeb  = TratarNulo(gruicmds,       "C")
-            THIS.this_cContaIcmsDevDeb  = TratarNulo(conicmds,       "C")
-            THIS.this_cGrupoPisDev      = TratarNulo(grupisds,       "C")
-            THIS.this_cContaPisDev      = TratarNulo(conpisds,       "C")
-            THIS.this_cGrupoCofDev      = TratarNulo(gruconds,       "C")
-            THIS.this_cContaCofDev      = TratarNulo(conconds,       "C")
-            THIS.this_cGrupoIpiDev      = TratarNulo(gruipids,       "C")
-            THIS.this_cContaIpiDev      = TratarNulo(conipids,       "C")
+            THIS.this_cGrupoIcmsOrig    = TratarNulo(gruorigs, "")
+            THIS.this_cContaIcmsOrig    = TratarNulo(conorigs, "")
+            THIS.this_cGrupoIcmsDeb     = TratarNulo(gruicmos, "")
+            THIS.this_cContaIcmsDeb     = TratarNulo(conicmos, "")
+            THIS.this_cGrupoPis         = TratarNulo(grupisos, "")
+            THIS.this_cContaPis         = TratarNulo(conpisos, "")
+            THIS.this_cGrupoCofins      = TratarNulo(gruconos, "")
+            THIS.this_cContaCofins      = TratarNulo(conconos, "")
+            THIS.this_cGrupoIpi         = TratarNulo(gruipios, "")
+            THIS.this_cContaIpi         = TratarNulo(conipios, "")
+            THIS.this_cGrupoIcmsDevOrig = TratarNulo(grudests, "")
+            THIS.this_cContaIcmsDevOrig = TratarNulo(condests, "")
+            THIS.this_cGrupoIcmsDevDeb  = TratarNulo(gruicmds, "")
+            THIS.this_cContaIcmsDevDeb  = TratarNulo(conicmds, "")
+            THIS.this_cGrupoPisDev      = TratarNulo(grupisds, "")
+            THIS.this_cContaPisDev      = TratarNulo(conpisds, "")
+            THIS.this_cGrupoCofDev      = TratarNulo(gruconds, "")
+            THIS.this_cContaCofDev      = TratarNulo(conconds, "")
+            THIS.this_cGrupoIpiDev      = TratarNulo(gruipids, "")
+            THIS.this_cContaIpiDev      = TratarNulo(conipids, "")
 
             *-- Page3: Outras Aliquotas e Config Fiscais
-            THIS.this_nPorcCons         = TratarNulo(porccons,       "N")
-            THIS.this_nPorcPis          = TratarNulo(porcpis,        "N")
-            THIS.this_nRegTribCat44     = VAL(ALLTRIM(TratarNulo(regtribs, "C")))
-            THIS.this_cCcustos          = TratarNulo(ccustos,        "C")
-            THIS.this_cPerfil           = TratarNulo(perfils,        "C")
-            THIS.this_nIndica           = VAL(ALLTRIM(TratarNulo(indicas,  "C")))
-            THIS.this_cTipoEfd          = LTRIM(STR(TratarNulo(ntpefds,  "N"), 1, 0))
+            THIS.this_nPorcCons         = TratarNulo(porccons, 0)
+            THIS.this_nPorcPis          = TratarNulo(porcpis, 0)
+            THIS.this_nRegTribCat44     = VAL(ALLTRIM(TratarNulo(regtribs, "")))
+            THIS.this_cCcustos          = TratarNulo(ccustos, "")
+            THIS.this_cPerfil           = TratarNulo(perfils, "")
+            THIS.this_nIndica           = VAL(ALLTRIM(TratarNulo(indicas, "")))
+            THIS.this_cTipoEfd          = LTRIM(STR(TratarNulo(ntpefds, 0), 1, 0))
 
             *-- Page3: Email NF-e
-            THIS.this_cSmtpNfe          = TratarNulo(servs,          "C")
-            THIS.this_cEmailNfe         = TratarNulo(emailnfe,       "C")
-            THIS.this_cSenhaNfe         = TratarNulo(senhas,         "C")
-            THIS.this_nPortaNfe         = TratarNulo(portas,         "N")
-            THIS.this_cPastaEmail       = TratarNulo(pastas,         "C")
+            THIS.this_cSmtpNfe          = TratarNulo(servs, "")
+            THIS.this_cEmailNfe         = TratarNulo(emailnfe, "")
+            THIS.this_cSenhaNfe         = TratarNulo(senhas, "")
+            THIS.this_nPortaNfe         = TratarNulo(portas, 0)
+            THIS.this_cPastaEmail       = TratarNulo(pastas, "")
 
             *-- Page3: Textos / Logo / Pastas / Regime
-            THIS.this_cTextoNfe         = TratarNulo(textonfe,       "C")
-            THIS.this_cTextoPaf         = TratarNulo(textopaf,       "C")
-            THIS.this_cLogo             = TratarNulo(logonfe,        "C")
-            THIS.this_cPastaFci         = TratarNulo(pastafci,       "C")
-            THIS.this_cRegEsp           = TratarNulo(empofs,         "C")
-            THIS.this_cCodOper          = TratarNulo(codopers,       "C")
-            THIS.this_cCodSMun          = SUBSTR(TratarNulo(dirs,    "C"), 1, 8)
+            THIS.this_cTextoNfe         = TratarNulo(textonfe, "")
+            THIS.this_cTextoPaf         = TratarNulo(textopaf, "")
+            THIS.this_cLogo             = TratarNulo(logonfe, "")
+            THIS.this_cPastaFci         = TratarNulo(pastafci, "")
+            THIS.this_cRegEsp           = TratarNulo(empofs, "")
+            THIS.this_cCodOper          = TratarNulo(codopers, "")
+            THIS.this_cCodSMun          = SUBSTR(TratarNulo(dirs, ""), 1, 8)
 
             *-- Page3: Campos Ocultos
-            THIS.this_cEntCol           = TratarNulo(dircolins,      "C")
-            THIS.this_cEmpRel           = TratarNulo(emprels,        "C")
-            THIS.this_nOrdem            = TratarNulo(ordems,         "N")
+            THIS.this_cEntCol           = TratarNulo(dircolins, "")
+            THIS.this_cEmpRel           = TratarNulo(emprels, "")
+            THIS.this_nOrdem            = TratarNulo(ordems, 0)
 
             *-- Page4: NFC-e
-            THIS.this_cChaveParceiro    = TratarNulo(chavep,         "C")
-            THIS.this_cChaveContrib     = TratarNulo(chavec,         "C")
-            THIS.this_cCsc              = TratarNulo(csc,            "C")
+            THIS.this_cChaveParceiro    = TratarNulo(chavep, "")
+            THIS.this_cChaveContrib     = TratarNulo(chavec, "")
+            THIS.this_cCsc              = TratarNulo(csc, "")
 
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Erro")
@@ -464,9 +476,7 @@ DEFINE CLASS empBO AS BusinessBase
             loc_cSQL = loc_cSQL + "ORDER BY cemps"
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_Dados")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Dados") > 1
-                    TABLEREVERT(.T., "cursor_4c_Dados")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_Dados")
                 USE IN cursor_4c_Dados
             ENDIF
 
@@ -493,9 +503,7 @@ DEFINE CLASS empBO AS BusinessBase
                        "WHERE cemps = " + EscaparSQL(par_cCodigo)
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_Busca")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Busca") > 1
-                    TABLEREVERT(.T., "cursor_4c_Busca")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_Busca")
                 USE IN cursor_4c_Busca
             ENDIF
 
@@ -505,6 +513,12 @@ DEFINE CLASS empBO AS BusinessBase
                 loc_lResultado = .F.
             ELSE
                 THIS.CarregarDoCursor("cursor_4c_Busca")
+                SELECT cursor_4c_Busca
+                THIS.this_cLogos            = NVL(logos, "")
+                THIS.this_cLogoRels         = NVL(logorels, "")
+                THIS.this_cRespVisto        = NVL(resp_visto, "")
+                THIS.this_lImagensAlteradas = .F.
+                THIS.this_nProxMrcf         = THIS.LerProximoMrcf(par_cCodigo)
                 THIS.this_lNovoRegistro = .F.
             ENDIF
         CATCH TO loc_oErro
@@ -652,7 +666,7 @@ DEFINE CLASS empBO AS BusinessBase
 
             loc_cVals = loc_cVals + ;
                         FormatarNumeroSQL(THIS.this_nEcommerce, 0) + "," + ;
-                        FormatarNumeroSQL(IIF(THIS.this_lBlqDt, 1, 2), 0) + "," + ;
+                        FormatarNumeroSQL(THIS.this_nBlqDatas, 0) + "," + ;
                         FormatarNumeroSQL(THIS.this_nTempoSub, 0) + ","
 
             loc_cVals = loc_cVals + ;
@@ -906,7 +920,7 @@ DEFINE CLASS empBO AS BusinessBase
 
             loc_cSQL = loc_cSQL + ;
                        "  nchkecomm="      + FormatarNumeroSQL(THIS.this_nEcommerce, 0) + "," + ;
-                       "  blqdatas="       + FormatarNumeroSQL(IIF(THIS.this_lBlqDt, 1, 2), 0) + "," + ;
+                       "  blqdatas="       + FormatarNumeroSQL(THIS.this_nBlqDatas, 0) + "," + ;
                        "  nrlocsorts="     + FormatarNumeroSQL(THIS.this_nTempoSub, 0) + ","
 
             loc_cSQL = loc_cSQL + ;
@@ -1009,6 +1023,91 @@ DEFINE CLASS empBO AS BusinessBase
             loc_lResultado = .F.
         ENDTRY
         RETURN loc_lResultado
+    ENDPROC
+
+    *===========================================================================
+    * InicializarValoresPadrao - INCLUIR nao herda imagens nem a sequencia do
+    * Mapa Resumo da empresa vista antes (nao vem da tela via FormParaBO)
+    *===========================================================================
+    PROTECTED PROCEDURE InicializarValoresPadrao()
+        THIS.this_cLogos            = ""
+        THIS.this_cLogoRels         = ""
+        THIS.this_cRespVisto        = ""
+        THIS.this_lImagensAlteradas = .F.
+        THIS.this_nProxMrcf         = 1
+    ENDPROC
+
+    *===========================================================================
+    * LerProximoMrcf - legado: GetMrcf = SigSySeq.conteudo + 1 (Valor =
+    * cemps + 'SIGMRCF'); sem registro na SigSySeq o proximo eh 1
+    *===========================================================================
+    FUNCTION LerProximoMrcf(par_cCodigo)
+        LOCAL loc_nProximo
+        loc_nProximo = 1
+        IF USED("cursor_4c_SeqMrcf")
+            USE IN cursor_4c_SeqMrcf
+        ENDIF
+        IF SQLEXEC(gnConnHandle, "SELECT conteudo FROM SigSySeq WHERE valor = " + ;
+                EscaparSQL(ALLTRIM(par_cCodigo) + "SIGMRCF"), "cursor_4c_SeqMrcf") > 0
+            IF RECCOUNT("cursor_4c_SeqMrcf") > 0
+                loc_nProximo = NVL(cursor_4c_SeqMrcf.conteudo, 0) + 1
+            ENDIF
+        ENDIF
+        IF USED("cursor_4c_SeqMrcf")
+            USE IN cursor_4c_SeqMrcf
+        ENDIF
+        RETURN loc_nProximo
+    ENDFUNC
+
+    *===========================================================================
+    * DepoisDeGravar - complementos que o legado grava junto (Salva.Click):
+    * sequencia do Mapa Resumo na SigSySeq (conteudo = GetMrcf - 1) e as
+    * imagens (Replace Logos/LogoRels/Resp_Visto With FileToStr) - estas por
+    * parametro, porque o conteudo eh o arquivo binario inteiro
+    *===========================================================================
+    PROTECTED PROCEDURE DepoisDeGravar()
+        LOCAL loc_cChave, loc_nConteudo, loc_cSQL, loc_oErro
+        LOCAL loc_uLogos, loc_uLogoRels, loc_uRespVisto
+        TRY
+            loc_cChave    = ALLTRIM(THIS.this_cCodigo) + "SIGMRCF"
+            loc_nConteudo = MAX(THIS.this_nProxMrcf - 1, 0)
+            IF USED("cursor_4c_SeqMrcf")
+                USE IN cursor_4c_SeqMrcf
+            ENDIF
+            IF SQLEXEC(gnConnHandle, "SELECT valor FROM SigSySeq WHERE valor = " + EscaparSQL(loc_cChave), ;
+                    "cursor_4c_SeqMrcf") < 1
+                MsgErro("Falha na Conex" + CHR(227) + "o (SigSySeq): " + CapturarErroSQL(), "Erro SQL")
+            ELSE
+                IF RECCOUNT("cursor_4c_SeqMrcf") = 0
+                    loc_cSQL = "INSERT INTO SigSySeq (valor, conteudo, digchecks) VALUES (" + ;
+                        EscaparSQL(loc_cChave) + ", " + FormatarNumeroSQL(loc_nConteudo, 0) + ", 0)"
+                ELSE
+                    loc_cSQL = "UPDATE SigSySeq SET conteudo = " + FormatarNumeroSQL(loc_nConteudo, 0) + ;
+                        " WHERE valor = " + EscaparSQL(loc_cChave)
+                ENDIF
+                IF SQLEXEC(gnConnHandle, loc_cSQL) < 1
+                    MsgErro("Falha ao gravar a sequ" + CHR(234) + "ncia do Mapa Resumo: " + CapturarErroSQL(), "Erro SQL")
+                ENDIF
+            ENDIF
+            IF USED("cursor_4c_SeqMrcf")
+                USE IN cursor_4c_SeqMrcf
+            ENDIF
+
+            IF THIS.this_lImagensAlteradas
+                *-- vazio volta a NULL, como o "Replace ... With Null" do legado
+                loc_uLogos     = IIF(EMPTY(THIS.this_cLogos),     .NULL., THIS.this_cLogos)
+                loc_uLogoRels  = IIF(EMPTY(THIS.this_cLogoRels),  .NULL., THIS.this_cLogoRels)
+                loc_uRespVisto = IIF(EMPTY(THIS.this_cRespVisto), .NULL., THIS.this_cRespVisto)
+                IF SQLEXEC(gnConnHandle, "UPDATE SigCdEmp SET logos = ?loc_uLogos, logorels = ?loc_uLogoRels," + ;
+                        " resp_visto = ?loc_uRespVisto WHERE cemps = " + EscaparSQL(THIS.this_cCodigo)) < 1
+                    MsgErro("Falha ao gravar as imagens da empresa: " + CapturarErroSQL(), "Erro SQL")
+                ELSE
+                    THIS.this_lImagensAlteradas = .F.
+                ENDIF
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "empBO.DepoisDeGravar")
+        ENDTRY
     ENDPROC
 
 ENDDEFINE

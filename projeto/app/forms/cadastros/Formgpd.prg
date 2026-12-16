@@ -68,6 +68,7 @@ DEFINE CLASS FormGpd AS FormBase
                 ENDWITH
 
                 THIS.pgf_4c_Paginas.Visible   = .T.
+                THIS.AjustarOpcoes(THIS.pgf_4c_Paginas)
                 THIS.pgf_4c_Paginas.ActivePage = 1
                 THIS.this_cModoAtual = "LISTA"
 
@@ -107,10 +108,12 @@ DEFINE CLASS FormGpd AS FormBase
             .Page1.Caption  = "Lista"
             .Page1.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
             .Page1.BackColor = RGB(255, 255, 255)
+            .Page1.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page2.Caption  = "Dados"
             .Page2.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
             .Page2.BackColor = RGB(255, 255, 255)
+            .Page2.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
         ENDWITH
 
         THIS.ConfigurarPaginaLista()
@@ -487,6 +490,7 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Compensacao +29: Top=172
         loc_oPagina.AddObject("grd_4c_Grade", "Grid")
         WITH loc_oPagina.grd_4c_Grade
+            .GridLineColor = RGB(238, 238, 238)
             .Top         = 172
             .Left        = 34
             .Width       = 523
@@ -514,6 +518,7 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Compensacao +29: Top=172
         loc_oPagina.AddObject("grd_4c_Subgrupos", "Grid")
         WITH loc_oPagina.grd_4c_Subgrupos
+            .GridLineColor = RGB(238, 238, 238)
             .Top         = 172
             .Left        = 576
             .Width       = 394
@@ -589,7 +594,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPagina.cnt_4c_Salva.AddObject("cmd_4c_Cancelar", "CommandButton")
         WITH loc_oPagina.cnt_4c_Salva.cmd_4c_Cancelar
-            .Caption         = "Encerrar"
+            .Caption         = "Cancelar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
             .PicturePosition = 13
             .Top             = 5
@@ -633,16 +638,16 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Btn 1: Cadastro
             .Buttons(1).Caption     = "Cadastro"
             .Buttons(1).Style       = 1
-            .Buttons(1).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(1).Left        = 0
+            .Buttons(1).Left        = 5
             .Buttons(1).Top         = 5
-            .Buttons(1).Width       = 89
-            .Buttons(1).Height      = 64
-            .Buttons(1).FontName    = "Tahoma"
-            .Buttons(1).FontSize    = 7
+            .Buttons(1).Width       = 158
+            .Buttons(1).Height      = 32
+            .Buttons(1).FontName    = "Comic Sans MS"
+            .Buttons(1).FontSize    = 8
+            .Buttons(1).FontItalic  = .T.
             .Buttons(1).FontBold    = .T.
             .Buttons(1).AutoSize    = .F.
-            .Buttons(1).WordWrap    = .T.
+            .Buttons(1).WordWrap    = .F.
             .Buttons(1).SpecialEffect = 0
             .Buttons(1).ForeColor   = RGB(90, 90, 90)
             .Buttons(1).BackColor   = RGB(255, 255, 255)
@@ -650,16 +655,16 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Btn 2: Produtos
             .Buttons(2).Caption     = "Produtos"
             .Buttons(2).Style       = 1
-            .Buttons(2).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(2).Left        = 89
+            .Buttons(2).Left        = 164
             .Buttons(2).Top         = 5
-            .Buttons(2).Width       = 89
-            .Buttons(2).Height      = 64
-            .Buttons(2).FontName    = "Tahoma"
-            .Buttons(2).FontSize    = 7
+            .Buttons(2).Width       = 158
+            .Buttons(2).Height      = 32
+            .Buttons(2).FontName    = "Comic Sans MS"
+            .Buttons(2).FontSize    = 8
+            .Buttons(2).FontItalic  = .T.
             .Buttons(2).FontBold    = .T.
             .Buttons(2).AutoSize    = .F.
-            .Buttons(2).WordWrap    = .T.
+            .Buttons(2).WordWrap    = .F.
             .Buttons(2).SpecialEffect = 0
             .Buttons(2).ForeColor   = RGB(90, 90, 90)
             .Buttons(2).BackColor   = RGB(255, 255, 255)
@@ -667,33 +672,33 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Btn 3: Descricao
             .Buttons(3).Caption     = "Descri" + CHR(231) + CHR(227) + "o"
             .Buttons(3).Style       = 1
-            .Buttons(3).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(3).Left        = 178
+            .Buttons(3).Left        = 322
             .Buttons(3).Top         = 5
-            .Buttons(3).Width       = 89
-            .Buttons(3).Height      = 64
-            .Buttons(3).FontName    = "Tahoma"
-            .Buttons(3).FontSize    = 7
+            .Buttons(3).Width       = 158
+            .Buttons(3).Height      = 32
+            .Buttons(3).FontName    = "Comic Sans MS"
+            .Buttons(3).FontSize    = 8
+            .Buttons(3).FontItalic  = .T.
             .Buttons(3).FontBold    = .T.
             .Buttons(3).AutoSize    = .F.
-            .Buttons(3).WordWrap    = .T.
+            .Buttons(3).WordWrap    = .F.
             .Buttons(3).SpecialEffect = 0
             .Buttons(3).ForeColor   = RGB(90, 90, 90)
             .Buttons(3).BackColor   = RGB(255, 255, 255)
             .Buttons(3).Themes      = .F.
             *-- Btn 4: Estoque / Fiscal
-            .Buttons(4).Caption     = "Estoque / Fiscal"
+            .Buttons(4).Caption     = "Estoque/Fiscal"
             .Buttons(4).Style       = 1
-            .Buttons(4).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(4).Left        = 267
+            .Buttons(4).Left        = 480
             .Buttons(4).Top         = 5
-            .Buttons(4).Width       = 89
-            .Buttons(4).Height      = 64
-            .Buttons(4).FontName    = "Tahoma"
-            .Buttons(4).FontSize    = 7
+            .Buttons(4).Width       = 158
+            .Buttons(4).Height      = 32
+            .Buttons(4).FontName    = "Comic Sans MS"
+            .Buttons(4).FontSize    = 8
+            .Buttons(4).FontItalic  = .T.
             .Buttons(4).FontBold    = .T.
             .Buttons(4).AutoSize    = .F.
-            .Buttons(4).WordWrap    = .T.
+            .Buttons(4).WordWrap    = .F.
             .Buttons(4).SpecialEffect = 0
             .Buttons(4).ForeColor   = RGB(90, 90, 90)
             .Buttons(4).BackColor   = RGB(255, 255, 255)
@@ -701,16 +706,16 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Btn 5: Industria
             .Buttons(5).Caption     = "Ind" + CHR(250) + "stria"
             .Buttons(5).Style       = 1
-            .Buttons(5).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(5).Left        = 356
-            .Buttons(5).Top         = 5
-            .Buttons(5).Width       = 89
-            .Buttons(5).Height      = 64
-            .Buttons(5).FontName    = "Tahoma"
-            .Buttons(5).FontSize    = 7
+            .Buttons(5).Left        = 5
+            .Buttons(5).Top         = 37
+            .Buttons(5).Width       = 158
+            .Buttons(5).Height      = 32
+            .Buttons(5).FontName    = "Comic Sans MS"
+            .Buttons(5).FontSize    = 8
+            .Buttons(5).FontItalic  = .T.
             .Buttons(5).FontBold    = .T.
             .Buttons(5).AutoSize    = .F.
-            .Buttons(5).WordWrap    = .T.
+            .Buttons(5).WordWrap    = .F.
             .Buttons(5).SpecialEffect = 0
             .Buttons(5).ForeColor   = RGB(90, 90, 90)
             .Buttons(5).BackColor   = RGB(255, 255, 255)
@@ -718,33 +723,33 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Btn 6: Configuracao
             .Buttons(6).Caption     = "Configura" + CHR(231) + CHR(227) + "o"
             .Buttons(6).Style       = 1
-            .Buttons(6).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(6).Left        = 445
-            .Buttons(6).Top         = 5
-            .Buttons(6).Width       = 89
-            .Buttons(6).Height      = 64
-            .Buttons(6).FontName    = "Tahoma"
-            .Buttons(6).FontSize    = 7
+            .Buttons(6).Left        = 164
+            .Buttons(6).Top         = 37
+            .Buttons(6).Width       = 158
+            .Buttons(6).Height      = 32
+            .Buttons(6).FontName    = "Comic Sans MS"
+            .Buttons(6).FontSize    = 8
+            .Buttons(6).FontItalic  = .T.
             .Buttons(6).FontBold    = .T.
             .Buttons(6).AutoSize    = .F.
-            .Buttons(6).WordWrap    = .T.
+            .Buttons(6).WordWrap    = .F.
             .Buttons(6).SpecialEffect = 0
             .Buttons(6).ForeColor   = RGB(90, 90, 90)
             .Buttons(6).BackColor   = RGB(255, 255, 255)
             .Buttons(6).Themes      = .F.
             *-- Btn 7: SubGrupos
-            .Buttons(7).Caption     = "SubGrupos"
+            .Buttons(7).Caption     = "Subgrupo"
             .Buttons(7).Style       = 1
-            .Buttons(7).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(7).Left        = 534
-            .Buttons(7).Top         = 5
-            .Buttons(7).Width       = 89
-            .Buttons(7).Height      = 64
-            .Buttons(7).FontName    = "Tahoma"
-            .Buttons(7).FontSize    = 7
+            .Buttons(7).Left        = 322
+            .Buttons(7).Top         = 37
+            .Buttons(7).Width       = 158
+            .Buttons(7).Height      = 32
+            .Buttons(7).FontName    = "Comic Sans MS"
+            .Buttons(7).FontSize    = 8
+            .Buttons(7).FontItalic  = .T.
             .Buttons(7).FontBold    = .T.
             .Buttons(7).AutoSize    = .F.
-            .Buttons(7).WordWrap    = .T.
+            .Buttons(7).WordWrap    = .F.
             .Buttons(7).SpecialEffect = 0
             .Buttons(7).ForeColor   = RGB(90, 90, 90)
             .Buttons(7).BackColor   = RGB(255, 255, 255)
@@ -752,16 +757,16 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Btn 8: Codificacao
             .Buttons(8).Caption     = "Codifica" + CHR(231) + CHR(227) + "o"
             .Buttons(8).Style       = 1
-            .Buttons(8).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(8).Left        = 623
-            .Buttons(8).Top         = 5
-            .Buttons(8).Width       = 89
-            .Buttons(8).Height      = 64
-            .Buttons(8).FontName    = "Tahoma"
-            .Buttons(8).FontSize    = 7
+            .Buttons(8).Left        = 480
+            .Buttons(8).Top         = 37
+            .Buttons(8).Width       = 158
+            .Buttons(8).Height      = 32
+            .Buttons(8).FontName    = "Comic Sans MS"
+            .Buttons(8).FontSize    = 8
+            .Buttons(8).FontItalic  = .T.
             .Buttons(8).FontBold    = .T.
             .Buttons(8).AutoSize    = .F.
-            .Buttons(8).WordWrap    = .T.
+            .Buttons(8).WordWrap    = .F.
             .Buttons(8).SpecialEffect = 0
             .Buttons(8).ForeColor   = RGB(90, 90, 90)
             .Buttons(8).BackColor   = RGB(255, 255, 255)
@@ -769,16 +774,16 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Btn 9: Compos
             .Buttons(9).Caption     = "Compos"
             .Buttons(9).Style       = 1
-            .Buttons(9).Picture     = gc_4c_CaminhoIcones + "geral_configuracao_60.jpg"
-            .Buttons(9).Left        = 712
+            .Buttons(9).Left        = 638
             .Buttons(9).Top         = 5
-            .Buttons(9).Width       = 89
-            .Buttons(9).Height      = 64
-            .Buttons(9).FontName    = "Tahoma"
-            .Buttons(9).FontSize    = 7
+            .Buttons(9).Width       = 158
+            .Buttons(9).Height      = 32
+            .Buttons(9).FontName    = "Comic Sans MS"
+            .Buttons(9).FontSize    = 8
+            .Buttons(9).FontItalic  = .T.
             .Buttons(9).FontBold    = .T.
             .Buttons(9).AutoSize    = .F.
-            .Buttons(9).WordWrap    = .T.
+            .Buttons(9).WordWrap    = .F.
             .Buttons(9).SpecialEffect = 0
             .Buttons(9).ForeColor   = RGB(90, 90, 90)
             .Buttons(9).BackColor   = RGB(255, 255, 255)
@@ -793,12 +798,11 @@ DEFINE CLASS FormGpd AS FormBase
         loc_oPagina.AddObject("pgf_4c_Divisoes", "PageFrame")
         WITH loc_oPagina.pgf_4c_Divisoes
             .PageCount = 9
-            *-- Top -29 -> 30: abre espaco para a faixa do cabecalho (29..109).
-            *-- O controle mais alto das abas esta em Top=85, entao 30+85=115.
-            .Top       = 30
+            *-- Top=0 com o PageFrame externo em -29: controle em legado+29 cai na posicao do SCX
+            .Top       = 0
             .Left      = 0
             .Width     = 1000
-            .Height    = 639
+            .Height    = 668
             .Tabs      = .F.
             .Visible   = .T.
         ENDWITH
@@ -806,30 +810,39 @@ DEFINE CLASS FormGpd AS FormBase
             *-- Paginas em ordem PageOrder (1-9), nomes canonicos 4c
             .Page1.Caption   = "Cadastro"
             .Page1.BackColor = RGB(255, 255, 255)
+            .Page1.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page2.Caption   = "Produtos"
             .Page2.BackColor = RGB(255, 255, 255)
+            .Page2.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page3.Caption   = "Descri" + CHR(231) + CHR(227) + "o"
             .Page3.BackColor = RGB(255, 255, 255)
+            .Page3.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page4.Caption   = "Estoque / Fiscal"
             .Page4.BackColor = RGB(255, 255, 255)
+            .Page4.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page5.Caption   = "Ind" + CHR(250) + "stria"
             .Page5.BackColor = RGB(255, 255, 255)
+            .Page5.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page6.Caption   = "Configura" + CHR(231) + CHR(227) + "o"
             .Page6.BackColor = RGB(255, 255, 255)
+            .Page6.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page7.Caption   = "SubGrupos"
             .Page7.BackColor = RGB(255, 255, 255)
+            .Page7.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page8.Caption   = "Codifica" + CHR(231) + CHR(227) + "o"
             .Page8.BackColor = RGB(255, 255, 255)
+            .Page8.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
             .Page9.Caption   = "Compos"
             .Page9.BackColor = RGB(255, 255, 255)
+            .Page9.Picture   = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
         ENDWITH
 
         *-- Preencher abas internas pgf_4c_Divisoes
@@ -849,53 +862,10 @@ DEFINE CLASS FormGpd AS FormBase
         THIS.ConfigurarPgpgDescrs()
         THIS.ConfigurarPgpgEstoque()
         THIS.ConfigurarPgpgProdutos()
+        THIS.ConfigurarControlesLegado()
 
         *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
         *-- Criado DEPOIS do pgf_4c_Divisoes: o PageFrame interno pinta fundo
-        *-- branco sobre a area 30..109 e cobriria a faixa se ela viesse antes.
-        loc_oPagina.AddObject("cnt_4c_FaixaTitulo", "Container")
-        WITH loc_oPagina.cnt_4c_FaixaTitulo
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-        ENDWITH
 
         *-- Z-ORDER: Trazer navegacao e botoes para frente do PageFrame interno
         *-- (pgf_4c_Divisoes e o ultimo AddObject, cobre tudo; ZOrder(0) = traz para frente)
@@ -903,6 +873,7 @@ DEFINE CLASS FormGpd AS FormBase
         loc_oPagina.cnt_4c_Salva.ZOrder(0)
 
         THIS.TornarControlesVisiveis(loc_oPagina)
+        THIS.AplicarLayoutLegado()
     ENDPROC
 
     *==========================================================================
@@ -988,6 +959,830 @@ DEFINE CLASS FormGpd AS FormBase
         ENDTRY
 
         RETURN loc_lResultado
+    ENDPROC
+
+    *==========================================================================
+    * AplicarLayoutLegado - Posicao, tamanho e legenda do SCX (Top + 29) em todas
+    * as abas, conferidos contra os prints do legado. Tem de rodar DEPOIS do
+    * TornarControlesVisiveis, porque tambem esconde o que o legado nao tem.
+    *==========================================================================
+    PROTECTED PROCEDURE AplicarLayoutLegado()
+        LOCAL loc_oPg
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page1
+        THIS.LL(loc_oPg, "txt_4c_cgrus", 183, 125, 33, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_codigo", 139, 129, 42, 15, "C" + CHR(243) + "digo :", -1)
+        THIS.LL(loc_oPg, "txt_4c_dgrus", 183, 150, 150, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_descricao", 126, 154, 55, 15, "Descri" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "grd_4c_psgcad", 525, 166, 372, 445, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_ids", 183, 175, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_identificador", 111, 179, 70, 15, "Identificador :", -1)
+        THIS.LL(loc_oPg, "txt_4c_mercs", 183, 200, 33, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_gdegrupo", 105, 204, 76, 15, "Grande Grupo :", -1)
+        THIS.LL(loc_oPg, "txt_4c_diasents", 183, 225, 33, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_diasents", 76, 229, 105, 15, "Adiciona na Entrega :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_diassufents", 220, 230, 21, 15, "dias", -1)
+        THIS.LL(loc_oPg, "txt_4c_diasgar", 183, 250, 33, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_diasgar", 116, 254, 65, 15, "Garantia de :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_diassufgar", 220, 255, 21, 15, "dias", -1)
+        THIS.LL(loc_oPg, "txt_4c_etipad", 183, 275, 17, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_etipad", 95, 279, 86, 15, "Etiqueta Padr" + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_etipadsn", 204, 279, 41, 15, "[S/N/D]", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption1", 178, 301, 145, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_servicos", 132, 306, 49, 15, "Servi" + CHR(231) + "os :", -1)
+        THIS.LL(loc_oPg, "obj_4c_cmdgcompo", 903, 313, 43, 89, .NULL., -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption2", 178, 324, 179, 42, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_material", 134, 329, 47, 15, "Material :", -1)
+        THIS.LL(loc_oPg, "obj_4c_opttipojoals", 178, 364, 271, 59, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_tipoproduto", 96, 369, 85, 15, "Tipo de Produto :", -1)
+        THIS.LL(loc_oPg, "chk_4c_logalt", 178, 418, 145, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_logalt", 63, 423, 118, 15, "Bloqueio de Altera" + CHR(231) + CHR(245) + "es :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_addentporemp", 185, 446, 161, 15, "Adiciona na Entrega por Empresa", -1)
+        THIS.LL(loc_oPg, "grd_4c_prazos", 185, 462, 120, 165, .NULL., -1)
+        THIS.LL(loc_oPg, "cmd_4c_inserirprazo", 310, 488, 45, 45, .NULL., -1)
+        THIS.LL(loc_oPg, "cmd_4c_excluirprazo", 310, 533, 45, 45, .NULL., -1)
+        loc_oPg.txt_4c_dgdemercs.Visible = .F.
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        THIS.LL(loc_oPg, "txt_4c_idecpros", 199, 129, 30, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_idecpros", 50, 133, 147, 15, "Identificador C" + CHR(243) + "digo Produto :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_etidups", 618, 141, 79, 15, "Etiqueta Dupla :", -1)
+        THIS.LL(loc_oPg, "opt_4c_etidups", 695, 141, 116, 15, .NULL., 0)
+        THIS.LL(loc_oPg, "cbo_4c_codprods", 199, 154, 303, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_codprods", 98, 158, 99, 15, "C" + CHR(243) + "digo Autom" + CHR(225) + "tico :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lservicos", 607, 161, 90, 15, "Local Obrigat" + CHR(243) + "rio :", -1)
+        THIS.LL(loc_oPg, "obj_4c_lservicos", 695, 161, 116, 15, .NULL., 0)
+        THIS.LL(loc_oPg, "cbo_4c_montagrds", 199, 179, 303, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_sugestaos", 593, 181, 104, 15, "Sugest" + CHR(227) + "o de Pre" + CHR(231) + "os :", -1)
+        THIS.LL(loc_oPg, "opt_4c_sugestaos", 695, 181, 116, 15, .NULL., 0)
+        THIS.LL(loc_oPg, "lbl_4c_montagrds", 83, 183, 114, 15, "Montar Descri" + CHR(231) + CHR(227) + "o com :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_pvcompos", 601, 201, 96, 15, "Preco Composicao :", -1)
+        THIS.LL(loc_oPg, "opt_4c_pvcompos", 695, 201, 130, 15, .NULL., 5)
+        THIS.LL(loc_oPg, "cbo_4c_dsccompras", 199, 204, 303, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_dsccompras", 50, 208, 147, 15, "Montar Descri" + CHR(231) + CHR(227) + "o de Compra :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_mkpobrigs", 596, 222, 101, 15, "Markup Obrigat" + CHR(243) + "rio :", -1)
+        THIS.LL(loc_oPg, "opt_4c_mkpobrigs", 695, 222, 116, 15, .NULL., 0)
+        THIS.LL(loc_oPg, "cbo_4c_atucomps", 199, 229, 72, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_bpesos", 422, 229, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_atucomps", 60, 233, 137, 15, "Atualiza Pre" + CHR(231) + "o Composi" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_bpesos", 347, 233, 73, 15, "Base de Peso :", -1)
+        THIS.LL(loc_oPg, "txt_4c_arreds", 199, 254, 72, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_arreds", 59, 258, 138, 15, "Arredonda Pre" + CHR(231) + "o na Venda :", -1)
+        THIS.LL(loc_oPg, "cbo_4c_fornecs", 422, 254, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_fornecs", 299, 258, 121, 15, "Fornecedor Obrigat" + CHR(243) + "rio :", -1)
+        THIS.LL(loc_oPg, "txt_4c_arredcs", 199, 279, 72, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_margems", 422, 279, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_arredcs", 45, 283, 152, 15, "Arredonda Pre" + CHR(231) + "o no Cadastro :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_margems", 376, 283, 44, 15, "Markup :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_chkforcomp", 597, 284, 100, 15, "Fornec. X Compos. :", -1)
+        THIS.LL(loc_oPg, "opt_4c_chkforcomp", 695, 284, 116, 15, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_respcads", 583, 303, 114, 15, "Calcula Peso Compos. :", -1)
+        THIS.LL(loc_oPg, "opt_4c_respcads", 695, 303, 116, 15, .NULL., 0)
+        THIS.LL(loc_oPg, "txt_4c_pcustvens", 199, 304, 72, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_coefs", 422, 304, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_pcustvens", 85, 308, 112, 15, "% Custo/Venda Valor :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_coefs", 324, 308, 96, 15, "Coef. Custo Feitio :", -1)
+        THIS.LL(loc_oPg, "opt_4c_tpcalcps", 695, 318, 253, 65, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_tpcalcps", 609, 324, 88, 15, "C" + CHR(225) + "lculo de Pre" + CHR(231) + "o :", -1)
+        THIS.LL(loc_oPg, "txt_4c_markupa", 143, 546, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_moemrkaps", 505, 329, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_pctdctleis", 199, 329, 72, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_markupa", 310, 333, 110, 15, "Markup Aplicado Auto:", -1)
+        THIS.LL(loc_oPg, "txt_4c_markaplics", 422, 329, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_pctdctleis", 82, 333, 115, 15, "% Desconto Permitido :", -1)
+        THIS.LL(loc_oPg, "opt_4c_descgrades", 193, 351, 154, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_descgrades", 66, 355, 131, 15, "Grade Cadastro Produtos :", -1)
+        THIS.LL(loc_oPg, "txt_4c_localpdr", 199, 374, 96, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_localpdr", 97, 378, 100, 15, "Localiza" + CHR(231) + CHR(227) + "o Padr" + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "chk_4c_loclivre", 307, 378, 101, 15, "Localiza" + CHR(231) + CHR(227) + "o Livre", -1)
+        THIS.LL(loc_oPg, "shp_4c_linloclivre", 295, 385, 13, 1, .NULL., -1)
+        THIS.LL(loc_oPg, "chk_4c_calprocs", 698, 386, 251, 15, "N" + CHR(227) + "o Aplica Fator no C" + CHR(225) + "lculo de Custo de Produto", -1)
+        THIS.LL(loc_oPg, "lbl_4c_titvalmin", 24, 400, 177, 15, "Valores M" + CHR(237) + "nimos Para Cadastro", -1)
+        THIS.LL(loc_oPg, "lbl_4c_titobrigmoedas", 314, 400, 212, 15, "Obrigatoriedade de Moedas Cadastro", -1)
+        THIS.LL(loc_oPg, "lbl_4c_titpadraocad", 679, 407, 113, 15, "Padr" + CHR(227) + "o do Cadastro", -1)
+        THIS.LL(loc_oPg, "shp_4c_linvalmin", 24, 415, 236, 2, .NULL., -1)
+        THIS.LL(loc_oPg, "shp_4c_linobrigmoedas", 314, 415, 305, 2, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_pcuss", 143, 421, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "chk_4c_omoecs", 314, 421, 166, 15, "Pre" + CHR(231) + "o de Custo da Composi" + CHR(231) + CHR(227) + "o", -1)
+        THIS.LL(loc_oPg, "shp_4c_linpadraocad", 679, 422, 304, 2, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_pcuss", 45, 424, 96, 15, "Pre" + CHR(231) + "o Composi" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "txt_4c_padmoecs", 819, 428, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_padmoecs", 700, 432, 117, 15, "Moeda Pre" + CHR(231) + "o de Custo :", -1)
+        THIS.LL(loc_oPg, "chk_4c_omoecusfs", 314, 438, 163, 15, "Total de Custo da Composi" + CHR(231) + CHR(227) + "o", -1)
+        THIS.LL(loc_oPg, "txt_4c_fcustos", 143, 446, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_padmoepcs", 819, 452, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_fcustos", 60, 449, 81, 15, "Fator de Custo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_padmoepcs", 701, 456, 116, 15, "Moeda Fator de Custo :", -1)
+        THIS.LL(loc_oPg, "chk_4c_omoedas", 314, 455, 120, 15, "Pre" + CHR(231) + "o Ideal de Venda", -1)
+        THIS.LL(loc_oPg, "txt_4c_custofs", 143, 471, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "chk_4c_omoevs", 314, 472, 121, 15, "Pre" + CHR(231) + "o Atual de Venda", -1)
+        THIS.LL(loc_oPg, "txt_4c_padmoedas", 819, 476, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_custofs", 65, 474, 76, 15, "Total de Custo:", -1)
+        THIS.LL(loc_oPg, "lbl_4c_padmoedas", 719, 480, 98, 15, "Moeda Pre" + CHR(231) + "o Ideal :", -1)
+        THIS.LL(loc_oPg, "txt_4c_pmargems", 143, 496, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_padmoevs", 819, 500, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_titmateriaprima", 314, 497, 82, 15, "Mat" + CHR(233) + "ria Prima", -1)
+        THIS.LL(loc_oPg, "lbl_4c_pmargems", 69, 499, 72, 15, "MarkUp Ideal :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_padmoevs", 718, 504, 99, 15, "Moeda Pre" + CHR(231) + "o Atual :", -1)
+        THIS.LL(loc_oPg, "shp_4c_linmateriaprima", 314, 514, 305, 2, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_padmargens", 819, 524, 98, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_pvideals", 143, 521, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_pvideals", 78, 524, 63, 15, "Pre" + CHR(231) + "o Ideal :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_padmargens", 773, 529, 44, 15, "Markup :", -1)
+        THIS.LL(loc_oPg, "txt_4c_padmoetcs", 819, 548, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_montadescs", 397, 547, 221, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "cmd_4c_atumontas", 622, 547, 40, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_padmoetcs", 703, 552, 114, 15, "Moeda Total de Custo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_montadescs", 336, 551, 59, 15, "Montagem :", -1)
+        THIS.LL(loc_oPg, "txt_4c_pvens", 143, 571, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_varcustots", 819, 572, 52, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_mncompos", 397, 573, 221, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_pvens", 77, 574, 64, 15, "Pre" + CHR(231) + "o Atual :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_varcustots", 733, 576, 155, 15, "Varia" + CHR(231) + CHR(227) + "o Custo  :                    %", -1)
+        THIS.LL(loc_oPg, "lbl_4c_mncompos", 348, 577, 47, 15, "Compos :", -1)
+        THIS.LL(loc_oPg, "txt_4c_cgrus2", 144, 596, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_cgrus2", 94, 600, 47, 15, "Grupo 2 :", -1)
+        THIS.LL(loc_oPg, "txt_4c_varpesoms", 819, 597, 52, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_varpesoms", 738, 601, 150, 15, "Varia" + CHR(231) + CHR(227) + "o Peso  :                    %", -1)
+        THIS.LL(loc_oPg, "lbl_4c_casas", 554, 603, 38, 15, "Casas :", -1)
+        THIS.LL(loc_oPg, "txt_4c_casas", 594, 599, 25, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_compos", 397, 521, 221, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_compos", 329, 525, 66, 15, "Composi" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_ordcompos", 465, 603, 41, 15, "Ordem :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_digimaxs", 354, 603, 41, 15, "Digitos :", -1)
+        THIS.LL(loc_oPg, "txt_4c_digimaxs", 397, 599, 25, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_ordcompos", 508, 599, 25, 0, .NULL., -1)
+        loc_oPg.txt_4c_descmoemrkaps.Visible = .F.
+        loc_oPg.lbl_4c_moemrkaps.Visible = .F.
+        loc_oPg.txt_4c_desccgrus2.Visible = .F.
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page3
+        THIS.LL(loc_oPg, "cbo_4c_cmbtipos", 238, 146, 245, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_cmblingua", 540, 146, 146, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_say1", 204, 149, 32, 15, "Tipo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_say2", 493, 149, 45, 15, "L" + CHR(237) + "ngua :", -1)
+        THIS.LL(loc_oPg, "grd_4c_dados", 104, 173, 725, 445, .NULL., -1)
+        THIS.LL(loc_oPg, "obj_4c_cmdgrade", 830, 343, 55, 100, .NULL., -1)
+        loc_oPg.lbl_4c_titulodescrs.Visible = .F.
+        loc_oPg.grd_4c_descrs.Visible = .F.
+        loc_oPg.cmg_4c_botoesdescrs.Visible = .F.
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page4
+        THIS.LL(loc_oPg, "lbl_4c_secestoque", 19, 118, 44, 0, "Estoque", -1)
+        THIS.LL(loc_oPg, "obj_4c_cestoqs", 159, 139, 54, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_cestoqs", 65, 144, 92, 15, "Controla Estoque :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_custofiscal", 443, 148, 68, 15, "Custo Fiscal", -1)
+        THIS.LL(loc_oPg, "lbl_4c_custogerencial", 667, 148, 90, 15, "Custo Gerencial", -1)
+        THIS.LL(loc_oPg, "cbo_4c_avalests", 443, 163, 208, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_avalestngs", 667, 163, 208, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_tipoestos", 159, 165, 190, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_avalnacional", 392, 168, 49, 15, "Nacional :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_tipoestos", 42, 170, 115, 15, "Tipo Controle Estoque :", -1)
+        THIS.LL(loc_oPg, "cbo_4c_avalestis", 443, 189, 208, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_avalestigs", 667, 189, 208, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_moecusts", 159, 192, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_descmoecust", 194, 192, 154, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_avalimportado", 382, 194, 59, 15, "Importado :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_moecusts", 70, 196, 87, 15, "Moeda do Custo :", -1)
+        THIS.LL(loc_oPg, "cbo_4c_avalest2s", 443, 215, 208, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "cbo_4c_avalest2gs", 667, 215, 208, 24, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_unificas", 159, 217, 32, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_avalorigem2", 384, 220, 57, 15, "Origem (2):", -1)
+        THIS.LL(loc_oPg, "lbl_4c_unificas", 48, 220, 109, 15, "C" + CHR(243) + "digo de Unifica" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "obj_4c_invents", 151, 241, 110, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_invents", 98, 244, 59, 15, "Invent" + CHR(225) + "rio :", -1)
+        THIS.LL(loc_oPg, "chk_4c_frtsegfs", 443, 245, 164, 0, "Incluir Seguro+Frete no Custo", -1)
+        THIS.LL(loc_oPg, "chk_4c_frtseggs", 667, 245, 164, 0, "Incluir Seguro+Frete no Custo", -1)
+        THIS.LL(loc_oPg, "chk_4c_despacfs", 443, 263, 175, 0, "Incluir Desp.Acessorias no Custo", -1)
+        THIS.LL(loc_oPg, "chk_4c_despacgs", 667, 263, 175, 0, "Incluir Desp.Acessorias no Custo", -1)
+        THIS.LL(loc_oPg, "obj_4c_repauts", 151, 262, 110, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_repauts", 42, 265, 115, 15, "Reposi" + CHR(231) + CHR(227) + "o Autom" + CHR(225) + "tica :", -1)
+        THIS.LL(loc_oPg, "obj_4c_chkuni1s", 816, 283, 155, 59, .NULL., 5)
+        THIS.LL(loc_oPg, "shp_4c_shape3", 438, 284, 229, 61, .NULL., -1)
+        THIS.LL(loc_oPg, "obj_4c_fabrproprs", 151, 283, 110, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_gradesubitens", 338, 287, 103, 0, "Grade de Sub-Itens :", -1)
+        THIS.LL(loc_oPg, "chk_4c_tams", 443, 287, 0, 0, "Tamanho", -1)
+        THIS.LL(loc_oPg, "chk_4c_embs", 520, 287, 0, 0, "Embalagem", -1)
+        THIS.LL(loc_oPg, "chk_4c_pesos", 612, 287, 0, 0, "Peso", -1)
+        THIS.LL(loc_oPg, "lbl_4c_calctotal", 668, 289, 144, 15, "C" + CHR(225) + "lculo de Total na Mov.:", -1)
+        THIS.LL(loc_oPg, "lbl_4c_montagens", 59, 287, 98, 15, "Fabrica" + CHR(231) + CHR(227) + "o Pr" + CHR(243) + "pria :", -1)
+        THIS.LL(loc_oPg, "chk_4c_cors", 443, 302, 0, 0, "Cor", -1)
+        THIS.LL(loc_oPg, "chk_4c_entregas", 520, 302, 0, 0, "Entrega", -1)
+        THIS.LL(loc_oPg, "obj_4c_retiras", 151, 303, 110, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_retiras", 105, 307, 52, 15, "Retir" + CHR(225) + "vel :", -1)
+        THIS.LL(loc_oPg, "obj_4c_chkobriggrd", 439, 319, 239, 21, .NULL., 3)
+        THIS.LL(loc_oPg, "lbl_4c_obriggrd", 378, 322, 63, 15, "Obrigat" + CHR(243) + "rio :", -1)
+        THIS.LL(loc_oPg, "obj_4c_encoms", 151, 323, 182, 21, .NULL., 6)
+        THIS.LL(loc_oPg, "lbl_4c_encoms", 79, 327, 78, 15, "Encomend" + CHR(225) + "vel :", -1)
+        THIS.LL(loc_oPg, "shp_4c_shape2", 8, 349, 980, 1, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_secfiscal", 19, 353, 39, 0, "Fiscal", -1)
+        THIS.LL(loc_oPg, "lbl_4c_classfiscalob", 56, 371, 124, 15, "Class. Fiscal Obrigat" + CHR(243) + "ria :", -1)
+        THIS.LL(loc_oPg, "obj_4c_obrigfiscs", 176, 368, 91, 21, .NULL., 3)
+        THIS.LL(loc_oPg, "txt_4c_clfiscals", 182, 390, 94, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_descclfiscal", 277, 390, 198, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_icms", 630, 390, 45, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_ipifabs", 871, 390, 50, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_clfiscals", 81, 394, 99, 0, "Classifica" + CHR(231) + CHR(227) + "o Fiscal :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_icms", 594, 394, 34, 15, "ICMS :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_ipifabs", 735, 394, 134, 15, "%Calculo IPI Fabr.Pr" + CHR(243) + "pria :", -1)
+        THIS.LL(loc_oPg, "txt_4c_origmercs", 182, 414, 17, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_descorigmerc", 200, 414, 275, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_ipiimpors", 871, 414, 50, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_origmercs", 66, 418, 114, 0, "Origem da Mercadoria :", -1)
+        THIS.LL(loc_oPg, "txt_4c_tptribs", 630, 414, 45, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_ipiimpors", 745, 418, 124, 15, "%Calculo IPI Importado :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_tptribs", 517, 418, 111, 0, "Tipo Tributa" + CHR(231) + CHR(227) + "o ICMS :", -1)
+        THIS.LL(loc_oPg, "txt_4c_sittricms", 182, 438, 31, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_descsittricm", 214, 438, 261, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_codservs", 630, 438, 33, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_sittricms", 53, 442, 127, 0, "Situa" + CHR(231) + CHR(227) + "o Tribut" + CHR(225) + "ria ICMS :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_codservs", 531, 442, 97, 15, "Servi" + CHR(231) + "o Para ICMS :", -1)
+        THIS.LL(loc_oPg, "obj_4c_cjicms", 176, 464, 263, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_transflocais", 61, 468, 119, 15, "Transfer" + CHR(234) + "ncias / Locais :", -1)
+        THIS.LL(loc_oPg, "shp_4c_shape5", 8, 498, 980, 1, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_secpatri", 19, 503, 110, 0, "Posi" + CHR(231) + CHR(227) + "o Patrimonial", -1)
+        THIS.LL(loc_oPg, "obj_4c_patricustos", 151, 518, 166, 88, .NULL., 5)
+        THIS.LL(loc_oPg, "obj_4c_patrireals", 430, 518, 166, 88, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_custopat", 112, 524, 37, 15, "Custo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_custorealpat", 359, 524, 61, 15, "Custo Real :", -1)
+        loc_oPg.txt_4c_desctptrib.Visible = .F.
+        loc_oPg.obj_4c_frtsegfs.Visible = .F.
+        loc_oPg.obj_4c_frtseggs.Visible = .F.
+        loc_oPg.lbl_4c_frtsegfs.Visible = .F.
+        loc_oPg.lbl_4c_frtseggs.Visible = .F.
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page5
+        THIS.LL(loc_oPg, "lbl_4c_say16", 123, 164, 130, 15, "Mov.Produ" + CHR(231) + CHR(227) + "o p/Unidade :", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption1", 249, 164, 86, 16, .NULL., 5)
+        THIS.LL(loc_oPg, "obj_4c_opt_semiacab", 249, 178, 370, 27, .NULL., 6)
+        THIS.LL(loc_oPg, "lbl_4c_say15", 206, 183, 47, 15, "Material :", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption2", 249, 202, 139, 17, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_say17", 138, 203, 115, 15, "Imprime na Tira de OP :", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption5", 249, 220, 86, 18, .NULL., 1)
+        THIS.LL(loc_oPg, "lbl_4c_say22", 85, 221, 168, 15, "N" + CHR(227) + "o Agrega por Material Principal :", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption4", 249, 239, 139, 17, .NULL., 1)
+        THIS.LL(loc_oPg, "lbl_4c_say18", 114, 241, 139, 15, "Imprime como Componente :", -1)
+        THIS.LL(loc_oPg, "txt_4c_grupobxps", 255, 259, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_contabxps", 337, 259, 80, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_premios", 541, 259, 52, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_say5", 61, 263, 192, 15, "Grupo/Conta de Finaliza" + CHR(231) + CHR(227) + "o de Pedras :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_say13", 489, 263, 121, 15, "Varia" + CHR(231) + CHR(227) + "o :                    %", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption6", 249, 283, 169, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_say7", 168, 287, 85, 15, "Gerar tubos por :", -1)
+        THIS.LL(loc_oPg, "obj_4c_optgravpeso", 249, 304, 86, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_say9", 126, 308, 127, 15, "Gravar no peso de metal :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_secautocat", 68, 347, 251, 15, "Cadastro Autom" + CHR(225) + "tico de Categoria / Servi" + CHR(231) + "o", -1)
+        THIS.LL(loc_oPg, "lbl_4c_sepline1", 68, 363, 326, 2, .NULL., -1)
+        THIS.LL(loc_oPg, "obj_4c_opt_servprod", 243, 370, 86, 18, .NULL., 1)
+        THIS.LL(loc_oPg, "lbl_4c_say2", 114, 371, 110, 15, "Servi" + CHR(231) + "o de Produ" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "txt_4c_desccmoeds", 245, 389, 115, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_cmoeds", 245, 389, 31, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_cmoeds", 195, 392, 44, 0, "Moeda :", -1)
+        THIS.LL(loc_oPg, "txt_4c_base", 245, 413, 17, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_say6", 158, 416, 83, 0, "Base (P,Q,V) :", -1)
+        THIS.LL(loc_oPg, "txt_4c_descgrufins", 245, 437, 150, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_grufins", 245, 437, 80, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_grufins", 135, 440, 105, 15, "Grupo Financeiro :", -1)
+        THIS.LL(loc_oPg, "txt_4c_descricao", 245, 462, 115, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_say3", 116, 465, 122, 0, "Descri" + CHR(231) + CHR(227) + "o Categoria :", -1)
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page6
+        THIS.LL(loc_oPg, "txt_4c_comiss", 259, 114, 52, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_grucmvs", 675, 139, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_comiss", 203, 118, 54, 15, "Comiss" + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_grucmvs", 557, 143, 127, 0, "Grupo / Conta do CMV :", -1)
+        THIS.LL(loc_oPg, "txt_4c_concmvs", 757, 139, 80, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "obj_4c_getinfogru", 253, 138, 97, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lbinfogru", 81, 143, 176, 15, "Grupo Manual na C" + CHR(243) + "pia de Produto :", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption1", 253, 161, 97, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "txt_4c_grctobccs", 675, 165, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_grctobccs", 559, 169, 127, 0, "Grupo / Conta do C.C.:", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbfwoption1", 89, 166, 168, 15, "Utiliza Subgrupo na Ficha T" + CHR(233) + "cnica :", -1)
+        THIS.LL(loc_oPg, "chk_4c_chkoccuss", 844, 169, 0, 0, "C.C. Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption8", 253, 185, 97, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "txt_4c_gruestps", 675, 114, 80, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_conestps", 757, 114, 80, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbfwoption8", 47, 190, 210, 15, "Alerta Ref. Fornecedor Igual em Produtos :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_gruestps", 504, 118, 188, 0, "Grupo / Conta An" + CHR(225) + "lise de Compra :", -1)
+        THIS.LL(loc_oPg, "obj_4c_opticustos", 253, 208, 97, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "obj_4c_fwoption3", 669, 211, 122, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lbopticustos", 143, 213, 114, 15, "Inibir Pasta de Custos :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbfwoption3", 557, 216, 116, 15, "Calcula Valor Estimado :", -1)
+        THIS.LL(loc_oPg, "cnt_4c_finalidades", 851, 222, 66, 64, .NULL., -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption6", 669, 228, 157, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "obj_4c_fwoption2", 253, 230, 97, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lbfwoption6", 584, 233, 89, 15, "C" + CHR(225) + "lculo de Qtde. :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbfwoption2", 146, 235, 111, 15, "Utiliza Caracter" + CHR(237) + "sticas :", -1)
+        THIS.LL(loc_oPg, "obj_4c_optinstalas", 669, 246, 126, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "obj_4c_optrecpesc", 253, 250, 158, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lboptinstalas", 542, 251, 131, 15, "Calculo de Valor de Custo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lboptrecpesc", 73, 255, 184, 15, "Recalculo de Pesos de Componentes :", -1)
+        THIS.LL(loc_oPg, "obj_4c_optqtdrpp", 669, 264, 138, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lboptqtdrpp", 517, 269, 156, 15, "Qtde. no Doc. Padr" + CHR(227) + "o da Mov. :", -1)
+        THIS.LL(loc_oPg, "obj_4c_optcompina", 253, 271, 97, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lboptcompina", 78, 275, 179, 15, "N" + CHR(227) + "o Mostrar Componentes Inativos :", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption4", 669, 283, 122, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lbfwoption4", 404, 287, 269, 15, "Atualiza o Pre" + CHR(231) + "o do Tamanho quando salvar o Produto :", -1)
+        THIS.LL(loc_oPg, "obj_4c_optprdrefcmp", 252, 290, 99, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lboptprdrefcmp", 69, 294, 187, 15, "Prod. por Refer" + CHR(234) + "ncia na Composi" + CHR(231) + CHR(227) + "o  :", -1)
+        THIS.LL(loc_oPg, "obj_4c_fwoption5", 669, 303, 122, 25, .NULL., 5)
+        THIS.LL(loc_oPg, "lbl_4c_lbfwoption5", 360, 307, 312, 15, "Atualiza dados do Design pela cole" + CHR(231) + CHR(227) + "o quando salvar o Produto :", -1)
+        THIS.LL(loc_oPg, "shp_4c_shape2", 8, 338, 980, 1, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_tituloscadprod", 17, 343, 182, 15, "T" + CHR(237) + "tulos do Cadastro de Produtos", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbacabamento", 377, 363, 69, 15, "Acabamento :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbclassificacao", 496, 363, 70, 15, "Classifica" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbmodelor1", 616, 363, 43, 15, "Modelo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbdscpcuss", 18, 364, 82, 15, "Pre" + CHR(231) + "o de Custo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbdscfcustos", 137, 364, 81, 15, "Fator de Custo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbdscpvideals", 257, 364, 63, 15, "Pre" + CHR(231) + "o Ideal :", -1)
+        THIS.LL(loc_oPg, "txt_4c_dscpcuss", 18, 378, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_dscfcustos", 137, 378, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_dscpvideals", 257, 378, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_acabamento", 377, 378, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_classificacao", 496, 378, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_modelo", 616, 378, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbdscpvens", 18, 403, 64, 15, "Pre" + CHR(231) + "o Atual :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbdscfideals", 137, 403, 62, 15, "Fator Ideal :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbdscfatuals", 257, 403, 63, 15, "Fator Atual :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbprofundidade", 377, 405, 73, 15, "Profundidade :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbaltura", 496, 405, 38, 15, "Altura :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_lbcomprimento", 616, 405, 72, 15, "Comprimento :", -1)
+        THIS.LL(loc_oPg, "txt_4c_dscpvens", 18, 418, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_dscfideals", 137, 418, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_dscfatuals", 257, 418, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_profundidade", 377, 420, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_altura", 496, 420, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_comprimento", 616, 420, 115, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "shp_4c_shape1", 8, 449, 980, 1, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_secpreenchimento", 19, 456, 131, 15, "Preenchimento Padr" + CHR(227) + "o", -1)
+        THIS.LL(loc_oPg, "txt_4c_padcclas", 164, 474, 31, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_padlinha", 412, 474, 94, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_padcclas", 92, 478, 70, 15, "Classifica" + CHR(231) + CHR(227) + "o :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_padlinha", 376, 478, 34, 15, "Linha :", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrlinha", 510, 477, 0, 0, "Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_obridecs", 617, 477, 0, 0, "Identificador Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_ajpvens", 809, 477, 0, 0, "Cor Obrigat" + CHR(243) + "ria", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrcclas", 201, 478, 0, 0, "Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrsgrus", 617, 495, 0, 0, "Subgrupo Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_eqvobrigs", 809, 495, 0, 0, "Equivalente Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "txt_4c_padfinps", 164, 500, 31, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_padcolec", 412, 500, 94, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_padfinps", 119, 504, 43, 15, "Modelo :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_padcolec", 324, 504, 86, 15, "Grupo de Venda :", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrfinps", 201, 504, 0, 0, "Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrcolec", 510, 504, 0, 0, "Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_altsubgs", 617, 513, 0, 0, "Permite Alterar Subgrupo", -1)
+        THIS.LL(loc_oPg, "chk_4c_chkmedida", 809, 513, 0, 0, "Dimens" + CHR(245) + "es (P, A, L)", -1)
+        THIS.LL(loc_oPg, "txt_4c_cunips", 164, 525, 31, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "txt_4c_padfase", 412, 525, 94, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_cunips", 105, 528, 57, 15, "Unidade 1 :", -1)
+        THIS.LL(loc_oPg, "lbl_4c_padfase", 378, 529, 32, 15, "Fase :", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrigcompos", 617, 532, 0, 0, "'Compos Obrigat" + CHR(243) + "rio'", -1)
+        THIS.LL(loc_oPg, "chk_4c_mpobriga", 809, 532, 0, 0, "Material principal Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "txt_4c_unidade2", 164, 550, 31, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "chk_4c_obrpesoms", 617, 551, 0, 0, "Peso M" + CHR(233) + "dio Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrservico", 809, 551, 0, 0, "Servi" + CHR(231) + "os Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "lbl_4c_unidade2", 105, 553, 57, 15, "Unidade 2 :", -1)
+        THIS.LL(loc_oPg, "chk_4c_chkunidade2", 201, 555, 0, 0, "Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "chk_4c_obrconjuts", 617, 573, 0, 0, "Conjunto/Cod. Pai Obrigat" + CHR(243) + "rio", -1)
+        THIS.LL(loc_oPg, "txt_4c_minreffors", 164, 576, 31, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_minreffors", 60, 580, 102, 15, "Minimo Ref. Fornec.:", -1)
+        THIS.LL(loc_oPg, "chk_4c_vldconjuts", 617, 594, 0, 0, "Valida Inf. Conjunto/Cod. Pai", -1)
+        THIS.LL(loc_oPg, "txt_4c_minobscoms", 164, 602, 31, 23, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_minobscoms", 31, 606, 131, 15, "Minimo Obs. Componente :", -1)
+        loc_oPg.lbl_4c_seccontab.Visible = .F.
+        loc_oPg.txt_4c_descgrucmvs.Visible = .F.
+        loc_oPg.txt_4c_descconcmvs.Visible = .F.
+        loc_oPg.lbl_4c_concmvs.Visible = .F.
+        loc_oPg.lbl_4c_conestps.Visible = .F.
+        loc_oPg.txt_4c_descpadlinha.Visible = .F.
+        loc_oPg.txt_4c_descpadfinps.Visible = .F.
+        loc_oPg.txt_4c_descpadcolec.Visible = .F.
+        loc_oPg.txt_4c_desccunips.Visible = .F.
+        loc_oPg.txt_4c_descpadfase.Visible = .F.
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page7
+        THIS.LL(loc_oPg, "grd_4c_sigcdpsg", 149, 151, 592, 462, .NULL., -1)
+        THIS.LL(loc_oPg, "cmg_4c_botoessgrus", 756, 332, 55, 100, .NULL., -1)
+        loc_oPg.lbl_4c_titulosgrus.Visible = .F.
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8
+        THIS.LL(loc_oPg, "grd_4c_codificacao", 280, 168, 202, 326, .NULL., -1)
+        THIS.LL(loc_oPg, "shp_4c_shape3", 488, 168, 228, 84, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_lblmdc", 496, 174, 212, 15, "Montagem do C" + CHR(243) + "digo de Produto", -1)
+        THIS.LL(loc_oPg, "txt_4c_montagem", 518, 195, 162, 28, .NULL., -1)
+        THIS.LL(loc_oPg, "lbl_4c_lblerros", 515, 228, 174, 15, "A Montagem Cont" + CHR(233) + "m Erros", -1)
+        THIS.LL(loc_oPg, "obj_4c_cmdgrade", 482, 281, 55, 100, .NULL., -1)
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page9
+        THIS.LL(loc_oPg, "cmd_4c_copiarcompos", 901, 154, 0, 0, .NULL., -1)
+        THIS.LL(loc_oPg, "cnt_4c_filtrocompos", 77, 232, 779, 49, .NULL., -1)
+        THIS.LL(loc_oPg, "grd_4c_compos", 77, 291, 782, 264, .NULL., -1)
+        THIS.LL(loc_oPg, "cmg_4c_botoescompos", 865, 355, 43, 89, .NULL., -1)
+        loc_oPg.lbl_4c_titulocompos.Visible = .F.
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8.grd_4c_Codificacao
+            .RecordMark              = .T.
+            .ScrollBars              = 2
+            .RowHeight               = 17
+            .FontName                = "Tahoma"
+            .Column1.FontName        = "Tahoma"
+            .Column2.FontName        = "Tahoma"
+            .Column3.FontName        = "Tahoma"
+            .Column1.Header1.FontName = "Tahoma"
+            .Column2.Header1.FontName = "Tahoma"
+            .Column3.Header1.FontName = "Tahoma"
+            .Column1.Width           = 80
+            .Column2.Width           = 44
+            .Column3.Width           = 44
+        ENDWITH
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page9.grd_4c_Compos
+            .Column4.ColumnOrder = 1
+            .Column1.ColumnOrder = 2
+            .Column2.ColumnOrder = 3
+        ENDWITH
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page9.cmd_4c_CopiarCompos
+            *-- Legado: Visible = .F. no SCX e nenhum codigo liga
+            .Visible         = .F.
+            .Width           = 75
+            .Height          = 75
+            .Picture         = gc_4c_CaminhoIcones + "geral_duplicar_60.jpg"
+            .PicturePosition = 7
+            .WordWrap        = .T.
+        ENDWITH
+    ENDPROC
+
+    PROTECTED PROCEDURE LL(par_oPg, par_cNome, par_nLeft, par_nTop, par_nWidth, par_nHeight, par_uCaption, par_nOpt1Top)
+        LOCAL loc_oObj, loc_cBase
+        IF !PEMSTATUS(par_oPg, par_cNome, 5)
+            RETURN
+        ENDIF
+        loc_oObj  = EVALUATE("par_oPg." + par_cNome)
+        loc_cBase = UPPER(loc_oObj.BaseClass)
+        loc_oObj.Left = par_nLeft
+        *-- OptionGroup: o legado ancora pelo botao; a altura do grupo fica a do migrado
+        IF loc_cBase = "OPTIONGROUP"
+            loc_oObj.Top = par_nTop + IIF(par_nOpt1Top >= 0, par_nOpt1Top - loc_oObj.Buttons(1).Top, 0)
+        ELSE
+            loc_oObj.Top = par_nTop
+            IF par_nWidth > 0
+                loc_oObj.Width = par_nWidth
+            ENDIF
+            IF par_nHeight > 0
+                loc_oObj.Height = par_nHeight
+            ENDIF
+        ENDIF
+        IF VARTYPE(par_uCaption) = "C"
+            loc_oObj.Caption = par_uCaption
+        ENDIF
+        IF loc_cBase = "LABEL"
+            loc_oObj.AutoSize  = .F.
+            loc_oObj.Alignment = 0
+        ENDIF
+    ENDPROC
+
+    *==========================================================================
+    * ConfigurarControlesLegado - O que o SCX tem e a migracao nao gerou
+    *==========================================================================
+    PROTECTED PROCEDURE ConfigurarControlesLegado()
+        LOCAL loc_oPg
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        THIS.CriarLabelLegado(loc_oPg, "lbl_4c_PesMts", "Peso M" + CHR(233) + "dio Total :", 607, 243, 90)
+        THIS.CriarOpcaoLegado(loc_oPg, "obj_4c_PesMts", 695, 238, 116, "Sim", 5, "N" + CHR(227) + "o", 60)
+        THIS.CriarLabelLegado(loc_oPg, "lbl_4c_Montagens", "C" + CHR(225) + "lculo Componente :", 590, 264, 107)
+        THIS.CriarOpcaoLegado(loc_oPg, "obj_4c_Montagens", 695, 259, 123, "Normal", 5, "A x L", 60)
+        THIS.CriarLabelLegado(loc_oPg, "lbl_4c_MarkUpAplic", "MarkUp Aplic.:", 70, 549, 71)
+        THIS.CriarBotaoAtu(loc_oPg, "cmd_4c_AtuCompos", 622, 521, "BtnAtuComposClick")
+        THIS.CriarBotaoAtu(loc_oPg, "cmd_4c_AtuDigis", 622, 599, "BtnAtuDigisClick")
+        BINDEVENT(loc_oPg.cmd_4c_AtuMontas, "Click", THIS, "BtnAtuMontasClick")
+
+        THIS.InstalarCelulaValid(THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page1.grd_4c_Prazos.Column1, "PrazoEmpresaValid", 3)
+        THIS.InstalarCelulaValid(THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8.grd_4c_Codificacao.Column1, "GrdCodificacaoCol1Valid", 10)
+
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page6
+        THIS.CriarLabelLegado(loc_oPg, "lbl_4c_GrpEsts", "Grupo / Conta de Estoque de Entrada :", 483, 194, 190)
+        THIS.CriarLabelLegado(loc_oPg, "lbl_4c_ComissPct", "%", 315, 118, 13)
+        THIS.CriarTextoLegado(loc_oPg, "txt_4c_CCCuss", 757, 165, "CCCussValid")
+        THIS.CriarTextoLegado(loc_oPg, "txt_4c_GrpEsts", 675, 190, "GrpEstsValid")
+        THIS.CriarTextoLegado(loc_oPg, "txt_4c_CtaEsts", 757, 190, "CtaEstsValid")
+    ENDPROC
+
+    *-- Valid da celula mora na classe: BINDEVENT em Valid de TextBox de Column nao eh confiavel
+    PROTECTED PROCEDURE InstalarCelulaValid(par_oCol, par_cMetodo, par_nTam)
+        par_oCol.AddObject("txt_4c_Cel", "TextBoxCelulaGpd_4c")
+        WITH par_oCol.txt_4c_Cel
+            .this_cMetodo = par_cMetodo
+            .MaxLength    = par_nTam
+            .Format       = "!K"
+            .BorderStyle  = 0
+            .Margin       = 0
+            .FontName     = "Tahoma"
+            .FontSize     = 8
+            .Visible      = .T.
+        ENDWITH
+        par_oCol.CurrentControl = "txt_4c_Cel"
+        par_oCol.Sparse         = .F.
+    ENDPROC
+    PROTECTED PROCEDURE CriarLabelLegado(par_oPg, par_cNome, par_cCaption, par_nLeft, par_nTop, par_nWidth)
+        par_oPg.AddObject(par_cNome, "Label")
+        WITH EVALUATE("par_oPg." + par_cNome)
+            .Caption   = par_cCaption
+            .Left      = par_nLeft
+            .Top       = par_nTop
+            .Width     = par_nWidth
+            .Height    = 15
+            .FontName  = "Tahoma"
+            .FontSize  = 8
+            .ForeColor = RGB(90, 90, 90)
+            .BackStyle = 0
+            .AutoSize  = .F.
+            .Alignment = 0
+            .Visible   = .T.
+        ENDWITH
+    ENDPROC
+
+    PROTECTED PROCEDURE CriarOpcaoLegado(par_oPg, par_cNome, par_nLeft, par_nTop, par_nWidth, par_cCap1, par_nLeft1, par_cCap2, par_nLeft2)
+        par_oPg.AddObject(par_cNome, "OptionGroup")
+        WITH EVALUATE("par_oPg." + par_cNome)
+            .ButtonCount = 2
+            .Left        = par_nLeft
+            .Top         = par_nTop
+            .Width       = par_nWidth
+            .Height      = 25
+            .BackStyle   = 0
+            .BorderStyle = 0
+            .Value       = 2
+            .Visible     = .T.
+            WITH .Buttons(1)
+                .Caption   = par_cCap1
+                .Left      = par_nLeft1
+                .Top       = 5
+                .BackStyle = 0
+                .ForeColor = RGB(90, 90, 90)
+            ENDWITH
+            WITH .Buttons(2)
+                .Caption   = par_cCap2
+                .Left      = par_nLeft2
+                .Top       = 5
+                .BackStyle = 0
+                .ForeColor = RGB(90, 90, 90)
+            ENDWITH
+        ENDWITH
+    ENDPROC
+
+    PROTECTED PROCEDURE CriarBotaoAtu(par_oPg, par_cNome, par_nLeft, par_nTop, par_cHandler)
+        LOCAL loc_oBtn
+        par_oPg.AddObject(par_cNome, "CommandButton")
+        loc_oBtn = EVALUATE("par_oPg." + par_cNome)
+        WITH loc_oBtn
+            .Caption = ""
+            .Left    = par_nLeft
+            .Top     = par_nTop
+            .Width   = 40
+            .Height  = 23
+            .Picture = gc_4c_CaminhoIcones + "geral_circulo_16.jpg"
+            .Themes  = .T.
+            .Visible = .T.
+        ENDWITH
+        BINDEVENT(loc_oBtn, "Click", THIS, par_cHandler)
+    ENDPROC
+
+    PROTECTED PROCEDURE CriarTextoLegado(par_oPg, par_cNome, par_nLeft, par_nTop, par_cHandler)
+        LOCAL loc_oTxt
+        par_oPg.AddObject(par_cNome, "TextBox")
+        loc_oTxt = EVALUATE("par_oPg." + par_cNome)
+        WITH loc_oTxt
+            .Value         = ""
+            .Left          = par_nLeft
+            .Top           = par_nTop
+            .Width         = 80
+            .Height        = 23
+            .MaxLength     = 10
+            .Format        = "!K"
+            .FontName      = "Tahoma"
+            .FontSize      = 8
+            .SpecialEffect = 1
+            .ForeColor     = RGB(0, 0, 0)
+            .BorderColor   = RGB(100, 100, 100)
+            .Visible       = .T.
+        ENDWITH
+        BINDEVENT(loc_oTxt, "LostFocus", THIS, par_cHandler)
+    ENDPROC
+
+    *-- getGCCuss/getCCCuss/getGrpEsts/getCtaEsts.Valid do legado (fAcessoContab/fAcessoContas)
+    PROCEDURE GrCCussValid()
+        THIS.ValidarGrupoContaLegado("txt_4c_Grctobccs", "")
+    ENDPROC
+
+    PROCEDURE CCCussValid()
+        THIS.ValidarGrupoContaLegado("txt_4c_CCCuss", "txt_4c_Grctobccs")
+    ENDPROC
+
+    PROCEDURE GrpEstsValid()
+        THIS.ValidarGrupoContaLegado("txt_4c_GrpEsts", "")
+    ENDPROC
+
+    PROCEDURE CtaEstsValid()
+        THIS.ValidarGrupoContaLegado("txt_4c_CtaEsts", "txt_4c_GrpEsts")
+    ENDPROC
+
+    PROTECTED PROCEDURE ValidarGrupoContaLegado(par_cCampo, par_cCampoGrupo)
+        LOCAL loc_oPg, loc_oTxt, loc_cValor
+        IF !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            RETURN
+        ENDIF
+        loc_oPg    = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page6
+        loc_oTxt   = EVALUATE("loc_oPg." + par_cCampo)
+        loc_cValor = ALLTRIM(loc_oTxt.Value)
+        IF EMPTY(loc_cValor) OR loc_cValor == ALLTRIM(loc_oTxt.Tag)
+            RETURN
+        ENDIF
+        IF EMPTY(par_cCampoGrupo)
+            fAcessoContab(Usuar, "C", loc_cValor, loc_oTxt)
+        ELSE
+            IF !fAcessoContas(Usuar, EVALUATE("loc_oPg." + par_cCampoGrupo + ".Value"), "C", loc_cValor, loc_oTxt)
+                MsgAviso("Conta Inv" + CHR(225) + "lida !!!", "Acesso Negado")
+                loc_oTxt.Value = ""
+            ENDIF
+        ENDIF
+        loc_oTxt.Tag = ALLTRIM(loc_oTxt.Value)
+    ENDPROC
+
+    *==========================================================================
+    * CarregarCamposCompostos / GravarCamposCompostos - transcricao do metodo
+    * CfgGerGprs do legado: cada posicao da coluna char(200) eh um campo da tela.
+    * Sem isto os 17 campos nem carregavam nem gravavam. GrCtObCCs idem (10+10+1).
+    *==========================================================================
+    PROTECTED PROCEDURE CarregarCamposCompostos()
+        LOCAL loc_oBO, loc_oP1, loc_oP2, loc_oP4, loc_oP5, loc_oP6, loc_c, loc_cCC
+        loc_oBO = THIS.this_oBusinessObject
+        loc_oP1 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page1
+        loc_oP2 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        loc_oP4 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page4
+        loc_oP5 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page5
+        loc_oP6 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page6
+        loc_c   = PADR(loc_oBO.this_cCfggergprs, 200)
+        loc_oP6.chk_4c_EqvObrigs.Value  = IIF(EMPTY(SUBSTR(loc_c, 1, 1)), 0, 1)
+        loc_oP4.obj_4c_ChkUni1s.Value   = INT(VAL(SUBSTR(loc_c, 2, 1)))
+        loc_oP6.txt_4c_MinRefFors.Value = INT(VAL(SUBSTR(loc_c, 3, 2)))
+        loc_oP6.chk_4c_AltSubgs.Value   = INT(VAL(SUBSTR(loc_c, 5, 1)))
+        loc_oP2.opt_4c_DescGrades.Value = INT(VAL(SUBSTR(loc_c, 6, 1)))
+        loc_oP6.txt_4c_MinObsComs.Value = INT(VAL(SUBSTR(loc_c, 7, 2)))
+        loc_oP6.obj_4c_OptRecPesC.Value = INT(VAL(SUBSTR(loc_c, 9, 1)))
+        loc_oP6.chk_4c_ChkUnidade2.Value = INT(VAL(SUBSTR(loc_c, 10, 1)))
+        loc_oP6.txt_4c_Unidade2.Value   = SUBSTR(loc_c, 11, 3)
+        loc_oP5.obj_4c_OptGravPeso.Value = INT(VAL(SUBSTR(loc_c, 14, 1)))
+        loc_oP6.obj_4c_OptQtdRPP.Value  = INT(VAL(SUBSTR(loc_c, 15, 1)))
+        loc_oP6.chk_4c_ObrigCompos.Value = INT(VAL(SUBSTR(loc_c, 16, 1)))
+        loc_oP6.txt_4c_GrpEsts.Value    = SUBSTR(loc_c, 17, 10)
+        loc_oP6.txt_4c_CtaEsts.Value    = SUBSTR(loc_c, 27, 10)
+        loc_oP1.chk_4c_Logalt.Value     = INT(VAL(SUBSTR(loc_c, 37, 1)))
+        loc_oP6.obj_4c_OptCompIna.Value = INT(VAL(SUBSTR(loc_c, 38, 1)))
+        loc_oP6.chk_4c_MpObriga.Value   = INT(VAL(SUBSTR(loc_c, 39, 1)))
+        loc_cCC = PADR(loc_oBO.this_cGrctobccs, 21)
+        loc_oP6.txt_4c_Grctobccs.Value  = SUBSTR(loc_cCC, 1, 10)
+        loc_oP6.txt_4c_CCCuss.Value     = SUBSTR(loc_cCC, 11, 10)
+        loc_oP6.chk_4c_ChkOCCuss.Value  = IIF(EMPTY(SUBSTR(loc_cCC, 21, 1)), 0, 1)
+        loc_oP6.txt_4c_Grctobccs.Tag    = ALLTRIM(loc_oP6.txt_4c_Grctobccs.Value)
+        loc_oP6.txt_4c_CCCuss.Tag       = ALLTRIM(loc_oP6.txt_4c_CCCuss.Value)
+        loc_oP6.txt_4c_GrpEsts.Tag      = ALLTRIM(loc_oP6.txt_4c_GrpEsts.Value)
+        loc_oP6.txt_4c_CtaEsts.Tag      = ALLTRIM(loc_oP6.txt_4c_CtaEsts.Value)
+        THIS.composoriginal = ALLTRIM(loc_oBO.this_cCompos)
+        THIS.montasoriginal = loc_oBO.this_nMontadescs
+        THIS.digitooriginal = PADL(loc_oBO.this_nDigimaxs, 3) + PADL(loc_oBO.this_nOrdcompos, 3) + PADL(loc_oBO.this_nCasas, 3)
+    ENDPROC
+
+    PROTECTED PROCEDURE GravarCamposCompostos()
+        LOCAL loc_oBO, loc_oP1, loc_oP2, loc_oP4, loc_oP5, loc_oP6, loc_c
+        loc_oBO = THIS.this_oBusinessObject
+        loc_oP1 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page1
+        loc_oP2 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        loc_oP4 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page4
+        loc_oP5 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page5
+        loc_oP6 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page6
+        loc_c   = PADR(loc_oBO.this_cCfggergprs, 200)
+        loc_c = STUFF(loc_c, 1, 1, IIF(loc_oP6.chk_4c_EqvObrigs.Value = 0, " ", "X"))
+        loc_c = STUFF(loc_c, 2, 1, STR(loc_oP4.obj_4c_ChkUni1s.Value, 1, 0))
+        loc_c = STUFF(loc_c, 3, 2, PADL(loc_oP6.txt_4c_MinRefFors.Value, 2, "0"))
+        loc_c = STUFF(loc_c, 5, 1, PADL(loc_oP6.chk_4c_AltSubgs.Value, 1, "0"))
+        loc_c = STUFF(loc_c, 6, 1, PADL(loc_oP2.opt_4c_DescGrades.Value, 1, "0"))
+        loc_c = STUFF(loc_c, 7, 2, PADL(loc_oP6.txt_4c_MinObsComs.Value, 2, "0"))
+        loc_c = STUFF(loc_c, 9, 1, PADL(loc_oP6.obj_4c_OptRecPesC.Value, 1, "0"))
+        loc_c = STUFF(loc_c, 10, 1, PADL(loc_oP6.chk_4c_ChkUnidade2.Value, 1, "0"))
+        loc_c = STUFF(loc_c, 11, 3, PADL(ALLTRIM(loc_oP6.txt_4c_Unidade2.Value), 3, " "))
+        loc_c = STUFF(loc_c, 14, 1, STR(loc_oP5.obj_4c_OptGravPeso.Value, 1, 0))
+        loc_c = STUFF(loc_c, 15, 1, STR(loc_oP6.obj_4c_OptQtdRPP.Value, 1, 0))
+        loc_c = STUFF(loc_c, 16, 1, PADL(loc_oP6.chk_4c_ObrigCompos.Value, 1, "0"))
+        loc_c = STUFF(loc_c, 17, 10, PADR(loc_oP6.txt_4c_GrpEsts.Value, 10))
+        loc_c = STUFF(loc_c, 27, 10, PADR(loc_oP6.txt_4c_CtaEsts.Value, 10))
+        loc_c = STUFF(loc_c, 37, 1, PADR(TRANSFORM(loc_oP1.chk_4c_Logalt.Value), 1))
+        loc_c = STUFF(loc_c, 38, 1, PADR(TRANSFORM(loc_oP6.obj_4c_OptCompIna.Value), 1))
+        loc_c = STUFF(loc_c, 39, 1, PADL(loc_oP6.chk_4c_MpObriga.Value, 1, "0"))
+        loc_oBO.this_cCfggergprs = loc_c
+        loc_oBO.this_cGrctobccs  = PADR(loc_oP6.txt_4c_Grctobccs.Value, 10) + PADR(loc_oP6.txt_4c_CCCuss.Value, 10) + ;
+            IIF(loc_oP6.chk_4c_ChkOCCuss.Value = 0, " ", "T")
+    ENDPROC
+
+    *-- btnAtuCompos/btnAtuMontas/btnAtuDigis.Click do legado
+    PROCEDURE BtnAtuComposClick()
+        LOCAL loc_oPg, loc_cVal
+        loc_oPg  = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        loc_cVal = ALLTRIM(loc_oPg.txt_4c_Compos.Value)
+        IF !(loc_cVal == ALLTRIM(THIS.composoriginal))
+            THIS.AtualizarProdutos("Deseja Atualizar Esse Descritivo de Composi" + CHR(231) + CHR(227) + "o" + CHR(13) + ;
+                "Para Todos os Produtos Cadastrados Nesse Grupo?", ;
+                "UPDATE SigCdPro SET Compos = " + EscaparSQL(loc_cVal), "Compos 1")
+        ENDIF
+    ENDPROC
+
+    PROCEDURE BtnAtuMontasClick()
+        LOCAL loc_oPg, loc_nVal
+        loc_oPg  = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        loc_nVal = loc_oPg.cbo_4c_Montadescs.ListIndex
+        IF loc_nVal != THIS.montasoriginal
+            THIS.AtualizarProdutos("Deseja Atualizar Essa Forma de Montagem Para" + CHR(13) + ;
+                "Todos os Produtos Cadastrados Nesse Grupo?", ;
+                "UPDATE SigCdPro SET MontaDescs = " + STR(loc_nVal, 10), "Compos 2")
+        ENDIF
+    ENDPROC
+
+    PROCEDURE BtnAtuDigisClick()
+        LOCAL loc_oPg, loc_nDig, loc_nOrd, loc_nCas
+        loc_oPg  = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        loc_nDig = loc_oPg.txt_4c_Digimaxs.Value
+        loc_nOrd = loc_oPg.txt_4c_Ordcompos.Value
+        loc_nCas = loc_oPg.txt_4c_Casas.Value
+        IF !(THIS.digitooriginal == PADL(loc_nDig, 3) + PADL(loc_nOrd, 3) + PADL(loc_nCas, 3))
+            THIS.AtualizarProdutos("Deseja Atualizar Digitos, Ordem e Casas Para" + CHR(13) + ;
+                "Todos os Produtos Cadastrados Nesse Grupo?", ;
+                "UPDATE SigCdPro SET DigiMaxs = " + STR(loc_nDig, 12) + ", OrdCompos = " + STR(loc_nOrd, 12) + ;
+                ", Casas = " + STR(loc_nCas, 12), "Compos 3")
+        ENDIF
+    ENDPROC
+
+    PROTECTED PROCEDURE AtualizarProdutos(par_cPergunta, par_cUpdate, par_cTitulo)
+        LOCAL loc_oPg
+        loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        IF MsgConfirma(par_cPergunta, "Atualiza" + CHR(231) + CHR(227) + "o Autom" + CHR(225) + "tica")
+            IF SQLEXEC(gnConnHandle, par_cUpdate + " WHERE CGrus = " + EscaparSQL(THIS.this_oBusinessObject.this_cCgrus)) < 1
+                MsgErro("Favor Reinicializar o Processo!!!", "Falha na Conex" + CHR(227) + "o (Update - " + par_cTitulo + ")")
+                RETURN
+            ENDIF
+        ENDIF
+        *-- Desabilita para que nao atualize duas vezes sem dar o Commit
+        loc_oPg.cmd_4c_AtuCompos.Enabled = .F.
+        loc_oPg.cmd_4c_AtuDigis.Enabled  = .F.
+        loc_oPg.cmd_4c_AtuMontas.Enabled = .F.
+    ENDPROC
+
+    *-- Liga/desliga os controles que nao passam pelas listas de HabilitarCampos
+    PROTECTED PROCEDURE HabilitarLegado(par_lHabilitar)
+        LOCAL loc_oP2, loc_oP6
+        loc_oP2 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        loc_oP6 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page6
+        loc_oP2.obj_4c_PesMts.Enabled    = par_lHabilitar
+        loc_oP2.obj_4c_Montagens.Enabled = par_lHabilitar
+        loc_oP2.obj_4c_Lservicos.Enabled = par_lHabilitar
+        loc_oP2.txt_4c_Compos.Enabled    = par_lHabilitar
+        loc_oP2.txt_4c_Digimaxs.Enabled  = par_lHabilitar
+        loc_oP2.txt_4c_Ordcompos.Enabled = par_lHabilitar
+        loc_oP2.txt_4c_Casas.Enabled     = par_lHabilitar
+        loc_oP2.cmd_4c_AtuCompos.Enabled = par_lHabilitar
+        loc_oP2.cmd_4c_AtuMontas.Enabled = par_lHabilitar
+        loc_oP2.cmd_4c_AtuDigis.Enabled  = par_lHabilitar
+        loc_oP6.txt_4c_Grctobccs.Enabled = par_lHabilitar
+        loc_oP6.txt_4c_CCCuss.Enabled    = par_lHabilitar
+        loc_oP6.txt_4c_GrpEsts.Enabled   = par_lHabilitar
+        loc_oP6.txt_4c_CtaEsts.Enabled   = par_lHabilitar
+    ENDPROC
+    *==========================================================================
+    * AjustarOpcoes - Fonte e AutoSize dos OptionButton como o SCX (Option<N>:
+    * Tahoma 8, AutoSize). Sem isso o botao fica com a fonte default e a largura
+    * fixa corta a legenda ("Sim" aparecia como "Sin"). Botao grafico (Style = 1,
+    * navegacao entre abas) fica de fora.
+    *==========================================================================
+    PROTECTED PROCEDURE AjustarOpcoes(par_oPai)
+        LOCAL loc_nI, loc_nB, loc_oObj
+        DO CASE
+            CASE UPPER(par_oPai.BaseClass) = "PAGEFRAME"
+                FOR loc_nI = 1 TO par_oPai.PageCount
+                    THIS.AjustarOpcoes(par_oPai.Pages(loc_nI))
+                ENDFOR
+            CASE PEMSTATUS(par_oPai, "ControlCount", 5)
+                FOR loc_nI = 1 TO par_oPai.ControlCount
+                    loc_oObj = par_oPai.Controls(loc_nI)
+                    IF UPPER(loc_oObj.BaseClass) = "OPTIONGROUP"
+                        FOR loc_nB = 1 TO loc_oObj.ButtonCount
+                            IF loc_oObj.Buttons(loc_nB).Style = 0
+                                loc_oObj.BorderStyle = 0
+                                loc_oObj.Buttons(loc_nB).Visible = .T.
+                                loc_oObj.Buttons(loc_nB).FontName = "Tahoma"
+                                loc_oObj.Buttons(loc_nB).FontSize = 8
+                                loc_oObj.Buttons(loc_nB).AutoSize = .T.
+                                IF loc_oObj.Buttons(loc_nB).ForeColor != RGB(255, 0, 0)
+                                loc_oObj.Buttons(loc_nB).ForeColor = RGB(90, 90, 90)
+                            ENDIF
+                            *-- O grupo recorta o botao que nao cabe ("Nao" aparecia cortado)
+                            loc_oObj.Width = MAX(loc_oObj.Width, loc_oObj.Buttons(loc_nB).Left + loc_oObj.Buttons(loc_nB).Width + 5)
+                        ENDIF
+                        ENDFOR
+                    ELSE
+                        IF UPPER(loc_oObj.BaseClass) = "PAGEFRAME" OR UPPER(loc_oObj.BaseClass) = "CONTAINER"
+                            THIS.AjustarOpcoes(loc_oObj)
+                        ENDIF
+                    ENDIF
+                ENDFOR
+        ENDCASE
     ENDPROC
 
     *==========================================================================
@@ -1532,9 +2327,6 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg1, "obj_4c_Fwoption2", 5)
             THIS.this_oBusinessObject.this_nMtprimas = loc_oPg1.obj_4c_Fwoption2.Value
         ENDIF
-        IF PEMSTATUS(loc_oPg1, "chk_4c_Logalt", 5)
-            THIS.this_oBusinessObject.this_lLogalt = (loc_oPg1.chk_4c_Logalt.Value = 1)
-        ENDIF
         IF PEMSTATUS(loc_oPg1, "obj_4c_OptTipoJoals", 5)
             THIS.this_oBusinessObject.this_lNtipjoals = ;
                 (loc_oPg1.obj_4c_OptTipoJoals.Value <> 5)
@@ -1585,6 +2377,8 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg2, "txt_4c_Padmargens", 5)
             THIS.this_oBusinessObject.this_nPadmargens = loc_oPg2.txt_4c_Padmargens.Value
         ENDIF
+        THIS.this_oBusinessObject.this_lPesmts    = (loc_oPg2.obj_4c_PesMts.Value = 1)
+        THIS.this_oBusinessObject.this_lMontagens = (loc_oPg2.obj_4c_Montagens.Value = 1)
         IF PEMSTATUS(loc_oPg2, "obj_4c_Lservicos", 5)
             THIS.this_oBusinessObject.this_lLocalobrig = (loc_oPg2.obj_4c_Lservicos.Value = 1)
         ENDIF
@@ -1625,17 +2419,17 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg4, "obj_4c_Repauts", 5)
             THIS.this_oBusinessObject.this_lRepauts = (loc_oPg4.obj_4c_Repauts.Value = 1)
         ENDIF
-        IF PEMSTATUS(loc_oPg4, "obj_4c_Montagens", 5)
-            THIS.this_oBusinessObject.this_lMontagens = (loc_oPg4.obj_4c_Montagens.Value = 1)
+        IF PEMSTATUS(loc_oPg4, "obj_4c_FabrProprs", 5)
+            THIS.this_oBusinessObject.this_lFabrproprs = (loc_oPg4.obj_4c_FabrProprs.Value = 1)
         ENDIF
         IF PEMSTATUS(loc_oPg4, "obj_4c_Retiras", 5)
             THIS.this_oBusinessObject.this_lRetiras = (loc_oPg4.obj_4c_Retiras.Value = 1)
         ENDIF
-        IF PEMSTATUS(loc_oPg4, "obj_4c_Frtsegfs", 5)
-            THIS.this_oBusinessObject.this_lFrtsegfs = (loc_oPg4.obj_4c_Frtsegfs.Value = 1)
+        IF PEMSTATUS(loc_oPg4, "chk_4c_FrtSegFs", 5)
+            THIS.this_oBusinessObject.this_lFrtsegfs = (loc_oPg4.chk_4c_FrtSegFs.Value = 1)
         ENDIF
-        IF PEMSTATUS(loc_oPg4, "obj_4c_Frtseggs", 5)
-            THIS.this_oBusinessObject.this_lFrtseggs = (loc_oPg4.obj_4c_Frtseggs.Value = 1)
+        IF PEMSTATUS(loc_oPg4, "chk_4c_FrtSegGs", 5)
+            THIS.this_oBusinessObject.this_lFrtseggs = (loc_oPg4.chk_4c_FrtSegGs.Value = 1)
         ENDIF
         IF PEMSTATUS(loc_oPg4, "obj_4c_Obrigfiscs", 5)
             THIS.this_oBusinessObject.this_lObrigfiscs = (loc_oPg4.obj_4c_Obrigfiscs.Value = 1)
@@ -1663,10 +2457,11 @@ DEFINE CLASS FormGpd AS FormBase
             THIS.this_oBusinessObject.this_nPremios = loc_oPg5.txt_4c_Premios.Value
         ENDIF
         IF PEMSTATUS(loc_oPg5, "txt_4c_Base", 5)
-            THIS.this_oBusinessObject.this_cBases = ALLTRIM(loc_oPg5.txt_4c_Base.Value)
-        ENDIF
-        IF PEMSTATUS(loc_oPg5, "obj_4c_OptGravPeso", 5)
-            THIS.this_oBusinessObject.this_lPesmts = (loc_oPg5.obj_4c_OptGravPeso.Value = 1)
+            *-- Format M + 'P,Q,V' mostra P quando a coluna esta em branco. O ControlSource do
+            *-- legado so grava se o valor mudar; comparar com o exibido ao carregar
+            IF !(loc_oPg5.txt_4c_Base.Value == loc_oPg5.txt_4c_Base.Tag)
+                THIS.this_oBusinessObject.this_cBases = ALLTRIM(loc_oPg5.txt_4c_Base.Value)
+            ENDIF
         ENDIF
         IF PEMSTATUS(loc_oPg5, "obj_4c_Fwoption1", 5)
             THIS.this_oBusinessObject.this_lTpmovs = (loc_oPg5.obj_4c_Fwoption1.Value = 1)
@@ -1704,9 +2499,6 @@ DEFINE CLASS FormGpd AS FormBase
         ENDIF
         IF PEMSTATUS(loc_oPg6, "txt_4c_Conestps", 5)
             THIS.this_oBusinessObject.this_cConestps = ALLTRIM(loc_oPg6.txt_4c_Conestps.Value)
-        ENDIF
-        IF PEMSTATUS(loc_oPg6, "txt_4c_Grctobccs", 5)
-            THIS.this_oBusinessObject.this_cGrctobccs = ALLTRIM(loc_oPg6.txt_4c_Grctobccs.Value)
         ENDIF
         IF PEMSTATUS(loc_oPg6, "txt_4c_Comiss", 5)
             THIS.this_oBusinessObject.this_nComiss = loc_oPg6.txt_4c_Comiss.Value
@@ -1853,17 +2645,17 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Page8: Codificacao
         LOCAL loc_oPg8
         loc_oPg8 = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8
-        IF PEMSTATUS(loc_oPg8, "txt_4c_Compos", 5)
-            THIS.this_oBusinessObject.this_cCompos = ALLTRIM(loc_oPg8.txt_4c_Compos.Value)
+        IF PEMSTATUS(loc_oPg2, "txt_4c_Compos", 5)
+            THIS.this_oBusinessObject.this_cCompos = ALLTRIM(loc_oPg2.txt_4c_Compos.Value)
         ENDIF
-        IF PEMSTATUS(loc_oPg8, "txt_4c_Digimaxs", 5)
-            THIS.this_oBusinessObject.this_nDigimaxs = loc_oPg8.txt_4c_Digimaxs.Value
+        IF PEMSTATUS(loc_oPg2, "txt_4c_Digimaxs", 5)
+            THIS.this_oBusinessObject.this_nDigimaxs = loc_oPg2.txt_4c_Digimaxs.Value
         ENDIF
-        IF PEMSTATUS(loc_oPg8, "txt_4c_Ordcompos", 5)
-            THIS.this_oBusinessObject.this_nOrdcompos = loc_oPg8.txt_4c_Ordcompos.Value
+        IF PEMSTATUS(loc_oPg2, "txt_4c_Ordcompos", 5)
+            THIS.this_oBusinessObject.this_nOrdcompos = loc_oPg2.txt_4c_Ordcompos.Value
         ENDIF
-        IF PEMSTATUS(loc_oPg8, "txt_4c_Casas", 5)
-            THIS.this_oBusinessObject.this_nCasas = loc_oPg8.txt_4c_Casas.Value
+        IF PEMSTATUS(loc_oPg2, "txt_4c_Casas", 5)
+            THIS.this_oBusinessObject.this_nCasas = loc_oPg2.txt_4c_Casas.Value
         ENDIF
 
         *-- Page2: Produtos (controles criados por ConfigurarPgpgProdutos - Erro171)
@@ -1965,6 +2757,7 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPgProd, "chk_4c_Omoevs", 5)
             THIS.this_oBusinessObject.this_lOmoevs = (loc_oPgProd.chk_4c_Omoevs.Value = 1)
         ENDIF
+        THIS.GravarCamposCompostos()
     ENDPROC
 
     *==========================================================================
@@ -2002,10 +2795,7 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg1, "obj_4c_Fwoption2", 5)
             LOCAL loc_nMtp
             loc_nMtp = THIS.this_oBusinessObject.this_nMtprimas
-            loc_oPg1.obj_4c_Fwoption2.Value = IIF(loc_nMtp >= 1 AND loc_nMtp <= 4, loc_nMtp, 1)
-        ENDIF
-        IF PEMSTATUS(loc_oPg1, "chk_4c_Logalt", 5)
-            loc_oPg1.chk_4c_Logalt.Value = IIF(THIS.this_oBusinessObject.this_lLogalt, 1, 2)
+            loc_oPg1.obj_4c_Fwoption2.Value = loc_nMtp
         ENDIF
         IF PEMSTATUS(loc_oPg1, "obj_4c_OptTipoJoals", 5)
             loc_oPg1.obj_4c_OptTipoJoals.Value = ;
@@ -2017,6 +2807,11 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Page2: Produtos
         LOCAL loc_oPg2B
         loc_oPg2B = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2
+        loc_oPg2B.obj_4c_PesMts.Value    = IIF(THIS.this_oBusinessObject.this_lPesmts, 1, 2)
+        loc_oPg2B.obj_4c_Montagens.Value = IIF(THIS.this_oBusinessObject.this_lMontagens, 1, 2)
+        IF PEMSTATUS(loc_oPg2B, "obj_4c_Lservicos", 5)
+            loc_oPg2B.obj_4c_Lservicos.Value = IIF(THIS.this_oBusinessObject.this_lLocalobrig, 1, 2)
+        ENDIF
         IF PEMSTATUS(loc_oPg2B, "txt_4c_Idecpros", 5)
             loc_oPg2B.txt_4c_Idecpros.Value = THIS.this_oBusinessObject.this_cIdecpros
         ENDIF
@@ -2098,17 +2893,17 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg4B, "obj_4c_Repauts", 5)
             loc_oPg4B.obj_4c_Repauts.Value = IIF(THIS.this_oBusinessObject.this_lRepauts, 1, 2)
         ENDIF
-        IF PEMSTATUS(loc_oPg4B, "obj_4c_Montagens", 5)
-            loc_oPg4B.obj_4c_Montagens.Value = IIF(THIS.this_oBusinessObject.this_lMontagens, 1, 2)
+        IF PEMSTATUS(loc_oPg4B, "obj_4c_FabrProprs", 5)
+            loc_oPg4B.obj_4c_FabrProprs.Value = IIF(THIS.this_oBusinessObject.this_lFabrproprs, 1, 2)
         ENDIF
         IF PEMSTATUS(loc_oPg4B, "obj_4c_Retiras", 5)
             loc_oPg4B.obj_4c_Retiras.Value = IIF(THIS.this_oBusinessObject.this_lRetiras, 1, 2)
         ENDIF
-        IF PEMSTATUS(loc_oPg4B, "obj_4c_Frtsegfs", 5)
-            loc_oPg4B.obj_4c_Frtsegfs.Value = IIF(THIS.this_oBusinessObject.this_lFrtsegfs, 1, 2)
+        IF PEMSTATUS(loc_oPg4B, "chk_4c_FrtSegFs", 5)
+            loc_oPg4B.chk_4c_FrtSegFs.Value = IIF(THIS.this_oBusinessObject.this_lFrtsegfs, 1, 0)
         ENDIF
-        IF PEMSTATUS(loc_oPg4B, "obj_4c_Frtseggs", 5)
-            loc_oPg4B.obj_4c_Frtseggs.Value = IIF(THIS.this_oBusinessObject.this_lFrtseggs, 1, 2)
+        IF PEMSTATUS(loc_oPg4B, "chk_4c_FrtSegGs", 5)
+            loc_oPg4B.chk_4c_FrtSegGs.Value = IIF(THIS.this_oBusinessObject.this_lFrtseggs, 1, 0)
         ENDIF
         IF PEMSTATUS(loc_oPg4B, "obj_4c_Obrigfiscs", 5)
             loc_oPg4B.obj_4c_Obrigfiscs.Value = IIF(THIS.this_oBusinessObject.this_lObrigfiscs, 1, 2)
@@ -2142,9 +2937,7 @@ DEFINE CLASS FormGpd AS FormBase
         ENDIF
         IF PEMSTATUS(loc_oPg5B, "txt_4c_Base", 5)
             loc_oPg5B.txt_4c_Base.Value = THIS.this_oBusinessObject.this_cBases
-        ENDIF
-        IF PEMSTATUS(loc_oPg5B, "obj_4c_OptGravPeso", 5)
-            loc_oPg5B.obj_4c_OptGravPeso.Value = IIF(THIS.this_oBusinessObject.this_lPesmts, 1, 2)
+            loc_oPg5B.txt_4c_Base.Tag   = loc_oPg5B.txt_4c_Base.Value
         ENDIF
         IF PEMSTATUS(loc_oPg5B, "obj_4c_Fwoption1", 5)
             loc_oPg5B.obj_4c_Fwoption1.Value = IIF(THIS.this_oBusinessObject.this_lTpmovs, 1, 2)
@@ -2184,9 +2977,6 @@ DEFINE CLASS FormGpd AS FormBase
         ENDIF
         IF PEMSTATUS(loc_oPg6B, "txt_4c_Conestps", 5)
             loc_oPg6B.txt_4c_Conestps.Value = THIS.this_oBusinessObject.this_cConestps
-        ENDIF
-        IF PEMSTATUS(loc_oPg6B, "txt_4c_Grctobccs", 5)
-            loc_oPg6B.txt_4c_Grctobccs.Value = THIS.this_oBusinessObject.this_cGrctobccs
         ENDIF
         IF PEMSTATUS(loc_oPg6B, "txt_4c_Comiss", 5)
             loc_oPg6B.txt_4c_Comiss.Value = THIS.this_oBusinessObject.this_nComiss
@@ -2329,17 +3119,17 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Page8: Codificacao
         LOCAL loc_oPg8B
         loc_oPg8B = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8
-        IF PEMSTATUS(loc_oPg8B, "txt_4c_Compos", 5)
-            loc_oPg8B.txt_4c_Compos.Value = THIS.this_oBusinessObject.this_cCompos
+        IF PEMSTATUS(loc_oPg2B, "txt_4c_Compos", 5)
+            loc_oPg2B.txt_4c_Compos.Value = THIS.this_oBusinessObject.this_cCompos
         ENDIF
-        IF PEMSTATUS(loc_oPg8B, "txt_4c_Digimaxs", 5)
-            loc_oPg8B.txt_4c_Digimaxs.Value = THIS.this_oBusinessObject.this_nDigimaxs
+        IF PEMSTATUS(loc_oPg2B, "txt_4c_Digimaxs", 5)
+            loc_oPg2B.txt_4c_Digimaxs.Value = THIS.this_oBusinessObject.this_nDigimaxs
         ENDIF
-        IF PEMSTATUS(loc_oPg8B, "txt_4c_Ordcompos", 5)
-            loc_oPg8B.txt_4c_Ordcompos.Value = THIS.this_oBusinessObject.this_nOrdcompos
+        IF PEMSTATUS(loc_oPg2B, "txt_4c_Ordcompos", 5)
+            loc_oPg2B.txt_4c_Ordcompos.Value = THIS.this_oBusinessObject.this_nOrdcompos
         ENDIF
-        IF PEMSTATUS(loc_oPg8B, "txt_4c_Casas", 5)
-            loc_oPg8B.txt_4c_Casas.Value = THIS.this_oBusinessObject.this_nCasas
+        IF PEMSTATUS(loc_oPg2B, "txt_4c_Casas", 5)
+            loc_oPg2B.txt_4c_Casas.Value = THIS.this_oBusinessObject.this_nCasas
         ENDIF
 
         *-- Carregar crGrpMonta e crMontagem para grid de codificacao
@@ -2409,38 +3199,38 @@ DEFINE CLASS FormGpd AS FormBase
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Codprods", 5)
             loc_oPgProdB.cbo_4c_Codprods.ListIndex = ;
-                IIF(THIS.this_oBusinessObject.this_nCodprods >= 1, THIS.this_oBusinessObject.this_nCodprods, 1)
+                THIS.this_oBusinessObject.this_nCodprods
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Montagrds", 5)
             loc_oPgProdB.cbo_4c_Montagrds.ListIndex = ;
-                IIF(THIS.this_oBusinessObject.this_nMontagrds >= 1, THIS.this_oBusinessObject.this_nMontagrds, 1)
+                THIS.this_oBusinessObject.this_nMontagrds
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Dsccompras", 5)
             loc_oPgProdB.cbo_4c_Dsccompras.ListIndex = ;
-                IIF(THIS.this_oBusinessObject.this_nDsccompras >= 1, THIS.this_oBusinessObject.this_nDsccompras, 1)
+                THIS.this_oBusinessObject.this_nDsccompras
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Atucomps", 5)
             loc_oPgProdB.cbo_4c_Atucomps.ListIndex = IIF(THIS.this_oBusinessObject.this_lAtucomps, 1, 2)
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Bpesos", 5)
             loc_oPgProdB.cbo_4c_Bpesos.ListIndex = ;
-                IIF(THIS.this_oBusinessObject.this_nBpesos >= 1, THIS.this_oBusinessObject.this_nBpesos, 1)
+                THIS.this_oBusinessObject.this_nBpesos
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Fornecs", 5)
             loc_oPgProdB.cbo_4c_Fornecs.ListIndex = ;
-                IIF(THIS.this_oBusinessObject.this_nFornecs >= 1, THIS.this_oBusinessObject.this_nFornecs, 1)
+                THIS.this_oBusinessObject.this_nFornecs
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Montadescs", 5)
             loc_oPgProdB.cbo_4c_Montadescs.ListIndex = ;
-                IIF(THIS.this_oBusinessObject.this_nMontadescs >= 1, THIS.this_oBusinessObject.this_nMontadescs, 1)
+                THIS.this_oBusinessObject.this_nMontadescs
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "cbo_4c_Mncompos", 5)
             loc_oPgProdB.cbo_4c_Mncompos.ListIndex = ;
-                IIF(THIS.this_oBusinessObject.this_nMncompos >= 1, THIS.this_oBusinessObject.this_nMncompos, 1)
+                THIS.this_oBusinessObject.this_nMncompos
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "opt_4c_Etidups", 5)
             loc_oPgProdB.opt_4c_Etidups.Value = ;
-                IIF(THIS.this_oBusinessObject.this_nEtidups >= 1, THIS.this_oBusinessObject.this_nEtidups, 1)
+                THIS.this_oBusinessObject.this_nEtidups
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "opt_4c_Sugestaos", 5)
             loc_oPgProdB.opt_4c_Sugestaos.Value = IIF(THIS.this_oBusinessObject.this_lSugestoas, 1, 2)
@@ -2459,7 +3249,7 @@ DEFINE CLASS FormGpd AS FormBase
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "opt_4c_Tpcalcps", 5)
             loc_oPgProdB.opt_4c_Tpcalcps.Value = ;
-                IIF(THIS.this_oBusinessObject.this_nTpcalcps >= 1, THIS.this_oBusinessObject.this_nTpcalcps, 1)
+                THIS.this_oBusinessObject.this_nTpcalcps
         ENDIF
         IF PEMSTATUS(loc_oPgProdB, "chk_4c_Loclivre", 5)
             loc_oPgProdB.chk_4c_Loclivre.Value = IIF(THIS.this_oBusinessObject.this_lLoclivre, 1, 0)
@@ -2476,6 +3266,7 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPgProdB, "chk_4c_Omoevs", 5)
             loc_oPgProdB.chk_4c_Omoevs.Value = IIF(THIS.this_oBusinessObject.this_lOmoevs, 1, 0)
         ENDIF
+        THIS.CarregarCamposCompostos()
     ENDPROC
 
     *==========================================================================
@@ -2703,17 +3494,17 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg4C, "obj_4c_Repauts", 5)
             loc_oPg4C.obj_4c_Repauts.Value = 2
         ENDIF
-        IF PEMSTATUS(loc_oPg4C, "obj_4c_Montagens", 5)
-            loc_oPg4C.obj_4c_Montagens.Value = 2
+        IF PEMSTATUS(loc_oPg4C, "obj_4c_FabrProprs", 5)
+            loc_oPg4C.obj_4c_FabrProprs.Value = 2
         ENDIF
         IF PEMSTATUS(loc_oPg4C, "obj_4c_Retiras", 5)
             loc_oPg4C.obj_4c_Retiras.Value = 2
         ENDIF
-        IF PEMSTATUS(loc_oPg4C, "obj_4c_Frtsegfs", 5)
-            loc_oPg4C.obj_4c_Frtsegfs.Value = 2
+        IF PEMSTATUS(loc_oPg4C, "chk_4c_FrtSegFs", 5)
+            loc_oPg4C.chk_4c_FrtSegFs.Value = 0
         ENDIF
-        IF PEMSTATUS(loc_oPg4C, "obj_4c_Frtseggs", 5)
-            loc_oPg4C.obj_4c_Frtseggs.Value = 2
+        IF PEMSTATUS(loc_oPg4C, "chk_4c_FrtSegGs", 5)
+            loc_oPg4C.chk_4c_FrtSegGs.Value = 0
         ENDIF
         IF PEMSTATUS(loc_oPg4C, "obj_4c_Obrigfiscs", 5)
             loc_oPg4C.obj_4c_Obrigfiscs.Value = 2
@@ -2986,17 +3777,17 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Page8: Codificacao
         LOCAL loc_oPg8C
         loc_oPg8C = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8
-        IF PEMSTATUS(loc_oPg8C, "txt_4c_Compos", 5)
-            loc_oPg8C.txt_4c_Compos.Value  = ""
+        IF PEMSTATUS(loc_oPg2C, "txt_4c_Compos", 5)
+            loc_oPg2C.txt_4c_Compos.Value  = ""
         ENDIF
-        IF PEMSTATUS(loc_oPg8C, "txt_4c_Digimaxs", 5)
-            loc_oPg8C.txt_4c_Digimaxs.Value = 0
+        IF PEMSTATUS(loc_oPg2C, "txt_4c_Digimaxs", 5)
+            loc_oPg2C.txt_4c_Digimaxs.Value = 0
         ENDIF
-        IF PEMSTATUS(loc_oPg8C, "txt_4c_Ordcompos", 5)
-            loc_oPg8C.txt_4c_Ordcompos.Value = 0
+        IF PEMSTATUS(loc_oPg2C, "txt_4c_Ordcompos", 5)
+            loc_oPg2C.txt_4c_Ordcompos.Value = 0
         ENDIF
-        IF PEMSTATUS(loc_oPg8C, "txt_4c_Casas", 5)
-            loc_oPg8C.txt_4c_Casas.Value   = 0
+        IF PEMSTATUS(loc_oPg2C, "txt_4c_Casas", 5)
+            loc_oPg2C.txt_4c_Casas.Value   = 0
         ENDIF
 
         *-- Limpar crMontagem para novo registro
@@ -3108,17 +3899,17 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg4H, "obj_4c_Repauts", 5)
             loc_oPg4H.obj_4c_Repauts.Enabled   = par_lHabilitar
         ENDIF
-        IF PEMSTATUS(loc_oPg4H, "obj_4c_Montagens", 5)
-            loc_oPg4H.obj_4c_Montagens.Enabled = par_lHabilitar
+        IF PEMSTATUS(loc_oPg4H, "obj_4c_FabrProprs", 5)
+            loc_oPg4H.obj_4c_FabrProprs.Enabled = par_lHabilitar
         ENDIF
         IF PEMSTATUS(loc_oPg4H, "obj_4c_Retiras", 5)
             loc_oPg4H.obj_4c_Retiras.Enabled   = par_lHabilitar
         ENDIF
-        IF PEMSTATUS(loc_oPg4H, "obj_4c_Frtsegfs", 5)
-            loc_oPg4H.obj_4c_Frtsegfs.Enabled  = par_lHabilitar
+        IF PEMSTATUS(loc_oPg4H, "chk_4c_FrtSegFs", 5)
+            loc_oPg4H.chk_4c_FrtSegFs.Enabled  = par_lHabilitar
         ENDIF
-        IF PEMSTATUS(loc_oPg4H, "obj_4c_Frtseggs", 5)
-            loc_oPg4H.obj_4c_Frtseggs.Enabled  = par_lHabilitar
+        IF PEMSTATUS(loc_oPg4H, "chk_4c_FrtSegGs", 5)
+            loc_oPg4H.chk_4c_FrtSegGs.Enabled  = par_lHabilitar
         ENDIF
 
         *-- Page5: Industria
@@ -3225,6 +4016,7 @@ DEFINE CLASS FormGpd AS FormBase
         IF PEMSTATUS(loc_oPg8H, "obj_4c_CmdGrade", 5)
             loc_oPg8H.obj_4c_CmdGrade.Visible = par_lHabilitar
         ENDIF
+        THIS.HabilitarLegado(par_lHabilitar)
     ENDPROC
 
     *==========================================================================
@@ -3999,10 +4791,10 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Identificador Codigo Produto (idecpros) Top=100+29=129
         loc_oPg.AddObject("lbl_4c_Idecpros", "Label")
         WITH loc_oPg.lbl_4c_Idecpros
-            .Caption   = "Identificador Cód Produto :"
-            .Top       = 129
-            .Left      = 36
-            .Width     = 131
+            .Caption   = "Identificador C" + CHR(243) + "digo Produto :"
+            .Top       = 133
+            .Left      = 50
+            .Width     = 147
             .Height    = 15
             .FontName  = "Tahoma"
             .FontSize  = 8
@@ -4015,8 +4807,8 @@ DEFINE CLASS FormGpd AS FormBase
         loc_oPg.AddObject("txt_4c_Idecpros", "TextBox")
         WITH loc_oPg.txt_4c_Idecpros
             .Value         = ""
-            .Top           = 125
-            .Left          = 169
+            .Top           = 129
+            .Left          = 199
             .Width         = 30
             .Height        = 23
             .MaxLength     = 2
@@ -4048,6 +4840,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Cgrus2", "TextBox")
         WITH loc_oPg.txt_4c_Cgrus2
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 592
             .Left          = 165
@@ -4163,6 +4956,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Moemrkaps", "TextBox")
         WITH loc_oPg.txt_4c_Moemrkaps
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 325
             .Left          = 505
@@ -4311,6 +5105,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Padmoecs", "TextBox")
         WITH loc_oPg.txt_4c_Padmoecs
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 424
             .Left          = 819
@@ -4346,6 +5141,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Padmoepcs", "TextBox")
         WITH loc_oPg.txt_4c_Padmoepcs
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 448
             .Left          = 819
@@ -4381,6 +5177,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Padmoedas", "TextBox")
         WITH loc_oPg.txt_4c_Padmoedas
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 472
             .Left          = 819
@@ -4416,6 +5213,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Padmoevs", "TextBox")
         WITH loc_oPg.txt_4c_Padmoevs
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 496
             .Left          = 819
@@ -4483,6 +5281,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Padmoetcs", "TextBox")
         WITH loc_oPg.txt_4c_Padmoetcs
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 544
             .Left          = 819
@@ -4503,10 +5302,10 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Opcao Localizacao Obrigatoria
         loc_oPg.AddObject("lbl_4c_Lservicos", "Label")
         WITH loc_oPg.lbl_4c_Lservicos
-            .Caption   = "Local Obrig. :"
-            .Top       = 399
-            .Left      = 90
-            .Width     = 77
+            .Caption   = "Local Obrigat" + CHR(243) + "rio :"
+            .Top       = 161
+            .Left      = 607
+            .Width     = 90
             .Height    = 15
             .FontName  = "Tahoma"
             .FontSize  = 8
@@ -4519,9 +5318,9 @@ DEFINE CLASS FormGpd AS FormBase
         loc_oPg.AddObject("obj_4c_Lservicos", "OptionGroup")
         WITH loc_oPg.obj_4c_Lservicos
             .Value        = 2
-            .Top          = 394
-            .Left         = 169
-            .Width        = 120
+            .Top          = 161
+            .Left         = 695
+            .Width        = 116
             .Height       = 25
             .ButtonCount  = 2
             .BackStyle    = 0
@@ -4579,6 +5378,7 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Legado: Top=144+29=173, Left=104, Width=725, Height=445
         loc_oPg.AddObject("grd_4c_Descrs", "Grid")
         WITH loc_oPg.grd_4c_Descrs
+            .GridLineColor = RGB(238, 238, 238)
             .Top         = 173
             .Left        = 104
             .Width       = 725
@@ -4672,13 +5472,14 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Clfiscals", "TextBox")
         WITH loc_oPg.txt_4c_Clfiscals
+            .InputMask     = "9999.99.9999"
             .Value         = ""
             .Top           = 386
             .Left          = 182
             .Width         = 94
             .Height        = 23
             .MaxLength     = 10
-            .Format        = "!K"
+            .Format        = "R"
             .FontName      = "Tahoma"
             .FontSize      = 8
             .SpecialEffect = 1
@@ -4978,6 +5779,7 @@ DEFINE CLASS FormGpd AS FormBase
 
         loc_oPg.AddObject("txt_4c_Moecusts", "TextBox")
         WITH loc_oPg.txt_4c_Moecusts
+            .InputMask     = "!!!"
             .Value         = ""
             .Top           = 188
             .Left          = 159
@@ -5154,8 +5956,8 @@ DEFINE CLASS FormGpd AS FormBase
             .Visible   = .F.
         ENDWITH
 
-        loc_oPg.AddObject("obj_4c_Montagens", "OptionGroup")
-        WITH loc_oPg.obj_4c_Montagens
+        loc_oPg.AddObject("obj_4c_FabrProprs", "OptionGroup")
+        WITH loc_oPg.obj_4c_FabrProprs
             .Value        = 2
             .Top          = 282
             .Left         = 159
@@ -5380,7 +6182,7 @@ DEFINE CLASS FormGpd AS FormBase
         WITH loc_oPg.lbl_4c_Grufins
             .Caption   = "Grupo Financeiro :"
             .Top       = 440
-            .Left      = 60
+            .Left      = 135
             .Width     = 105
             .Height    = 15
             .FontName  = "Tahoma"
@@ -5394,8 +6196,8 @@ DEFINE CLASS FormGpd AS FormBase
         loc_oPg.AddObject("txt_4c_Grufins", "TextBox")
         WITH loc_oPg.txt_4c_Grufins
             .Value         = ""
-            .Top           = 436
-            .Left          = 167
+            .Top           = 437
+            .Left          = 245
             .Width         = 80
             .Height        = 23
             .MaxLength     = 10
@@ -5431,7 +6233,7 @@ DEFINE CLASS FormGpd AS FormBase
         WITH loc_oPg.lbl_4c_Cmoeds
             .Caption   = "Moeda :"
             .Top       = 392
-            .Left      = 105
+            .Left      = 195
             .Width     = 60
             .Height    = 15
             .FontName  = "Tahoma"
@@ -5445,8 +6247,8 @@ DEFINE CLASS FormGpd AS FormBase
         loc_oPg.AddObject("txt_4c_Cmoeds", "TextBox")
         WITH loc_oPg.txt_4c_Cmoeds
             .Value         = ""
-            .Top           = 388
-            .Left          = 167
+            .Top           = 389
+            .Left          = 245
             .Width         = 32
             .Height        = 23
             .MaxLength     = 3
@@ -5478,26 +6280,12 @@ DEFINE CLASS FormGpd AS FormBase
         ENDWITH
 
         *-- Grupo Exp/Bonus (grupobxps) Top=411+29=440 (lado direito)
-        loc_oPg.AddObject("lbl_4c_Grupobxps", "Label")
-        WITH loc_oPg.lbl_4c_Grupobxps
-            .Caption   = "Grupo Exp/B" + CHR(244) + "nus :"
-            .Top       = 469
-            .Left      = 60
-            .Width     = 105
-            .Height    = 15
-            .FontName  = "Tahoma"
-            .FontSize  = 8
-            .ForeColor = RGB(90, 90, 90)
-            .BackStyle = 0
-            .AutoSize  = .F.
-            .Visible   = .F.
-        ENDWITH
 
         loc_oPg.AddObject("txt_4c_Grupobxps", "TextBox")
         WITH loc_oPg.txt_4c_Grupobxps
             .Value         = ""
-            .Top           = 465
-            .Left          = 167
+            .Top           = 259
+            .Left          = 255
             .Width         = 80
             .Height        = 23
             .MaxLength     = 10
@@ -5513,26 +6301,12 @@ DEFINE CLASS FormGpd AS FormBase
         BINDEVENT(loc_oPg.txt_4c_Grupobxps, "KeyPress", THIS, "GrupobxpsKeyPress")
 
         *-- Conta Exp/Bonus (contabxps)
-        loc_oPg.AddObject("lbl_4c_Contabxps", "Label")
-        WITH loc_oPg.lbl_4c_Contabxps
-            .Caption   = "Conta Exp/B" + CHR(244) + "nus :"
-            .Top       = 494
-            .Left      = 60
-            .Width     = 105
-            .Height    = 15
-            .FontName  = "Tahoma"
-            .FontSize  = 8
-            .ForeColor = RGB(90, 90, 90)
-            .BackStyle = 0
-            .AutoSize  = .F.
-            .Visible   = .F.
-        ENDWITH
 
         loc_oPg.AddObject("txt_4c_Contabxps", "TextBox")
         WITH loc_oPg.txt_4c_Contabxps
             .Value         = ""
-            .Top           = 490
-            .Left          = 167
+            .Top           = 259
+            .Left          = 337
             .Width         = 80
             .Height        = 23
             .MaxLength     = 10
@@ -6385,7 +7159,7 @@ DEFINE CLASS FormGpd AS FormBase
             .Left          = 675
             .Width         = 80
             .Height        = 23
-            .MaxLength     = 21
+            .MaxLength     = 10
             .Format        = "!K"
             .FontName      = "Tahoma"
             .FontSize      = 8
@@ -6395,6 +7169,7 @@ DEFINE CLASS FormGpd AS FormBase
             .Visible       = .F.
         ENDWITH
 
+        BINDEVENT(loc_oPg.txt_4c_Grctobccs, "LostFocus", THIS, "GrCCussValid")
         *-- Comissao % (comiss) Top=85+29=114
         loc_oPg.AddObject("lbl_4c_Comiss", "Label")
         WITH loc_oPg.lbl_4c_Comiss
@@ -8562,8 +9337,8 @@ DEFINE CLASS FormGpd AS FormBase
         loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8
 
         *-- Mascara do Codigo (compos) Top=166+29=195
-        loc_oPg.AddObject("lbl_4c_Compos", "Label")
-        WITH loc_oPg.lbl_4c_Compos
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("lbl_4c_Compos", "Label")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.lbl_4c_Compos
             .Caption   = "M" + CHR(225) + "scara C" + CHR(243) + "d. Produto :"
             .Top       = 195
             .Left      = 360
@@ -8577,8 +9352,9 @@ DEFINE CLASS FormGpd AS FormBase
             .Visible   = .F.
         ENDWITH
 
-        loc_oPg.AddObject("txt_4c_Compos", "TextBox")
-        WITH loc_oPg.txt_4c_Compos
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("txt_4c_Compos", "TextBox")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.txt_4c_Compos
+            .InputMask     = "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
             .Value         = ""
             .Top           = 191
             .Left          = 518
@@ -8596,8 +9372,8 @@ DEFINE CLASS FormGpd AS FormBase
         ENDWITH
 
         *-- Digitos Maximo (digimaxs)
-        loc_oPg.AddObject("lbl_4c_Digimaxs", "Label")
-        WITH loc_oPg.lbl_4c_Digimaxs
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("lbl_4c_Digimaxs", "Label")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.lbl_4c_Digimaxs
             .Caption   = "D" + CHR(237) + "gitos M" + CHR(225) + "ximo :"
             .Top       = 260
             .Left      = 35
@@ -8611,8 +9387,8 @@ DEFINE CLASS FormGpd AS FormBase
             .Visible   = .F.
         ENDWITH
 
-        loc_oPg.AddObject("txt_4c_Digimaxs", "TextBox")
-        WITH loc_oPg.txt_4c_Digimaxs
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("txt_4c_Digimaxs", "TextBox")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.txt_4c_Digimaxs
             .Value         = 0
             .Top           = 256
             .Left          = 157
@@ -8628,8 +9404,8 @@ DEFINE CLASS FormGpd AS FormBase
         ENDWITH
 
         *-- Ordem Composicao (ordcompos)
-        loc_oPg.AddObject("lbl_4c_Ordcompos", "Label")
-        WITH loc_oPg.lbl_4c_Ordcompos
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("lbl_4c_Ordcompos", "Label")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.lbl_4c_Ordcompos
             .Caption   = "Ordem Composi" + CHR(231) + CHR(227) + "o :"
             .Top       = 285
             .Left      = 35
@@ -8643,8 +9419,8 @@ DEFINE CLASS FormGpd AS FormBase
             .Visible   = .F.
         ENDWITH
 
-        loc_oPg.AddObject("txt_4c_Ordcompos", "TextBox")
-        WITH loc_oPg.txt_4c_Ordcompos
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("txt_4c_Ordcompos", "TextBox")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.txt_4c_Ordcompos
             .Value         = 0
             .Top           = 281
             .Left          = 157
@@ -8660,8 +9436,8 @@ DEFINE CLASS FormGpd AS FormBase
         ENDWITH
 
         *-- Casas Decimais (casas)
-        loc_oPg.AddObject("lbl_4c_Casas", "Label")
-        WITH loc_oPg.lbl_4c_Casas
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("lbl_4c_Casas", "Label")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.lbl_4c_Casas
             .Caption   = "Casas Decimais :"
             .Top       = 310
             .Left      = 35
@@ -8675,8 +9451,8 @@ DEFINE CLASS FormGpd AS FormBase
             .Visible   = .F.
         ENDWITH
 
-        loc_oPg.AddObject("txt_4c_Casas", "TextBox")
-        WITH loc_oPg.txt_4c_Casas
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.AddObject("txt_4c_Casas", "TextBox")
+        WITH THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page2.txt_4c_Casas
             .Value         = 0
             .Top           = 306
             .Left          = 157
@@ -8695,6 +9471,7 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Legado: Top=139+29=168, Left=280, Width=202, Height=326
         loc_oPg.AddObject("grd_4c_Codificacao", "Grid")
         WITH loc_oPg.grd_4c_Codificacao
+            .GridLineColor = RGB(238, 238, 238)
             .Top         = 168
             .Left        = 280
             .Width       = 202
@@ -8853,6 +9630,7 @@ DEFINE CLASS FormGpd AS FormBase
         *-- Grid de Composicao (grd_4c_Compos) Top=262+29=291
         loc_oPg.AddObject("grd_4c_Compos", "Grid")
         WITH loc_oPg.grd_4c_Compos
+            .GridLineColor = RGB(238, 238, 238)
             .Top         = 291
             .Left        = 77
             .Width       = 782
@@ -10603,10 +11381,11 @@ DEFINE CLASS FormGpd AS FormBase
 
         TRY
             loc_nResult = SQLEXEC(gnConnHandle, ;
-                "SELECT grupos, Ordems FROM SigCdLnf WHERE grupos = " + EscaparSQL(loc_cCodigo), ;
+                "SELECT grupos, Ordems FROM SigCdLnf WHERE grupos = " + EscaparSQL(loc_cCodigo) + ;
+                " AND linhas = " + EscaparSQL(ALLTRIM(loc_oPg6.txt_4c_Padlinha.Value)), ;
                 "cursor_4c_BuscaFase")
             IF loc_nResult > 0 AND !EOF("cursor_4c_BuscaFase")
-                loc_cDesc = ALLTRIM(cursor_4c_BuscaFase.Ordems)
+                loc_cDesc = TRANSFORM(cursor_4c_BuscaFase.Ordems)
                 loc_oPg6.txt_4c_Padfase.Value = ALLTRIM(cursor_4c_BuscaFase.grupos)
                 IF PEMSTATUS(loc_oPg6, "txt_4c_DescPadfase", 5)
                     loc_oPg6.txt_4c_DescPadfase.Value = loc_cDesc
@@ -10649,7 +11428,7 @@ DEFINE CLASS FormGpd AS FormBase
             loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
                 "SigCdLnf", "cursor_4c_BuscaFase", "grupos", ;
                 ALLTRIM(loc_oPg6.txt_4c_Padfase.Value), ;
-                "Fase Padr" + CHR(227) + "o")
+                "Fase Padr" + CHR(227) + "o", .T., .F., "linhas = " + EscaparSQL(ALLTRIM(loc_oPg6.txt_4c_Padlinha.Value)))
             IF VARTYPE(loc_oBusca) = "O"
                 *-- Show() so quando o Init NAO resolveu pelo match exato (Erro173)
                 IF !loc_oBusca.this_lAchouRegistro
@@ -10660,7 +11439,7 @@ DEFINE CLASS FormGpd AS FormBase
                 IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaFase")
                     SELECT cursor_4c_BuscaFase
                     loc_cCodigo = ALLTRIM(cursor_4c_BuscaFase.grupos)
-                    loc_cDesc   = ALLTRIM(cursor_4c_BuscaFase.Ordems)
+                    loc_cDesc   = TRANSFORM(cursor_4c_BuscaFase.Ordems)
                 ENDIF
                 loc_oBusca.Release()
             ENDIF
@@ -10696,7 +11475,7 @@ DEFINE CLASS FormGpd AS FormBase
                 "SELECT Ordems FROM SigCdLnf WHERE grupos = " + EscaparSQL(ALLTRIM(par_cCodigo)), ;
                 "cursor_4c_TmpFase")
             IF loc_nResult > 0 AND !EOF("cursor_4c_TmpFase")
-                loc_oPg6.txt_4c_DescPadfase.Value = ALLTRIM(cursor_4c_TmpFase.Ordems)
+                loc_oPg6.txt_4c_DescPadfase.Value = TRANSFORM(cursor_4c_TmpFase.Ordems)
             ELSE
                 loc_oPg6.txt_4c_DescPadfase.Value = ""
             ENDIF
@@ -10895,10 +11674,10 @@ DEFINE CLASS FormGpd AS FormBase
                 IF !loc_oBusca.this_lAchouRegistro
                     loc_oBusca.Show()
                 ENDIF
-                loc_cCodSel = loc_oBusca.this_cCodigoSelecionado
-                IF !EMPTY(ALLTRIM(loc_cCodSel))
-                    loc_oPg6.txt_4c_Unidade2.Value = ALLTRIM(loc_cCodSel)
+                IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaUni2")
+                    loc_oPg6.txt_4c_Unidade2.Value = ALLTRIM(cursor_4c_BuscaUni2.CUnis)
                 ENDIF
+                loc_oBusca.Release()
             ENDIF
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Erro")
@@ -11588,7 +12367,7 @@ DEFINE CLASS FormGpd AS FormBase
                 .Picture         = gc_4c_CaminhoIcones + "cadastro_inserir_26.jpg"
                 .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_inserir_26.jpg"
                 .ToolTipText     = "Inserir"
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .FontBold        = .T.
@@ -11603,7 +12382,7 @@ DEFINE CLASS FormGpd AS FormBase
                 .Picture         = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
                 .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
                 .ToolTipText     = "Excluir"
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .FontBold        = .T.
@@ -11656,8 +12435,7 @@ DEFINE CLASS FormGpd AS FormBase
             .Column2.Text1.InputMask   = "999"
             .Column2.Text1.Margin      = 0
         ENDWITH
-        BINDEVENT(loc_oPg1.grd_4c_Prazos.Column1.Text1, "Valid", THIS, "PrazoEmpresaValid")
-
+        
         *-- Inserir prazo (inserir: Top=459+29=488, Left=310)
         loc_oPg1.AddObject("cmd_4c_InserirPrazo", "CommandButton")
         WITH loc_oPg1.cmd_4c_InserirPrazo
@@ -11669,7 +12447,7 @@ DEFINE CLASS FormGpd AS FormBase
             .Picture         = gc_4c_CaminhoIcones + "cadastro_inserir_26.jpg"
             .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_inserir_26.jpg"
             .ToolTipText     = "Inserir Prazo"
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
             .FontBold        = .T.
             .FontName        = "Verdana"
@@ -11690,7 +12468,7 @@ DEFINE CLASS FormGpd AS FormBase
             .Picture         = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
             .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
             .ToolTipText     = "Excluir Prazo"
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
             .FontBold        = .T.
             .FontName        = "Verdana"
@@ -11990,70 +12768,53 @@ DEFINE CLASS FormGpd AS FormBase
     * PrazoEmpresaValid - Valida empresa digitada na Column1 do grd_4c_Prazos
     *==========================================================================
     PROCEDURE PrazoEmpresaValid()
-        LOCAL loc_lOk, loc_cEmps, loc_nRet
-        loc_lOk  = .T.
-        IF !USED("cursor_4c_Prazos")
-            RETURN loc_lOk
-        ENDIF
-        loc_cEmps = ALLTRIM(cursor_4c_Prazos.Cemps)
-        IF EMPTY(loc_cEmps)
-            RETURN loc_lOk
-        ENDIF
-        TRY
-            loc_nRet = SQLEXEC(gnConnHandle, ;
-                "SELECT cemps, razas FROM SigCdEmp " + ;
-                "WHERE emps = " + EscaparSQL(loc_cEmps), ;
-                "cursor_4c_BuscaEmpPrz")
-            IF loc_nRet > 0 AND RECCOUNT("cursor_4c_BuscaEmpPrz") > 0
-                IF USED("cursor_4c_BuscaEmpPrz")
-                    USE IN cursor_4c_BuscaEmpPrz
+        LOCAL loc_oTxt, loc_oBusca, loc_cValor, loc_nRec
+        loc_oTxt   = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page1.grd_4c_Prazos.Column1.txt_4c_Cel
+        loc_cValor = ALLTRIM(loc_oTxt.Value)
+        IF !EMPTY(loc_cValor)
+            TRY
+                *-- GradPrz.Column1.Text1.Valid: fwbuscaext em SigCdEmp (Cemps/Razas)
+                loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, "SigCdEmp", ;
+                    "crListaRemota", "Cemps", PADR(loc_cValor, 3), "Sele" + CHR(231) + CHR(227) + "o", .T.)
+                IF VARTYPE(loc_oBusca) = "O"
+                    IF !loc_oBusca.this_lAchouRegistro
+                        loc_oBusca.mAddColuna("Cemps", "", "Empresa")
+                        loc_oBusca.mAddColuna("Razas", "", "Descri" + CHR(231) + CHR(227) + "o")
+                        loc_oBusca.Show()
+                    ENDIF
+                    IF loc_oBusca.this_lSelecionou AND USED("crListaRemota") AND !EMPTY(crListaRemota.Cemps)
+                        loc_oTxt.Value = crListaRemota.Cemps
+                        REPLACE Cemps WITH crListaRemota.Cemps IN cursor_4c_Prazos
+                    ELSE
+                        loc_oTxt.Value = ""
+                        REPLACE Cemps WITH "" IN cursor_4c_Prazos
+                    ENDIF
+                    loc_oBusca.Release()
                 ENDIF
-                *-- Verificar duplicidade
-                LOCAL loc_nRecno
-                loc_nRecno = RECNO("cursor_4c_Prazos")
-                SELECT cursor_4c_Prazos
-                SCAN FOR ALLTRIM(Cemps) = loc_cEmps AND RECNO() <> loc_nRecno
-                    MsgAviso("Empresa " + loc_cEmps + " j" + CHR(225) + ;
-                        " adicionada.", "Prazo")
-                    loc_lOk = .F.
-                    EXIT
-                ENDSCAN
-                IF loc_nRecno > 0 AND loc_nRecno <= RECCOUNT("cursor_4c_Prazos")
-                    GO loc_nRecno IN cursor_4c_Prazos
-                ENDIF
-            ELSE
-                IF USED("cursor_4c_BuscaEmpPrz")
-                    USE IN cursor_4c_BuscaEmpPrz
-                ENDIF
-                THIS.AbrirBuscaEmpPrazo()
-                loc_lOk = .F.
+            CATCH TO loc_oErro
+                MsgErro("Erro ao validar empresa:" + CHR(13) + loc_oErro.Message, "FormGpd.PrazoEmpresaValid")
+            ENDTRY
+            IF USED("crListaRemota")
+                USE IN crListaRemota
             ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "Erro")
-            loc_lOk = .F.
-        ENDTRY
-        RETURN loc_lOk
+            *-- GradPrz.Column1.Text1.LostFocus: empresa repetida
+            SELECT Cemps FROM cursor_4c_Prazos WHERE !DELETED() AND !EMPTY(Cemps) ;
+                INTO CURSOR Duplica GROUP BY Cemps HAVING COUNT(1) > 1
+            IF RECCOUNT("Duplica") > 0
+                MsgInfo("Empresa j" + CHR(225) + " lan" + CHR(231) + "ada!!!", "")
+            ENDIF
+            USE IN Duplica
+        ENDIF
+        SELECT cursor_4c_Prazos
+        THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page1.grd_4c_Prazos.Refresh()
+        RETURN .T.
     ENDPROC
 
     *==========================================================================
     * AbrirBuscaEmpPrazo - Abre FormBuscaAuxiliar para lookup de empresa (Prazos)
     *==========================================================================
     PROCEDURE AbrirBuscaEmpPrazo()
-        LOCAL loc_oForm
-        loc_oForm = FormBuscaAuxiliar.Init("SigCdEmp", "cemps", "razas", ;
-            "", "", "", "", "", "")
-        IF VARTYPE(loc_oForm) = "O"
-            *-- Show() so quando o Init NAO resolveu pelo match exato (Erro173)
-            IF !loc_oForm.this_lAchouRegistro
-                loc_oForm.Show()
-            ENDIF
-            IF USED("cursor_4c_BuscaAuxiliar") AND RECCOUNT("cursor_4c_BuscaAuxiliar") > 0
-                IF USED("cursor_4c_Prazos") AND !EOF("cursor_4c_Prazos")
-                    SELECT cursor_4c_Prazos
-                    REPLACE Cemps WITH ALLTRIM(cursor_4c_BuscaAuxiliar.emps)
-                ENDIF
-            ENDIF
-        ENDIF
+        THIS.PrazoEmpresaValid()
     ENDPROC
 
     *==========================================================================
@@ -13857,8 +14618,6 @@ DEFINE CLASS FormGpd AS FormBase
         ENDWITH
         BINDEVENT(loc_oPg.grd_4c_Codificacao, "AfterRowColChange", ;
             THIS, "GrdCodificacaoAfterRowColChange")
-        BINDEVENT(loc_oPg.grd_4c_Codificacao.Column1.Text1, "Valid", ;
-            THIS, "GrdCodificacaoCol1Valid")
         BINDEVENT(loc_oPg.grd_4c_Codificacao.Column2.Text1, "LostFocus", ;
             THIS, "GrdCodificacaoCol2LostFocus")
         BINDEVENT(loc_oPg.grd_4c_Codificacao.Column3.Text1, "LostFocus", ;
@@ -13969,7 +14728,7 @@ DEFINE CLASS FormGpd AS FormBase
             .ToolTipText     = "Copiar estrutura de composi" + CHR(231) + CHR(227) + "o de outro grupo"
             .Picture         = gc_4c_CaminhoIcones + "geral_marcar_26.jpg"
             .DisabledPicture = gc_4c_CaminhoIcones + "geral_marcar_26.jpg"
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
         ENDWITH
         BINDEVENT(loc_oPg.cmd_4c_CopiarCompos, "Click", THIS, "CmdCopiarComposClick")
@@ -14123,37 +14882,45 @@ DEFINE CLASS FormGpd AS FormBase
     * PUBLIC: BINDEVENT requer metodo publico
     *==========================================================================
     PROCEDURE GrdCodificacaoCol1Valid()
-        LOCAL loc_lcGru, loc_oTxt, loc_lResultado
-        loc_lResultado = .T.
-        loc_oTxt = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8.grd_4c_Codificacao.Column1.Text1
-
+        LOCAL loc_lcGru, loc_oTxt, loc_oBusca, loc_lOk
+        loc_oTxt = THIS.pgf_4c_Paginas.Page2.pgf_4c_Divisoes.Page8.grd_4c_Codificacao.Column1.txt_4c_Cel
         TRY
             loc_lcGru = PADR(ALLTRIM(loc_oTxt.Value), 10)
-
             IF !EMPTY(loc_lcGru) AND USED("crGrpMonta")
+                *-- grdCodificacao.Column1.Text1.Valid: fwbuscaint em crGrpMonta
                 SELECT crGrpMonta
                 GO TOP IN crGrpMonta
                 LOCATE FOR Grupos = loc_lcGru
-                IF EOF("crGrpMonta")
-                    MsgAviso("Grupo '" + ALLTRIM(loc_lcGru) + "' n" + CHR(227) + ;
-                        "o encontrado na lista de grupos de montagem.")
-                    loc_oTxt.Value = ""
-                ELSE
-                    loc_oTxt.Value = crGrpMonta.Grupos
+                loc_lOk = !EOF("crGrpMonta")
+                IF !loc_lOk
+                    GO TOP IN crGrpMonta
+                    loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar")
+                    IF VARTYPE(loc_oBusca) = "O"
+                        loc_oBusca.this_cCursorDestino = "crGrpMonta"
+                        loc_oBusca.this_cTitulo        = "Grp. de Carac."
+                        loc_oBusca.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = "Grp. de Carac."
+                        loc_oBusca.mAddColuna("Grupos", "", "Grupo")
+                        loc_oBusca.mAddColuna("Descs", "", "Descri" + CHR(231) + CHR(227) + "o")
+                        loc_oBusca.Show()
+                        loc_lOk = loc_oBusca.this_lSelecionou AND !EOF("crGrpMonta")
+                        loc_oBusca.Release()
+                    ENDIF
                 ENDIF
+                loc_oTxt.Value = IIF(loc_lOk, crGrpMonta.Grupos, "")
+                REPLACE Grupos WITH loc_oTxt.Value IN crMontagem
             ENDIF
-
             *-- Se barra ou ponto, forcar Digitos=1
             IF USED("crMontagem") AND INLIST(loc_oTxt.Value, PADR("/", 10), PADR(".", 10))
                 REPLACE Digitos WITH 1 IN crMontagem
             ENDIF
-
             loc_oTxt.Refresh
         CATCH TO loc_oErro
             MsgErro("Erro ao validar grupo:" + CHR(13) + loc_oErro.Message, ;
                 "FormGpd.GrdCodificacaoCol1Valid")
         ENDTRY
-
+        IF USED("crMontagem")
+            SELECT crMontagem
+        ENDIF
         RETURN .T.
     ENDPROC
 
@@ -15529,7 +16296,7 @@ DEFINE CLASS FormGpd AS FormBase
             .Buttons(1).DisabledPicture = gc_4c_CaminhoIcones + "cadastro_inserir_26.jpg"
             .Buttons(1).ToolTipText     = "Inserir"
             .Buttons(1).Themes          = .T.
-            .Buttons(1).ForeColor       = RGB(36, 84, 155)
+            .Buttons(1).ForeColor       = RGB(90, 90, 90)
             .Buttons(1).BackColor       = RGB(255, 255, 255)
             .Buttons(2).Top             = 50
             .Buttons(2).Left            = 5
@@ -15542,7 +16309,7 @@ DEFINE CLASS FormGpd AS FormBase
             .Buttons(2).DisabledPicture = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
             .Buttons(2).ToolTipText     = "Excluir"
             .Buttons(2).Themes          = .T.
-            .Buttons(2).ForeColor       = RGB(36, 84, 155)
+            .Buttons(2).ForeColor       = RGB(90, 90, 90)
             .Buttons(2).BackColor       = RGB(255, 255, 255)
         ENDWITH
         BINDEVENT(loc_oPg.obj_4c_CmdGrade.Buttons(1), "Click", ;
@@ -17368,4 +18135,18 @@ DEFINE CLASS FormGpd AS FormBase
         RETURN loc_lResultado
     ENDPROC
 
+ENDDEFINE
+
+*==============================================================================
+* TextBoxCelulaGpd_4c - celula de grade com o Valid do legado embutido
+*==============================================================================
+DEFINE CLASS TextBoxCelulaGpd_4c AS TextBox
+    this_cMetodo = ""
+
+    PROCEDURE Valid()
+        IF !EMPTY(THIS.this_cMetodo) AND PEMSTATUS(THISFORM, THIS.this_cMetodo, 5)
+            EVALUATE("THISFORM." + THIS.this_cMetodo + "()")
+        ENDIF
+        RETURN .T.
+    ENDPROC
 ENDDEFINE

@@ -19,8 +19,8 @@
 
 * String de conexao SQL Server
 * IMPORTANTE: Ajustar conforme seu ambiente
-#DEFINE DB_SERVER "192.168.200.10"
-#DEFINE DB_NOME "DB_MBAHIA"
+#DEFINE DB_SERVER "192.168.0.222"
+#DEFINE DB_NOME "DB_MTCRL_PRE"
 #DEFINE DB_USUARIO "4control"
 #DEFINE DB_SENHA "f2016jstcr%@"
 

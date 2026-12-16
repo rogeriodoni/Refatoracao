@@ -219,7 +219,7 @@ DEFINE CLASS FormSIGPRPRO AS FormBase
             .Height      = 132
             .BackStyle   = 0
             .BorderStyle = 0
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible     = .T.
         ENDWITH
 

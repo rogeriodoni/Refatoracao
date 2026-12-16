@@ -18,11 +18,6 @@ DEFINE CLASS FormMPD AS FormBase
     this_oBusinessObject = .NULL.
     this_cModoAtual      = "LISTA"
 
-    *-- Guarda de reentrancia dos lookups da aba Estoque: fAcessoContab/
-    *-- fAcessoContas abrem FormBuscaSimples MODAL, o foco sai e volta e o
-    *-- proprio LostFocus redispara, empilhando um segundo dialogo (regra #37).
-    this_lEmLookupEst    = .F.
-
     PROCEDURE Init()
         RETURN DODEFAULT()
     ENDPROC
@@ -73,8 +68,6 @@ DEFINE CLASS FormMPD AS FormBase
             THIS.ConfigurarPaginaDados()
             THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
             THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
-            THIS.pgf_4c_Paginas.Page2.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
-            THIS.pgf_4c_Paginas.Page2.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
         CATCH TO loException
             MostrarErro(loException, "FormMPD.ConfigurarPageFrame")
         ENDTRY
@@ -86,7 +79,7 @@ DEFINE CLASS FormMPD AS FormBase
         TRY
             loc_oPg.AddObject("cnt_4c_Cabecalho", "Container")
             WITH loc_oPg.cnt_4c_Cabecalho
-                .Top        = 29
+                .Top        = 31
                 .Left       = 0
                 .Width      = THIS.Width
                 .Height     = 80
@@ -132,7 +125,7 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left       = 542
                 .Width      = 390
                 .Height     = 85
-                .BackStyle  = 0
+                .BackStyle  = 0     && transparente: fundo escuro desenhava moldura preta
                 .BorderWidth = 0
                 .Visible    = .T.
             ENDWITH
@@ -155,64 +148,18 @@ DEFINE CLASS FormMPD AS FormBase
         LOCAL loc_oPg
         loc_oPg = THIS.pgf_4c_Paginas.Page2
         TRY
-            loc_oPg.AddObject("cnt_4c_Cabecalho", "Container")
-            WITH loc_oPg.cnt_4c_Cabecalho
-                .Top        = 29
-                .Left       = 0
-                .Width      = THIS.Width
-                .Height     = 80
-                .BackColor  = RGB(100, 100, 100)
-                .BorderWidth = 0
-                .Visible    = .T.
-                .AddObject("lbl_4c_Sombra", "Label")
-                WITH .lbl_4c_Sombra
-                    .Top      = 15
-                    .Left     = 12
-                    .Width    = THIS.Width
-                    .Height   = 40
-                    .AutoSize = .F.
-                    .Caption  = "Movimenta" + CHR(231) + CHR(245) + ;
-                        "es de Produ" + CHR(231) + CHR(227) + "o"
-                    .FontName = "Tahoma"
-                    .FontSize = 16
-                    .FontBold = .T.
-                    .ForeColor = RGB(0,0,0)
-                    .BackStyle = 0
-                    .Visible  = .T.
-                ENDWITH
-                .AddObject("lbl_4c_Titulo", "Label")
-                WITH .lbl_4c_Titulo
-                    .Top      = 18
-                    .Left     = 10
-                    .Width    = THIS.Width
-                    .Height   = 46
-                    .AutoSize = .F.
-                    .Caption  = "Movimenta" + CHR(231) + CHR(245) + ;
-                        "es de Produ" + CHR(231) + CHR(227) + "o"
-                    .FontName = "Tahoma"
-                    .FontSize = 16
-                    .FontBold = .T.
-                    .ForeColor = RGB(255,255,255)
-                    .BackStyle = 0
-                    .Visible  = .T.
-                ENDWITH
-            ENDWITH
             loc_oPg.AddObject("cnt_4c_BotoesAcao", "Container")
             WITH loc_oPg.cnt_4c_BotoesAcao
-                .Top         = 29
+                .Top         = 33
                 .Left        = 842
                 .Width       = 160
                 .Height      = 85
                 .BackStyle   = 0
+                .BorderWidth = 0
                 .Visible     = .T.
             ENDWITH
-            *-- A pagina Dados NAO tem container de saida proprio. O legado so
-            *-- declara Grupo_Salva (Salva + Cancelar) em Pagina.Dados - nao ha
-            *-- Grupo_Saida ali. O cnt_4c_Saida que existia aqui punha um SEGUNDO
-            *-- botao "Encerrar" (922..997) praticamente em cima do Cancelar do
-            *-- cnt_4c_BotoesAcao (924..999), e os dois faziam coisas diferentes:
-            *-- Cancelar volta para a Lista, Encerrar dava Release() e fechava a
-            *-- tela inteira.
+            *-- Aba Dados: so Confirmar/Cancelar (Grupo_Salva do legado). O cnt_4c_Saida
+            *-- com um 2o Encerrar ficava por cima do Cancelar (Left 922 x 924).
         CATCH TO loException
             MostrarErro(loException, "FormMPD.ConfigurarContaineresPage2")
         ENDTRY
@@ -234,6 +181,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .FontName = "Tahoma"
                 .FontSize = 8
                 .Themes   = .F.
+                .BackColor = RGB(255, 255, 255)   && canonico FormCor: botao branco
+                .ForeColor = RGB(90, 90, 90)
+                .FontBold  = .T.
+                .FontItalic = .T.
+                .SpecialEffect = 0
+                .PicturePosition = 13
+                .MousePointer = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Incluir, "Click", THIS, "BtnIncluirClick")
@@ -248,6 +202,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .FontName = "Tahoma"
                 .FontSize = 8
                 .Themes   = .F.
+                .BackColor = RGB(255, 255, 255)   && canonico FormCor: botao branco
+                .ForeColor = RGB(90, 90, 90)
+                .FontBold  = .T.
+                .FontItalic = .T.
+                .SpecialEffect = 0
+                .PicturePosition = 13
+                .MousePointer = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Visualizar, "Click", THIS, "BtnVisualizarClick")
@@ -262,6 +223,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .FontName = "Tahoma"
                 .FontSize = 8
                 .Themes   = .F.
+                .BackColor = RGB(255, 255, 255)   && canonico FormCor: botao branco
+                .ForeColor = RGB(90, 90, 90)
+                .FontBold  = .T.
+                .FontItalic = .T.
+                .SpecialEffect = 0
+                .PicturePosition = 13
+                .MousePointer = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Alterar, "Click", THIS, "BtnAlterarClick")
@@ -276,6 +244,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .FontName = "Tahoma"
                 .FontSize = 8
                 .Themes   = .F.
+                .BackColor = RGB(255, 255, 255)   && canonico FormCor: botao branco
+                .ForeColor = RGB(90, 90, 90)
+                .FontBold  = .T.
+                .FontItalic = .T.
+                .SpecialEffect = 0
+                .PicturePosition = 13
+                .MousePointer = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Excluir, "Click", THIS, "BtnExcluirClick")
@@ -290,6 +265,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .FontName = "Tahoma"
                 .FontSize = 8
                 .Themes   = .F.
+                .BackColor = RGB(255, 255, 255)   && canonico FormCor: botao branco
+                .ForeColor = RGB(90, 90, 90)
+                .FontBold  = .T.
+                .FontItalic = .T.
+                .SpecialEffect = 0
+                .PicturePosition = 13
+                .MousePointer = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Buscar, "Click", THIS, "BtnBuscarClick")
@@ -305,69 +287,77 @@ DEFINE CLASS FormMPD AS FormBase
                 .FontName = "Tahoma"
                 .FontSize = 8
                 .Themes   = .F.
+                .BackColor = RGB(255, 255, 255)   && canonico FormCor: botao branco
+                .ForeColor = RGB(90, 90, 90)
+                .FontBold  = .T.
+                .FontItalic = .T.
+                .SpecialEffect = 0
+                .PicturePosition = 13
+                .MousePointer = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Encerrar, "Click", THIS, "BtnEncerrarClick")
-            *-- Os tres botoes proprios do SCX (CadOpe/btnExpXML/btnImpXML, Lista
-            *-- 1587-1652): Width 75 (nao 60 - com 60 sobrava um vao de 15px entre
-            *-- eles, que no legado ficam encostados: 324+75=399, 399+75=474),
-            *-- Picture/ToolTipText/PicturePosition/ForeColor/Themes transcritos
-            *-- do dump (regra #25 - .Picture ausente nao da erro, o botao so sai
-            *-- sem icone). ZOrderSet NAO se transcreve (regra #33).
+            *-- Botoes extras da Lista: transcritos do SCX (CadOpe/btnExpXML/btnImpXML, Top 4+29)
             loc_oPg.AddObject("cmd_4c_CadOpe", "CommandButton")
             WITH loc_oPg.cmd_4c_CadOpe
-                .Top         = 33
-                .Left        = 324
-                .Width       = 75
-                .Height      = 75
-                .Caption     = "Estoque"
-                .Picture     = gc_4c_CaminhoIcones + "geral_selecionar_60.jpg"
+                .Top             = 33
+                .Left            = 324
+                .Width           = 75
+                .Height          = 75
+                .Caption         = "Estoque"
+                .Picture         = gc_4c_CaminhoIcones + "geral_selecionar_60.jpg"
                 .PicturePosition = 7
-                .ToolTipText = "Cadastro de Operacoes de Estoque para Geracao autom" + CHR(225) + "tica"
-                .FontName    = "Comic Sans MS"
-                .FontSize    = 8
-                .FontBold    = .T.
-                .FontItalic  = .T.
-                .ForeColor   = RGB(90, 90, 90)
-                .Themes      = .F.
-                .Visible     = .T.
+                .ToolTipText     = "Cadastro de Operacoes de Estoque para Geracao automatica"
+                .FontName        = "Comic Sans MS"
+                .FontSize        = 8
+                .FontBold        = .T.
+                .FontItalic      = .T.
+                .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
+                .Themes          = .F.
+                .Visible         = .T.
             ENDWITH
+            BINDEVENT(loc_oPg.cmd_4c_CadOpe, "Click", THIS, "BtnCadOpeClick")
             loc_oPg.AddObject("cmd_4c_ExpXML", "CommandButton")
             WITH loc_oPg.cmd_4c_ExpXML
-                .Top         = 33
-                .Left        = 399
-                .Width       = 75
-                .Height      = 75
-                .Caption     = "Exporta XML"
-                .Picture     = gc_4c_CaminhoIcones + "exportar_48.png"
+                .Top             = 33
+                .Left            = 399
+                .Width           = 75
+                .Height          = 75
+                .Caption         = "Exporta XML"
+                .Picture         = gc_4c_CaminhoIcones + "exportar_48.png"
                 .PicturePosition = 7
-                .ToolTipText = "Exporta Opera" + CHR(231) + CHR(227) + "o Para Um Arquivo XML"
-                .FontName    = "Comic Sans MS"
-                .FontSize    = 8
-                .FontBold    = .T.
-                .FontItalic  = .T.
-                .ForeColor   = RGB(90, 90, 90)
-                .Themes      = .F.
-                .Visible     = .T.
+                .ToolTipText     = "Exporta Opera" + CHR(231) + CHR(227) + "o Para Um Arquivo XML"
+                .FontName        = "Comic Sans MS"
+                .FontSize        = 8
+                .FontBold        = .T.
+                .FontItalic      = .T.
+                .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
+                .Themes          = .F.
+                .Visible         = .T.
             ENDWITH
+            BINDEVENT(loc_oPg.cmd_4c_ExpXML, "Click", THIS, "BtnExpXMLClick")
             loc_oPg.AddObject("cmd_4c_ImpXML", "CommandButton")
             WITH loc_oPg.cmd_4c_ImpXML
-                .Top         = 33
-                .Left        = 474
-                .Width       = 75
-                .Height      = 75
-                .Caption     = "Importa XML"
-                .Picture     = gc_4c_CaminhoIcones + "importar_48.png"
+                .Top             = 33
+                .Left            = 474
+                .Width           = 75
+                .Height          = 75
+                .Caption         = "Importa XML"
+                .Picture         = gc_4c_CaminhoIcones + "importar_48.png"
                 .PicturePosition = 7
-                .ToolTipText = "Importa Opera" + CHR(231) + CHR(227) + "o De Um Arquivo XML"
-                .FontName    = "Comic Sans MS"
-                .FontSize    = 8
-                .FontBold    = .T.
-                .FontItalic  = .T.
-                .ForeColor   = RGB(90, 90, 90)
-                .Themes      = .F.
-                .Visible     = .T.
+                .ToolTipText     = "Importa Opera" + CHR(231) + CHR(227) + "o De Um Arquivo XML"
+                .FontName        = "Comic Sans MS"
+                .FontSize        = 8
+                .FontBold        = .T.
+                .FontItalic      = .T.
+                .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
+                .Themes          = .F.
+                .Visible         = .T.
             ENDWITH
+            BINDEVENT(loc_oPg.cmd_4c_ImpXML, "Click", THIS, "BtnImpXMLClick")
             loc_oPg.AddObject("grd_4c_Lista", "Grid")
             WITH loc_oPg.grd_4c_Lista
                 .Top          = 117
@@ -376,12 +366,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height       = 450
                 .ReadOnly     = .T.
                 .GridLines    = 1
+                .GridLineColor = RGB(238, 238, 238)
                 .RowHeight    = 20
                 .HeaderHeight = 25
                 .ScrollBars   = 3
                 .DeleteMark   = .F.
                 .Themes       = .F.
-                .FontName     = "Verdana"
+                .FontName     = "Tahoma"
                 .FontSize     = 8
                 .ColumnCount  = 2
                 .Visible      = .T.
@@ -403,22 +394,7 @@ DEFINE CLASS FormMPD AS FormBase
         TRY
             THIS.this_oBusinessObject.Buscar("")
             IF USED("cursor_4c_Dados")
-                *-- A grade da Lista tem as DUAS colunas do pColuna do legado
-                *-- (SIGCDMPD 6781-6782): dopps 'Descricao' 150 e ndopps
-                *-- 'No. Operacao' 80. Ordes e Hists continuam no SELECT do BO
-                *-- porque a pagina Dados os edita, mas nao sao colunas da grade -
-                *-- e o codigo ainda enderecava .Column4 com ColumnCount = 3, que
-                *-- eh o "Unknown member COLUMN4" ao abrir a tela.
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Lista.ColumnCount = 2
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Lista.RecordSource = "cursor_4c_Dados"
-                WITH THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
-                    .Column1.ControlSource   = "cursor_4c_Dados.Dopps"
-                    .Column1.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o"
-                    .Column1.Width           = 150
-                    .Column2.ControlSource   = "cursor_4c_Dados.Ndopps"
-                    .Column2.Header1.Caption = "No. Opera" + CHR(231) + CHR(227) + "o"
-                    .Column2.Width           = 80
-                ENDWITH
+                THIS.VincularGradeLista()
                 loc_lSucesso = .T.
             ENDIF
             THIS.AjustarBotoesPorModo()
@@ -426,6 +402,21 @@ DEFINE CLASS FormMPD AS FormBase
             MostrarErro(loException, "FormMPD.CarregarLista")
         ENDTRY
         RETURN loc_lSucesso
+    ENDPROC
+
+    *-- Colunas do pColuna do Init legado: dopps 'Descricao' 150 / ndopps 'No. Operacao' 80.
+    *-- Width por ultimo: RecordSource recalcula as larguras (regra #41).
+    PROCEDURE VincularGradeLista()
+        WITH THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
+            .ColumnCount = 2
+            .RecordSource = "cursor_4c_Dados"
+            .Column1.ControlSource   = "cursor_4c_Dados.Dopps"
+            .Column2.ControlSource   = "cursor_4c_Dados.Ndopps"
+            .Column1.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o"
+            .Column2.Header1.Caption = "No. Opera" + CHR(231) + CHR(227) + "o"
+            .Column1.Width           = 150
+            .Column2.Width           = 80
+        ENDWITH
     ENDPROC
 
     PROCEDURE AlternarPagina(par_nPagina)
@@ -517,25 +508,59 @@ DEFINE CLASS FormMPD AS FormBase
                 "Busca", "")
             THIS.this_oBusinessObject.Buscar(loc_cFiltro)
             IF USED("cursor_4c_Dados")
-                *-- A grade da Lista tem as DUAS colunas do pColuna do legado
-                *-- (SIGCDMPD 6781-6782): dopps 'Descricao' 150 e ndopps
-                *-- 'No. Operacao' 80. Ordes e Hists continuam no SELECT do BO
-                *-- porque a pagina Dados os edita, mas nao sao colunas da grade -
-                *-- e o codigo ainda enderecava .Column4 com ColumnCount = 3, que
-                *-- eh o "Unknown member COLUMN4" ao abrir a tela.
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Lista.ColumnCount = 2
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Lista.RecordSource = "cursor_4c_Dados"
-                WITH THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
-                    .Column1.ControlSource   = "cursor_4c_Dados.Dopps"
-                    .Column1.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o"
-                    .Column1.Width           = 150
-                    .Column2.ControlSource   = "cursor_4c_Dados.Ndopps"
-                    .Column2.Header1.Caption = "No. Opera" + CHR(231) + CHR(227) + "o"
-                    .Column2.Width           = 80
-                ENDWITH
+                THIS.VincularGradeLista()
             ENDIF
         CATCH TO loException
             MostrarErro(loException, "FormMPD.BtnBuscarClick")
+        ENDTRY
+    ENDPROC
+
+    *-- CadOpe.Click do legado: Do Form SigSbOpe With Thisform, DataSessionId, <modo>
+    PROCEDURE BtnCadOpeClick()
+        LOCAL loc_cModo
+        TRY
+            loc_cModo = IIF(fChecaAcesso("SigCdMpd", "ALTERAR"), "ALTERAR", "CONSULTAR")
+            DO FORM SigSbOpe WITH THIS, THIS.DataSessionId, loc_cModo
+        CATCH TO loc_oErro
+            MsgErro("Erro ao abrir Opera" + CHR(231) + CHR(245) + "es de Estoque:" + CHR(13) + loc_oErro.Message, "Erro")
+        ENDTRY
+    ENDPROC
+
+    *-- btnExpXML.Click do legado: so com operacao selecionada (ndopps preenchido)
+    PROCEDURE BtnExpXMLClick()
+        LOCAL loc_cDopps
+        IF !USED("cursor_4c_Dados") OR EOF("cursor_4c_Dados") OR EMPTY(cursor_4c_Dados.Ndopps)
+            RETURN
+        ENDIF
+        loc_cDopps = cursor_4c_Dados.Dopps
+        TRY
+            DO FORM SigOpXml WITH THIS, loc_cDopps, "E", "Opera" + CHR(231) + CHR(227) + "o", 20
+            THIS.CarregarLista()
+            IF USED("cursor_4c_Dados")
+                SELECT cursor_4c_Dados
+                LOCATE FOR Dopps = loc_cDopps
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro ao exportar XML:" + CHR(13) + loc_oErro.Message, "Erro")
+        ENDTRY
+    ENDPROC
+
+    *-- btnImpXML.Click do legado
+    PROCEDURE BtnImpXMLClick()
+        LOCAL loc_cDopps
+        loc_cDopps = ""
+        IF USED("cursor_4c_Dados") AND !EOF("cursor_4c_Dados")
+            loc_cDopps = cursor_4c_Dados.Dopps
+        ENDIF
+        TRY
+            DO FORM SigOpXml WITH THIS, "", "I", "DOPPS", 20
+            THIS.CarregarLista()
+            IF USED("cursor_4c_Dados") AND !EMPTY(loc_cDopps)
+                SELECT cursor_4c_Dados
+                LOCATE FOR Dopps = loc_cDopps
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro ao importar XML:" + CHR(13) + loc_oErro.Message, "Erro")
         ENDTRY
     ENDPROC
 
@@ -584,11 +609,18 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left     = 5
                 .Width    = 75
                 .Height   = 75
-                .Caption  = "Salvar"
+                .Caption  = "Confirmar"          && legado: Grupo_Salva "Confirmar"
                 .Picture  = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
+                .PicturePosition = 13
                 .FontName = "Tahoma"
                 .FontSize = 8
+                .FontBold   = .T.
+                .FontItalic = .T.
+                .ForeColor  = RGB(90, 90, 90)
+                .BackColor  = RGB(255, 255, 255)   && canonico FormCor: botao branco
                 .Themes   = .F.
+                .SpecialEffect = 0
+                .MousePointer  = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Salvar, "Click", THIS, "BtnSalvarClick")
@@ -598,85 +630,99 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left     = 80
                 .Width    = 75
                 .Height   = 75
-                .Caption  = "Encerrar"
+                .Caption  = "Cancelar"           && legado: Grupo_Salva "Cancelar"
                 .Picture  = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
+                .PicturePosition = 13
                 .FontName = "Tahoma"
                 .FontSize = 8
+                .FontBold   = .T.
+                .FontItalic = .T.
+                .ForeColor  = RGB(90, 90, 90)
+                .BackColor  = RGB(255, 255, 255)
                 .Themes   = .F.
+                .SpecialEffect = 0
+                .MousePointer  = 15
                 .Visible  = .T.
             ENDWITH
             BINDEVENT(loc_oCnt.cmd_4c_Cancelar, "Click", THIS, "BtnCancelarClick")
-            * Campos de cabecalho da aba Dados (top + 29 compensa pgf_4c_Paginas.Top=-29).
-            * Os Top do legado (Say1=45, Get_desc=41, cmdGarqicone=40) cairiam DENTRO
-            * da faixa do cabecalho, que vai de 29 a 109 - por isso o migrador a tinha
-            * ESCONDIDO (cnt_4c_Cabecalho.Visible = .F.), unico form do projeto a fazer
-            * isso. A regra #11 manda o contrario: faixa visivel nas DUAS paginas e o
-            * bloco de dados DESLOCADO para baixo dela. Deslocamento de +46 sobre o
-            * valor ja compensado, levando o primeiro controle a 115 (6px abaixo da
-            * faixa); o pgf_4c_PagDados continua em 150 e nada muda de tamanho, porque
-            * o bloco ocupa ate 140 e ainda sobram 10px ate o PageFrame interno.
+            * Campos de cabecalho da aba Dados (top + 29 compensa pgf_4c_Paginas.Top=-29)
             loc_oPg.AddObject("lbl_4c_Label1", "Label")
             WITH loc_oPg.lbl_4c_Label1
-                .Top       = 120
+                .Top       = 74
                 .Left      = 64
                 .Width     = 58
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Descri" + CHR(231) + CHR(227) + "o : "
+                .Caption = "Descri" + CHR(231) + CHR(227) + "o : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Desc", "TextBox")
             WITH loc_oPg.txt_4c_Desc
-                .Top       = 116
+                .Top       = 70
                 .Left      = 132
                 .Width     = 150
                 .Height    = 23
                 .MaxLength = 40
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label25", "Label")
             WITH loc_oPg.lbl_4c_Label25
-                .Top       = 120
+                .Top       = 74
                 .Left      = 332
                 .Width     = 71
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "N" + CHR(186) + " Opera" + CHR(231) + CHR(227) + "o :"
+                .Caption = "N" + CHR(186) + " Opera" + CHR(231) + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Nope", "TextBox")
             WITH loc_oPg.txt_4c_Nope
-                .Top      = 116
+                .Top      = 70
                 .Left     = 416
                 .Width    = 29
                 .Height   = 23
                 .ReadOnly = .T.
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible  = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label28", "Label")
             WITH loc_oPg.lbl_4c_Label28
-                .Top       = 120
+                .Top       = 74
                 .Left      = 466
                 .Width     = 44
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Ordem : "
+                .Caption = "Ordem : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Ordem", "TextBox")
             WITH loc_oPg.txt_4c_Ordem
-                .Top     = 117
+                .Top     = 71
                 .Left    = 518
                 .Width   = 27
                 .Height  = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("obj_4c_CmdGarqicone", "CommandButton")
             WITH loc_oPg.obj_4c_CmdGarqicone
-                .Top     = 115
+                .Top     = 69
                 .Left    = 287
                 .Width   = 25
                 .Height  = 25
@@ -693,12 +739,18 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 987
                 .Height    = 475
                 .PageCount = 5
+                .Themes    = .F.   && legado: com Themes as abas pintam fundo cinza e ignoram o BackColor branco
                 .Visible   = .T.
                 .Page1.Caption = "Opera" + CHR(231) + CHR(227) + "o"
                 .Page2.Caption = "Estoque"
-                .Page3.Caption = "Componente"
+                .Page3.Caption = "Componentes"
                 .Page4.Caption = "Documento"
-                .Page5.Caption = "Diversas"
+                .Page5.Caption = "Diversos"
+                *-- SCX legado: abas Tahoma 8, ForeColor 90,90,90, fundo branco
+                .SetAll("FontName", "Tahoma", "Page")
+                .SetAll("FontSize", 8, "Page")
+                .SetAll("ForeColor", RGB(90, 90, 90), "Page")
+                .SetAll("BackColor", RGB(255, 255, 255), "Page")
             ENDWITH
             THIS.ConfigurarPgOperacao()
             THIS.ConfigurarPgEstoque()
@@ -721,6 +773,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left    = 7
                 .Width   = 287
                 .Height  = 162
+                .BackStyle = 0          && SCX legado: Shape transparente
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             * Labels coluna esquerda
@@ -731,8 +785,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 60
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Imagem : "
+                .Caption = "Imagem : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label2", "Label")
@@ -742,8 +799,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 60
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Boleto : "
+                .Caption = "Boleto : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label31", "Label")
@@ -753,8 +813,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 80
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Documento : "
+                .Caption = "Documento : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label6", "Label")
@@ -764,8 +827,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 30
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "OP : "
+                .Caption = "OP : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label7", "Label")
@@ -775,8 +841,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 90
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Componentes : "
+                .Caption = "Componentes : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label9", "Label")
@@ -786,8 +855,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 105
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Aparece no Menu : "
+                .Caption = "Aparece no Menu : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label21", "Label")
@@ -797,8 +869,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 100
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Op. Autom" + CHR(225) + "tica : "
+                .Caption = "Op. Autom" + CHR(225) + "tica : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label10", "Label")
@@ -808,8 +883,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 87
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Hist" + CHR(243) + "rico Padr" + CHR(227) + "o : "
+                .Caption = "Hist" + CHR(243) + "rico Padr" + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label8", "Label")
@@ -819,8 +897,12 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 138
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Tratamento do SubN" + CHR(237) + "vel"
+                .Caption = "Tratamento do SubN" + CHR(237) + "vel"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label34", "Label")
@@ -830,8 +912,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 100
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Tem SubN" + CHR(237) + "vel : "
+                .Caption = "Tem SubN" + CHR(237) + "vel : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label35", "Label")
@@ -841,8 +926,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 70
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "SubN" + CHR(237) + "vel : "
+                .Caption = "SubN" + CHR(237) + "vel : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label4", "Label")
@@ -852,8 +940,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 97
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "T" + CHR(237) + "tulo do SubN" + CHR(237) + "vel : "
+                .Caption = "T" + CHR(237) + "tulo do SubN" + CHR(237) + "vel : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label5", "Label")
@@ -863,8 +954,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 100
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Artigo do SubN" + CHR(237) + "vel : "
+                .Caption = "Artigo do SubN" + CHR(237) + "vel : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label1", "Label")
@@ -874,8 +968,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 130
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Faz Baixa Autom" + CHR(225) + "tica ? "
+                .Caption = "Faz Baixa Autom" + CHR(225) + "tica ? "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label23", "Label")
@@ -885,8 +982,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 90
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Excluir Subnivel ?"
+                .Caption = "Excluir Subnivel ?"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label28", "Label")
@@ -896,8 +996,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 83
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Checa SubN" + CHR(237) + "vel : "
+                .Caption = "Checa SubN" + CHR(237) + "vel :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label25", "Label")
@@ -907,8 +1010,12 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 140
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Opera" + CHR(231) + CHR(227) + "o Bx Empenho : "
+                .Caption = "Opera" + CHR(231) + CHR(227) + "o Bx Empenho : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label27", "Label")
@@ -918,8 +1025,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 108
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Somente p/ Empresa : "
+                .Caption = "Somente p/ Empresa :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             * Labels coluna direita
@@ -930,8 +1040,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 160
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Checa Sequ" + CHR(234) + "ncia de Produ" + CHR(231) + CHR(227) + "o : "
+                .Caption = "Checa Seq" + CHR(252) + CHR(234) + "ncia de Produ" + CHR(231) + CHR(227) + "o : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label11", "Label")
@@ -941,8 +1054,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 120
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Agrega Mat" + CHR(233) + "ria-Prima : "
+                .Caption = "Agrega Mat" + CHR(233) + "ria-Prima : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label12", "Label")
@@ -952,8 +1068,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 135
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Checa Repeti" + CHR(231) + CHR(227) + "o de Fase : "
+                .Caption = "Checa Repeti" + CHR(231) + CHR(227) + "o de Fase :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label14", "Label")
@@ -963,8 +1082,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 130
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Checa Saldo de Estoque : "
+                .Caption = "Checa Saldo de Estoque :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label15", "Label")
@@ -974,8 +1096,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 145
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Inibir Mensagens Seq. Prod : "
+                .Caption = "Inibir Mensagens Seq. Prod :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label16", "Label")
@@ -985,8 +1110,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 115
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Mensagem de Falha : "
+                .Caption = "Mensagem de Falha  :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label17", "Label")
@@ -996,8 +1124,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 165
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Busca No. Envelope Autom" + CHR(225) + "tico : "
+                .Caption = "Busca No. Envelope Automatico :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label19", "Label")
@@ -1007,8 +1138,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 115
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Bot" + CHR(227) + "o de Retrabalho : "
+                .Caption = "Bot" + CHR(227) + "o de Retrabalho :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label20", "Label")
@@ -1018,8 +1152,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 130
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Bot" + CHR(227) + "o de N" + CHR(227) + "o Conforme : "
+                .Caption = "Bot" + CHR(227) + "o de N" + CHR(227) + "o Conforme :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label22", "Label")
@@ -1029,8 +1166,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 100
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Bot" + CHR(227) + "o de Servi" + CHR(231) + "os : "
+                .Caption = "Bot" + CHR(227) + "o de Servi" + CHR(231) + "os :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label24", "Label")
@@ -1040,8 +1180,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 95
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Bot" + CHR(227) + "o de Etiqueta : "
+                .Caption = "Bot" + CHR(227) + "o de Etiqueta :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label13", "Label")
@@ -1051,8 +1194,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 74
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Apontamento : "
+                .Caption = "Apontamento :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label26", "Label")
@@ -1062,8 +1208,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 120
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = CHR(205) + "cone Barra Acesso : "
+                .Caption = CHR(205) + "cone Barra Acesso :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label18", "Label")
@@ -1073,8 +1222,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 130
                 .Height    = 15
                 .AutoSize  = .F.
-                .Caption   = "Tipo de Movimenta" + CHR(231) + CHR(227) + "o : "
+                .Caption = "Tipo de Movimenta" + CHR(231) + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible   = .T.
             ENDWITH
             * TextBoxes
@@ -1085,6 +1237,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 223
                 .Height    = 23
                 .MaxLength = 30
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Nivel", "TextBox")
@@ -1093,6 +1247,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left    = 141
                 .Width   = 150
                 .Height  = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Titulo", "TextBox")
@@ -1102,6 +1258,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 124
                 .Height    = 21
                 .MaxLength = 15
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Artigo", "TextBox")
@@ -1111,6 +1269,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 17
                 .Height    = 21
                 .MaxLength = 1
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_ArqIcone", "TextBox")
@@ -1121,6 +1281,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height    = 21
                 .MaxLength = 64
                 .ReadOnly  = .T.
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c__Empenho", "TextBox")
@@ -1130,7 +1292,7 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width     = 134
                 .Height    = 23
                 .MaxLength = 20
-                .FontName  = "Courier New"
+                .FontName = "Courier New"
                 .Visible   = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_EmpLanc", "TextBox")
@@ -1140,6 +1302,7 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width    = 34
                 .Height   = 23
                 .FontName = "Courier New"
+                .FontSize = 8
                 .Visible  = .T.
             ENDWITH
             * Image e CommandButton para icone da barra de acesso
@@ -1170,20 +1333,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 89
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_boleto", "OptionGroup")
@@ -1193,27 +1371,47 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 130
                 .Height      = 17
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 38
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 44
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 38
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top     = 2
-                    .Left    = 88
                     .Caption = "Tela"
-                    .Width   = 38
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 85
+                    .Top = 1
+                    .Height = 17
+                    .Width = 61
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption8", "OptionGroup")
@@ -1223,20 +1421,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 89
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption5", "OptionGroup")
@@ -1246,20 +1459,32 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 92
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 1
+                    .Height = 17
+                    .Width = 61
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 44
+                    .Top = 1
+                    .Height = 17
+                    .Width = 61
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opt_compo", "OptionGroup")
@@ -1269,20 +1494,34 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 89
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 44
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opt_Menu", "OptionGroup")
@@ -1292,20 +1531,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 89
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_ObjAutos", "OptionGroup")
@@ -1315,27 +1569,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 193
                 .Height      = 20
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Movim."
-                    .Width   = 60
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 2
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 66
                     .Caption = "Encerra"
-                    .Width   = 60
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 60
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top     = 2
-                    .Left    = 130
                     .Caption = "Nenhum"
-                    .Width   = 60
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 121
+                    .Top = 2
+                    .Height = 15
+                    .Width = 57
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_subn", "OptionGroup")
@@ -1345,20 +1620,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_BxAuto", "OptionGroup")
@@ -1368,20 +1658,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption2", "OptionGroup")
@@ -1391,20 +1696,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption1", "OptionGroup")
@@ -1414,20 +1734,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             * OptionGroups coluna direita
@@ -1438,20 +1773,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 21
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 1
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 44
+                    .Top = 1
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_agregas", "OptionGroup")
@@ -1461,20 +1811,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_repete", "OptionGroup")
@@ -1484,27 +1849,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 160
                 .Height      = 20
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 50
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 56
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 50
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 46
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top     = 2
-                    .Left    = 109
                     .Caption = "Por Setor"
-                    .Width   = 50
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 90
+                    .Top = 2
+                    .Height = 15
+                    .Width = 63
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_Saldo", "OptionGroup")
@@ -1514,20 +1900,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_inib", "OptionGroup")
@@ -1537,20 +1938,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_ObjMenFalha", "OptionGroup")
@@ -1560,20 +1976,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_ObjBusEnv", "OptionGroup")
@@ -1583,20 +2014,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_ObjRetrabs", "OptionGroup")
@@ -1606,20 +2052,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Objnaoconform", "OptionGroup")
@@ -1629,20 +2090,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Objpagamento", "OptionGroup")
@@ -1652,20 +2128,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption3", "OptionGroup")
@@ -1675,20 +2166,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 88
                 .Height      = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Sim"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width   = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption4", "OptionGroup")
@@ -1698,27 +2204,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 155
                 .Height      = 23
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
                     .Caption = "Op"
-                    .Width   = 47
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 53
                     .Caption = "Env"
-                    .Width   = 47
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 43
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top     = 2
-                    .Left    = 103
                     .Caption = "Nenhum"
-                    .Width   = 47
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 89
+                    .Top = 2
+                    .Height = 15
+                    .Width = 57
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opt_tipomov", "OptionGroup")
@@ -1728,94 +2255,151 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width       = 237
                 .Height      = 98
                 .ButtonCount = 11
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible     = .T.
                 WITH .Buttons(1)
-                    .Left    = 3
-                    .Top     = 2
                     .Caption = "Envelopagem"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 3
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Left    = 107
-                    .Top     = 2
                     .Caption = "Nenhum"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 107
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Left    = 3
-                    .Top     = 17
                     .Caption = "Encerra"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 3
+                    .Top = 17
+                    .Height = 17
+                    .Width = 61
                 ENDWITH
                 WITH .Buttons(4)
-                    .Left    = 107
-                    .Top     = 17
                     .Caption = "Dev.Pedra"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 107
+                    .Top = 17
+                    .Height = 15
+                    .Width = 69
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(5)
-                    .Left    = 3
-                    .Top     = 33
                     .Caption = "Sep. Pedra"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 3
+                    .Top = 33
+                    .Height = 15
+                    .Width = 71
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(6)
-                    .Left    = 107
-                    .Top     = 33
                     .Caption = "Reposi" + CHR(231) + CHR(227) + "o"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 107
+                    .Top = 33
+                    .Height = 15
+                    .Width = 67
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(7)
-                    .Left    = 3
-                    .Top     = 49
                     .Caption = "Mov. Externa"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 3
+                    .Top = 49
+                    .Height = 15
+                    .Width = 83
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(8)
-                    .Left    = 107
-                    .Top     = 49
                     .Caption = "Mov.Pedra"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 107
+                    .Top = 49
+                    .Height = 15
+                    .Width = 70
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(9)
-                    .Left    = 3
-                    .Top     = 64
                     .Caption = "Muda de Fase"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 3
+                    .Top = 64
+                    .Height = 15
+                    .Width = 85
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(10)
-                    .Left    = 107
-                    .Top     = 64
                     .Caption = "Mov Op Envelopado"
-                    .Width   = 114
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 107
+                    .Top = 64
+                    .Height = 15
+                    .Width = 114
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(11)
-                    .Left    = 3
-                    .Top     = 80
                     .Caption = "Mov Material"
-                    .Width   = 100
-                    .Height  = 14
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 3
+                    .Top = 80
+                    .Height = 15
+                    .Width = 79
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             * BINDEVENTs lookups Operacao
@@ -1923,6 +2507,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 5
                 .Width = 671
                 .Height = 72
+                .BackStyle = 0          && SCX legado: Shape transparente
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("shp_4c_Shape3", "Shape")
@@ -1931,6 +2517,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 5
                 .Width = 671
                 .Height = 73
+                .BackStyle = 0          && SCX legado: Shape transparente
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("shp_4c_Shape2", "Shape")
@@ -1939,6 +2527,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 10
                 .Width = 303
                 .Height = 29
+                .BackStyle = 0          && SCX legado: Shape transparente
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             * Labels
@@ -1951,6 +2541,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Numera" + CHR(231) + CHR(227) + "o : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label25", "Label")
@@ -1962,6 +2556,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Tipo de Opera" + CHR(231) + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label7", "Label")
@@ -1973,6 +2571,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Origem da Opera" + CHR(231) + CHR(227) + "o"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label1", "Label")
@@ -1984,6 +2586,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Tem Origem?"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label6", "Label")
@@ -1995,6 +2601,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grupo : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label22", "Label")
@@ -2006,6 +2615,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Conta : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label16", "Label")
@@ -2017,6 +2629,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Fase Ant : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label10", "Label")
@@ -2028,6 +2644,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Op. Estoque : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label18", "Label")
@@ -2039,6 +2659,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "M" + CHR(225) + "scara : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontUnderline = .F.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label14", "Label")
@@ -2050,6 +2674,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Destino da Opera" + CHR(231) + CHR(227) + "o"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label12", "Label")
@@ -2061,6 +2689,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Tem Destino?"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label4", "Label")
@@ -2072,6 +2704,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Repete Origem no Destino?"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label2", "Label")
@@ -2083,6 +2719,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grupo : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label3", "Label")
@@ -2094,6 +2733,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Conta : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label17", "Label")
@@ -2105,6 +2747,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Fase Ant : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label11", "Label")
@@ -2116,6 +2762,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Op. Estoque : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label20", "Label")
@@ -2127,6 +2777,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "M" + CHR(225) + "scara : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontUnderline = .F.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label13", "Label")
@@ -2138,6 +2792,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grupo : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label15", "Label")
@@ -2149,6 +2806,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Respons" + CHR(225) + "vel "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label19", "Label")
@@ -2160,6 +2821,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Tem Respons" + CHR(225) + "vel?"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             * OptionGroups
@@ -2170,34 +2834,61 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 373
                 .Height = 27
                 .ButtonCount = 4
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top  = 2
-                    .Left = 3
-                    .Width = 88
                     .Caption = "Manual"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 52
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top  = 2
-                    .Left = 94
-                    .Width = 88
                     .Caption = "Autom" + CHR(225) + "tica"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 78
+                    .Top = 5
+                    .Height = 17
+                    .Width = 72
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top  = 2
-                    .Left = 185
-                    .Width = 88
                     .Caption = "SubN" + CHR(237) + "vel"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 180
+                    .Top = 5
+                    .Height = 15
+                    .Width = 59
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(4)
-                    .Top  = 2
-                    .Left = 276
-                    .Width = 88
                     .Caption = "Movimenta" + CHR(231) + CHR(227) + "o"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 266
+                    .Top = 4
+                    .Height = 15
+                    .Width = 87
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_origem", "OptionGroup")
@@ -2207,20 +2898,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 106
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 10
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 58
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_EstOrig", "OptionGroup")
@@ -2230,27 +2936,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 200
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
                     .Caption = "Entrada"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 68
-                    .Width = 62
                     .Caption = "Sa" + CHR(237) + "da"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 69
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
                     .Caption = "Nenhuma"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 132
+                    .Top = 5
+                    .Height = 15
+                    .Width = 63
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_ConOSub", "OptionGroup")
@@ -2260,27 +2987,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 201
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
                     .Caption = "Origem"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 68
-                    .Width = 62
                     .Caption = "Destino"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 70
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
                     .Caption = "Nenhuma"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 133
+                    .Top = 5
+                    .Height = 15
+                    .Width = 63
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_BxOEst", "OptionGroup")
@@ -2290,20 +3038,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 186
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Prod. Acabado"
-                    .Width = 88
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 94
                     .Caption = "Mat. Prima"
-                    .Width = 88
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 112
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_destino", "OptionGroup")
@@ -2313,20 +3076,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 106
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 10
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 58
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Get_Repete", "OptionGroup")
@@ -2336,20 +3114,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 106
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 10
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 58
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_EstDest", "OptionGroup")
@@ -2359,27 +3152,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 200
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
                     .Caption = "Entrada"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 68
-                    .Width = 62
                     .Caption = "Sa" + CHR(237) + "da"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 69
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
                     .Caption = "Nenhuma"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 132
+                    .Top = 5
+                    .Height = 15
+                    .Width = 63
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_ConDSub", "OptionGroup")
@@ -2389,27 +3203,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 200
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
                     .Caption = "Origem"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 68
-                    .Width = 62
                     .Caption = "Destino"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 69
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
                     .Caption = "Nenhuma"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 132
+                    .Top = 5
+                    .Height = 15
+                    .Width = 63
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_BxDEst", "OptionGroup")
@@ -2419,20 +3254,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 187
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Prod. Acabado"
-                    .Width = 88
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 94
                     .Caption = "Mat. Prima"
-                    .Width = 88
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 113
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_vende", "OptionGroup")
@@ -2442,20 +3292,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 106
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 10
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 58
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             * CheckBoxes
@@ -2467,6 +3332,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = ""
                 .Value = 0
+                .Alignment = 0
+                .Style = 1
+                .Picture = gc_4c_CaminhoIcones + "lock.bmp"
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Chk_Contao", "CheckBox")
@@ -2477,6 +3346,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = ""
                 .Value = 0
+                .Alignment = 0
+                .Style = 1
+                .Picture = gc_4c_CaminhoIcones + "lock.bmp"
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_ChkSenhaO", "CheckBox")
@@ -2487,6 +3360,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Verificar Senha"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Chk_Grupod", "CheckBox")
@@ -2497,6 +3377,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = ""
                 .Value = 0
+                .Alignment = 0
+                .Style = 1
+                .Picture = gc_4c_CaminhoIcones + "lock.bmp"
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Chk_Contad", "CheckBox")
@@ -2507,6 +3391,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = ""
                 .Value = 0
+                .Alignment = 0
+                .Style = 1
+                .Picture = gc_4c_CaminhoIcones + "lock.bmp"
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_ChkSenhaD", "CheckBox")
@@ -2517,6 +3405,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Verificar Senha"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Chk_Grupov", "CheckBox")
@@ -2527,6 +3422,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = ""
                 .Value = 0
+                .Alignment = 0
+                .Style = 1
+                .Picture = gc_4c_CaminhoIcones + "lock.bmp"
+                .SpecialEffect = 0
                 .Visible = .T.
             ENDWITH
             * TextBoxes
@@ -2536,6 +3435,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 73
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"   && classe fwget do legado
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Dgrupoo", "TextBox")
@@ -2546,6 +3447,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 21
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_ContaOrig", "TextBox")
@@ -2554,6 +3457,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 73
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"   && classe fwget do legado
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Dcontao", "TextBox")
@@ -2564,6 +3469,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 21
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Mascos", "TextBox")
@@ -2572,6 +3479,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 305
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
                 .Format = "!K"
             ENDWITH
@@ -2581,6 +3490,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 73
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"   && classe fwget do legado
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Dgrupod", "TextBox")
@@ -2591,6 +3502,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 21
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_ContaDest", "TextBox")
@@ -2599,6 +3512,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 73
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"   && classe fwget do legado
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Dcontad", "TextBox")
@@ -2609,6 +3524,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 21
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Mascds", "TextBox")
@@ -2617,6 +3534,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 304
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
                 .Format = "!K"
             ENDWITH
@@ -2626,6 +3545,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 78
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"   && classe fwget do legado
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Dgrupov", "TextBox")
@@ -2636,6 +3557,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 21
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             * ComboBox
@@ -2646,6 +3569,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 208
                 .Height = 24
                 .Style = 2
+                .FontName = "Courier New"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             * Popula ComboBox Tipo Operacao (SigCdToi)
@@ -2657,7 +3582,7 @@ DEFINE CLASS FormMPD AS FormBase
                     SELECT cursor_4c_Toi
                     SCAN
                         IF VARTYPE(cursor_4c_Toi.Codigos) = "N"
-                            loc_cCodToi = PADL(ALLTRIM(cursor_4c_Toi.Codigos), 2, "0")
+                            loc_cCodToi = PADL(TRANSFORM(cursor_4c_Toi.Codigos), 2, "0")   && legado: Padl(Codigos,2,'0') - ALLTRIM nao aceita numerico
                         ELSE
                             loc_cCodToi = PADL(ALLTRIM(cursor_4c_Toi.Codigos), 2, "0")
                         ENDIF
@@ -2669,23 +3594,14 @@ DEFINE CLASS FormMPD AS FormBase
                 ENDIF
             ENDIF
             * BINDEVENTs lookups Estoque
-            *-- O legado valida no Valid, ou seja ao SAIR do campo: sem o
-            *-- LostFocus o usuario digitava e nada acontecia, so o F5 abria
-            *-- alguma coisa (Erro292). BINDEVENT em "Valid" de TextBox nao eh
-            *-- confiavel - o canonico do projeto eh LostFocus (regra #47).
-            BINDEVENT(loc_oPg.txt_4c_GrupoOrig, "LostFocus", THIS, "ValidarGrupoOrig")
             BINDEVENT(loc_oPg.txt_4c_GrupoOrig, "KeyPress", THIS, "GrupoOrigKeyPress")
             BINDEVENT(loc_oPg.txt_4c_GrupoOrig, "DblClick", THIS, "AbrirLookupGrupoOrig")
-            BINDEVENT(loc_oPg.txt_4c_ContaOrig, "LostFocus", THIS, "ValidarContaOrig")
             BINDEVENT(loc_oPg.txt_4c_ContaOrig, "KeyPress", THIS, "ContaOrigKeyPress")
             BINDEVENT(loc_oPg.txt_4c_ContaOrig, "DblClick", THIS, "AbrirLookupContaOrig")
-            BINDEVENT(loc_oPg.txt_4c_GrupoDest, "LostFocus", THIS, "ValidarGrupoDest")
             BINDEVENT(loc_oPg.txt_4c_GrupoDest, "KeyPress", THIS, "GrupoDestKeyPress")
             BINDEVENT(loc_oPg.txt_4c_GrupoDest, "DblClick", THIS, "AbrirLookupGrupoDest")
-            BINDEVENT(loc_oPg.txt_4c_ContaDest, "LostFocus", THIS, "ValidarContaDest")
             BINDEVENT(loc_oPg.txt_4c_ContaDest, "KeyPress", THIS, "ContaDestKeyPress")
             BINDEVENT(loc_oPg.txt_4c_ContaDest, "DblClick", THIS, "AbrirLookupContaDest")
-            BINDEVENT(loc_oPg.txt_4c_GrupoVend, "LostFocus", THIS, "ValidarGrupoVend")
             BINDEVENT(loc_oPg.txt_4c_GrupoVend, "KeyPress", THIS, "GrupoVendKeyPress")
             BINDEVENT(loc_oPg.txt_4c_GrupoVend, "DblClick", THIS, "AbrirLookupGrupoVend")
             * BINDEVENTs comportamento interativo Estoque
@@ -2716,6 +3632,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grade Ordens de Produ" + CHR(231) + CHR(227) + "o : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label14", "Label")
@@ -2727,6 +3646,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grade de Componentes : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label5", "Label")
@@ -2738,6 +3660,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Agrupa Componentes : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label8", "Label")
@@ -2749,6 +3674,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Separa" + CHR(231) + CHR(227) + "o de Pedras : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label12", "Label")
@@ -2760,6 +3688,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Tipo de Opera" + CHR(231) + CHR(227) + "o Padr" + CHR(227) + "o : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label35", "Label")
@@ -2771,6 +3702,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Opera" + CHR(231) + CHR(227) + "o de Retalho : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label6", "Label")
@@ -2782,6 +3716,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Fase do PCC : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label4", "Label")
@@ -2793,6 +3730,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Checar Fundi" + CHR(231) + CHR(227) + "o : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label2", "Label")
@@ -2804,6 +3744,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Peso Vari" + CHR(225) + "vel : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label7", "Label")
@@ -2815,6 +3758,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Pagamento Servi" + CHR(231) + "os : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label9", "Label")
@@ -2826,6 +3772,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Mensagens : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label10", "Label")
@@ -2837,6 +3786,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Envelope Obrigat" + CHR(243) + "rio : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label21", "Label")
@@ -2848,6 +3800,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Diferen" + CHR(231) + "a de  Peso : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label11", "Label")
@@ -2859,6 +3814,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Peso somente via Balan" + CHR(231) + "a: "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label3", "Label")
@@ -2870,6 +3828,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grupo Transit" + CHR(243) + "rio : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label13", "Label")
@@ -2881,6 +3842,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Checar Separa" + CHR(231) + CHR(227) + "o de Pedras : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label1", "Label")
@@ -2892,6 +3856,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Etiqueta : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label16", "Label")
@@ -2903,6 +3870,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Desagregar Material : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label17", "Label")
@@ -2914,6 +3884,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Quebra Impress" + CHR(227) + "o por Pedido : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label18", "Label")
@@ -2923,8 +3896,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 90
                 .Height = 15
                 .AutoSize = .F.
-                .Caption = "Transfere Peso:"
+                .Caption = "Transfere Peso :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label19", "Label")
@@ -2936,6 +3912,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Crava" + CHR(231) + CHR(227) + "o na Cera : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label20", "Label")
@@ -2947,6 +3926,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "% toler" + CHR(226) + "ncia Sep. Pedra : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label22", "Label")
@@ -2958,6 +3940,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Limite de Qtd Por Os : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label23", "Label")
@@ -2969,6 +3954,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "( P/Q )"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label24", "Label")
@@ -2980,6 +3969,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Solicita  Cod.Libera" + CHR(231) + CHR(227) + "o : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label25", "Label")
@@ -2991,6 +3983,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Valor do Item Obrigat" + CHR(243) + "rio :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label26", "Label")
@@ -3002,6 +3997,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Baixar Pedras na Finaliza" + CHR(231) + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label27", "Label")
@@ -3013,6 +4011,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Bloqueia Qtde : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label28", "Label")
@@ -3024,6 +4025,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Material Padr" + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .F.
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label29", "Label")
@@ -3035,6 +4040,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Checar Somente Metal : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label30", "Label")
@@ -3046,6 +4054,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Resumo por OP : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label31", "Label")
@@ -3057,6 +4068,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Permite Mat. Principal Diferente : "
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             * OptionGroups
@@ -3067,20 +4081,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 50
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_grcomp", "OptionGroup")
@@ -3090,20 +4119,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 50
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_compagru", "OptionGroup")
@@ -3113,24 +4157,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 178
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 55
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 61
-                    .Width = 55
-                    .AutoSize = .F.
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 50
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 119
-                    .Width = 55
-                    .AutoSize = .F.
+                    .Caption = "Mat.Principal"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 94
+                    .Top = 5
+                    .Height = 15
+                    .Width = 79
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_SepPedra", "OptionGroup")
@@ -3140,34 +4208,60 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 140
                 .Height = 42
                 .ButtonCount = 4
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Left = 3
-                    .Top = 2
-                    .Width = 65
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Left = 71
-                    .Top = 2
-                    .Width = 65
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 65
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Left = 3
-                    .Top = 22
-                    .Width = 65
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Por Op"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 20
+                    .Height = 17
+                    .Width = 61
                 ENDWITH
                 WITH .Buttons(4)
-                    .Left = 71
-                    .Top = 22
-                    .Width = 65
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Op Agrupa"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 65
+                    .Top = 20
+                    .Height = 15
+                    .Width = 70
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_OptBxPedFins", "OptionGroup")
@@ -3177,20 +4271,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 107
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 65
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_GrTrans", "OptionGroup")
@@ -3200,27 +4309,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 133
                 .Height = 40
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Left = 3
-                    .Top = 2
-                    .Width = 40
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Origem"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Left = 46
-                    .Top = 2
-                    .Width = 40
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Destino"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 74
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Left = 3
-                    .Top = 22
-                    .Width = 83
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Nenhum"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 20
+                    .Height = 15
+                    .Width = 57
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_ObjChkQP", "OptionGroup")
@@ -3230,34 +4360,61 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 171
                 .Height = 39
                 .ButtonCount = 4
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Left = 3
-                    .Top = 2
-                    .Width = 80
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Left = 86
-                    .Top = 2
-                    .Width = 80
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 53
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Left = 3
-                    .Top = 22
-                    .Width = 80
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Reposi" + CHR(231) + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 99
+                    .Top = 5
+                    .Height = 15
+                    .Width = 67
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(4)
-                    .Left = 86
-                    .Top = 22
-                    .Width = 80
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Reposi" + CHR(231) + CHR(227) + "o s/Componente"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 19
+                    .Height = 15
+                    .Width = 140
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_ObjReinop", "OptionGroup")
@@ -3267,24 +4424,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 204
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 68
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 53
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Envelopa S/Itens"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 99
+                    .Top = 5
+                    .Height = 15
+                    .Width = 100
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Op_etiq", "OptionGroup")
@@ -3294,30 +4475,61 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 275
                 .Height = 25
                 .ButtonCount = 4
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 65
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 71
-                    .Width = 65
-                    .AutoSize = .F.
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 51
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 139
-                    .Width = 65
-                    .AutoSize = .F.
+                    .Caption = "Encerra sem"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 97
+                    .Top = 5
+                    .Height = 15
+                    .Width = 77
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(4)
-                    .Top = 2
-                    .Left = 207
-                    .Width = 65
-                    .AutoSize = .F.
+                    .Caption = "Encerra com"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 193
+                    .Top = 5
+                    .Height = 15
+                    .Width = 77
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opt_quebraimp", "OptionGroup")
@@ -3327,20 +4539,34 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 53
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opt_codlib", "OptionGroup")
@@ -3350,20 +4576,34 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 53
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opt_cravacera", "OptionGroup")
@@ -3373,20 +4613,34 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 53
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption2", "OptionGroup")
@@ -3396,20 +4650,34 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 53
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             * Right column OptionGroups
@@ -3420,20 +4688,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 110
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 68
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opc_fix", "OptionGroup")
@@ -3443,24 +4726,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 202
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Fixar"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
+                    .Caption = "Agregar"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
                     .Left = 68
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Nenhum"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 140
+                    .Top = 5
+                    .Height = 15
+                    .Width = 57
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opc_PagSer", "OptionGroup")
@@ -3470,24 +4777,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 206
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Destino"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
+                    .Caption = "Origem"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
                     .Left = 68
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Processa"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 140
+                    .Top = 5
+                    .Height = 15
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opc_mens", "OptionGroup")
@@ -3497,20 +4828,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 110
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 68
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption1", "OptionGroup")
@@ -3520,20 +4866,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 209
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 96
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 102
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 96
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 68
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opc_env", "OptionGroup")
@@ -3543,24 +4904,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 209
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
                     .Left = 68
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Edit" + CHR(225) + "vel"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 140
+                    .Top = 5
+                    .Height = 15
+                    .Width = 56
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Opc_pesobal", "OptionGroup")
@@ -3570,24 +4955,47 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 209
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
                     .Left = 68
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 133
-                    .Width = 62
-                    .AutoSize = .F.
+                    .Caption = "Nunca"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 140
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Chk_TrfPeso", "OptionGroup")
@@ -3597,55 +5005,98 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 203
                 .Height = 87
                 .ButtonCount = 7
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Left = 3
-                    .Top = 2
-                    .Width = 95
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Fase Ant"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 68
                 ENDWITH
                 WITH .Buttons(2)
-                    .Left = 101
-                    .Top = 2
-                    .Width = 95
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Sep.Pedra Op"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 109
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Left = 3
-                    .Top = 18
-                    .Width = 95
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Nenhum"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 25
+                    .Height = 15
+                    .Width = 57
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(4)
-                    .Left = 101
-                    .Top = 18
-                    .Width = 95
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Sep.Pedra Env"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 109
+                    .Top = 25
+                    .Height = 15
+                    .Width = 89
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(5)
-                    .Left = 3
-                    .Top = 34
-                    .Width = 95
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Fase Ant S/Alt"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 45
+                    .Height = 15
+                    .Width = 87
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(6)
-                    .Left = 101
-                    .Top = 34
-                    .Width = 95
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Reposi" + CHR(231) + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 109
+                    .Top = 45
+                    .Height = 15
+                    .Width = 67
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(7)
-                    .Left = 3
-                    .Top = 50
-                    .Width = 193
-                    .Height = 14
-                    .AutoSize = .F.
+                    .Caption = "Origem"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 65
+                    .Height = 17
+                    .Width = 61
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Optqtdneg", "OptionGroup")
@@ -3655,24 +5106,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 291
                 .Height = 25
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 90
-                    .AutoSize = .F.
+                    .Caption = "Negativa"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 96
-                    .Width = 90
-                    .AutoSize = .F.
+                    .Caption = "N" + CHR(227) + "o Bloqueia"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 77
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 189
-                    .Width = 90
-                    .AutoSize = .F.
+                    .Caption = "Negativa e Zerada"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 179
+                    .Top = 5
+                    .Height = 15
+                    .Width = 107
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption3", "OptionGroup")
@@ -3682,20 +5157,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 110
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 68
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_OptMatPrncDif", "OptionGroup")
@@ -3705,20 +5195,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 110
                 .Height = 25
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 5
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 54
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 48
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 68
+                    .Top = 5
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             * CheckBoxes
@@ -3730,6 +5235,14 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "N" + CHR(227) + "o carrega Qtde e Peso"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_OptChkPeso", "CheckBox")
@@ -3740,6 +5253,14 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Checa peso"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Chk_LibRein", "CheckBox")
@@ -3750,6 +5271,14 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Liberar Peso/Qtde (+/-)"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_ObjAgSep", "CheckBox")
@@ -3760,6 +5289,14 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Agrupa Sep. Pedra"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .FontBold = .T.
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_ChkMatPrinc", "CheckBox")
@@ -3770,6 +5307,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Checar Material Principal"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             * TextBoxes
@@ -3779,6 +5323,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 624
                 .Width = 150
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Retalho", "TextBox")
@@ -3787,6 +5333,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 624
                 .Width = 150
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_GrupoPcc", "TextBox")
@@ -3795,6 +5343,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 624
                 .Width = 78
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c__produto", "TextBox")
@@ -3803,6 +5353,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 623
                 .Width = 108
                 .Height = 23
+                .FontName = "Courier New"
+                .FontSize = 9
+                .FontBold = .F.
                 .Visible = .T.
                 .Format = "K!"
             ENDWITH
@@ -3812,6 +5365,7 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 186
                 .Width = 58
                 .Height = 23
+                .FontName = "Courier New"
                 .Visible = .T.
                 .InputMask = "99.99"
             ENDWITH
@@ -3821,6 +5375,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 186
                 .Width = 80
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
                 .InputMask = "999,999.999"
             ENDWITH
@@ -3830,6 +5386,7 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 186
                 .Width = 68
                 .Height = 23
+                .FontName = "Courier New"
                 .Visible = .T.
                 .InputMask = "9999.999"
             ENDWITH
@@ -3839,6 +5396,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 305
                 .Width = 17
                 .Height = 23
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             * ComboBox
@@ -3849,6 +5408,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 48
                 .Height = 24
                 .Style = 2
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
                 .AddItem("+")
                 .AddItem("-")
@@ -3858,7 +5419,7 @@ DEFINE CLASS FormMPD AS FormBase
             BINDEVENT(loc_oPg.txt_4c_TpPadrao, "DblClick", THIS, "AbrirLookupTpPadrao")
             BINDEVENT(loc_oPg.txt_4c_Retalho,  "KeyPress", THIS, "RetalhoKeyPress")
             BINDEVENT(loc_oPg.txt_4c_Retalho,  "DblClick", THIS, "AbrirLookupRetalho")
-            BINDEVENT(loc_oPg.txt_4c_GrupoPcc, "LostFocus", THIS, "ValidarGrupoPcc")
+            BINDEVENT(loc_oPg.txt_4c_GrupoPcc, "KeyPress", THIS, "GrupoPccKeyPress")
             BINDEVENT(loc_oPg.txt_4c_GrupoPcc, "DblClick", THIS, "AbrirLookupGrupoPcc")
             BINDEVENT(loc_oPg.txt_4c__produto,  "KeyPress", THIS, "ProdutoKeyPress")
             BINDEVENT(loc_oPg.txt_4c__produto,  "DblClick", THIS, "AbrirLookupProduto")
@@ -3892,8 +5453,11 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height   = 15
                 .AutoSize = .F.
                 .FontBold = .T.
-                .Caption  = "Impress" + CHR(227) + "o de Boleto"
+                .Caption = "Impress" + CHR(227) + "o de Boleto"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible  = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label1", "Label")
@@ -3905,6 +5469,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Imprimir OP :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label2", "Label")
@@ -3916,6 +5483,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Imprimir Material :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label3", "Label")
@@ -3927,6 +5497,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Imprimir Servi" + CHR(231) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("obj_4c_Optiongroup1", "OptionGroup")
@@ -3936,20 +5509,31 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 102
                 .Height = 26
                 .ButtonCount = 2
+                .BackStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 44
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 5
+                    .Top = 5
+                    .Height = 15
+                    .Width = 34
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 50
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 44
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 54
+                    .Top = 6
+                    .Height = 15
+                    .Width = 37
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Optiongroup2", "OptionGroup")
@@ -3959,27 +5543,43 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 164
                 .Height = 26
                 .ButtonCount = 3
+                .BackStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top     = 2
-                    .Left    = 3
-                    .Width   = 50
                     .Caption = "Sim"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 5
+                    .Top = 5
+                    .Height = 15
+                    .Width = 34
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top     = 2
-                    .Left    = 56
-                    .Width   = 50
                     .Caption = "N" + CHR(227) + "o"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 54
+                    .Top = 5
+                    .Height = 15
+                    .Width = 37
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top     = 2
-                    .Left    = 109
-                    .Width   = 50
                     .Caption = "Pedra"
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 103
+                    .Top = 5
+                    .Height = 15
+                    .Width = 46
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Optiongroup3", "OptionGroup")
@@ -3989,20 +5589,31 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 102
                 .Height = 26
                 .ButtonCount = 2
+                .BackStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 44
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 5
+                    .Top = 5
+                    .Height = 15
+                    .Width = 34
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 50
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 44
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 54
+                    .Top = 6
+                    .Height = 15
+                    .Width = 37
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
         CATCH TO loException
@@ -4036,6 +5647,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Casas Decimais qtd :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_LblObspads", "Label")
@@ -4047,6 +5661,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Observa" + CHR(231) + CHR(227) + "o Padr" + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .WordWrap = .F.
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label6", "Label")
@@ -4058,6 +5676,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "De :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .WordWrap = .F.
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label10", "Label")
@@ -4069,6 +5691,10 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "at" + CHR(233)
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .WordWrap = .F.
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label17", "Label")
@@ -4080,6 +5706,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Checar Unidade  p/gerar Etiqueta :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label1", "Label")
@@ -4091,6 +5720,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Divis" + CHR(227) + "o de Op C/Envelopagem :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label13", "Label")
@@ -4102,6 +5734,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Tipo de Ordem de Produ" + CHR(231) + CHR(227) + "o :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label8", "Label")
@@ -4113,6 +5748,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grupo Financeiro :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label35", "Label")
@@ -4124,6 +5762,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Opera" + CHR(231) + CHR(227) + "o do Contas :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label2", "Label")
@@ -4135,6 +5776,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Aceite - Agrupa por Envelope :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label3", "Label")
@@ -4146,6 +5790,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Controle de Lotes :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label16", "Label")
@@ -4157,6 +5804,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Grupo C.C. :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label4", "Label")
@@ -4168,6 +5818,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Conta C.C. :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label25", "Label")
@@ -4179,6 +5832,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Opera" + CHR(231) + CHR(227) + "o Semiacabados :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("lbl_4c_Label5", "Label")
@@ -4190,6 +5846,9 @@ DEFINE CLASS FormMPD AS FormBase
                 .AutoSize = .F.
                 .Caption = "Utiliza Peso Total :"
                 .BackStyle = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
                 .Visible = .T.
             ENDWITH
             * Spinner
@@ -4202,6 +5861,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .SpinnerLowValue = 0
                 .SpinnerHighValue = 9
                 .Increment = 1
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             * TextBoxes
@@ -4211,6 +5872,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 121
                 .Width = 31
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
                 .InputMask = "999"
             ENDWITH
@@ -4220,6 +5883,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 182
                 .Width = 31
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
                 .InputMask = "999"
             ENDWITH
@@ -4229,6 +5894,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 236
                 .Width = 31
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
                 .InputMask = "999"
             ENDWITH
@@ -4238,6 +5905,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 187
                 .Width = 80
                 .Height = 23
+                .FontName = "Courier New"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_GruFin", "TextBox")
@@ -4246,6 +5915,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 187
                 .Width = 80
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_DGruFin", "TextBox")
@@ -4256,6 +5927,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 21
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_OpConta", "TextBox")
@@ -4264,6 +5937,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 187
                 .Width = 233
                 .Height = 21
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c__gruccus", "TextBox")
@@ -4272,6 +5947,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 186
                 .Width = 80
                 .Height = 23
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c__dgruccus", "TextBox")
@@ -4282,6 +5959,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 23
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c__contaccus", "TextBox")
@@ -4290,6 +5969,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 186
                 .Width = 80
                 .Height = 23
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c__dcontaccus", "TextBox")
@@ -4300,6 +5981,8 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 23
                 .ReadOnly = .T.
                 .DisabledBackColor = RGB(240,240,240)
+                .FontName = "Tahoma"
+                .FontSize = 8
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("txt_4c_Semi", "TextBox")
@@ -4308,6 +5991,7 @@ DEFINE CLASS FormMPD AS FormBase
                 .Left = 186
                 .Width = 134
                 .Height = 23
+                .FontName = "Courier New"
                 .Visible = .T.
             ENDWITH
             * OptionGroups
@@ -4318,20 +6002,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 49
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption2", "OptionGroup")
@@ -4341,20 +6040,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 49
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption3", "OptionGroup")
@@ -4364,20 +6078,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 49
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption4", "OptionGroup")
@@ -4387,20 +6116,35 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 92
                 .Height = 20
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
                     .Caption = "Sim"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 46
                     .Caption = "N" + CHR(227) + "o"
-                    .Width = 40
-                    .AutoSize = .F.
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 49
+                    .Top = 2
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Fwoption5", "OptionGroup")
@@ -4410,24 +6154,48 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 182
                 .Height = 21
                 .ButtonCount = 3
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
-                    .Top = 2
-                    .Left = 3
-                    .Width = 55
-                    .AutoSize = .F.
+                    .Caption = "Sim"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Alignment = 0
+                    .Themes = .F.
+                    .Left = 4
+                    .Top = 3
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
-                    .Top = 2
-                    .Left = 61
-                    .Width = 55
-                    .AutoSize = .F.
+                    .Caption = "N" + CHR(227) + "o"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 52
+                    .Top = 3
+                    .Height = 17
+                    .Width = 61
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(3)
-                    .Top = 2
-                    .Left = 119
-                    .Width = 55
-                    .AutoSize = .F.
+                    .Caption = "Obrigat" + CHR(243) + "rio"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Themes = .F.
+                    .Left = 100
+                    .Top = 3
+                    .Height = 15
+                    .Width = 72
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             loc_oPg.AddObject("obj_4c_Optiongroup1", "OptionGroup")
@@ -4437,20 +6205,32 @@ DEFINE CLASS FormMPD AS FormBase
                 .Width = 119
                 .Height = 19
                 .ButtonCount = 2
+                .BackStyle = 0
+                .BorderStyle = 0
                 .Visible = .T.
                 WITH .Buttons(1)
+                    .Caption = "Cargo"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 5
                     .Top = 2
-                    .Left = 3
-                    .Caption = "Sim"
-                    .Width = 54
-                    .AutoSize = .F.
+                    .Height = 15
+                    .Width = 47
+                    .AutoSize = .T.
                 ENDWITH
                 WITH .Buttons(2)
+                    .Caption = "Contas"
+                    .FontName = "Tahoma"
+                    .FontSize = 8
+                    .ForeColor = RGB(90,90,90)
+                    .BackStyle = 0
+                    .Left = 64
                     .Top = 2
-                    .Left = 60
-                    .Caption = "N" + CHR(227) + "o"
-                    .Width = 54
-                    .AutoSize = .F.
+                    .Height = 15
+                    .Width = 52
+                    .AutoSize = .T.
                 ENDWITH
             ENDWITH
             * CheckBoxes
@@ -4462,6 +6242,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Marcar OP como cancelada"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Chk_imp", "CheckBox")
@@ -4472,6 +6259,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Imprimir Somente Peso do Material Principal"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Chk_InibAlt", "CheckBox")
@@ -4482,6 +6276,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Inibir Inserir/Alterar/Excluir Dos Componentes"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Fwcheckbox1", "CheckBox")
@@ -4492,6 +6293,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Checar Conta Destino (Sep.Pedra)"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_Fwcheckbox8", "CheckBox")
@@ -4502,6 +6310,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Pedir Senha para Exclus" + CHR(227) + "o da Opera" + CHR(231) + CHR(227) + "o"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             loc_oPg.AddObject("chk_4c_ChkOpLote", "CheckBox")
@@ -4512,6 +6327,13 @@ DEFINE CLASS FormMPD AS FormBase
                 .Height = 19
                 .Caption = "Checar OP do Lote"
                 .Value = 0
+                .FontName = "Tahoma"
+                .FontSize = 8
+                .ForeColor = RGB(90,90,90)
+                .Alignment = 0
+                .BackStyle = 0
+                .Themes = .F.
+                .AutoSize = .T.   && SCX legado
                 .Visible = .T.
             ENDWITH
             * BINDEVENTs lookups Diversas
@@ -4521,15 +6343,15 @@ DEFINE CLASS FormMPD AS FormBase
             BINDEVENT(loc_oPg.txt_4c_ObsInis,   "DblClick", THIS, "AbrirLookupObsInis")
             BINDEVENT(loc_oPg.txt_4c_ObsFins,   "KeyPress", THIS, "ObsFinsKeyPress")
             BINDEVENT(loc_oPg.txt_4c_ObsFins,   "DblClick", THIS, "AbrirLookupObsFins")
-            BINDEVENT(loc_oPg.txt_4c_GruFin,    "LostFocus", THIS, "ValidarGruFin")
+            BINDEVENT(loc_oPg.txt_4c_GruFin,    "KeyPress", THIS, "GruFinKeyPress")
             BINDEVENT(loc_oPg.txt_4c_GruFin,    "DblClick", THIS, "AbrirLookupGruFin")
             BINDEVENT(loc_oPg.txt_4c_OpConta,   "KeyPress", THIS, "OpContaKeyPress")
             BINDEVENT(loc_oPg.txt_4c_OpConta,   "DblClick", THIS, "AbrirLookupOpConta")
             BINDEVENT(loc_oPg.txt_4c_TpOp,      "KeyPress", THIS, "TpOpKeyPress")
             BINDEVENT(loc_oPg.txt_4c_TpOp,      "DblClick", THIS, "AbrirLookupTpOp")
-            BINDEVENT(loc_oPg.txt_4c__gruccus,  "LostFocus", THIS, "ValidarGruccus")
+            BINDEVENT(loc_oPg.txt_4c__gruccus,  "KeyPress", THIS, "GruccusKeyPress")
             BINDEVENT(loc_oPg.txt_4c__gruccus,  "DblClick", THIS, "AbrirLookupGruccus")
-            BINDEVENT(loc_oPg.txt_4c__contaccus,"LostFocus", THIS, "ValidarContaccus")
+            BINDEVENT(loc_oPg.txt_4c__contaccus,"KeyPress", THIS, "ContaccusKeyPress")
             BINDEVENT(loc_oPg.txt_4c__contaccus,"DblClick", THIS, "AbrirLookupContaccus")
             BINDEVENT(loc_oPg.txt_4c_Semi,      "KeyPress", THIS, "SemiKeyPress")
             BINDEVENT(loc_oPg.txt_4c_Semi,      "DblClick", THIS, "AbrirLookupSemi")
@@ -4552,15 +6374,8 @@ DEFINE CLASS FormMPD AS FormBase
             loc_oPDiv = loc_oPD.pgf_4c_PagDados.Page5
             * Header
             THIS.this_oBusinessObject.this_cDopps  = ALLTRIM(loc_oPD.txt_4c_Desc.Value)
-            *-- Os campos numericos vem do controle com o TIPO que o ultimo
-            *-- caminho deixou: LimparCampos e BOParaForm atribuem NUMERO, e os
-            *-- lookups de Obs. atribuiam CARACTERE. ALLTRIM() sobre numero
-            *-- dispara o erro 11 "Function argument value, type, or count is
-            *-- invalid" em RUNTIME (Erro291, ao Confirmar) - compila limpo.
-            *-- ConverterParaNumero() (utils\functions.prg) aceita os dois e
-            *-- devolve sempre numerico, que eh o tipo das colunas no schema.
-            THIS.this_oBusinessObject.this_nNdopps = ConverterParaNumero(loc_oPD.txt_4c_Nope.Value)
-            THIS.this_oBusinessObject.this_nOrdes  = ConverterParaNumero(loc_oPD.txt_4c_Ordem.Value)
+            THIS.this_oBusinessObject.this_nNdopps = IIF(VARTYPE(loc_oPD.txt_4c_Nope.Value) = "C", VAL(loc_oPD.txt_4c_Nope.Value), loc_oPD.txt_4c_Nope.Value)   && TextBox numerico: ALLTRIM/STR nao cabem em this_n
+            THIS.this_oBusinessObject.this_nOrdes  = IIF(VARTYPE(loc_oPD.txt_4c_Ordem.Value) = "C", VAL(loc_oPD.txt_4c_Ordem.Value), loc_oPD.txt_4c_Ordem.Value)   && TextBox numerico: ALLTRIM/STR nao cabem em this_n
             * Aba Operacao
             THIS.this_oBusinessObject.this_nImagems    = loc_oPOp.obj_4c_Op_imagem.Value
             THIS.this_oBusinessObject.this_nBoletos    = loc_oPOp.obj_4c_Op_boleto.Value
@@ -4597,8 +6412,8 @@ DEFINE CLASS FormMPD AS FormBase
             THIS.this_oBusinessObject.this_nNumeras    = loc_oPEst.obj_4c_Op_Numeracao.Value
             THIS.this_oBusinessObject.this_nOrigems    = loc_oPEst.obj_4c_Op_origem.Value
             THIS.this_oBusinessObject.this_nEstorigs   = loc_oPEst.obj_4c_Op_EstOrig.Value
-            THIS.this_oBusinessObject.this_nFixgorigs  = IIF(ConverterParaLogico(loc_oPEst.chk_4c_Chk_Grupoo.Value), 1, 0)
-            THIS.this_oBusinessObject.this_nFixcorigs  = IIF(ConverterParaLogico(loc_oPEst.chk_4c_Chk_Contao.Value), 1, 0)
+            THIS.this_oBusinessObject.this_nFixgorigs  = IIF(loc_oPEst.chk_4c_Chk_Grupoo.Value = 1, 1, 0)
+            THIS.this_oBusinessObject.this_nFixcorigs  = IIF(loc_oPEst.chk_4c_Chk_Contao.Value = 1, 1, 0)
             THIS.this_oBusinessObject.this_nConosubs   = loc_oPEst.obj_4c_Op_ConOSub.Value
             THIS.this_oBusinessObject.this_nBxoests    = loc_oPEst.obj_4c_Op_BxOEst.Value
             THIS.this_oBusinessObject.this_nSenhaos    = IIF(loc_oPEst.chk_4c_ChkSenhaO.Value = 1, 1, 0)
@@ -4606,14 +6421,14 @@ DEFINE CLASS FormMPD AS FormBase
             THIS.this_oBusinessObject.this_nDestinos   = loc_oPEst.obj_4c_Op_destino.Value
             THIS.this_oBusinessObject.this_nCrepls     = loc_oPEst.obj_4c_Get_Repete.Value
             THIS.this_oBusinessObject.this_nEstdests   = loc_oPEst.obj_4c_Op_EstDest.Value
-            THIS.this_oBusinessObject.this_nFixgdests  = IIF(ConverterParaLogico(loc_oPEst.chk_4c_Chk_Grupod.Value), 1, 0)
-            THIS.this_oBusinessObject.this_nFixcdests  = IIF(ConverterParaLogico(loc_oPEst.chk_4c_Chk_Contad.Value), 1, 0)
+            THIS.this_oBusinessObject.this_nFixgdests  = IIF(loc_oPEst.chk_4c_Chk_Grupod.Value = 1, 1, 0)
+            THIS.this_oBusinessObject.this_nFixcdests  = IIF(loc_oPEst.chk_4c_Chk_Contad.Value = 1, 1, 0)
             THIS.this_oBusinessObject.this_nCondsubs   = loc_oPEst.obj_4c_Op_ConDSub.Value
             THIS.this_oBusinessObject.this_nBxdests    = loc_oPEst.obj_4c_Op_BxDEst.Value
             THIS.this_oBusinessObject.this_nSenhads    = IIF(loc_oPEst.chk_4c_ChkSenhaD.Value = 1, 1, 0)
             THIS.this_oBusinessObject.this_cMascds     = ALLTRIM(loc_oPEst.txt_4c_Mascds.Value)
             THIS.this_oBusinessObject.this_nVends      = loc_oPEst.obj_4c_Op_vende.Value
-            THIS.this_oBusinessObject.this_nFixgvends  = IIF(ConverterParaLogico(loc_oPEst.chk_4c_Chk_Grupov.Value), 1, 0)
+            THIS.this_oBusinessObject.this_nFixgvends  = IIF(loc_oPEst.chk_4c_Chk_Grupov.Value = 1, 1, 0)
             THIS.this_oBusinessObject.this_cGruorigs   = ALLTRIM(loc_oPEst.txt_4c_GrupoOrig.Value)
             THIS.this_oBusinessObject.this_cConorigs   = ALLTRIM(loc_oPEst.txt_4c_ContaOrig.Value)
             THIS.this_oBusinessObject.this_cGrudests   = ALLTRIM(loc_oPEst.txt_4c_GrupoDest.Value)
@@ -4630,9 +6445,9 @@ DEFINE CLASS FormMPD AS FormBase
             THIS.this_oBusinessObject.this_nBxpedfins  = loc_oPCom.obj_4c_OptBxPedFins.Value
             THIS.this_oBusinessObject.this_nGrodns     = loc_oPCom.obj_4c_Op_GrTrans.Value
             THIS.this_oBusinessObject.this_nNcarqtds   = IIF(loc_oPCom.chk_4c_ChkCarQtde.Value = 1, 1, 0)
-            THIS.this_oBusinessObject.this_nDiflancs   = ConverterParaNumero(loc_oPCom.txt_4c_Difp.Value)
-            THIS.this_oBusinessObject.this_nLimqtds    = ConverterParaNumero(loc_oPCom.txt_4c__limqtd.Value)
-            THIS.this_oBusinessObject.this_nDifpesags  = ConverterParaNumero(loc_oPCom.txt_4c_DifPeso.Value)
+            THIS.this_oBusinessObject.this_nDiflancs   = IIF(VARTYPE(loc_oPCom.txt_4c_Difp.Value) = "C", VAL(loc_oPCom.txt_4c_Difp.Value), loc_oPCom.txt_4c_Difp.Value)   && TextBox numerico: ALLTRIM nao aceita numero
+            THIS.this_oBusinessObject.this_nLimqtds    = IIF(VARTYPE(loc_oPCom.txt_4c__limqtd.Value) = "C", VAL(loc_oPCom.txt_4c__limqtd.Value), loc_oPCom.txt_4c__limqtd.Value)   && TextBox numerico: ALLTRIM nao aceita numero
+            THIS.this_oBusinessObject.this_nDifpesags  = IIF(VARTYPE(loc_oPCom.txt_4c_DifPeso.Value) = "C", VAL(loc_oPCom.txt_4c_DifPeso.Value), loc_oPCom.txt_4c_DifPeso.Value)   && TextBox numerico: ALLTRIM nao aceita numero
             THIS.this_oBusinessObject.this_cTppadraos  = ALLTRIM(loc_oPCom.txt_4c_TpPadrao.Value)
             THIS.this_oBusinessObject.this_cRetalhos   = ALLTRIM(loc_oPCom.txt_4c_Retalho.Value)
             THIS.this_oBusinessObject.this_cPccfases   = ALLTRIM(loc_oPCom.txt_4c_GrupoPcc.Value)
@@ -4667,9 +6482,9 @@ DEFINE CLASS FormMPD AS FormBase
             THIS.this_oBusinessObject.this_nDckresu    = loc_oPDoc.obj_4c_Optiongroup3.Value
             * Aba Diversas
             THIS.this_oBusinessObject.this_nCasqtds    = loc_oPDiv.obj_4c_Spn_NCqtd.Value
-            THIS.this_oBusinessObject.this_nObspads    = ConverterParaNumero(loc_oPDiv.txt_4c_Obspads.Value)
-            THIS.this_oBusinessObject.this_nObsinis    = ConverterParaNumero(loc_oPDiv.txt_4c_ObsInis.Value)
-            THIS.this_oBusinessObject.this_nObsfins    = ConverterParaNumero(loc_oPDiv.txt_4c_ObsFins.Value)
+            THIS.this_oBusinessObject.this_nObspads    = IIF(VARTYPE(loc_oPDiv.txt_4c_Obspads.Value) = "C", VAL(loc_oPDiv.txt_4c_Obspads.Value), loc_oPDiv.txt_4c_Obspads.Value)   && TextBox numerico: ALLTRIM nao aceita numero
+            THIS.this_oBusinessObject.this_nObsinis    = IIF(VARTYPE(loc_oPDiv.txt_4c_ObsInis.Value) = "C", VAL(loc_oPDiv.txt_4c_ObsInis.Value), loc_oPDiv.txt_4c_ObsInis.Value)   && TextBox numerico: ALLTRIM nao aceita numero
+            THIS.this_oBusinessObject.this_nObsfins    = IIF(VARTYPE(loc_oPDiv.txt_4c_ObsFins.Value) = "C", VAL(loc_oPDiv.txt_4c_ObsFins.Value), loc_oPDiv.txt_4c_ObsFins.Value)   && TextBox numerico: ALLTRIM nao aceita numero
             THIS.this_oBusinessObject.this_nChkunis    = loc_oPDiv.obj_4c_Fwoption1.Value
             THIS.this_oBusinessObject.this_nEnvelopes  = loc_oPDiv.obj_4c_Fwoption2.Value
             THIS.this_oBusinessObject.this_nAcenvs     = loc_oPDiv.obj_4c_Fwoption3.Value
@@ -4682,9 +6497,9 @@ DEFINE CLASS FormMPD AS FormBase
             THIS.this_oBusinessObject.this_cDopsemis   = ALLTRIM(loc_oPDiv.txt_4c_Semi.Value)
             THIS.this_oBusinessObject.this_nChkpesotot = loc_oPDiv.obj_4c_Fwoption5.Value
             THIS.this_oBusinessObject.this_nTpsenexc   = loc_oPDiv.obj_4c_Optiongroup1.Value
-            THIS.this_oBusinessObject.this_nPccs       = IIF(ConverterParaLogico(loc_oPDiv.chk_4c_Chk_Pcc.Value), 1, 0)
-            THIS.this_oBusinessObject.this_nPesmatps   = IIF(ConverterParaLogico(loc_oPDiv.chk_4c_Chk_imp.Value), 1, 0)
-            THIS.this_oBusinessObject.this_nInibAlts   = IIF(ConverterParaLogico(loc_oPDiv.chk_4c_Chk_InibAlt.Value), 1, 0)
+            THIS.this_oBusinessObject.this_nPccs       = IIF(loc_oPDiv.chk_4c_Chk_Pcc.Value = 1, 1, 0)
+            THIS.this_oBusinessObject.this_nPesmatps   = IIF(loc_oPDiv.chk_4c_Chk_imp.Value = 1, 1, 0)
+            THIS.this_oBusinessObject.this_nInibAlts   = IIF(loc_oPDiv.chk_4c_Chk_InibAlt.Value = 1, 1, 0)
             THIS.this_oBusinessObject.this_nChkctdes   = IIF(loc_oPDiv.chk_4c_Fwcheckbox1.Value = 1, 1, 0)
             THIS.this_oBusinessObject.this_nChksenexc  = IIF(loc_oPDiv.chk_4c_Fwcheckbox8.Value = 1, 1, 0)
             THIS.this_oBusinessObject.this_nChkoplts   = IIF(loc_oPDiv.chk_4c_ChkOpLote.Value = 1, 1, 0)
@@ -4746,15 +6561,8 @@ DEFINE CLASS FormMPD AS FormBase
             loc_oPEst.obj_4c_Op_Numeracao.Value = IIF(loc_oBO.this_nNumeras > 0, loc_oBO.this_nNumeras, 1)
             loc_oPEst.obj_4c_Op_origem.Value    = IIF(loc_oBO.this_nOrigems > 0, loc_oBO.this_nOrigems, 2)
             loc_oPEst.obj_4c_Op_EstOrig.Value   = IIF(loc_oBO.this_nEstorigs > 0, loc_oBO.this_nEstorigs, 1)
-            *-- As 8 colunas `bit` de SigCdOpd (fixgorigs/fixcorigs/fixgdests/
-            *-- fixcdests/fixgvends/pccs/pesmatps/inibalts) chegam do SQL Server
-            *-- como LOGICO, e estes CheckBox nascem com .Value = 0 (numerico):
-            *-- atribuir o logico cru dava "Data type mismatch" e abortava o
-            *-- BOParaForm no meio, deixando o resto da tela sem carregar.
-            *-- ConverterParaLogico() normaliza logico/numerico/char e o IIF
-            *-- devolve o 0/1 numerico que o controle espera (regra #13).
-            loc_oPEst.chk_4c_Chk_Grupoo.Value   = IIF(ConverterParaLogico(loc_oBO.this_nFixgorigs), 1, 0)
-            loc_oPEst.chk_4c_Chk_Contao.Value   = IIF(ConverterParaLogico(loc_oBO.this_nFixcorigs), 1, 0)
+            loc_oPEst.chk_4c_Chk_Grupoo.Value   = loc_oBO.this_nFixgorigs
+            loc_oPEst.chk_4c_Chk_Contao.Value   = loc_oBO.this_nFixcorigs
             loc_oPEst.obj_4c_Op_ConOSub.Value   = IIF(loc_oBO.this_nConosubs > 0, loc_oBO.this_nConosubs, 1)
             loc_oPEst.obj_4c_Op_BxOEst.Value    = IIF(loc_oBO.this_nBxoests > 0, loc_oBO.this_nBxoests, 2)
             loc_oPEst.chk_4c_ChkSenhaO.Value    = loc_oBO.this_nSenhaos
@@ -4762,14 +6570,14 @@ DEFINE CLASS FormMPD AS FormBase
             loc_oPEst.obj_4c_Op_destino.Value   = IIF(loc_oBO.this_nDestinos > 0, loc_oBO.this_nDestinos, 2)
             loc_oPEst.obj_4c_Get_Repete.Value   = IIF(loc_oBO.this_nCrepls > 0, loc_oBO.this_nCrepls, 2)
             loc_oPEst.obj_4c_Op_EstDest.Value   = IIF(loc_oBO.this_nEstdests > 0, loc_oBO.this_nEstdests, 1)
-            loc_oPEst.chk_4c_Chk_Grupod.Value   = IIF(ConverterParaLogico(loc_oBO.this_nFixgdests), 1, 0)
-            loc_oPEst.chk_4c_Chk_Contad.Value   = IIF(ConverterParaLogico(loc_oBO.this_nFixcdests), 1, 0)
+            loc_oPEst.chk_4c_Chk_Grupod.Value   = loc_oBO.this_nFixgdests
+            loc_oPEst.chk_4c_Chk_Contad.Value   = loc_oBO.this_nFixcdests
             loc_oPEst.obj_4c_Op_ConDSub.Value   = IIF(loc_oBO.this_nCondsubs > 0, loc_oBO.this_nCondsubs, 1)
             loc_oPEst.obj_4c_Op_BxDEst.Value    = IIF(loc_oBO.this_nBxdests > 0, loc_oBO.this_nBxdests, 2)
             loc_oPEst.chk_4c_ChkSenhaD.Value    = loc_oBO.this_nSenhads
             loc_oPEst.txt_4c_Mascds.Value        = loc_oBO.this_cMascds
             loc_oPEst.obj_4c_Op_vende.Value     = IIF(loc_oBO.this_nVends > 0, loc_oBO.this_nVends, 2)
-            loc_oPEst.chk_4c_Chk_Grupov.Value   = IIF(ConverterParaLogico(loc_oBO.this_nFixgvends), 1, 0)
+            loc_oPEst.chk_4c_Chk_Grupov.Value   = loc_oBO.this_nFixgvends
             loc_oPEst.txt_4c_GrupoOrig.Value     = loc_oBO.this_cGruorigs
             loc_oPEst.txt_4c_ContaOrig.Value     = loc_oBO.this_cConorigs
             loc_oPEst.txt_4c_GrupoDest.Value     = loc_oBO.this_cGrudests
@@ -4844,13 +6652,12 @@ DEFINE CLASS FormMPD AS FormBase
             loc_oPDiv.txt_4c_Semi.Value          = loc_oBO.this_cDopsemis
             loc_oPDiv.obj_4c_Fwoption5.Value     = IIF(loc_oBO.this_nChkpesotot > 0, loc_oBO.this_nChkpesotot, 1)
             loc_oPDiv.obj_4c_Optiongroup1.Value  = IIF(loc_oBO.this_nTpsenexc > 0, loc_oBO.this_nTpsenexc, 1)
-            loc_oPDiv.chk_4c_Chk_Pcc.Value      = IIF(ConverterParaLogico(loc_oBO.this_nPccs), 1, 0)
-            loc_oPDiv.chk_4c_Chk_imp.Value       = IIF(ConverterParaLogico(loc_oBO.this_nPesmatps), 1, 0)
-            loc_oPDiv.chk_4c_Chk_InibAlt.Value  = IIF(ConverterParaLogico(loc_oBO.this_nInibAlts), 1, 0)
+            loc_oPDiv.chk_4c_Chk_Pcc.Value      = loc_oBO.this_nPccs
+            loc_oPDiv.chk_4c_Chk_imp.Value       = loc_oBO.this_nPesmatps
+            loc_oPDiv.chk_4c_Chk_InibAlt.Value  = loc_oBO.this_nInibAlts
             loc_oPDiv.chk_4c_Fwcheckbox1.Value   = loc_oBO.this_nChkctdes
             loc_oPDiv.chk_4c_Fwcheckbox8.Value   = loc_oBO.this_nChksenexc
             loc_oPDiv.chk_4c_ChkOpLote.Value     = loc_oBO.this_nChkoplts
-            THIS.AplicarRegrasEstoque()
         CATCH TO loException
             MostrarErro(loException, "FormMPD.BOParaForm")
         ENDTRY
@@ -4926,7 +6733,6 @@ DEFINE CLASS FormMPD AS FormBase
             loc_oPDiv.txt_4c__contaccus.Value = ""
             loc_oPDiv.txt_4c__dcontaccus.Value = ""
             loc_oPDiv.txt_4c_Semi.Value = ""
-            THIS.AplicarRegrasEstoque()
         CATCH TO loException
             MostrarErro(loException, "FormMPD.LimparCampos")
         ENDTRY
@@ -5031,265 +6837,169 @@ DEFINE CLASS FormMPD AS FormBase
     * ============================================================
     * LOOKUP HANDLERS - Estoque
     * ============================================================
-    * ============================================================
-    * LOOKUPS DA ABA ESTOQUE - Grupo/Conta contabeis
-    *
-    * O legado NAO faz um SELECT proprio aqui: os Valid dos cinco campos
-    * (SIGCDMPD 8302-8440) chamam duas funcoes GLOBAIS do Framework, que
-    * fazem a consulta FILTRADA pelo que o usuario digitou, abrem a lista
-    * quando o codigo nao casa exato e preenchem codigo + descricao:
-    *
-    *   Get_grupoo/d/v.Valid -> fAcessoContab(Usuar, 'C', This.Value,
-    *                                         This, This.Parent.Get_dgrupoX)
-    *   Get_contao/d.Valid   -> fAcessoContas(Usuar, grupo, 'C', This.Value,
-    *                                         This, This.Parent.Get_dcontaX)
-    *
-    * A migracao tinha trocado as DUAS por um "SELECT codigos, descrs FROM
-    * SigCdGcr" sem WHERE nenhum, IGUAL nos cinco campos (Erro292). Dai os
-    * dois sintomas: digitar um caractere nao trazia lista (o SELECT nao
-    * filtrava e so abria no F5) e a lista da CONTA mostrava os GRUPOS -
-    * conta nao esta em SigCdGcr, esta no universo que fAcessoContas conhece,
-    * e ainda depende do grupo ja escolhido.
-    *
-    * Ligacao em LostFocus, nao em KeyPress: o legado valida no Valid, ou
-    * seja ao SAIR do campo (regra #47). O F5 e o DblClick chamam o MESMO
-    * funil. Como os dialogos sao MODAIS, o corpo fica em <X>Exec() e o
-    * wrapper libera a flag mesmo quando o corpo faz RETURN antecipado.
-    * ============================================================
     PROCEDURE GrupoOrigKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarGrupoOrig()
+            THIS.AbrirLookupGrupoOrig()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupGrupoOrig()
-        THIS.ValidarGrupoOrig()
-    ENDPROC
-
-    PROCEDURE ValidarGrupoOrig()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarGrupoOrigExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarGrupoOrigExec()
-        LOCAL loc_oPg
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_GrupoOrig.Value))
-                =fAcessoContab(Usuar, "C", ALLTRIM(loc_oPg.txt_4c_GrupoOrig.Value), ;
-                               loc_oPg.txt_4c_GrupoOrig, loc_oPg.txt_4c_Dgrupoo)
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_GrupoO")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_GrupoO"
+                loc_oFrm.DefinirCursor("cursor_4c_GrupoO", "codigos", "descrs", "Grupo Orig.")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
+                    loc_oPg.txt_4c_GrupoOrig.Value = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c_Dgrupoo.Value   = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_GrupoO")
+                    USE IN cursor_4c_GrupoO
+                ENDIF
             ELSE
-                *-- Legado: limpar o grupo derruba a conta e as duas marcacoes
-                loc_oPg.txt_4c_Dgrupoo.Value    = ""
-                loc_oPg.chk_4c_Chk_Grupoo.Value = 0
-                loc_oPg.chk_4c_Chk_Contao.Value = 0
-                loc_oPg.txt_4c_ContaOrig.Value  = ""
-                loc_oPg.txt_4c_Dcontao.Value    = ""
+                MsgErro("Erro ao buscar grupos.", "Erro")
             ENDIF
-            THIS.AjustarContaPorGrupo()
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarGrupoOrigExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupGrupoOrig")
         ENDTRY
     ENDPROC
 
     PROCEDURE ContaOrigKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarContaOrig()
+            THIS.AbrirLookupContaOrig()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupContaOrig()
-        THIS.ValidarContaOrig()
-    ENDPROC
-
-    PROCEDURE ValidarContaOrig()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarContaOrigExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarContaOrigExec()
-        LOCAL loc_oPg, loc_cGrupo
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg    = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
-            loc_cGrupo = ALLTRIM(loc_oPg.txt_4c_GrupoOrig.Value)
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_ContaOrig.Value))
-                IF !fAcessoContas(Usuar, loc_cGrupo, "C", ALLTRIM(loc_oPg.txt_4c_ContaOrig.Value), ;
-                                  loc_oPg.txt_4c_ContaOrig, loc_oPg.txt_4c_Dcontao)
-                    MsgAviso("Acesso Negado !!", "")
-                    loc_oPg.txt_4c_ContaOrig.Value = ""
-                    loc_oPg.txt_4c_Dcontao.Value   = ""
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_ContaO")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_ContaO"
+                loc_oFrm.DefinirCursor("cursor_4c_ContaO", "codigos", "descrs", "Conta Orig.")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
+                    loc_oPg.txt_4c_ContaOrig.Value = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c_Dcontao.Value   = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_ContaO")
+                    USE IN cursor_4c_ContaO
                 ENDIF
             ELSE
-                loc_oPg.chk_4c_Chk_Contao.Value = 0
-                loc_oPg.txt_4c_Dcontao.Value    = ""
+                MsgErro("Erro ao buscar contas.", "Erro")
             ENDIF
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarContaOrigExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupContaOrig")
         ENDTRY
     ENDPROC
 
     PROCEDURE GrupoDestKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarGrupoDest()
+            THIS.AbrirLookupGrupoDest()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupGrupoDest()
-        THIS.ValidarGrupoDest()
-    ENDPROC
-
-    PROCEDURE ValidarGrupoDest()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarGrupoDestExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarGrupoDestExec()
-        LOCAL loc_oPg
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_GrupoDest.Value))
-                =fAcessoContab(Usuar, "C", ALLTRIM(loc_oPg.txt_4c_GrupoDest.Value), ;
-                               loc_oPg.txt_4c_GrupoDest, loc_oPg.txt_4c_Dgrupod)
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_GrupoD")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_GrupoD"
+                loc_oFrm.DefinirCursor("cursor_4c_GrupoD", "codigos", "descrs", "Grupo Dest.")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
+                    loc_oPg.txt_4c_GrupoDest.Value = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c_Dgrupod.Value   = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_GrupoD")
+                    USE IN cursor_4c_GrupoD
+                ENDIF
             ELSE
-                loc_oPg.txt_4c_Dgrupod.Value    = ""
-                loc_oPg.chk_4c_Chk_Grupod.Value = 0
-                loc_oPg.chk_4c_Chk_Contad.Value = 0
-                loc_oPg.txt_4c_ContaDest.Value  = ""
-                loc_oPg.txt_4c_Dcontad.Value    = ""
+                MsgErro("Erro ao buscar grupos.", "Erro")
             ENDIF
-            THIS.AjustarContaPorGrupo()
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarGrupoDestExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupGrupoDest")
         ENDTRY
     ENDPROC
 
     PROCEDURE ContaDestKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarContaDest()
+            THIS.AbrirLookupContaDest()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupContaDest()
-        THIS.ValidarContaDest()
-    ENDPROC
-
-    PROCEDURE ValidarContaDest()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarContaDestExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarContaDestExec()
-        LOCAL loc_oPg, loc_cGrupo
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg    = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
-            loc_cGrupo = ALLTRIM(loc_oPg.txt_4c_GrupoDest.Value)
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_ContaDest.Value))
-                IF !fAcessoContas(Usuar, loc_cGrupo, "C", ALLTRIM(loc_oPg.txt_4c_ContaDest.Value), ;
-                                  loc_oPg.txt_4c_ContaDest, loc_oPg.txt_4c_Dcontad)
-                    MsgAviso("Acesso Negado !!", "")
-                    loc_oPg.txt_4c_ContaDest.Value = ""
-                    loc_oPg.txt_4c_Dcontad.Value   = ""
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_ContaD")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_ContaD"
+                loc_oFrm.DefinirCursor("cursor_4c_ContaD", "codigos", "descrs", "Conta Dest.")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
+                    loc_oPg.txt_4c_ContaDest.Value = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c_Dcontad.Value   = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_ContaD")
+                    USE IN cursor_4c_ContaD
                 ENDIF
             ELSE
-                loc_oPg.chk_4c_Chk_Contad.Value = 0
-                loc_oPg.txt_4c_Dcontad.Value    = ""
+                MsgErro("Erro ao buscar contas.", "Erro")
             ENDIF
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarContaDestExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupContaDest")
         ENDTRY
     ENDPROC
 
-    *-- When do legado (Get_contao/Get_contad): a Conta so aceita digitacao
-    *-- com o Grupo correspondente ja preenchido.
-    PROCEDURE AjustarContaPorGrupo()
-        LOCAL loc_oPg
-        TRY
-            loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
-            *-- When legado de Get_contao/Get_contad: a Conta so aceita foco
-            *-- com o Grupo correspondente preenchido. O Enabled do proprio
-            *-- GRUPO carrega a outra metade do When (o "Tem Origem/Destino =
-            *-- Sim" que OpOrigemChange/OpDestinoChange aplicam), entao partir
-            *-- dele compoe com essa regra em vez de sobrescreve-la.
-            loc_oPg.txt_4c_ContaOrig.Enabled = loc_oPg.txt_4c_GrupoOrig.Enabled AND ;
-                !EMPTY(ALLTRIM(loc_oPg.txt_4c_GrupoOrig.Value))
-            loc_oPg.txt_4c_ContaDest.Enabled = loc_oPg.txt_4c_GrupoDest.Enabled AND ;
-                !EMPTY(ALLTRIM(loc_oPg.txt_4c_GrupoDest.Value))
-        CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.AjustarContaPorGrupo")
-        ENDTRY
-    ENDPROC
     PROCEDURE GrupoVendKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarGrupoVend()
+            THIS.AbrirLookupGrupoVend()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupGrupoVend()
-        THIS.ValidarGrupoVend()
-    ENDPROC
-
-    PROCEDURE ValidarGrupoVend()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarGrupoVendExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarGrupoVendExec()
-        LOCAL loc_oPg
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_GrupoVend.Value))
-                =fAcessoContab(Usuar, "C", ALLTRIM(loc_oPg.txt_4c_GrupoVend.Value), ;
-                               loc_oPg.txt_4c_GrupoVend, loc_oPg.txt_4c_Dgrupov)
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_GrupoV")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_GrupoV"
+                loc_oFrm.DefinirCursor("cursor_4c_GrupoV", "codigos", "descrs", "Grupo Venda")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page2
+                    loc_oPg.txt_4c_GrupoVend.Value = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c_Dgrupov.Value   = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_GrupoV")
+                    USE IN cursor_4c_GrupoV
+                ENDIF
             ELSE
-                *-- Legado (Get_Grupov.Valid): aqui NAO ha conta associada,
-                *-- entao so a descricao e a marcacao do proprio grupo caem.
-                loc_oPg.txt_4c_Dgrupov.Value    = ""
-                loc_oPg.chk_4c_Chk_Grupov.Value = 0
+                MsgErro("Erro ao buscar grupos.", "Erro")
             ENDIF
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarGrupoVendExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupGrupoVend")
         ENDTRY
     ENDPROC
 
     * ============================================================
     * COMPORTAMENTO INTERATIVO - Estoque
     * ============================================================
-    *-- Funil das regras de dependencia da aba Estoque, chamado no fim de
-    *-- LimparCampos e de BOParaForm.
-    *--
-    *-- Reaplica SO o When das contas. Os tres OptionGroup (Op_origem/
-    *-- Op_destino/Op_vende) tem a habilitacao no proprio Valid do legado,
-    *-- ou seja ela so roda quando o USUARIO mexe no grupo de opcoes - ao
-    *-- carregar um registro o legado nao reavalia nada, e os campos ficam
-    *-- habilitados mesmo com "Tem Origem = Nao". Chamar OpOrigemChange()
-    *-- aqui corrigiria isso, mas TIRARIA do usuario campos que hoje ele
-    *-- edita: eh mudanca de comportamento, nao conserto do Erro292.
-    *-- O When, ao contrario, o legado avalia a cada tentativa de foco -
-    *-- reproduzi-lo no carregamento eh fiel.
-    PROCEDURE AplicarRegrasEstoque()
-        THIS.AjustarContaPorGrupo()
-    ENDPROC
-
     PROCEDURE OpOrigemChange()
         LOCAL loc_oPg, loc_lSim
         TRY
@@ -5302,7 +7012,6 @@ DEFINE CLASS FormMPD AS FormBase
             loc_oPg.chk_4c_Chk_Grupoo.Enabled  = loc_lSim
             loc_oPg.chk_4c_Chk_Contao.Enabled  = loc_lSim
             loc_oPg.obj_4c_Op_ConOSub.Enabled  = loc_lSim
-            THIS.AjustarContaPorGrupo()
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "FormMPD.OpOrigemChange")
         ENDTRY
@@ -5321,7 +7030,6 @@ DEFINE CLASS FormMPD AS FormBase
             loc_oPg.chk_4c_Chk_Grupod.Enabled  = loc_lSim
             loc_oPg.chk_4c_Chk_Contad.Enabled  = loc_lSim
             loc_oPg.obj_4c_Op_ConDSub.Enabled  = loc_lSim
-            THIS.AjustarContaPorGrupo()
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "FormMPD.OpDestinoChange")
         ENDTRY
@@ -5437,35 +7145,35 @@ DEFINE CLASS FormMPD AS FormBase
 
     PROCEDURE GrupoPccKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarGrupoPcc()
+            THIS.AbrirLookupGrupoPcc()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupGrupoPcc()
-        THIS.ValidarGrupoPcc()
-    ENDPROC
-
-    PROCEDURE ValidarGrupoPcc()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarGrupoPccExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarGrupoPccExec()
-        LOCAL loc_oPg, loc_cGrupo
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page3
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_GrupoPcc.Value))
-                =fAcessoContab(Usuar, "C", ALLTRIM(loc_oPg.txt_4c_GrupoPcc.Value), ;
-                               loc_oPg.txt_4c_GrupoPcc)
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_GrupoPcc")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_GrupoPcc"
+                loc_oFrm.DefinirCursor("cursor_4c_GrupoPcc", "codigos", "descrs", "Fase PCC")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page3
+                    loc_oPg.txt_4c_GrupoPcc.Value = loc_oFrm.cCodigoSelecionado
+                ENDIF
+                IF USED("cursor_4c_GrupoPcc")
+                    USE IN cursor_4c_GrupoPcc
+                ENDIF
+            ELSE
+                MsgErro("Erro ao buscar grupos.", "Erro")
             ENDIF
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarGrupoPccExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupGrupoPcc")
         ENDTRY
     ENDPROC
+
     PROCEDURE ProdutoKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
             THIS.AbrirLookupProduto()
@@ -5518,7 +7226,7 @@ DEFINE CLASS FormMPD AS FormBase
                 loc_oFrm.Mostrar()
                 IF loc_oFrm.this_lSelecionou
                     loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
-                    loc_oPg.txt_4c_Obspads.Value = VAL(loc_oFrm.cCodigoSelecionado)
+                    loc_oPg.txt_4c_Obspads.Value = loc_oFrm.cCodigoSelecionado
                 ENDIF
                 IF USED("cursor_4c_ObsPad")
                     USE IN cursor_4c_ObsPad
@@ -5549,7 +7257,7 @@ DEFINE CLASS FormMPD AS FormBase
                 loc_oFrm.Mostrar()
                 IF loc_oFrm.this_lSelecionou
                     loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
-                    loc_oPg.txt_4c_ObsInis.Value = VAL(loc_oFrm.cCodigoSelecionado)
+                    loc_oPg.txt_4c_ObsInis.Value = loc_oFrm.cCodigoSelecionado
                 ENDIF
                 IF USED("cursor_4c_ObsIni")
                     USE IN cursor_4c_ObsIni
@@ -5580,7 +7288,7 @@ DEFINE CLASS FormMPD AS FormBase
                 loc_oFrm.Mostrar()
                 IF loc_oFrm.this_lSelecionou
                     loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
-                    loc_oPg.txt_4c_ObsFins.Value = VAL(loc_oFrm.cCodigoSelecionado)
+                    loc_oPg.txt_4c_ObsFins.Value = loc_oFrm.cCodigoSelecionado
                 ENDIF
                 IF USED("cursor_4c_ObsFin")
                     USE IN cursor_4c_ObsFin
@@ -5595,37 +7303,36 @@ DEFINE CLASS FormMPD AS FormBase
 
     PROCEDURE GruFinKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarGruFin()
+            THIS.AbrirLookupGruFin()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupGruFin()
-        THIS.ValidarGruFin()
-    ENDPROC
-
-    PROCEDURE ValidarGruFin()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarGruFinExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarGruFinExec()
-        LOCAL loc_oPg, loc_cGrupo
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c_GruFin.Value))
-                =fAcessoContab(Usuar, "C", ALLTRIM(loc_oPg.txt_4c_GruFin.Value), ;
-                               loc_oPg.txt_4c_GruFin, loc_oPg.txt_4c_DGruFin)
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_GruFin")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_GruFin"
+                loc_oFrm.DefinirCursor("cursor_4c_GruFin", "codigos", "descrs", "Grupo Financeiro")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
+                    loc_oPg.txt_4c_GruFin.Value  = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c_DGruFin.Value = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_GruFin")
+                    USE IN cursor_4c_GruFin
+                ENDIF
             ELSE
-                loc_oPg.txt_4c_DGruFin.Value = ""
+                MsgErro("Erro ao buscar grupos.", "Erro")
             ENDIF
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarGruFinExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupGruFin")
         ENDTRY
     ENDPROC
+
     PROCEDURE OpContaKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
             THIS.AbrirLookupOpConta()
@@ -5690,77 +7397,68 @@ DEFINE CLASS FormMPD AS FormBase
 
     PROCEDURE GruccusKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarGruccus()
+            THIS.AbrirLookupGruccus()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupGruccus()
-        THIS.ValidarGruccus()
-    ENDPROC
-
-    PROCEDURE ValidarGruccus()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarGruccusExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarGruccusExec()
-        LOCAL loc_oPg, loc_cGrupo
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c__gruccus.Value))
-                =fAcessoContab(Usuar, "C", ALLTRIM(loc_oPg.txt_4c__gruccus.Value), ;
-                               loc_oPg.txt_4c__gruccus, loc_oPg.txt_4c__dgruccus)
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Gruccus")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_Gruccus"
+                loc_oFrm.DefinirCursor("cursor_4c_Gruccus", "codigos", "descrs", "Grupo C.C.")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
+                    loc_oPg.txt_4c__gruccus.Value  = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c__dgruccus.Value = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_Gruccus")
+                    USE IN cursor_4c_Gruccus
+                ENDIF
             ELSE
-                loc_oPg.txt_4c__dgruccus.Value   = ""
-                loc_oPg.txt_4c__contaccus.Value  = ""
-                loc_oPg.txt_4c__dcontaccus.Value = ""
+                MsgErro("Erro ao buscar grupos.", "Erro")
             ENDIF
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarGruccusExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupGruccus")
         ENDTRY
     ENDPROC
+
     PROCEDURE ContaccusKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
-            THIS.ValidarContaccus()
+            THIS.AbrirLookupContaccus()
         ENDIF
     ENDPROC
 
     PROCEDURE AbrirLookupContaccus()
-        THIS.ValidarContaccus()
-    ENDPROC
-
-    PROCEDURE ValidarContaccus()
-        IF THIS.this_lEmLookupEst
-            RETURN
-        ENDIF
-        THIS.this_lEmLookupEst = .T.
-        THIS.ValidarContaccusExec()
-        THIS.this_lEmLookupEst = .F.
-    ENDPROC
-
-    PROCEDURE ValidarContaccusExec()
-        LOCAL loc_oPg, loc_cGrupo
+        LOCAL loc_oFrm, loc_cSQL, loc_nResult, loc_oPg
         TRY
-            loc_oPg    = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
-            loc_cGrupo = ALLTRIM(loc_oPg.txt_4c__gruccus.Value)
-            IF !EMPTY(ALLTRIM(loc_oPg.txt_4c__contaccus.Value))
-                IF !fAcessoContas(Usuar, loc_cGrupo, "C", ALLTRIM(loc_oPg.txt_4c__contaccus.Value), ;
-                                  loc_oPg.txt_4c__contaccus, loc_oPg.txt_4c__dcontaccus)
-                    MsgAviso("Acesso Negado !!", "")
-                    loc_oPg.txt_4c__contaccus.Value  = ""
-                    loc_oPg.txt_4c__dcontaccus.Value = ""
+            loc_cSQL = "SELECT codigos, descrs FROM SigCdGcr ORDER BY codigos"
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Contaccus")
+            IF loc_nResult >= 0
+                loc_oFrm = CREATEOBJECT("FormBuscaAuxiliar")
+                loc_oFrm.this_cCursorDestino = "cursor_4c_Contaccus"
+                loc_oFrm.DefinirCursor("cursor_4c_Contaccus", "codigos", "descrs", "Conta C.C.")
+                loc_oFrm.Mostrar()
+                IF loc_oFrm.this_lSelecionou
+                    loc_oPg = THIS.pgf_4c_Paginas.Page2.pgf_4c_PagDados.Page5
+                    loc_oPg.txt_4c__contaccus.Value  = loc_oFrm.cCodigoSelecionado
+                    loc_oPg.txt_4c__dcontaccus.Value = loc_oFrm.cDescricaoSelecionada
+                ENDIF
+                IF USED("cursor_4c_Contaccus")
+                    USE IN cursor_4c_Contaccus
                 ENDIF
             ELSE
-                loc_oPg.txt_4c__dcontaccus.Value = ""
+                MsgErro("Erro ao buscar contas.", "Erro")
             ENDIF
         CATCH TO loc_oErro
-            MostrarErro(loc_oErro, "FormMPD.ValidarContaccusExec")
+            MostrarErro(loc_oErro, "FormMPD.AbrirLookupContaccus")
         ENDTRY
     ENDPROC
+
     PROCEDURE SemiKeyPress(par_nKeyCode, par_nShiftAltCtrl)
         IF par_nKeyCode = 116
             THIS.AbrirLookupSemi()

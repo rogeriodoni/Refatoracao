@@ -1,646 +1,515 @@
 *===========================================================================
-* cnlBO.prg - Business Object para Contagem de Produtos por Localizacao
-* Tabela principal: SigCdCnL (cabecalho da contagem)
-* Tabela detalhe  : SigCdCnI (itens / localizacoes)
-* Criado em: 2026-07-29
+* cnlBO.prg - Contagem de Produtos por Localizacao (SIGCDCNL)
+* Tabelas: SigCdCnL (cabecalho, PK cidchaves) + SigCdCnI (itens)
+* O legado grava pelo fSqlConector com Update + Commit/RollBack: aqui
+* tudo que escreve roda numa transacao manual (Transactions = 2).
 *===========================================================================
 
 DEFINE CLASS cnlBO AS BusinessBase
 
-    *-- Identificacao da tabela principal
-    this_cTabela     = "SigCdCnL"
-    this_cCampoChave = "Cods"
-
-    *--------------------------------------------------------------------------
-    * Propriedades de SigCdCnL (schema: sigcdcnl)
-    *--------------------------------------------------------------------------
-
-    *-- Chave de negocio (cods char 10) - usada em WHERE das operacoes
-    this_cCodigo     = ""
-
-    *-- Chave tecnica interna (cidchaves char 20) - PK fisica
-    this_cCidChaves  = ""
-
-    *-- Empresa (emps char 3)
-    this_cEmps       = ""
-
-    *-- Vendedor responsavel (vends char 10 - FK SigCdCli.Iclis)
-    this_cVends      = ""
-
-    *-- Localizacao principal (locals char 10 - FK SigPrLcl.codigos)
-    this_cLocals     = ""
-
-    *-- Data da contagem (datas datetime)
-    this_dDatas      = {}
-
-    *-- Ordenacao do grid (qtds numeric 5,0): 0/1=Base, 2=Nvl2, 3=Nvl3, 4=Nvl4
-    this_nQtds       = 0
-
-    *-- Status (conferido numeric 1,0): 0=aberta, 1=encerrada
-    this_nConferido  = 0
-
-    *--------------------------------------------------------------------------
-    * Propriedades de exibicao (resultado de JOINs na query Buscar)
-    *--------------------------------------------------------------------------
-
-    *-- Descricao do vendedor (alias desvends = SigCdCli.Rclis)
-    this_cDesVends   = ""
-
-    *-- Descricao da localizacao (alias dlocals = SigPrLcl.descricaos)
-    this_cDLocals    = ""
-
-    *--------------------------------------------------------------------------
-    * Nomes dos cursores de trabalho
-    *--------------------------------------------------------------------------
-
-    *-- Cursor de itens criado pelo form (csSigCdCnI)
+    this_cTabela      = "SigCdCnL"
+    this_cCampoChave  = "cidchaves"
+    this_cCursorDados = "cursor_4c_Dados"
     this_cCursorItens = "csSigCdCnI"
 
-    *-- Cursor principal da lista (Buscar)
-    this_cCursorDados = "cursor_4c_Dados"
+    *-- SigCdCnL
+    this_cCidChaves  = ""
+    this_cCodigo     = ""      && cods char(10)
+    this_cEmps       = ""      && emps char(3)
+    this_cVends      = ""      && vends char(10)
+    this_cLocals     = ""      && locals char(10)
+    this_dDatas      = {}      && datas datetime
+    this_nQtds       = 0       && qtds numeric(5,0) = OptOrdem (ControlSource)
+    this_nConferido  = 0       && conferido numeric(1,0)
 
-    *==========================================================================
-    * Init - Inicializa tabela e campo chave
-    *==========================================================================
+    *-- exibicao (JOIN do lcQryCnl)
+    this_cDesVends   = ""
+    this_cDLocals    = ""
+
+    *-- SigCdPam.GrPadVens (LocalPam do legado)
+    this_cGrPadVens  = ""
+    this_nModoTransacao = 1
+
     PROCEDURE Init()
         DODEFAULT()
         THIS.this_cTabela     = "SigCdCnL"
-        THIS.this_cCampoChave = "Cods"
+        THIS.this_cCampoChave = "cidchaves"
         RETURN .T.
     ENDPROC
 
-    *==========================================================================
-    * ObterChavePrimaria - Retorna valor da chave para auditoria
-    *==========================================================================
     FUNCTION ObterChavePrimaria()
-        RETURN THIS.this_cCodigo
+        RETURN ALLTRIM(THIS.this_cCodigo)
     ENDFUNC
 
     *==========================================================================
-    * Buscar - Carrega lista de contagens com JOINs
-    * par_cFiltro: condicao SQL adicional (opcional)
+    * Buscar - lcQryCnl do Init legado (Where a.Emps = _Empr)
     *==========================================================================
-    FUNCTION Buscar(par_cFiltro)
-        LOCAL loc_cSQL, loc_lSucesso, loc_cEmpresa
-        loc_lSucesso = .F.
-        loc_cEmpresa = go_4c_Sistema.cCodEmpresa
-
-        TRY
-            IF USED(THIS.this_cCursorDados)
-                USE IN (THIS.this_cCursorDados)
-            ENDIF
-
-            loc_cSQL = "SELECT a.cidchaves, a.cods, a.conferido, a.datas," + ;
-                       " a.locals, a.qtds, a.vends, a.emps," + ;
-                       " b.rclis AS desvends," + ;
-                       " ISNULL(c.descricaos, '') AS dlocals" + ;
-                       " FROM sigcdcnl a" + ;
-                       " JOIN sigcdcli b ON a.vends = b.iclis" + ;
-                       " LEFT JOIN SigPrLcl c ON a.locals = c.codigos" + ;
-                       " WHERE a.emps = " + EscaparSQL(loc_cEmpresa)
-
-            IF !EMPTY(ALLTRIM(par_cFiltro))
-                loc_cSQL = loc_cSQL + " AND (" + par_cFiltro + ")"
-            ENDIF
-
-            loc_cSQL = loc_cSQL + " ORDER BY a.datas DESC, a.cods"
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL, THIS.this_cCursorDados) > 0
-                SELECT (THIS.this_cCursorDados)
-                GO TOP
-                loc_lSucesso = .T.
-            ELSE
-                MsgErro("Erro ao carregar lista de contagens: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em Buscar: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
+    FUNCTION Buscar(par_cFiltro, par_cAlias)
+        LOCAL loc_cSQL, loc_lOk
+        loc_cSQL = "SELECT a.cidchaves, a.cods, a.conferido, a.datas, a.locals, a.qtds, a.vends, a.emps," + ;
+                   " b.rclis AS desvends, c.descricaos AS dlocals" + ;
+                   " FROM sigcdcnl a" + ;
+                   " JOIN sigcdcli b ON a.vends = b.iclis" + ;
+                   " LEFT JOIN SigPrLcl c ON a.locals = c.codigos" + ;
+                   " WHERE a.Emps = " + EscaparSQL(go_4c_Sistema.cCodEmpresa) + ;
+                   IIF(VARTYPE(par_cFiltro) = "C" AND !EMPTY(par_cFiltro), " AND (" + par_cFiltro + ")", "") + ;
+                   " ORDER BY a.cidchaves"
+        loc_lOk = THIS.ExecutarSQL(loc_cSQL, IIF(VARTYPE(par_cAlias) = "C" AND !EMPTY(par_cAlias), par_cAlias, THIS.this_cCursorDados))
+        IF !loc_lOk
+            MsgErro("Erro ao carregar as contagens:" + CHR(13) + THIS.this_cMensagemErro, "Erro SQL")
+        ENDIF
+        RETURN loc_lOk
     ENDFUNC
 
-    *==========================================================================
-    * CarregarPorCodigo - Carrega registro de SigCdCnL pelo Cods
-    *==========================================================================
-    FUNCTION CarregarPorCodigo(par_cCodigo)
-        LOCAL loc_cSQL, loc_lSucesso, loc_cEmpresa
-        loc_lSucesso = .F.
-        loc_cEmpresa = go_4c_Sistema.cCodEmpresa
-
-        TRY
-            IF USED("cursor_4c_Carrega")
-                USE IN cursor_4c_Carrega
-            ENDIF
-
-            loc_cSQL = "SELECT a.cidchaves, a.cods, a.conferido, a.datas," + ;
-                       " a.locals, a.qtds, a.vends, a.emps," + ;
-                       " b.rclis AS desvends," + ;
-                       " ISNULL(c.descricaos, '') AS dlocals" + ;
-                       " FROM sigcdcnl a" + ;
-                       " JOIN sigcdcli b ON a.vends = b.iclis" + ;
-                       " LEFT JOIN SigPrLcl c ON a.locals = c.codigos" + ;
-                       " WHERE a.cods = " + EscaparSQL(par_cCodigo) + ;
-                       " AND a.emps = " + EscaparSQL(loc_cEmpresa)
-
-            *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
-            IF USED("cursor_4c_Carrega")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Carrega") > 1
-                    TABLEREVERT(.T., "cursor_4c_Carrega")
-                ENDIF
-                USE IN cursor_4c_Carrega
-            ENDIF
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Carrega") > 0
-                IF RECCOUNT("cursor_4c_Carrega") > 0
-                    loc_lSucesso = THIS.CarregarDoCursor("cursor_4c_Carrega")
-                    THIS.this_lNovoRegistro = .F.
-                ENDIF
-            ELSE
-                MsgErro("Erro ao carregar contagem: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em CarregarPorCodigo: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
+    FUNCTION CarregarPorCodigo(par_cCidChaves)
+        LOCAL loc_lOk
+        loc_lOk = .F.
+        *-- cursor proprio: o da Lista continua intacto
+        IF THIS.Buscar("a.cidchaves = " + EscaparSQL(par_cCidChaves), "cursor_4c_Carrega") AND RECCOUNT("cursor_4c_Carrega") > 0
+            loc_lOk = THIS.CarregarDoCursor("cursor_4c_Carrega")
+            THIS.this_lNovoRegistro = .F.
+        ENDIF
         IF USED("cursor_4c_Carrega")
             USE IN cursor_4c_Carrega
         ENDIF
-
-        RETURN loc_lSucesso
+        RETURN loc_lOk
     ENDFUNC
 
-    *==========================================================================
-    * CarregarDoCursor - Carrega propriedades a partir de cursor posicionado
-    * REGRA: SEMPRE SELECT (alias) antes de acessar campos
-    *==========================================================================
-    FUNCTION CarregarDoCursor(par_cAliasCursor)
-        LOCAL loc_lSucesso
-        loc_lSucesso = .F.
-
-        IF USED(par_cAliasCursor)
-            SELECT (par_cAliasCursor)
-            THIS.this_cCidChaves  = TratarNulo(cidchaves,  "C")
-            THIS.this_cCodigo     = TratarNulo(cods,       "C")
-            THIS.this_nConferido  = TratarNulo(conferido,  "N")
-            THIS.this_dDatas      = TratarNulo(datas,      "D")
-            THIS.this_cLocals     = TratarNulo(locals,     "C")
-            THIS.this_nQtds       = TratarNulo(qtds,       "N")
-            THIS.this_cVends      = TratarNulo(vends,      "C")
-            THIS.this_cEmps       = TratarNulo(emps,       "C")
-            THIS.this_cDesVends   = TratarNulo(desvends,   "C")
-            THIS.this_cDLocals    = TratarNulo(dlocals,    "C")
-            loc_lSucesso = .T.
-        ENDIF
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * Inserir - INSERT em SigCdCnL (chamado por BusinessBase.Salvar)
-    *==========================================================================
-    PROTECTED FUNCTION Inserir()
-        LOCAL loc_cSQL, loc_lSucesso, loc_cCidChaves, loc_cCodigo
-        loc_lSucesso = .F.
-
-        TRY
-            loc_cCidChaves = THIS.ObterNovoCidChaves()
-            IF !EMPTY(loc_cCidChaves)
-                loc_cCodigo = THIS.ObterProximoCodigo()
-                IF !EMPTY(loc_cCodigo)
-                    THIS.this_cCidChaves = loc_cCidChaves
-                    THIS.this_cCodigo    = loc_cCodigo
-                    THIS.this_cEmps      = go_4c_Sistema.cCodEmpresa
-                    THIS.this_nConferido = 0
-
-                    loc_cSQL = "INSERT INTO sigcdcnl" + ;
-                               " (cidchaves, cods, conferido, datas, locals, qtds, vends, emps)" + ;
-                               " VALUES (" + ;
-                               EscaparSQL(THIS.this_cCidChaves) + ", " + ;
-                               EscaparSQL(THIS.this_cCodigo)    + ", " + ;
-                               FormatarNumeroSQL(THIS.this_nConferido) + ", " + ;
-                               "GETDATE(), " + ;
-                               EscaparSQL(THIS.this_cLocals) + ", " + ;
-                               FormatarNumeroSQL(THIS.this_nQtds) + ", " + ;
-                               EscaparSQL(THIS.this_cVends) + ", " + ;
-                               EscaparSQL(THIS.this_cEmps)  + ;
-                               ")"
-
-                    IF SQLEXEC(gnConnHandle, loc_cSQL) > 0
-                        THIS.RegistrarAuditoria("INSERT")
-                        loc_lSucesso = .T.
-                    ELSE
-                        MsgErro("Erro ao inserir contagem: " + CapturarErroSQL(), "Erro SQL")
-                    ENDIF
-                ELSE
-                    MsgErro("Erro ao gerar c" + CHR(243) + "digo da contagem.", "Erro")
-                ENDIF
-            ELSE
-                MsgErro("Erro ao gerar chave interna da contagem.", "Erro")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em Inserir: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * Atualizar - UPDATE em SigCdCnL (vends, locals, qtds)
-    * O legado fazia delete+reinsert via cursor; aqui usamos UPDATE direto.
-    *==========================================================================
-    PROTECTED FUNCTION Atualizar()
-        LOCAL loc_cSQL, loc_lSucesso
-        loc_lSucesso = .F.
-
-        TRY
-            loc_cSQL = "UPDATE sigcdcnl SET" + ;
-                       " vends  = " + EscaparSQL(THIS.this_cVends)  + "," + ;
-                       " locals = " + EscaparSQL(THIS.this_cLocals) + "," + ;
-                       " qtds   = " + FormatarNumeroSQL(THIS.this_nQtds) + "," + ;
-                       " datas  = GETDATE()" + ;
-                       " WHERE cods = " + EscaparSQL(THIS.this_cCodigo) + ;
-                       " AND emps = " + EscaparSQL(go_4c_Sistema.cCodEmpresa)
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL) > 0
-                THIS.RegistrarAuditoria("UPDATE")
-                loc_lSucesso = .T.
-            ELSE
-                MsgErro("Erro ao atualizar contagem: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em Atualizar: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * ExecutarExclusao - DELETE de SigCdCnI (itens) + SigCdCnL (cabecalho)
-    *==========================================================================
-    PROTECTED FUNCTION ExecutarExclusao()
-        LOCAL loc_cSQL, loc_lSucesso
-        loc_lSucesso = .F.
-
-        TRY
-            *-- Excluir itens primeiro (integridade referencial)
-            loc_cSQL = "DELETE FROM sigcdcni WHERE cods = " + EscaparSQL(THIS.this_cCodigo)
-            IF SQLEXEC(gnConnHandle, loc_cSQL) >= 0
-                *-- Excluir cabecalho
-                loc_cSQL = "DELETE FROM sigcdcnl" + ;
-                           " WHERE cods = " + EscaparSQL(THIS.this_cCodigo) + ;
-                           " AND emps = " + EscaparSQL(go_4c_Sistema.cCodEmpresa)
-                IF SQLEXEC(gnConnHandle, loc_cSQL) > 0
-                    THIS.RegistrarAuditoria("DELETE")
-                    loc_lSucesso = .T.
-                ELSE
-                    MsgErro("Erro ao excluir contagem: " + CapturarErroSQL(), "Erro SQL")
-                ENDIF
-            ELSE
-                MsgErro("Erro ao excluir itens da contagem: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em ExecutarExclusao: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * SalvarItens - Salva itens do cursor csSigCdCnI em SigCdCnI
-    * par_cCursorItens: nome do cursor com colunas Locals, QtdCtg, Qtde
-    * par_cCodigo: Cods do cabecalho (SigCdCnL.cods)
-    * Mapeamento: sigcdcni.qtds <- csSigCdCnI.QtdCtg (contagem)
-    *             sigcdcni.estoque <- csSigCdCnI.Qtde (estoque)
-    *==========================================================================
-    FUNCTION SalvarItens(par_cCursorItens, par_cCodigo)
-        LOCAL loc_cSQL, loc_lSucesso, loc_cCidChaves, loc_nResultado
-        LOCAL loc_cLocals, loc_nQtdCtg, loc_nQtde
-        loc_lSucesso = .F.
-
-        IF !USED(par_cCursorItens)
-            MsgErro("Cursor de itens n" + CHR(227) + "o encontrado: " + par_cCursorItens, "Erro")
+    *-- cursor posicionado -> properties (NVL: TratarNulo(x,"C") devolve a letra)
+    FUNCTION CarregarDoCursor(par_cAlias)
+        IF !USED(par_cAlias) OR EOF(par_cAlias)
             RETURN .F.
         ENDIF
+        SELECT (par_cAlias)
+        THIS.this_cCidChaves = NVL(cidchaves, "")
+        THIS.this_cCodigo    = NVL(cods, "")
+        THIS.this_nConferido = NVL(conferido, 0)
+        THIS.this_dDatas     = NVL(datas, {})
+        THIS.this_cLocals    = NVL(locals, "")
+        THIS.this_nQtds      = NVL(qtds, 0)
+        THIS.this_cVends     = NVL(vends, "")
+        THIS.this_cEmps      = NVL(emps, "")
+        THIS.this_cDesVends  = NVL(desvends, "")
+        THIS.this_cDLocals   = NVL(dlocals, "")
+        RETURN .T.
+    ENDFUNC
 
-        TRY
-            *-- Limpar itens existentes para este codigo
-            loc_cSQL = "DELETE FROM sigcdcni WHERE cods = " + EscaparSQL(par_cCodigo)
-            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
-            IF loc_nResultado >= 0
-                *-- Inserir itens do cursor
-                SELECT (par_cCursorItens)
-                GO TOP
-                loc_lSucesso = .T.
+    *-- Grupo_op.Click (INSERIR): Cods = fGerUniqueKey('SigCdCnl'), Emps = _Empr
+    PROCEDURE NovaContagem()
+        THIS.NovoRegistro()
+        THIS.this_cCidChaves = ""
+        THIS.this_cCodigo    = ALLTRIM(STR(THIS.GerarCodigo(), 10))
+        THIS.this_cEmps      = go_4c_Sistema.cCodEmpresa
+        THIS.this_cVends     = ""
+        THIS.this_cDesVends  = ""
+        THIS.this_cLocals    = ""
+        THIS.this_cDLocals   = ""
+        THIS.this_dDatas     = {}
+        THIS.this_nQtds      = 0
+        THIS.this_nConferido = 0
+    ENDPROC
 
-                SCAN WHILE loc_lSucesso
-                    *-- Capturar campos ANTES de chamar ObterNovoCidChaves (muda SELECT)
-                    loc_cLocals  = ALLTRIM(locals)
-                    loc_nQtdCtg  = qtdctg
-                    loc_nQtde    = qtde
+    PROCEDURE GerarCodigo()
+        RETURN fGerUniqueKey("SigCdCnl")
+    ENDPROC
 
-                    loc_cCidChaves = THIS.ObterNovoCidChaves()
-                    IF EMPTY(loc_cCidChaves)
-                        loc_lSucesso = .F.
-                    ELSE
-                        loc_cSQL = "INSERT INTO sigcdcni" + ;
-                                   " (cidchaves, cods, locals, qtds, estoque, mercs)" + ;
-                                   " VALUES (" + ;
-                                   EscaparSQL(loc_cCidChaves) + ", " + ;
-                                   EscaparSQL(par_cCodigo)    + ", " + ;
-                                   EscaparSQL(loc_cLocals)    + ", " + ;
-                                   FormatarNumeroSQL(loc_nQtdCtg) + ", " + ;
-                                   FormatarNumeroSQL(loc_nQtde)   + ", " + ;
-                                   EscaparSQL("") + ;
-                                   ")"
+    *==========================================================================
+    * CarregarParametros - CursorQuery([SigCdPam], [LocalPam], .f., .f., [GrPadVens])
+    *==========================================================================
+    FUNCTION CarregarParametros()
+        LOCAL loc_lOk
+        loc_lOk = .F.
+        IF !THIS.ExecutarSQL("SELECT GrPadVens FROM SigCdPam", "cursor_4c_LocalPam")
+            MsgErro("Favor Reinicializar o Processo!!!", "Falha na Conex" + CHR(227) + "o (CursorQuery - LocalPam)")
+        ELSE
+            GO TOP IN cursor_4c_LocalPam
+            THIS.this_cGrPadVens = IIF(EOF("cursor_4c_LocalPam"), "", NVL(cursor_4c_LocalPam.GrPadVens, ""))
+            USE IN cursor_4c_LocalPam
+            IF EMPTY(THIS.this_cGrPadVens)
+                MsgAviso("O Grupo Padr" + CHR(227) + "o de Vendedores N" + CHR(227) + "o Est" + CHR(225) + " Configurado Nos" + CHR(13) + ;
+                    "Par" + CHR(226) + "metros do Sistema. Configure Antes de Prosseguir", "Configura" + CHR(231) + CHR(227) + "o Incorreta")
+            ELSE
+                loc_lOk = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lOk
+    ENDFUNC
 
-                        IF SQLEXEC(gnConnHandle, loc_cSQL) < 0
-                            MsgErro("Erro ao inserir item [" + loc_cLocals + "]: " + ;
-                                    CapturarErroSQL(), "Erro SQL")
-                            loc_lSucesso = .F.
-                        ENDIF
+    *-- Select * From SigLcNv1..4 -> csNivel1..4 (descricoes do painel de niveis)
+    FUNCTION CarregarNiveis()
+        LOCAL loc_nI, loc_lOk
+        loc_lOk = .T.
+        FOR loc_nI = 1 TO 4
+            IF !THIS.ExecutarSQL("SELECT cidchaves, cods, descs FROM SigLcNv" + STR(loc_nI, 1), "csNivel" + STR(loc_nI, 1))
+                loc_lOk = .F.
+            ENDIF
+        ENDFOR
+        IF !loc_lOk
+            MsgErro("Erro ao carregar os n" + CHR(237) + "veis de localiza" + CHR(231) + CHR(227) + "o:" + CHR(13) + ;
+                THIS.this_cMensagemErro, "Erro SQL")
+        ENDIF
+        RETURN loc_lOk
+    ENDFUNC
+
+    *-- csNivelN: descricao do codigo (Locate For Cods = x do AfterRowColChange)
+    FUNCTION DescricaoNivel(par_nNivel, par_cCodigo)
+        LOCAL loc_cAlias, loc_cDesc, loc_nSel
+        loc_cAlias = "csNivel" + STR(par_nNivel, 1)
+        loc_cDesc  = ""
+        IF USED(loc_cAlias) AND !EMPTY(par_cCodigo)
+            loc_nSel = SELECT()
+            SELECT (loc_cAlias)
+            LOCATE FOR ALLTRIM(cods) == ALLTRIM(par_cCodigo)
+            IF FOUND()
+                loc_cDesc = ALLTRIM(NVL(descs, ""))
+            ENDIF
+            SELECT (loc_nSel)
+        ENDIF
+        RETURN loc_cDesc
+    ENDFUNC
+
+    *==========================================================================
+    * TabelaVendedores - consulta do getConta.Valid (par_lPorNome = getDConta.Valid)
+    * como tabela derivada para o FormBuscaAuxiliar (fwbuscaint do legado)
+    *==========================================================================
+    FUNCTION TabelaVendedores(par_cUsuars, par_lPorNome)
+        LOCAL loc_cSQL, loc_cEmp
+        loc_cEmp = go_4c_Sistema.cCodEmpresa
+        IF par_lPorNome
+            loc_cSQL = "SELECT a.iclis, a.rclis, a.grupos, a.situas, a.Cpfs, a.inativas, a.ContaMats, a.Emps" + ;
+                " FROM SigCdCli a" + ;
+                " INNER JOIN SigCdGcr b ON a.Grupos = b.Codigos" + ;
+                " AND (NOT b.Coletors = 10 OR (b.Coletors = 10" + ;
+                " AND a.IClis NOT IN (SELECT DISTINCT c.Jobs FROM SigCdAcJ c" + ;
+                " WHERE c.Jobs NOT IN (SELECT DISTINCT d.Jobs FROM SigCdAcJ d WHERE d.Usuars = " + EscaparSQL(par_cUsuars) + "))))" + ;
+                " AND a.grupos = " + EscaparSQL(THIS.this_cGrPadVens) + ;
+                " AND a.Inativas <> 2 AND a.Emps = " + EscaparSQL(loc_cEmp)
+        ELSE
+            loc_cSQL = "SELECT a.iclis, a.rclis, a.grupos, a.situas, a.Cpfs, a.inativas, a.ContaMats, a.Emps" + ;
+                " FROM SigCdCli a" + ;
+                " INNER JOIN SigCdGcr b ON a.Grupos = b.Codigos" + ;
+                " INNER JOIN SigCdAce c ON a.Iclis = c.Usuarios" + ;
+                " WHERE (NOT b.Coletors = 10 OR (b.Coletors = 10" + ;
+                " AND a.IClis NOT IN (SELECT DISTINCT c.Jobs FROM SigCdAcJ c" + ;
+                " WHERE c.Jobs NOT IN (SELECT DISTINCT d.Jobs FROM SigCdAcJ d WHERE d.Usuars = " + EscaparSQL(par_cUsuars) + "))))" + ;
+                " AND a.grupos = " + EscaparSQL(THIS.this_cGrPadVens) + ;
+                " AND a.Inativas <> 2" + ;
+                " AND c.Emps = " + EscaparSQL(loc_cEmp)
+        ENDIF
+        RETURN "(" + loc_cSQL + ") v"
+    ENDFUNC
+
+    *==========================================================================
+    * MontarItens - Grupo_op.Click do legado (transcrito)
+    *   csSigCdCnI = estoque por localizacao (SigOpEtq + SigMvesl) com a
+    *   quantidade contada gravada em SigCdCnI; na consulta (e em contagem
+    *   encerrada) so as localizacoes gravadas, com o estoque gravado.
+    *==========================================================================
+    FUNCTION MontarItens(par_cCods, par_cModo, par_nConferido, par_nQtds)
+        LOCAL loc_cSQL, loc_cEmp, loc_lOk, loc_nSel, loc_lSoGravadas
+        loc_nSel = SELECT()
+        loc_cEmp = EscaparSQL(go_4c_Sistema.cCodEmpresa)
+
+        loc_cSQL = "Select localizas as Locals, Sum(Qtde) As qtde, convert(numeric(5,0),0) as QtdCtg, Nivel1s, Nivel2s, Nivel3s, Nivel4s" + ;
+            " From ( Select localizas, a.grupos, a.contas, a.empos, Count(1) As qtde," + ;
+            " Left(localizas,2) as Nivel1s, Substring(localizas,3,2) as Nivel2s, Substring(localizas,5,2) as Nivel3s, Substring(localizas,7,3) as Nivel4s" + ;
+            " From SigOpEtq A" + ;
+            " left join (Select Cpros,Cgrus,Mercs,Colecoes,SGrus from SigCdPro) B on b.cpros = a.cpros" + ;
+            " Where a.empos = " + loc_cEmp + ;
+            " And a.contas not in('15000100','15000141')" + ;
+            " Group By A.localizas, a.grupos, a.contas, a.empos" + ;
+            " union all" + ;
+            " Select a.locals, a.grupos, a.estos, a.emps, sum(sqtds) as Total," + ;
+            " Left(a.Locals,2) as Nivel1s, Substring(a.Locals,3,2) as Nivel2s, Substring(a.Locals,5,2) as Nivel3s, Substring(a.Locals,7,3) as Nivel4s" + ;
+            " From SigMvesl a, SigCdpro b" + ;
+            " Where a.CPros = b.Cpros" + ;
+            " And a.emps = " + loc_cEmp + ;
+            " And a.estos not in('15000100','15000141')" + ;
+            " And a.cpros + a.locals not in(select cpros + localizas from sigopetq)" + ;
+            " group by a.locals, a.grupos, a.estos, a.emps ) a" + ;
+            " Where grupos <> space(10)" + ;
+            " Group by localizas, Nivel1s, Nivel2s, Nivel3s, Nivel4s" + ;
+            " Having sum(qtde) <> 0"
+
+        loc_lOk = THIS.ExecutarSQL(loc_cSQL, "cursor_4c_CnIEstoque")
+        IF !loc_lOk
+            MsgAviso("Favor reiniciar o Processo!!!", "Falha de Conex" + CHR(227) + "o (csSigCdCnI)")
+        ENDIF
+        IF loc_lOk
+            loc_lOk = THIS.ExecutarSQL("Select * From SigCdCnI Where Cods = " + EscaparSQL(par_cCods), "cursor_4c_CnIGravados")
+            IF !loc_lOk
+                MsgErro("Erro ao carregar os itens da contagem:" + CHR(13) + THIS.this_cMensagemErro, "Erro SQL")
+            ENDIF
+        ENDIF
+
+        IF loc_lOk
+            *-- cursor editavel com a estrutura do legado (Qtde/QtdCtg numericos)
+            IF USED(THIS.this_cCursorItens)
+                USE IN (THIS.this_cCursorItens)
+            ENDIF
+            SELECT PADR(NVL(Locals, ""), 10) AS Locals, CAST(NVL(qtde, 0) AS N(10, 0)) AS Qtde, ;
+                CAST(NVL(QtdCtg, 0) AS N(5, 0)) AS QtdCtg, PADR(NVL(Nivel1s, ""), 2) AS Nivel1s, ;
+                PADR(NVL(Nivel2s, ""), 2) AS Nivel2s, PADR(NVL(Nivel3s, ""), 2) AS Nivel3s, ;
+                PADR(NVL(Nivel4s, ""), 3) AS Nivel4s ;
+                FROM cursor_4c_CnIEstoque INTO CURSOR csTmpCnI READWRITE
+            USE IN cursor_4c_CnIEstoque
+            SELECT csTmpCnI
+            INDEX ON Locals TAG Locals
+
+            *-- Seek de cada item gravado: QtdCtg = qtds; na consulta Qtde = estoque gravado
+            SELECT cursor_4c_CnIGravados
+            SCAN
+                IF SEEK(cursor_4c_CnIGravados.locals, "csTmpCnI", "Locals")
+                    REPLACE QtdCtg WITH cursor_4c_CnIGravados.qtds IN csTmpCnI
+                    IF par_cModo = "VISUALIZAR"
+                        REPLACE Qtde WITH cursor_4c_CnIGravados.estoque IN csTmpCnI
                     ENDIF
-
-                    *-- Restaurar selecao para proxima iteracao do SCAN
-                    SELECT (par_cCursorItens)
-                ENDSCAN
-            ELSE
-                MsgErro("Erro ao limpar itens: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em SalvarItens: " + loc_oErro.Message, "Erro")
-            loc_lSucesso = .F.
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * CarregarItens - Carrega itens de SigCdCnI para um cursor
-    * par_cCodigo: Cods do cabecalho
-    * par_cCursorDestino: nome do cursor destino (default: crSigCdCnI)
-    *==========================================================================
-    FUNCTION CarregarItens(par_cCodigo, par_cCursorDestino)
-        LOCAL loc_cSQL, loc_lSucesso, loc_cCursor
-        loc_lSucesso = .F.
-        loc_cCursor  = IIF(EMPTY(par_cCursorDestino), "crSigCdCnI", par_cCursorDestino)
-
-        TRY
-            IF USED(loc_cCursor)
-                USE IN (loc_cCursor)
-            ENDIF
-
-            loc_cSQL = "SELECT cidchaves, cods, locals, qtds, estoque, mercs" + ;
-                       " FROM sigcdcni" + ;
-                       " WHERE cods = " + EscaparSQL(par_cCodigo) + ;
-                       " ORDER BY locals"
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL, loc_cCursor) > 0
-                SELECT (loc_cCursor)
-                GO TOP
-                loc_lSucesso = .T.
-            ELSE
-                MsgErro("Erro ao carregar itens: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em CarregarItens: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * FecharContagem - Define Conferido=1 (encerra a contagem)
-    *==========================================================================
-    FUNCTION FecharContagem(par_cCodigo)
-        LOCAL loc_cSQL, loc_lSucesso
-        loc_lSucesso = .F.
-
-        TRY
-            loc_cSQL = "UPDATE sigcdcnl SET conferido = 1" + ;
-                       " WHERE cods = " + EscaparSQL(par_cCodigo) + ;
-                       " AND emps = " + EscaparSQL(go_4c_Sistema.cCodEmpresa)
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL) > 0
-                loc_lSucesso = .T.
-            ELSE
-                MsgErro("Erro ao fechar contagem: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em FecharContagem: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * ReobrirContagem - Define Conferido=0 (reabre a contagem encerrada)
-    *==========================================================================
-    FUNCTION ReobrirContagem(par_cCodigo)
-        LOCAL loc_cSQL, loc_lSucesso
-        loc_lSucesso = .F.
-
-        TRY
-            loc_cSQL = "UPDATE sigcdcnl SET conferido = 0" + ;
-                       " WHERE cods = " + EscaparSQL(par_cCodigo) + ;
-                       " AND emps = " + EscaparSQL(go_4c_Sistema.cCodEmpresa)
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL) > 0
-                loc_lSucesso = .T.
-            ELSE
-                MsgErro("Erro ao reabrir contagem: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em ReobrirContagem: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * CarregarParametrosVendedor - Carrega SigCdPam para obter GrPadVens
-    * Replica CursorQuery([SigCdPam], [LocalPam], ...)
-    * par_cCursorDestino: nome do cursor destino (default: cursor_4c_LocalPam)
-    *==========================================================================
-    FUNCTION CarregarParametrosVendedor(par_cCursorDestino)
-        LOCAL loc_cSQL, loc_lSucesso, loc_cCursor
-        loc_lSucesso = .F.
-        loc_cCursor  = IIF(EMPTY(par_cCursorDestino), "cursor_4c_LocalPam", par_cCursorDestino)
-
-        TRY
-            IF USED(loc_cCursor)
-                USE IN (loc_cCursor)
-            ENDIF
-
-            loc_cSQL = "SELECT GrPadVens FROM SigCdPam"
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL, loc_cCursor) > 0
-                SELECT (loc_cCursor)
-                GO TOP
-                IF !EOF()
-                    loc_lSucesso = !EMPTY(ALLTRIM(GrPadVens))
                 ENDIF
-            ELSE
-                MsgErro("Erro ao carregar par" + CHR(226) + "metros de vendedor: " + ;
-                        CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em CarregarParametrosVendedor: " + loc_oErro.Message, "Erro")
-        ENDTRY
+            ENDSCAN
 
-        RETURN loc_lSucesso
-    ENDFUNC
+            *-- Conferido = 1 ou CONSULTAR: fica so o que esta gravado
+            loc_lSoGravadas = (par_nConferido = 1 OR par_cModo = "VISUALIZAR")
+            SELECT cursor_4c_CnIGravados
+            INDEX ON locals TAG locals
+            SELECT * FROM csTmpCnI ;
+                WHERE !loc_lSoGravadas OR SEEK(csTmpCnI.Locals, "cursor_4c_CnIGravados", "locals") ;
+                INTO CURSOR (THIS.this_cCursorItens) READWRITE
+            USE IN csTmpCnI
+            USE IN cursor_4c_CnIGravados
 
-    *==========================================================================
-    * BuscarVendedores - Carrega vendedores validos para lookup
-    * Replica a query dos eventos Valid de getConta/getDConta
-    * par_cFiltro    : usuario logado ou valor digitado no campo
-    * par_cGrPadVens : grupo padrao de vendedores (de SigCdPam)
-    * par_cCursorDestino: cursor de resultado (default: cursor_4c_Vendedores)
-    *==========================================================================
-    FUNCTION BuscarVendedores(par_cFiltro, par_cGrPadVens, par_cCursorDestino)
-        LOCAL loc_cSQL, loc_lSucesso, loc_cCursor, loc_cEmpresa
-        loc_lSucesso = .F.
-        loc_cCursor  = IIF(EMPTY(par_cCursorDestino), "cursor_4c_Vendedores", par_cCursorDestino)
-        loc_cEmpresa = go_4c_Sistema.cCodEmpresa
-
-        TRY
-            IF USED(loc_cCursor)
-                USE IN (loc_cCursor)
-            ENDIF
-
-            loc_cSQL = "SELECT a.iclis, a.rclis, a.grupos, a.situas, a.Cpfs," + ;
-                       " a.inativas, a.ContaMats, a.Emps" + ;
-                       " FROM SigCdCli a" + ;
-                       " INNER JOIN SigCdGcr b ON a.Grupos = b.Codigos" + ;
-                       " INNER JOIN SigCdAce ace ON a.Iclis = ace.Usuarios" + ;
-                       " WHERE (NOT b.Coletors = 10 OR (b.Coletors = 10" + ;
-                       " AND a.IClis NOT IN" + ;
-                       " (SELECT DISTINCT c.Jobs FROM SigCdAcJ c" + ;
-                       " WHERE c.Jobs NOT IN" + ;
-                       " (SELECT DISTINCT d.Jobs FROM SigCdAcJ d" + ;
-                       " WHERE d.Usuars = " + EscaparSQL(par_cFiltro) + "))))" + ;
-                       " AND a.grupos = " + EscaparSQL(par_cGrPadVens) + ;
-                       " AND a.Inativas <> 2" + ;
-                       " AND ace.Emps = " + EscaparSQL(loc_cEmpresa) + ;
-                       " ORDER BY a.iclis"
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL, loc_cCursor) > 0
-                SELECT (loc_cCursor)
-                GO TOP
-                loc_lSucesso = .T.
-            ELSE
-                MsgErro("Erro ao buscar vendedores: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em BuscarVendedores: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * CarregarLocalizacoesNivel - Carrega SigLcNv1/2/3/4 para cursor local
-    * par_nNivel: 1, 2, 3 ou 4
-    * par_cCursorDestino: cursor destino (ex: "csNivel1")
-    *==========================================================================
-    FUNCTION CarregarLocalizacoesNivel(par_nNivel, par_cCursorDestino)
-        LOCAL loc_cSQL, loc_lSucesso, loc_cTabela, loc_cCursor
-        loc_lSucesso = .F.
-        loc_cCursor  = IIF(EMPTY(par_cCursorDestino), "csNivel" + LTRIM(STR(par_nNivel)), par_cCursorDestino)
-
-        TRY
-            DO CASE
-            CASE par_nNivel = 1
-                loc_cTabela = "SigLcNv1"
-            CASE par_nNivel = 2
-                loc_cTabela = "SigLcNv2"
-            CASE par_nNivel = 3
-                loc_cTabela = "SigLcNv3"
-            CASE par_nNivel = 4
-                loc_cTabela = "SigLcNv4"
-            OTHERWISE
-                MsgErro("N" + CHR(237) + "vel inv" + CHR(225) + "lido: " + ;
-                        LTRIM(STR(par_nNivel)), "Erro")
-                loc_lSucesso = .F.
-            ENDCASE
-
-            IF USED(loc_cCursor)
-                USE IN (loc_cCursor)
-            ENDIF
-
-            loc_cSQL = "SELECT * FROM " + loc_cTabela
-
-            IF SQLEXEC(gnConnHandle, loc_cSQL, loc_cCursor) > 0
-                SELECT (loc_cCursor)
-                GO TOP
-                loc_lSucesso = .T.
-            ELSE
-                MsgErro("Erro ao carregar " + loc_cTabela + ": " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em CarregarLocalizacoesNivel: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        RETURN loc_lSucesso
-    ENDFUNC
-
-    *==========================================================================
-    * ObterNovoCidChaves - Gera novo cidchaves unico (char 20) via NEWID()
-    *==========================================================================
-    PROTECTED FUNCTION ObterNovoCidChaves()
-        LOCAL loc_cChave, loc_lSucesso
-        loc_cChave   = ""
-        loc_lSucesso = .F.
-
-        TRY
-            loc_lSucesso = SQLEXEC(gnConnHandle, ;
-                "SELECT LEFT(REPLACE(CONVERT(varchar(36), NEWID()),'-',''), 20) AS nova_chave", ;
-                "cursor_4c_NovaChave") > 0
-            IF loc_lSucesso
-                SELECT cursor_4c_NovaChave
-                loc_cChave = ALLTRIM(nova_chave)
-            ELSE
-                MsgErro("Erro ao gerar chave interna: " + CapturarErroSQL(), "Erro SQL")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em ObterNovoCidChaves: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        IF USED("cursor_4c_NovaChave")
-            USE IN cursor_4c_NovaChave
+            SELECT (THIS.this_cCursorItens)
+            INDEX ON Locals TAG Locals
+            INDEX ON Nivel1s TAG Nivel1s
+            INDEX ON Nivel2s TAG Nivel2s
+            INDEX ON Nivel3s TAG Nivel3s
+            INDEX ON Nivel4s TAG Nivel4s
+            THIS.OrdenarItens(par_nQtds)
         ENDIF
 
-        RETURN loc_cChave
+        IF !USED(THIS.this_cCursorItens)
+            CREATE CURSOR (THIS.this_cCursorItens) (Locals C(10), Qtde N(10, 0), QtdCtg N(5, 0), ;
+                Nivel1s C(2), Nivel2s C(2), Nivel3s C(2), Nivel4s C(3))
+        ENDIF
+        SELECT (loc_nSel)
+        RETURN loc_lOk
+    ENDFUNC
+
+    *-- Set Order To pelo crSigCdCnL.Qtds / OptOrdem.Valid (0 ou 1 = Locals)
+    PROCEDURE OrdenarItens(par_nOrdem)
+        IF !USED(THIS.this_cCursorItens)
+            RETURN
+        ENDIF
+        SELECT (THIS.this_cCursorItens)
+        SET ORDER TO
+        DO CASE
+            CASE INLIST(par_nOrdem, 0, 1)
+                SET ORDER TO Locals
+            CASE par_nOrdem = 2
+                SET ORDER TO Nivel2s
+            CASE par_nOrdem = 3
+                SET ORDER TO Nivel3s
+            CASE par_nOrdem = 4
+                SET ORDER TO Nivel4s
+        ENDCASE
+        GO TOP
+    ENDPROC
+
+    *==========================================================================
+    * GRAVACAO - msv_inserir / msv_alterar do legado
+    *   Salva.Click: cIdChaves = fUniqueIds(), Datas = Date(); cada linha de
+    *   csSigCdCnI vira um SigCdCnI (Qtds = QtdCtg, Estoque = Qtde).
+    *   ALTERAR apaga cabecalho e itens pelo Cods e regrava os dois.
+    *==========================================================================
+    PROCEDURE Inserir()
+        RETURN THIS.Gravar(.F.)
+    ENDPROC
+
+    PROCEDURE Atualizar()
+        RETURN THIS.Gravar(.T.)
+    ENDPROC
+
+    PROTECTED FUNCTION Gravar(par_lAlterar)
+        LOCAL loc_lOk, loc_cCods, loc_oErro, loc_cCidChaves
+        loc_cCods = PADR(ALLTRIM(THIS.this_cCodigo), 10)
+        THIS.this_cMensagemErro = ""
+        loc_cCidChaves = fUniqueIds()
+        THIS.IniciarTransacao()
+        TRY
+            loc_lOk = .T.
+            IF par_lAlterar
+                loc_lOk = THIS.ExecutarSQL("Delete From SigCdCnl Where Cods = " + EscaparSQL(loc_cCods)) AND ;
+                          THIS.ExecutarSQL("Delete From SigCdCnI Where Cods = " + EscaparSQL(loc_cCods))
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("Insert Into SigCdCnL (cidchaves, conferido, datas, locals, qtds, vends, cods, emps) Values (" + ;
+                    EscaparSQL(loc_cCidChaves) + ", " + ;
+                    FormatarNumeroSQL(THIS.this_nConferido, 0) + ", " + ;
+                    FormatarDataSQL(DATE()) + ", " + ;
+                    EscaparSQL(LEFT(THIS.this_cLocals, 10)) + ", " + ;
+                    FormatarNumeroSQL(THIS.this_nQtds, 0) + ", " + ;
+                    EscaparSQL(LEFT(THIS.this_cVends, 10)) + ", " + ;
+                    EscaparSQL(loc_cCods) + ", " + ;
+                    EscaparSQL(LEFT(THIS.this_cEmps, 3)) + ")")
+            ENDIF
+            IF loc_lOk AND USED(THIS.this_cCursorItens)
+                SELECT (THIS.this_cCursorItens)
+                SCAN WHILE loc_lOk
+                    loc_lOk = THIS.ExecutarSQL("Insert Into SigCdCnI (cidchaves, cods, locals, qtds, estoque, mercs) Values (" + ;
+                        EscaparSQL(fUniqueIds()) + ", " + ;
+                        EscaparSQL(loc_cCods) + ", " + ;
+                        EscaparSQL(EVALUATE(THIS.this_cCursorItens + ".Locals")) + ", " + ;
+                        FormatarNumeroSQL(EVALUATE(THIS.this_cCursorItens + ".QtdCtg"), 0) + ", " + ;
+                        FormatarNumeroSQL(EVALUATE(THIS.this_cCursorItens + ".Qtde"), 0) + ", " + ;
+                        EscaparSQL("") + ")")
+                    SELECT (THIS.this_cCursorItens)
+                ENDSCAN
+                GO TOP IN (THIS.this_cCursorItens)
+            ENDIF
+            IF loc_lOk
+                *-- dentro da transacao: o log vai junto com o commit
+                THIS.RegistrarAuditoria(IIF(par_lAlterar, "UPDATE", "INSERT"))
+            ENDIF
+        CATCH TO loc_oErro
+            loc_lOk = .F.
+            THIS.this_cMensagemErro = loc_oErro.Message
+        ENDTRY
+        loc_lOk = THIS.FinalizarTransacao(loc_lOk)
+        IF loc_lOk
+            THIS.this_cCidChaves = loc_cCidChaves
+        ELSE
+            MsgErro("Favor Reinicializar o Processo!!!" + CHR(13) + THIS.this_cMensagemErro, ;
+                "Falha na Conex" + CHR(227) + "o (Update - crSigCdCnl)")
+            THIS.this_cMensagemErro = ""
+        ENDIF
+        RETURN loc_lOk
+    ENDFUNC
+
+    *-- msv_excluir: apaga cabecalho e itens pelo Cods
+    PROTECTED FUNCTION ExecutarExclusao()
+        LOCAL loc_lOk, loc_cCods, loc_oErro
+        loc_cCods = PADR(ALLTRIM(THIS.this_cCodigo), 10)
+        THIS.this_cMensagemErro = ""
+        THIS.IniciarTransacao()
+        TRY
+            loc_lOk = THIS.ExecutarSQL("Delete From SigCdCnl Where Cods = " + EscaparSQL(loc_cCods)) AND ;
+                      THIS.ExecutarSQL("Delete From SigCdCnI Where Cods = " + EscaparSQL(loc_cCods))
+            IF loc_lOk
+                THIS.RegistrarAuditoria("DELETE")
+            ENDIF
+        CATCH TO loc_oErro
+            loc_lOk = .F.
+            THIS.this_cMensagemErro = loc_oErro.Message
+        ENDTRY
+        loc_lOk = THIS.FinalizarTransacao(loc_lOk)
+        IF !loc_lOk
+            MsgErro("Favor Reinicializar o Processo!!!" + CHR(13) + THIS.this_cMensagemErro, ;
+                "Falha na Conex" + CHR(227) + "o (msv_excluir - 1)")
+            THIS.this_cMensagemErro = ""
+        ENDIF
+        RETURN loc_lOk
+    ENDFUNC
+
+    *-- Fecha.Click / Abre.Click: Replace Conferido + Update + Commit
+    FUNCTION MarcarConferido(par_cCidChaves, par_nConferido)
+        LOCAL loc_lOk
+        THIS.this_cMensagemErro = ""
+        THIS.IniciarTransacao()
+        loc_lOk = THIS.ExecutarSQL("Update SigCdCnL Set conferido = " + FormatarNumeroSQL(par_nConferido, 0) + ;
+            " Where cidchaves = " + EscaparSQL(par_cCidChaves))
+        loc_lOk = THIS.FinalizarTransacao(loc_lOk)
+        IF !loc_lOk
+            MsgErro("Erro na Grava" + CHR(231) + CHR(227) + "o dos Dados da Contagem." + CHR(13) + THIS.this_cMensagemErro, "")
+        ENDIF
+        RETURN loc_lOk
     ENDFUNC
 
     *==========================================================================
-    * ObterProximoCodigo - Gera proximo Cods numerico disponivel em SigCdCnL
+    * cmdEspelho.Click - estoque por localizacao com a descricao do 3o nivel
     *==========================================================================
-    PROTECTED FUNCTION ObterProximoCodigo()
-        LOCAL loc_cCodigo, loc_lSucesso
-        loc_cCodigo  = ""
-        loc_lSucesso = .F.
-
-        TRY
-            loc_lSucesso = SQLEXEC(gnConnHandle, ;
-                "SELECT ISNULL(MAX(CAST(cods AS bigint)), 0) + 1 AS proximo FROM sigcdcnl", ;
-                "cursor_4c_ProxCod") > 0
-            IF loc_lSucesso
-                SELECT cursor_4c_ProxCod
-                loc_cCodigo = ALLTRIM(STR(cursor_4c_ProxCod.proximo, 10))
-            ELSE
-                MsgErro("Erro ao obter pr" + CHR(243) + "ximo c" + CHR(243) + "digo: " + ;
-                        CapturarErroSQL(), "Erro SQL")
+    FUNCTION MontarEspelho(par_cCursor)
+        LOCAL loc_cSQL, loc_cEmp, loc_lOk, loc_cNvl3
+        loc_cEmp = EscaparSQL(go_4c_Sistema.cCodEmpresa)
+        loc_cSQL = "Select localizas as Locals, grupos, contas, empos, Sum(Qtde) As qtde, convert(numeric(5,0),0) as QtdCtg, Space(100) as Descr" + ;
+            " From ( Select localizas, Space(10) as grupos, Space(10) as contas, a.empos, Count(1) As qtde" + ;
+            " From SigOpEtq A" + ;
+            " left join (Select Cpros,Cgrus,Mercs,Colecoes,SGrus from SigCdPro) B on b.cpros = a.cpros" + ;
+            " Where a.empos = " + loc_cEmp + ;
+            " And a.contas not in('15000100','15000141')" + ;
+            " Group By A.localizas, a.empos" + ;
+            " union all" + ;
+            " Select a.locals, Space(10) as grupos, Space(10) as estos, a.emps, sum(sqtds) as Total" + ;
+            " From SigMvesl a, SigCdpro b" + ;
+            " Where a.CPros = b.Cpros" + ;
+            " And a.emps = " + loc_cEmp + ;
+            " And a.estos not in('15000100','15000141')" + ;
+            " group by a.locals, a.emps ) a" + ;
+            " Group by localizas, grupos, contas, empos" + ;
+            " Having sum(qtde) <> 0"
+        loc_lOk = THIS.ExecutarSQL(loc_cSQL, "cursor_4c_EspelhoSQL")
+        IF !loc_lOk
+            MsgAviso("Favor reiniciar o Processo!!!", "Falha de Conex" + CHR(227) + "o (csTmpCdCnI)")
+        ELSE
+            IF USED(par_cCursor)
+                USE IN (par_cCursor)
             ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro em ObterProximoCodigo: " + loc_oErro.Message, "Erro")
-        ENDTRY
-
-        IF USED("cursor_4c_ProxCod")
-            USE IN cursor_4c_ProxCod
+            SELECT * FROM cursor_4c_EspelhoSQL INTO CURSOR (par_cCursor) READWRITE
+            USE IN cursor_4c_EspelhoSQL
+            SELECT (par_cCursor)
+            INDEX ON Locals TAG Locals
+            SCAN
+                loc_cNvl3 = SUBSTR(NVL(Locals, ""), 5, 2)
+                IF !EMPTY(loc_cNvl3)
+                    REPLACE Descr WITH THIS.DescricaoNivel(3, loc_cNvl3) IN (par_cCursor)
+                ENDIF
+            ENDSCAN
+            GO TOP
         ENDIF
+        RETURN loc_lOk
+    ENDFUNC
 
-        RETURN loc_cCodigo
+    *==========================================================================
+    * INFRAESTRUTURA (mesmo padrao do cheBO)
+    *==========================================================================
+    PROTECTED FUNCTION ExecutarSQL(par_cSQL, par_cAlias)
+        LOCAL loc_nRet
+        IF VARTYPE(par_cAlias) = "C" AND !EMPTY(par_cAlias)
+            IF USED(par_cAlias)
+                USE IN (par_cAlias)
+            ENDIF
+            loc_nRet = SQLEXEC(gnConnHandle, par_cSQL, par_cAlias)
+        ELSE
+            loc_nRet = SQLEXEC(gnConnHandle, par_cSQL)
+        ENDIF
+        IF loc_nRet < 1
+            THIS.this_cMensagemErro = CapturarErroSQL()
+        ENDIF
+        RETURN (loc_nRet >= 1)
+    ENDFUNC
+
+    PROTECTED FUNCTION IniciarTransacao()
+        THIS.this_nModoTransacao = SQLGETPROP(gnConnHandle, "Transactions")
+        IF THIS.this_nModoTransacao <> 2
+            = SQLSETPROP(gnConnHandle, "Transactions", 2)
+        ENDIF
+        RETURN .T.
+    ENDFUNC
+
+    PROTECTED FUNCTION FinalizarTransacao(par_lConfirmar)
+        LOCAL loc_lOk
+        loc_lOk = par_lConfirmar
+        IF par_lConfirmar
+            loc_lOk = (SQLCOMMIT(gnConnHandle) > 0)
+            IF !loc_lOk
+                THIS.this_cMensagemErro = CapturarErroSQL()
+                = SQLROLLBACK(gnConnHandle)
+            ENDIF
+        ELSE
+            = SQLROLLBACK(gnConnHandle)
+        ENDIF
+        IF THIS.this_nModoTransacao <> 2
+            = SQLSETPROP(gnConnHandle, "Transactions", THIS.this_nModoTransacao)
+        ENDIF
+        RETURN loc_lOk
     ENDFUNC
 
 ENDDEFINE

@@ -174,10 +174,7 @@ DEFINE CLASS FormPec AS FormBase
             .Left        = 542
             .Width       = 390
             .Height      = 85
-            *-- TRANSPARENTE (Erro312): container opaco pinta um anel em volta dos
-            *-- botoes, por cima da faixa do cabecalho. Canonico: FormCor.
-            .BackStyle   = 0
-            .BackColor   = RGB(53, 53, 53)
+            .BackStyle   = 0     && transparente: fundo escuro desenhava moldura preta
             .BorderWidth = 0
             .Visible     = .T.
 
@@ -190,6 +187,7 @@ DEFINE CLASS FormPec AS FormBase
                 .Left = 5
                 .Width           = 75
                 .Height          = 75
+                .BackColor       = RGB(255, 255, 255)
                 .ForeColor       = RGB(90, 90, 90)
                 .FontName        = "Comic Sans MS"
                 .FontSize        = 8
@@ -391,51 +389,6 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina = THIS.pgf_4c_Paginas.Page2
             loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-            *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-            loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-            WITH loc_oPagina.cnt_4c_Cabecalho
-                .Top           = 29
-                .Left          = 0
-                .Width         = THIS.Width
-                .Height        = 80
-                .BackColor     = RGB(100, 100, 100)
-                .BorderWidth   = 0
-                .SpecialEffect = 0
-                .Visible       = .T.
-
-                .AddObject("lbl_4c_Sombra", "Label")
-                WITH .lbl_4c_Sombra
-                    .Caption   = THIS.Caption
-                    .Top       = 15
-                    .Left      = 10
-                    .Width     = THIS.Width
-                    .Height    = 40
-                    .FontName  = "Tahoma"
-                    .FontSize  = 16
-                    .FontBold  = .T.
-                    .ForeColor = RGB(0, 0, 0)
-                    .BackStyle = 0
-                    .AutoSize  = .F.
-                    .Visible   = .T.
-                ENDWITH
-
-                .AddObject("lbl_4c_Titulo", "Label")
-                WITH .lbl_4c_Titulo
-                    .Caption   = THIS.Caption
-                    .Top       = 18
-                    .Left      = 10
-                    .Width     = THIS.Width
-                    .Height    = 46
-                    .FontName  = "Tahoma"
-                    .FontSize  = 16
-                    .FontBold  = .T.
-                    .ForeColor = RGB(255, 255, 255)
-                    .BackStyle = 0
-                    .AutoSize  = .F.
-                    .Visible   = .T.
-                ENDWITH
-
-            ENDWITH
 
 
             *-- Container botoes Confirmar/Cancelar (Grupo_Salva orig Left=839,Top=7+29=36)
@@ -564,7 +517,7 @@ DEFINE CLASS FormPec AS FormBase
             *-- (orig Top=13+29=42, Left=8, Width=663, Height=75)
             loc_oPagina.AddObject("shp_4c_Shape2", "Shape")
             WITH loc_oPagina.shp_4c_Shape2
-                .Top           = 115
+                .Top           = 42
                 .Left          = 8
                 .Width         = 663
                 .Height        = 75
@@ -577,7 +530,7 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina.AddObject("lbl_4c_Relatorio", "Label")
             WITH loc_oPagina.lbl_4c_Relatorio
                 .Caption   = "Relat" + CHR(243) + "rio : "
-                .Top       = 129
+                .Top       = 56
                 .Left      = 18
                 .FontName  = "Tahoma"
                 .FontSize  = 8
@@ -590,7 +543,7 @@ DEFINE CLASS FormPec AS FormBase
             *-- (orig Top=26+29=55, Left=74, Width=290, Height=23)
             loc_oPagina.AddObject("txt_4c_Relatorio", "TextBox")
             WITH loc_oPagina.txt_4c_Relatorio
-                .Top           = 128
+                .Top           = 55
                 .Left          = 80
                 .Width         = 380
                 .Height        = 23
@@ -607,7 +560,7 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina.AddObject("lbl_4c_Empresa", "Label")
             WITH loc_oPagina.lbl_4c_Empresa
                 .Caption   = "Empresa : "
-                .Top       = 155
+                .Top       = 82
                 .Left      = 20
                 .FontName  = "Tahoma"
                 .FontSize  = 8
@@ -620,7 +573,7 @@ DEFINE CLASS FormPec AS FormBase
             *-- (orig Top=50+29=79, Left=74, Width=31)
             loc_oPagina.AddObject("txt_4c_Empresa", "TextBox")
             WITH loc_oPagina.txt_4c_Empresa
-                .Top           = 152
+                .Top           = 79
                 .Left          = 80
                 .Width         = 60
                 .Height        = 23
@@ -640,7 +593,7 @@ DEFINE CLASS FormPec AS FormBase
             WITH loc_oPagina.cmd_4c_MoverCima
                 .Caption       = ""
                 .Picture       = gc_4c_CaminhoIcones + "cadastro_seta_cima_20.jpg"
-                .Top           = 278
+                .Top           = 205
                 .Left          = 950
                 .Width         = 40
                 .Height        = 40
@@ -656,7 +609,7 @@ DEFINE CLASS FormPec AS FormBase
             WITH loc_oPagina.cmd_4c_MoverBaixo
                 .Caption       = ""
                 .Picture       = gc_4c_CaminhoIcones + "cadastro_seta_baixo_20.jpg"
-                .Top           = 319
+                .Top           = 246
                 .Left          = 950
                 .Width         = 40
                 .Height        = 40
@@ -671,7 +624,7 @@ DEFINE CLASS FormPec AS FormBase
             *-- (orig Top=126+29=155, Left=1, Width=994, Height=470)
             loc_oPagina.AddObject("shp_4c_Shape1", "Shape")
             WITH loc_oPagina.shp_4c_Shape1
-                .Top           = 228
+                .Top           = 155
                 .Left          = 1
                 .Width         = 994
                 .Height        = 401
@@ -685,7 +638,7 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina.AddObject("cmd_4c_Expandir", "CommandButton")
             WITH loc_oPagina.cmd_4c_Expandir
                 .Caption       = "Expandir"
-                .Top           = 230
+                .Top           = 157
                 .Left          = 3
                 .Width         = 77
                 .Height        = 25
@@ -705,7 +658,7 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina.AddObject("lbl_4c_ProcGrupo", "Label")
             WITH loc_oPagina.lbl_4c_ProcGrupo
                 .Caption   = "Grupo:"
-                .Top       = 233
+                .Top       = 160
                 .Left      = 85
                 .FontName  = "Tahoma"
                 .FontSize  = 8
@@ -718,7 +671,7 @@ DEFINE CLASS FormPec AS FormBase
             *-- (orig Txt_Procura_Grupo Top=129+29=158, Left=81, Width=256)
             loc_oPagina.AddObject("txt_4c_ProcuraGrupo", "TextBox")
             WITH loc_oPagina.txt_4c_ProcuraGrupo
-                .Top           = 231
+                .Top           = 158
                 .Left          = 130
                 .Width         = 218
                 .Height        = 21
@@ -734,7 +687,7 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina.AddObject("lbl_4c_ProcConta", "Label")
             WITH loc_oPagina.lbl_4c_ProcConta
                 .Caption   = "Conta:"
-                .Top       = 233
+                .Top       = 160
                 .Left      = 364
                 .FontName  = "Tahoma"
                 .FontSize  = 8
@@ -747,7 +700,7 @@ DEFINE CLASS FormPec AS FormBase
             *-- (orig Txt_Procura_Conta Top=129+29=158, Left=456, Width=256)
             loc_oPagina.AddObject("txt_4c_ProcuraConta", "TextBox")
             WITH loc_oPagina.txt_4c_ProcuraConta
-                .Top           = 231
+                .Top           = 158
                 .Left          = 405
                 .Width         = 218
                 .Height        = 21
@@ -764,7 +717,7 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina.AddObject("grd_4c_Grupos", "Grid")
             loc_oGrdGrupos = loc_oPagina.grd_4c_Grupos
             WITH loc_oGrdGrupos
-                .Top                = 254
+                .Top                = 181
                 .Left               = 4
                 .Width              = 353
                 .Height             = 375
@@ -819,7 +772,7 @@ DEFINE CLASS FormPec AS FormBase
             loc_oPagina.AddObject("grd_4c_Destinos", "Grid")
             loc_oGrdDest = loc_oPagina.grd_4c_Destinos
             WITH loc_oGrdDest
-                .Top                = 254
+                .Top                = 181
                 .Left               = 359
                 .Width              = 585
                 .Height             = 375
@@ -857,20 +810,18 @@ DEFINE CLASS FormPec AS FormBase
                 .ControlSource  = "csDestinos.Marcas"
             ENDWITH
             loc_oCol1.AddObject("Check1", "CheckBox")
+            *-- ControlSource/posicao ficam na Column: no controle de dentro dela o VFP
+            *-- recusa ("Parent object will not allow this property setting")
             WITH loc_oCol1.Check1
                 .Alignment     = 0
                 .Centered      = .T.
                 .Caption       = ""
-                .ControlSource = "csDestinos.Marcas"
                 .Enabled       = .T.
                 .ReadOnly      = .F.
                 .ForeColor     = RGB(0, 0, 0)
                 .Visible       = .T.
-                .Top           = 9
-                .Left          = 2
-                .Height        = 17
-                .Width         = 22
             ENDWITH
+            loc_oCol1.CurrentControl = "Check1"   && CLAUDE.md #18
             BINDEVENT(loc_oCol1.Check1, "InteractiveChange", THIS, "CheckMarcasInteractiveChange")
 
             *-- Column2: ContaG (codigo da conta)
@@ -919,25 +870,29 @@ DEFINE CLASS FormPec AS FormBase
                 .ForeColor      = RGB(0, 0, 0)
                 .ControlSource  = "csDestinos.Opers"
             ENDWITH
+            *-- legado: csSomatoria (Somar "+" / Subtrair "-") como RowSource alias do Combo1
+            IF !USED("csSomatoria")
+                CREATE CURSOR csSomatoria (descricao C(10), operacao C(1))
+                INSERT INTO csSomatoria (descricao, operacao) VALUES ("Somar", "+")
+                INSERT INTO csSomatoria (descricao, operacao) VALUES ("Subtrair", "-")
+            ENDIF
             loc_oCol5.AddObject("Combo1", "ComboBox")
             WITH loc_oCol5.Combo1
                 .RowSourceType  = 2
-                .RowSource      = "Creditar,+,Debitar,-"
+                .RowSource      = "csSomatoria"
                 .BoundColumn    = 2
                 .ColumnCount    = 2
                 .ColumnWidths   = "70,10"
                 .BoundTo        = .T.
                 .Style          = 2
                 .DisplayCount   = 2
-                .ControlSource  = "csDestinos.Opers"
                 .FontName       = "Tahoma"
                 .ForeColor      = RGB(0, 0, 0)
                 .Visible        = .T.
             ENDWITH
+            loc_oCol5.CurrentControl = "Combo1"   && ControlSource fica na Column (CLAUDE.md #18)
 
-            IF USED("csDestinos")
-                loc_oGrdDest.RecordSource = "csDestinos"
-            ENDIF
+            THIS.VincularGradeDestinos()
 
             THIS.TornarControlesVisiveis(loc_oPagina)
 
@@ -955,17 +910,38 @@ DEFINE CLASS FormPec AS FormBase
         loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
 
         TRY
+            *-- Buscar() fecha e recria cursor_4c_Dados: desligar a grade antes, senao
+            *-- ela perde as colunas e volta com "Header1"
+            loc_oGrid.RecordSource = ""
             IF THIS.this_oBusinessObject.Buscar("")
-                loc_oGrid.ColumnCount = 3
+                *-- legado pColuna: Descricao 280, Empresa 81, Usuario Inc 81, Data Inclusao 150,
+                *-- Usuario Alt 81, Data Alteracao 150 (ControlSource -> Header -> Width, CLAUDE.md #41)
+                loc_oGrid.ColumnCount = 6
                 loc_oGrid.RecordSource = "cursor_4c_Dados"
+                loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.descs"
+                loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.emps"
+                loc_oGrid.Column3.ControlSource = "cursor_4c_Dados.usuars"
+                loc_oGrid.Column4.ControlSource = "cursor_4c_Dados.dtincs"
+                loc_oGrid.Column5.ControlSource = "cursor_4c_Dados.usualts"
+                loc_oGrid.Column6.ControlSource = "cursor_4c_Dados.dtalts"
+                loc_oGrid.Column1.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o"
+                loc_oGrid.Column2.Header1.Caption = "Empresa"
+                loc_oGrid.Column3.Header1.Caption = "Usu" + CHR(225) + "rio Inc"
+                loc_oGrid.Column4.Header1.Caption = "Data Inclus" + CHR(227) + "o"
+                loc_oGrid.Column5.Header1.Caption = "Usu" + CHR(225) + "rio Alt"
+                loc_oGrid.Column6.Header1.Caption = "Data Altera" + CHR(231) + CHR(227) + "o"
+                loc_oGrid.Column1.Width = 280
+                loc_oGrid.Column2.Width = 81
+                loc_oGrid.Column3.Width = 81
+                loc_oGrid.Column4.Width = 150
+                loc_oGrid.Column5.Width = 81
+                loc_oGrid.Column6.Width = 150
                 IF USED("cursor_4c_Dados") AND RECCOUNT("cursor_4c_Dados") > 0
                     SELECT cursor_4c_Dados
                     GO TOP
-                    loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.descs"
-                    loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.emps"
-                    loc_oGrid.Column3.ControlSource = "cursor_4c_Dados.pkchaves"
                     THIS.this_cPkChaveAtual = ALLTRIM(cursor_4c_Dados.pkchaves)
                 ENDIF
+                loc_oGrid.Refresh()
             ENDIF
         CATCH TO loc_oErro
             MsgErro("Erro em FormPec.CarregarLista:" + CHR(13) + loc_oErro.Message, "Erro")
@@ -1290,14 +1266,39 @@ DEFINE CLASS FormPec AS FormBase
                 SELECT csDestinos
                 SET ORDER TO Ordems
                 GO TOP
-                loc_oGrdDest.RecordSource = "csDestinos"
-                loc_oGrdDest.Refresh()
+                THIS.VincularGradeDestinos()
             ENDIF
         CATCH TO loc_oErro
             MsgErro("Erro em FormPec.BOParaForm: " + loc_oErro.Message, "Erro")
         ENDTRY
     ENDPROC
 
+    *==========================================================================
+    * VincularGradeDestinos - liga csDestinos e REFAZ os ControlSource: setar o
+    * RecordSource religa as colunas pela ordem dos campos do cursor (CLAUDE.md
+    * #41) - a coluna 1 caia em pkchaves e a 5 em descrs. Larguras do legado.
+    *==========================================================================
+    PROCEDURE VincularGradeDestinos()
+        LOCAL loc_oGrd
+        loc_oGrd = THIS.pgf_4c_Paginas.Page2.grd_4c_Destinos
+        IF !USED("csDestinos")
+            RETURN
+        ENDIF
+        loc_oGrd.RecordSource = "csDestinos"
+        loc_oGrd.Column1.ControlSource = "csDestinos.Marcas"
+        loc_oGrd.Column2.ControlSource = "csDestinos.ContaG"
+        loc_oGrd.Column3.ControlSource = "csDestinos.DescontaG"
+        loc_oGrd.Column4.ControlSource = "csDestinos.Codigos"
+        loc_oGrd.Column5.ControlSource = "csDestinos.Opers"
+        loc_oGrd.Column1.CurrentControl = "Check1"
+        loc_oGrd.Column5.CurrentControl = "Combo1"
+        loc_oGrd.Column1.Width = 20
+        loc_oGrd.Column2.Width = 75
+        loc_oGrd.Column3.Width = 254
+        loc_oGrd.Column4.Width = 115
+        loc_oGrd.Column5.Width = 100
+        loc_oGrd.Refresh()
+    ENDPROC
     *==========================================================================
     * ValidarEmpresa - Lookup de empresa via FormBuscaAuxiliar
     *==========================================================================

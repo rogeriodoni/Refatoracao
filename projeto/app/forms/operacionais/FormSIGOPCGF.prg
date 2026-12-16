@@ -151,9 +151,11 @@ DEFINE CLASS FormSIGOPCGF AS FormBase
             .Left        = 0
             .Width       = THIS.Width
             .Height      = THIS.Height
-            .BorderWidth = 0
             .PageCount   = 2
             .Tabs        = .F.
+            *-- .BorderWidth so aceita escrita DEPOIS de .Tabs = .F. - medido no VFP9:
+            *-- com Tabs = .T. (o default) a propriedade e READ-ONLY e o Init morre.
+            .BorderWidth = 0
             .Visible   = .F.
 
             .Page1.Caption   = "Filtros"

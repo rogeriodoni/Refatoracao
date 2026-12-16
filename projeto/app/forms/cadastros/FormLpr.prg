@@ -12,7 +12,7 @@
 DEFINE CLASS FormLpr AS FormBase
 
     *-- Propriedades visuais (PILAR 1 - UX FIDELITY)
-    Height          = 652
+    Height          = 600
     Width           = 1000
     Caption         = "Listas de Precificacao"
     AutoCenter      = .T.
@@ -43,6 +43,8 @@ DEFINE CLASS FormLpr AS FormBase
     this_cLprecosAtual      = ""     && lpreco selecionado na lista (para detalhe)
     *-- Guarda de reentrancia dos lookups abertos de LostFocus (regra #37, Erro195)
     this_lEmLookup = .F.
+    *-- Nome exigido por FormSigPrSlp.CmdAdicionarClick (PEMSTATUS no form pai)
+    CompVenda = " "
 
     *==========================================================================
     * Init - Inicializa o formulario
@@ -60,6 +62,8 @@ DEFINE CLASS FormLpr AS FormBase
             ELSE
                 THIS.this_cCompVenda = " "
             ENDIF
+
+            THIS.CompVenda = THIS.this_cCompVenda
 
             *-- Registrar nome customizado (para formularios abertos com DO FORM ... WITH)
             IF VARTYPE(par_cNomeFrm) = "C" AND !EMPTY(par_cNomeFrm)
@@ -88,19 +92,23 @@ DEFINE CLASS FormLpr AS FormBase
 
         TRY
             *-- Caption com acentos (regra CLAUDE.md #4 - usar CHR())
-            IF THIS.this_cCompVenda = "C"
-                THIS.Caption = "Listas de Compra"
-            ELSE
-                THIS.Caption = "Listas de Precifica" + CHR(231) + CHR(227) + "o"
-            ENDIF
-
-            *-- Salvar decimais originais (restaurados no Destroy)
-            THIS.this_nOldCasas = SET("Decimals")
+            THIS.Caption = "Listas de Precifica" + CHR(231) + CHR(227) + "o"     && SCX: mesmo titulo em venda e compra
 
             *-- Criar Business Object
             THIS.this_oBusinessObject = CREATEOBJECT("LprBO")
 
             IF VARTYPE(THIS.this_oBusinessObject) = "O"
+                THIS.this_oBusinessObject.this_cCompVenda = THIS.this_cCompVenda
+
+                *-- Legado (Init): so troca os decimais se SigCdPam.ncasas estiver preenchido
+                THIS.this_nOldCasas = 0
+                IF TYPE("gb_4c_ValidandoUI") != "L" OR !gb_4c_ValidandoUI
+                    IF THIS.this_oBusinessObject.CarregarParametros() AND ;
+                       !EMPTY(THIS.this_oBusinessObject.this_nCasas)
+                        THIS.this_nOldCasas = SET("Decimals")
+                        SET DECIMALS TO THIS.this_oBusinessObject.this_nCasas
+                    ENDIF
+                ENDIF
 
                 THIS.ConfigurarPageFrame()
 
@@ -112,7 +120,11 @@ DEFINE CLASS FormLpr AS FormBase
                     THIS.CarregarLista()
                 ENDIF
 
+                THIS.pgf_4c_Paginas.Page1.cmd_4c_Atualizar.Enabled = ;
+                    fChecaAcesso(ALLTRIM(UPPER(THIS.this_cNomeFrm)), "PRECOS")
+
                 THIS.pgf_4c_Paginas.Visible    = .T.
+                THIS.AjustarFonteOpcoes()
                 THIS.pgf_4c_Paginas.ActivePage = 1
                 THIS.this_cModoAtual           = "LISTA"
                 THIS.this_cPcEscolha           = ""
@@ -226,10 +238,7 @@ DEFINE CLASS FormLpr AS FormBase
                 .Left        = 542
                 .Width       = 390
                 .Height      = 85
-                *-- TRANSPARENTE (Erro312): container opaco pinta um anel em volta dos
-                *-- botoes, por cima da faixa do cabecalho. Canonico: FormCor.
                 .BackStyle   = 0
-                .BackColor   = RGB(100, 100, 100)
                 .BorderWidth = 0
                 .Visible     = .T.
 
@@ -247,6 +256,7 @@ DEFINE CLASS FormLpr AS FormBase
                     .FontBold        = .T.
                     .FontItalic      = .T.
                     .ForeColor       = RGB(90, 90, 90)
+                    .BackColor       = RGB(255, 255, 255)
                     .Themes          = .F.
                     .SpecialEffect   = 0
                     .MousePointer    = 15
@@ -386,59 +396,64 @@ DEFINE CLASS FormLpr AS FormBase
             ENDWITH
 
             *----------------------------------------------------------------------
-            * Container filtros de vencimento (cntFiltros.Optiongroup1 do legado)
-            * Top=115 = 82 (original cntFiltros.Top) + 29 + 4 (Optiongroup1.Top)
-            * 3 opcoes: Todos / A Vencer / Vencidos
+            * Container filtros (cntFiltros do legado): moldura em volta do
+            * Optiongroup1 e dos botoes Atualizar/Imprimir. Top = 84 + 29.
+            * 1=A Vencer, 2=Vencidas, 3=Geral (Value = 3 no SCX)
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("cnt_4c_Filtros", "Container")
             WITH loc_oPagina.cnt_4c_Filtros
-                .Top         = 115
-                .Left        = 2
-                .Width       = 260
-                .Height      = 33
+                .Top         = 113
+                .Left        = 32
+                .Width       = 408
+                .Height      = 86
                 .BackStyle   = 0
-                .BorderWidth = 0
+                .BorderWidth = 1
+                .BorderColor = RGB(90, 90, 90)
                 .Visible     = .T.
 
                 .AddObject("opt_4c_Vencimento", "OptionGroup")
                 WITH .opt_4c_Vencimento
                     .ButtonCount = 3
+                    .BorderStyle = 0
                     .Top         = 4
                     .Left        = 6
-                    .Width       = 238
+                    .Width       = 227
                     .Height      = 25
                     .BackStyle   = 0
-                    .Value       = 1
+                    .Value       = 3
                     .Visible     = .T.
                     WITH .Buttons(1)
-                        .Caption   = "Todos"
-                        .Left      = 0
-                        .Top       = 3
-                        .Width     = 50
+                        .Caption   = "A Vencer"
+                        .Left      = 5
+                        .Top       = 5
+                        .FontName  = "Tahoma"
+                        .FontSize  = 8
+                        .FontBold  = .T.
+                        .BackStyle = 0
                         .AutoSize  = .T.
                         .ForeColor = RGB(90, 90, 90)
                     ENDWITH
                     WITH .Buttons(2)
-                        .Caption   = "A Vencer"
-                        .Left      = 60
-                        .Top       = 3
-                        .Width     = 72
-                        .AutoSize  = .T.
+                        .Caption   = "Vencidas"
+                        .Left      = 90
+                        .Top       = 5
                         .FontName  = "Tahoma"
                         .FontSize  = 8
+                        .FontBold  = .T.
+                        .BackStyle = 0
+                        .AutoSize  = .T.
                         .ForeColor = RGB(90, 90, 90)
-                        .Themes    = .F.
                     ENDWITH
                     WITH .Buttons(3)
-                        .Caption   = "Vencidos"
-                        .Left      = 140
-                        .Top       = 3
-                        .Width     = 72
-                        .AutoSize  = .T.
+                        .Caption   = "Geral"
+                        .Left      = 174
+                        .Top       = 5
                         .FontName  = "Tahoma"
                         .FontSize  = 8
+                        .FontBold  = .T.
+                        .BackStyle = 0
+                        .AutoSize  = .T.
                         .ForeColor = RGB(90, 90, 90)
-                        .Themes    = .F.
                     ENDWITH
                 ENDWITH
             ENDWITH
@@ -456,7 +471,7 @@ DEFINE CLASS FormLpr AS FormBase
                 .Left            = 287
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
@@ -472,7 +487,7 @@ DEFINE CLASS FormLpr AS FormBase
 
             *----------------------------------------------------------------------
             * Botao Imprimir standalone (imprimir do legado)
-            * Abre painel ImpLista. Top=119 = 90+29, Left=367
+            * Abre painel ImpLista. Top=119 = 90+29, Left=362
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("cmd_4c_ImprimirLista", "CommandButton")
             WITH loc_oPagina.cmd_4c_ImprimirLista
@@ -480,10 +495,10 @@ DEFINE CLASS FormLpr AS FormBase
                 .Picture         = gc_4c_CaminhoIcones + "geral_impressora_normal_60.jpg"
                 .PicturePosition = 13
                 .Top             = 119
-                .Left            = 367
+                .Left            = 362
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
@@ -509,7 +524,7 @@ DEFINE CLASS FormLpr AS FormBase
                 .Width       = 577
                 .Height      = 129
                 .BackStyle   = 1
-                .BackColor   = RGB(240, 240, 240)
+                .BackColor   = RGB(255, 255, 255)
                 .BorderWidth = 1
                 .Visible     = .F.
 
@@ -520,9 +535,11 @@ DEFINE CLASS FormLpr AS FormBase
                     .Left      = 25
                     .Width     = 203
                     .Height    = 26
+                    .AutoSize  = .F.
                     .FontName  = "Tahoma"
-                    .FontSize  = 10
+                    .FontSize  = 15
                     .FontBold  = .T.
+                    .ForeColor = RGB(90, 90, 90)
                     .BackStyle = 0
                     .Visible   = .T.
                 ENDWITH
@@ -536,6 +553,7 @@ DEFINE CLASS FormLpr AS FormBase
                     .Height    = 15
                     .FontName  = "Tahoma"
                     .FontSize  = 8
+                    .ForeColor = RGB(90, 90, 90)
                     .BackStyle = 0
                     .Visible   = .T.
                 ENDWITH
@@ -543,6 +561,7 @@ DEFINE CLASS FormLpr AS FormBase
                 .AddObject("opt_4c_TipoImp", "OptionGroup")
                 WITH .opt_4c_TipoImp
                     .ButtonCount = 4
+                    .BorderStyle = 0
                     .Top         = 41
                     .Left        = 57
                     .Width       = 214
@@ -551,38 +570,44 @@ DEFINE CLASS FormLpr AS FormBase
                     .Value       = 1
                     .Visible     = .T.
                     WITH .Buttons(1)
-                        .Caption  = "Vendas"
-                        .Left     = 0
-                        .Top      = 3
-                        .AutoSize = .T.
-                        .Themes   = .F.
+                        .Caption   = "Normal"
+                        .Left      = 5
+                        .Top       = 6
+                        .FontName  = "Tahoma"
+                        .FontSize  = 8
+                        .BackStyle = 0
+                        .AutoSize  = .T.
+                        .ForeColor = RGB(90, 90, 90)
                     ENDWITH
                     WITH .Buttons(2)
-                        .Caption  = "Compras"
-                        .Left     = 70
-                        .Top      = 3
-                        .AutoSize = .T.
-                        .FontName = "Tahoma"
-                        .FontSize = 8
-                        .Themes   = .F.
+                        .Caption   = "Por Embalagem"
+                        .Left      = 5
+                        .Top       = 25
+                        .FontName  = "Tahoma"
+                        .FontSize  = 8
+                        .BackStyle = 0
+                        .AutoSize  = .T.
+                        .ForeColor = RGB(90, 90, 90)
                     ENDWITH
                     WITH .Buttons(3)
-                        .Caption  = "An" + CHR(225) + "lise"
-                        .Left     = 0
-                        .Top      = 28
-                        .AutoSize = .T.
-                        .FontName = "Tahoma"
-                        .FontSize = 8
-                        .Themes   = .F.
+                        .Caption   = CHR(205) + "ndice"
+                        .Left      = 134
+                        .Top       = 6
+                        .Width     = 61
+                        .FontName  = "Tahoma"
+                        .FontSize  = 8
+                        .BackStyle = 0
+                        .ForeColor = RGB(90, 90, 90)
                     ENDWITH
                     WITH .Buttons(4)
-                        .Caption  = "Embalagem"
-                        .Left     = 70
-                        .Top      = 28
-                        .AutoSize = .T.
-                        .FontName = "Tahoma"
-                        .FontSize = 8
-                        .Themes   = .F.
+                        .Caption   = "Linha"
+                        .Left      = 134
+                        .Top       = 25
+                        .Width     = 61
+                        .FontName  = "Tahoma"
+                        .FontSize  = 8
+                        .BackStyle = 0
+                        .ForeColor = RGB(90, 90, 90)
                     ENDWITH
                 ENDWITH
 
@@ -595,6 +620,7 @@ DEFINE CLASS FormLpr AS FormBase
                     .Height    = 15
                     .FontName  = "Tahoma"
                     .FontSize  = 8
+                    .ForeColor = RGB(90, 90, 90)
                     .BackStyle = 0
                     .Visible   = .T.
                 ENDWITH
@@ -602,6 +628,7 @@ DEFINE CLASS FormLpr AS FormBase
                 .AddObject("opt_4c_FotoImp", "OptionGroup")
                 WITH .opt_4c_FotoImp
                     .ButtonCount = 2
+                    .BorderStyle = 0
                     .Top         = 84
                     .Left        = 57
                     .Width       = 97
@@ -610,118 +637,36 @@ DEFINE CLASS FormLpr AS FormBase
                     .Value       = 2
                     .Visible     = .T.
                     WITH .Buttons(1)
-                        .Caption  = "Com"
-                        .Left     = 0
-                        .Top      = 3
-                        .AutoSize = .T.
-                        .Themes   = .F.
+                        .Caption   = "Sim"
+                        .Left      = 5
+                        .Top       = 5
+                        .FontName  = "Tahoma"
+                        .FontSize  = 8
+                        .BackStyle = 0
+                        .AutoSize  = .T.
+                        .ForeColor = RGB(90, 90, 90)
                     ENDWITH
                     WITH .Buttons(2)
-                        .Caption  = "Sem"
-                        .Left     = 45
-                        .Top      = 3
-                        .AutoSize = .T.
-                        .FontName = "Tahoma"
-                        .FontSize = 8
-                        .Themes   = .F.
+                        .Caption   = "N" + CHR(227) + "o"
+                        .Left      = 51
+                        .Top       = 5
+                        .FontName  = "Tahoma"
+                        .FontSize  = 8
+                        .BackStyle = 0
+                        .AutoSize  = .T.
+                        .ForeColor = RGB(90, 90, 90)
                     ENDWITH
                 ENDWITH
 
-                *-- Botao Excel
                 .AddObject("cmd_4c_ImpExcel", "CommandButton")
-                WITH .cmd_4c_ImpExcel
-                    .Caption         = "\<Excel"
-                    .Picture         = gc_4c_CaminhoIcones + "relatorio_excel_26.jpg"
-                    .PicturePosition = 13
-                    .Top             = 5
-                    .Left            = 422
-                    .Width           = 75
-                    .Height          = 75
-                    .FontName        = "Tahoma"
-                    .FontSize        = 8
-                    .FontBold        = .T.
-                    .FontItalic      = .T.
-                    .ForeColor       = RGB(90, 90, 90)
-                    .BackColor       = RGB(255, 255, 255)
-                    .Themes          = .F.
-                    .SpecialEffect   = 0
-                    .MousePointer    = 15
-                    .WordWrap        = .T.
-                    .AutoSize        = .F.
-                    .Visible         = .T.
-                ENDWITH
-
-                *-- Botao Video (Visualizar relatorio)
                 .AddObject("cmd_4c_ImpVideo", "CommandButton")
-                WITH .cmd_4c_ImpVideo
-                    .Caption         = "\<V" + CHR(237) + "deo"
-                    .Picture         = gc_4c_CaminhoIcones + "relatorio_video_26.jpg"
-                    .PicturePosition = 13
-                    .Top             = 5
-                    .Left            = 347
-                    .Width           = 75
-                    .Height          = 75
-                    .FontName        = "Tahoma"
-                    .FontSize        = 8
-                    .FontBold        = .T.
-                    .FontItalic      = .T.
-                    .ForeColor       = RGB(90, 90, 90)
-                    .BackColor       = RGB(255, 255, 255)
-                    .Themes          = .F.
-                    .SpecialEffect   = 0
-                    .MousePointer    = 15
-                    .WordWrap        = .T.
-                    .AutoSize        = .F.
-                    .Visible         = .T.
-                ENDWITH
-
-                *-- Botao Impressora
                 .AddObject("cmd_4c_ImpImpressora", "CommandButton")
-                WITH .cmd_4c_ImpImpressora
-                    .Caption         = "\<Impressora"
-                    .Picture         = gc_4c_CaminhoIcones + "relatorio_impressora_26.jpg"
-                    .PicturePosition = 13
-                    .Top             = 5
-                    .Left            = 272
-                    .Width           = 75
-                    .Height          = 75
-                    .FontName        = "Tahoma"
-                    .FontSize        = 8
-                    .FontBold        = .T.
-                    .FontItalic      = .T.
-                    .ForeColor       = RGB(90, 90, 90)
-                    .BackColor       = RGB(255, 255, 255)
-                    .Themes          = .F.
-                    .SpecialEffect   = 0
-                    .MousePointer    = 15
-                    .WordWrap        = .T.
-                    .AutoSize        = .F.
-                    .Visible         = .T.
-                ENDWITH
-
-                *-- Botao Fechar painel (cmd_grupo do legado)
                 .AddObject("cmd_4c_ImpFechar", "CommandButton")
-                WITH .cmd_4c_ImpFechar
-                    .Caption         = "Fechar"
-                    .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
-                    .PicturePosition = 13
-                    .Top             = -2
-                    .Left            = 493
-                    .Width           = 85
-                    .Height          = 85
-                    .FontName        = "Tahoma"
-                    .FontSize        = 8
-                    .FontBold        = .T.
-                    .FontItalic      = .T.
-                    .ForeColor       = RGB(90, 90, 90)
-                    .BackColor       = RGB(255, 255, 255)
-                    .Themes          = .F.
-                    .SpecialEffect   = 0
-                    .MousePointer    = 15
-                    .WordWrap        = .T.
-                    .AutoSize        = .F.
-                    .Visible         = .T.
-                ENDWITH
+                THIS.ConfigurarBotaoImp(.cmd_4c_ImpExcel, "\<Excel", "relatorio_excel_26.jpg", 422)
+                THIS.ConfigurarBotaoImp(.cmd_4c_ImpVideo, "\<V" + CHR(237) + "deo", "relatorio_video_26.jpg", 347)
+                THIS.ConfigurarBotaoImp(.cmd_4c_ImpImpressora, "\<Impressora", "relatorio_impressora_26.jpg", 272)
+                *-- cmd_grupo do legado: group Left=493/Top=-2 + Command1 Left=5/Top=5
+                THIS.ConfigurarBotaoImp(.cmd_4c_ImpFechar, "Encerrar", "relatorio_sair_60.jpg", 498)
             ENDWITH
 
             *----------------------------------------------------------------------
@@ -731,10 +676,10 @@ DEFINE CLASS FormLpr AS FormBase
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("grd_4c_Lista", "Grid")
             loc_oGrid = loc_oPagina.grd_4c_Lista
-            loc_oGrid.Top               = 200
-            loc_oGrid.Left              = 2
-            loc_oGrid.Width             = 910
-            loc_oGrid.Height            = 389
+            loc_oGrid.Top               = 204
+            loc_oGrid.Left              = 31
+            loc_oGrid.Width             = 937
+            loc_oGrid.Height            = 422
             loc_oGrid.FontName          = "Verdana"
             loc_oGrid.FontSize          = 8
             loc_oGrid.ForeColor         = RGB(90, 90, 90)
@@ -750,22 +695,8 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oGrid.ReadOnly          = .T.
             loc_oGrid.GridLines         = 3
             loc_oGrid.Visible           = .T.
-            *-- ColumnCount FORA do WITH para criar colunas imediatamente
-            loc_oGrid.ColumnCount       = 4
-            WITH loc_oGrid
-                .Column1.Header1.Caption  = "Lista de Pre" + CHR(231) + "os"
-                .Column1.Width            = 250
-                .Column1.ReadOnly         = .T.
-                .Column2.Header1.Caption  = "Cond. Pagamento"
-                .Column2.Width            = 130
-                .Column2.ReadOnly         = .T.
-                .Column3.Header1.Caption  = "Vencimento"
-                .Column3.Width            = 120
-                .Column3.ReadOnly         = .T.
-                .Column4.Header1.Caption  = "Atualizada"
-                .Column4.Width            = 80
-                .Column4.ReadOnly         = .T.
-            ENDWITH
+            *-- Colunas, cabecalhos e larguras: CarregarLista (pColuna do legado, regra #35)
+            loc_oGrid.ColumnCount       = IIF(THIS.this_cCompVenda = "C", 6, 4)
 
             *----------------------------------------------------------------------
             * BINDEVENTs dos botoes (todos os handlers devem ser PUBLIC)
@@ -802,65 +733,21 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina = THIS.pgf_4c_Paginas.Page2
             loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-            *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-            loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-            WITH loc_oPagina.cnt_4c_Cabecalho
-                .Top           = 29
-                .Left          = 0
-                .Width         = THIS.Width
-                .Height        = 80
-                .BackColor     = RGB(100, 100, 100)
-                .BorderWidth   = 0
-                .SpecialEffect = 0
-                .Visible       = .T.
-
-                .AddObject("lbl_4c_Sombra", "Label")
-                WITH .lbl_4c_Sombra
-                    .Caption   = THIS.Caption
-                    .Top       = 15
-                    .Left      = 10
-                    .Width     = THIS.Width
-                    .Height    = 40
-                    .FontName  = "Tahoma"
-                    .FontSize  = 16
-                    .FontBold  = .T.
-                    .ForeColor = RGB(0, 0, 0)
-                    .BackStyle = 0
-                    .AutoSize  = .F.
-                    .Visible   = .T.
-                ENDWITH
-
-                .AddObject("lbl_4c_Titulo", "Label")
-                WITH .lbl_4c_Titulo
-                    .Caption   = THIS.Caption
-                    .Top       = 18
-                    .Left      = 10
-                    .Width     = THIS.Width
-                    .Height    = 46
-                    .FontName  = "Tahoma"
-                    .FontSize  = 16
-                    .FontBold  = .T.
-                    .ForeColor = RGB(255, 255, 255)
-                    .BackStyle = 0
-                    .AutoSize  = .F.
-                    .Visible   = .T.
-                ENDWITH
-
-            ENDWITH
 
 
             *----------------------------------------------------------------------
             * Container botoes acao do cabecalho (Grupo_Salva do legado)
-            * Top=33=4+29, Left=842, Width=160, Height=85
+            * Top=26=-3+29, Left=843, Width=160, Height=85
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
             loc_oCnt = loc_oPagina.cnt_4c_BotoesAcao
             WITH loc_oCnt
-                .Top         = 33
-                .Left        = 842
+                .Top         = 26
+                .Left        = 843
                 .Width       = 160
                 .Height      = 85
                 .BackStyle   = 0
+                .BorderWidth = 0
                 .Visible     = .T.
 
                 .AddObject("cmd_4c_Confirmar", "CommandButton")
@@ -888,7 +775,7 @@ DEFINE CLASS FormLpr AS FormBase
 
                 .AddObject("cmd_4c_Cancelar", "CommandButton")
                 WITH .cmd_4c_Cancelar
-                    .Caption         = "Encerrar"
+                    .Caption         = "Cancelar"
                     .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
                     .PicturePosition = 13
                     .Top             = 5
@@ -916,11 +803,11 @@ DEFINE CLASS FormLpr AS FormBase
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("shp_4c_Shape1", "Shape")
             WITH loc_oPagina.shp_4c_Shape1
-                .Top         = 115
+                .Top         = 37
                 .Left        = 723
                 .Width       = 91
                 .Height      = 110
-                .BorderStyle = 1
+                .BorderStyle = 0     && D:1650 - o Shape1 do legado nao tem borda
                 .BorderColor = RGB(90, 90, 90)
                 .BackStyle   = 0
                 .Visible     = .T.
@@ -934,7 +821,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("lbl_4c_Say4", "Label")
             WITH loc_oPagina.lbl_4c_Say4
                 .Caption   = "Empresa :"
-                .Top       = 123
+                .Top       = 45
                 .Left      = 56
                 .Width     = 50
                 .Height    = 15
@@ -948,7 +835,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("txt_4c_Emps", "TextBox")
             WITH loc_oPagina.txt_4c_Emps
                 .Value     = ""
-                .Top       = 119
+                .Top       = 41
                 .Left      = 108
                 .Width     = 35
                 .Height    = 23
@@ -966,7 +853,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("lbl_4c_Say3", "Label")
             WITH loc_oPagina.lbl_4c_Say3
                 .Caption   = "C" + CHR(243) + "digo :"
-                .Top       = 149
+                .Top       = 71
                 .Left      = 64
                 .Width     = 42
                 .Height    = 15
@@ -981,13 +868,13 @@ DEFINE CLASS FormLpr AS FormBase
             WITH loc_oPagina.txt_4c_Codigo
                 .Value     = ""
                 .InputMask = "999999"
-                .Top       = 145
+                .Top       = 67
                 .Left      = 108
                 .Width     = 94
                 .Height    = 23
                 .FontName  = "Tahoma"
                 .FontSize  = 8
-                .MaxLength = 30
+                .MaxLength = 6
                 .ReadOnly  = .T.
                 .Visible   = .T.
             ENDWITH
@@ -1000,7 +887,7 @@ DEFINE CLASS FormLpr AS FormBase
             WITH loc_oPagina.txt_4c_Lpreco
                 .Value     = ""
                 .Format = "K!"
-                .Top       = 145
+                .Top       = 67
                 .Left      = 205
                 .Width     = 290
                 .Height    = 23
@@ -1018,7 +905,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("lbl_4c_Say12", "Label")
             WITH loc_oPagina.lbl_4c_Say12
                 .Caption   = "Cond. Pagto :"
-                .Top       = 175
+                .Top       = 97
                 .Left      = 37
                 .Width     = 69
                 .Height    = 15
@@ -1032,7 +919,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("txt_4c_Fpg", "TextBox")
             WITH loc_oPagina.txt_4c_Fpg
                 .Value     = ""
-                .Top       = 172
+                .Top       = 94
                 .Left      = 108
                 .Width     = 94
                 .Height    = 23
@@ -1047,7 +934,7 @@ DEFINE CLASS FormLpr AS FormBase
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("shp_4c_Shape2", "Shape")
             WITH loc_oPagina.shp_4c_Shape2
-                .Top         = 252
+                .Top         = 174
                 .Left        = 9
                 .Width       = 980
                 .Height      = 1
@@ -1067,11 +954,12 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("lbl_4c_LblProcura", "Label")
             WITH loc_oPagina.lbl_4c_LblProcura
                 .Caption   = "Busca :"
-                .Top       = 265
+                .Top       = 187
                 .Left      = 56
                 .Width     = 55
                 .Height    = 13
                 .FontName  = "Tahoma"
+                .FontBold  = .T.
                 .FontSize  = 8
                 .ForeColor = RGB(90, 90, 90)
                 .BackStyle = 0
@@ -1082,11 +970,12 @@ DEFINE CLASS FormLpr AS FormBase
             WITH loc_oPagina.txt_4c_Txtcpros
                 .Value     = ""
                 .Format = "!K"
-                .Top       = 261
+                .Top       = 183
                 .Left      = 108
                 .Width     = 119
                 .Height    = 22
                 .FontName  = "Tahoma"
+                .FontBold  = .T.
                 .FontSize  = 8
                 .MaxLength = 14
                 .Visible   = .T.
@@ -1096,11 +985,12 @@ DEFINE CLASS FormLpr AS FormBase
             WITH loc_oPagina.txt_4c_Txtdpros
                 .Value     = ""
                 .Format = "!K"
-                .Top       = 261
+                .Top       = 183
                 .Left      = 230
                 .Width     = 342
                 .Height    = 22
                 .FontName  = "Tahoma"
+                .FontBold  = .T.
                 .FontSize  = 8
                 .MaxLength = 40
                 .Visible   = .T.
@@ -1109,13 +999,14 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("cmd_4c_Busca", "CommandButton")
             WITH loc_oPagina.cmd_4c_Busca
                 .Caption         = ""
-                .Picture         = gc_4c_CaminhoIcones + "cadastro_procurar_60.jpg"
+                .Picture         = gc_4c_CaminhoIcones + "cadastro_procurar_26.jpg"
                 .PicturePosition = 0
-                .Top             = 256
+                .Top             = 178
                 .Left            = 576
                 .Width           = 36
                 .Height          = 33
-                .FontName        = "Tahoma"
+                .FontName        = "Verdana"
+                .BackColor       = RGB(255, 255, 255)
                 .FontSize        = 8
                 .Themes          = .F.
                 .SpecialEffect   = 0
@@ -1128,8 +1019,8 @@ DEFINE CLASS FormLpr AS FormBase
             *----------------------------------------------------------------------
             BINDEVENT(loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Confirmar, "Click",     THIS, "BtnSalvarClick")
             BINDEVENT(loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Cancelar,  "Click",     THIS, "BtnCancelarClick")
-            BINDEVENT(loc_oPagina.txt_4c_Emps,    "KeyPress",                     THIS, "ValidarEmpresa")
-            BINDEVENT(loc_oPagina.txt_4c_Lpreco,  "KeyPress",                     THIS, "ValidarLpreco")
+            BINDEVENT(loc_oPagina.txt_4c_Emps, "LostFocus", THIS, "ValidarEmpresa")
+            BINDEVENT(loc_oPagina.txt_4c_Lpreco, "LostFocus", THIS, "ValidarLpreco")
             BINDEVENT(loc_oPagina.txt_4c_Fpg,     "LostFocus",                     THIS, "ValidarFpg")
             BINDEVENT(loc_oPagina.txt_4c_Txtcpros, "LostFocus",                    THIS, "ValidarCpros")
             BINDEVENT(loc_oPagina.txt_4c_Txtdpros, "LostFocus",                    THIS, "ValidarDpros")
@@ -1144,12 +1035,13 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.grd_4c_GradeC.ColumnCount  = 7
             loc_oPagina.grd_4c_GradeC.RecordSource = ""
             WITH loc_oPagina.grd_4c_GradeC
-                .Top          = 291
+                .Top          = 213
                 .Left         = 8
                 .Width        = 982
                 .Height       = 293
                 .ReadOnly     = .F.
                 .GridLines    = 1
+                .GridLineColor = RGB(238, 238, 238)
                 .DeleteMark   = .F.
                 .RecordMark   = .F.
                 .Visible      = .T.
@@ -1186,12 +1078,13 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.grd_4c_Grade.ColumnCount  = 9
             loc_oPagina.grd_4c_Grade.RecordSource = ""
             WITH loc_oPagina.grd_4c_Grade
-                .Top          = 291
+                .Top          = 213
                 .Left         = 8
                 .Width        = 982
                 .Height       = 293
                 .ReadOnly     = .F.
                 .GridLines    = 1
+                .GridLineColor = RGB(238, 238, 238)
                 .DeleteMark   = .F.
                 .RecordMark   = .F.     && era em WITH .Column1: Column nao tem RecordMark ->
                                         && "Property RECORDMARK is not found" abortava o
@@ -1239,15 +1132,16 @@ DEFINE CLASS FormLpr AS FormBase
                 .Caption         = "Inserir"
                 .Picture         = gc_4c_CaminhoIcones + "cadastro_inserir_60.jpg"
                 .PicturePosition = 13
-                .Top             = 606
+                .Top             = 528
                 .Left            = 28
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
                 .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
@@ -1261,15 +1155,16 @@ DEFINE CLASS FormLpr AS FormBase
                 .Caption         = "Excluir"
                 .Picture         = gc_4c_CaminhoIcones + "cadastro_excluir_60.jpg"
                 .PicturePosition = 13
-                .Top             = 606
+                .Top             = 528
                 .Left            = 103
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
                 .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
@@ -1283,15 +1178,16 @@ DEFINE CLASS FormLpr AS FormBase
                 .Caption         = "Duplicar"
                 .Picture         = gc_4c_CaminhoIcones + "geral_duplicar_60.jpg"
                 .PicturePosition = 13
-                .Top             = 606
+                .Top             = 528
                 .Left            = 178
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
                 .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
@@ -1303,17 +1199,18 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("cmd_4c_Seleciona", "CommandButton")
             WITH loc_oPagina.cmd_4c_Seleciona
                 .Caption         = "Selecionar"
-                .Picture         = gc_4c_CaminhoIcones + "geral_marcar_60.jpg"
+                .Picture         = gc_4c_CaminhoIcones + "geral_produtos_60.jpg"
                 .PicturePosition = 13
-                .Top             = 606
+                .Top             = 528
                 .Left            = 253
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
                 .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
@@ -1325,17 +1222,18 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("cmd_4c_CmdVencimento", "CommandButton")
             WITH loc_oPagina.cmd_4c_CmdVencimento
                 .Caption         = "Vencimento"
-                .Picture         = gc_4c_CaminhoIcones + "geral_datas_60.jpg"
+                .Picture         = gc_4c_CaminhoIcones + "geral_calendario_60.jpg"
                 .PicturePosition = 13
-                .Top             = 606
+                .Top             = 528
                 .Left            = 328
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
                 .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
@@ -1350,32 +1248,33 @@ DEFINE CLASS FormLpr AS FormBase
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("cnt_4c_Vencimentos", "Container")
             WITH loc_oPagina.cnt_4c_Vencimentos
-                .Top         = 606
+                .Top         = 528
                 .Left        = 415
                 .Width       = 200
                 .Height      = 75
                 .BackStyle   = 1
-                .BackColor   = RGB(255, 255, 220)
+                .BackColor   = RGB(255, 255, 255)
                 .Visible     = .F.
 
                 .AddObject("lbl_4c_VencSay", "Label")
                 WITH .lbl_4c_VencSay
                     .Caption   = "Vencimento Em:"
-                    .Top       = 10
-                    .Left      = 10
+                    .Top       = 15
+                    .Left      = 14
                     .Width     = 90
                     .Height    = 15
                     .BackStyle = 0
                     .FontName  = "Tahoma"
                     .FontSize  = 8
+                    .ForeColor = RGB(90, 90, 90)
                     .Visible   = .T.
                 ENDWITH
 
                 .AddObject("txt_4c_GetVencs", "TextBox")
                 WITH .txt_4c_GetVencs
                     .Value    = {}
-                    .Top      = 30
-                    .Left     = 10
+                    .Top      = 34
+                    .Left     = 14
                     .Width    = 80
                     .Height   = 23
                     .FontName = "Tahoma"
@@ -1385,28 +1284,30 @@ DEFINE CLASS FormLpr AS FormBase
 
                 .AddObject("cmd_4c_SalvaVenc", "CommandButton")
                 WITH .cmd_4c_SalvaVenc
-                    .Caption   = "OK"
-                    .Top       = 15
-                    .Left      = 100
-                    .Width     = 42
-                    .Height    = 42
-                    .FontName  = "Tahoma"
-                    .FontSize  = 8
-                    .Themes    = .F.
-                    .Visible   = .T.
+                    .Caption     = ""
+                    .Picture     = gc_4c_CaminhoIcones + "cadastro_salvar_32.jpg"
+                    .ToolTipText = "Altera os Vencimentos"
+                    .Top         = 17
+                    .Left        = 106
+                    .Width       = 43
+                    .Height      = 42
+                    .BackColor   = RGB(255, 255, 255)
+                    .Themes      = .F.
+                    .Visible     = .T.
                 ENDWITH
 
                 .AddObject("cmd_4c_FechaVenc", "CommandButton")
                 WITH .cmd_4c_FechaVenc
-                    .Caption   = "X"
-                    .Top       = 15
-                    .Left      = 148
-                    .Width     = 42
-                    .Height    = 42
-                    .FontName  = "Tahoma"
-                    .FontSize  = 8
-                    .Themes    = .F.
-                    .Visible   = .T.
+                    .Caption     = ""
+                    .Picture     = gc_4c_CaminhoIcones + "cadastro_sair_32.jpg"
+                    .ToolTipText = "Cancelar a Altera" + CHR(231) + CHR(227) + "o"
+                    .Top         = 17
+                    .Left        = 149
+                    .Width       = 43
+                    .Height      = 42
+                    .BackColor   = RGB(255, 255, 255)
+                    .Themes      = .F.
+                    .Visible     = .T.
                 ENDWITH
             ENDWITH
 
@@ -1424,7 +1325,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("opt_4c_Opt_Comissao", "OptionGroup")
             WITH loc_oPagina.opt_4c_Opt_Comissao
                 .ButtonCount = 2
-                .Top         = 170
+                .Top         = 92
                 .Left        = 288
                 .Width       = 94
                 .Height      = 22
@@ -1433,17 +1334,18 @@ DEFINE CLASS FormLpr AS FormBase
                 .Visible     = .F.
                 WITH .Buttons(1)
                     .Caption   = "Sim"
-                    .Left      = 0
-                    .Top       = 3
+                    .Left      = 5
+                    .Top       = 4
                     .Width     = 40
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
+                    .BackColor       = RGB(255, 255, 255)
                     .Themes    = .F.
                 ENDWITH
                 WITH .Buttons(2)
                     .Caption   = "N" + CHR(227) + "o"
-                    .Left      = 44
-                    .Top       = 3
+                    .Left      = 50
+                    .Top       = 4
                     .Width     = 50
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
@@ -1456,26 +1358,27 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("opt_4c_Opt_ApliTabD", "OptionGroup")
             WITH loc_oPagina.opt_4c_Opt_ApliTabD
                 .ButtonCount = 2
-                .Top         = 198
+                .Top         = 120
                 .Left        = 621
                 .Width       = 94
                 .Height      = 22
-                .Value       = 1
+                .Value       = 2   && SCX legado: Value = 2 (D:1784)
                 .BackStyle   = 0
                 .Visible     = .F.
                 WITH .Buttons(1)
                     .Caption   = "Sim"
-                    .Left      = 0
-                    .Top       = 3
+                    .Left      = 5
+                    .Top       = 4
                     .Width     = 40
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
+                    .BackColor       = RGB(255, 255, 255)
                     .Themes    = .F.
                 ENDWITH
                 WITH .Buttons(2)
                     .Caption   = "N" + CHR(227) + "o"
-                    .Left      = 44
-                    .Top       = 3
+                    .Left      = 50
+                    .Top       = 4
                     .Width     = 50
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
@@ -1488,7 +1391,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("opt_4c_Opt_Vencimento", "OptionGroup")
             WITH loc_oPagina.opt_4c_Opt_Vencimento
                 .ButtonCount = 2
-                .Top         = 170
+                .Top         = 92
                 .Left        = 621
                 .Width       = 94
                 .Height      = 22
@@ -1497,17 +1400,18 @@ DEFINE CLASS FormLpr AS FormBase
                 .Visible     = .F.
                 WITH .Buttons(1)
                     .Caption   = "Sim"
-                    .Left      = 0
-                    .Top       = 3
+                    .Left      = 5
+                    .Top       = 4
                     .Width     = 40
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
+                    .BackColor       = RGB(255, 255, 255)
                     .Themes    = .F.
                 ENDWITH
                 WITH .Buttons(2)
                     .Caption   = "N" + CHR(227) + "o"
-                    .Left      = 44
-                    .Top       = 3
+                    .Left      = 50
+                    .Top       = 4
                     .Width     = 50
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
@@ -1520,7 +1424,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("opt_4c_Opt_Formula", "OptionGroup")
             WITH loc_oPagina.opt_4c_Opt_Formula
                 .ButtonCount = 2
-                .Top         = 145
+                .Top         = 67
                 .Left        = 621
                 .Width       = 94
                 .Height      = 22
@@ -1529,17 +1433,18 @@ DEFINE CLASS FormLpr AS FormBase
                 .Visible     = .F.
                 WITH .Buttons(1)
                     .Caption   = "Sim"
-                    .Left      = 0
-                    .Top       = 3
+                    .Left      = 5
+                    .Top       = 4
                     .Width     = 40
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
+                    .BackColor       = RGB(255, 255, 255)
                     .Themes    = .F.
                 ENDWITH
                 WITH .Buttons(2)
                     .Caption   = "N" + CHR(227) + "o"
-                    .Left      = 44
-                    .Top       = 3
+                    .Left      = 50
+                    .Top       = 4
                     .Width     = 50
                     .AutoSize  = .T.
                     .ForeColor = RGB(90, 90, 90)
@@ -1552,7 +1457,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("lbl_4c_Say9", "Label")
             WITH loc_oPagina.lbl_4c_Say9
                 .Caption   = "Aplica F" + CHR(243) + "rmulas :"
-                .Top       = 149
+                .Top       = 71
                 .Left      = 540
                 .Width     = 80
                 .Height    = 15
@@ -1563,10 +1468,90 @@ DEFINE CLASS FormLpr AS FormBase
                 .Visible   = .F.
             ENDWITH
 
+            loc_oPagina.AddObject("lbl_4c_Say1", "Label")
+            WITH loc_oPagina.lbl_4c_Say1
+                .Caption   = "Vencimento :"
+                .Top       = 95
+                .Left      = 559
+                .Width     = 62
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .ForeColor = RGB(90, 90, 90)
+                .BackStyle = 0
+                .Visible   = .F.
+            ENDWITH
+
+            loc_oPagina.AddObject("lbl_4c_Say2", "Label")
+            WITH loc_oPagina.lbl_4c_Say2
+                .Caption   = "Comiss" + CHR(227) + "o :"
+                .Top       = 97
+                .Left      = 238
+                .Width     = 50
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .ForeColor = RGB(90, 90, 90)
+                .BackStyle = 0
+                .Visible   = .F.
+            ENDWITH
+
+            loc_oPagina.AddObject("lbl_4c_Say5", "Label")
+            WITH loc_oPagina.lbl_4c_Say5
+                .Caption   = "Tabela de Desconto :"
+                .Top       = 124
+                .Left      = 519
+                .Width     = 102
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .ForeColor = RGB(90, 90, 90)
+                .BackStyle = 0
+                .Visible   = .F.
+            ENDWITH
+
+            loc_oPagina.AddObject("lbl_4c_Say6", "Label")
+            WITH loc_oPagina.lbl_4c_Say6
+                .Caption   = "Tab.Desconto:"
+                .Top       = 124
+                .Left      = 33
+                .Width     = 73
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .ForeColor = RGB(90, 90, 90)
+                .BackStyle = 0
+                .Visible   = .F.
+            ENDWITH
+
+            loc_oPagina.AddObject("lbl_4c_Say7", "Label")
+            WITH loc_oPagina.lbl_4c_Say7
+                .Caption   = "% Juros a.m.:"
+                .Top       = 124
+                .Left      = 221
+                .Width     = 71
+                .Height    = 15
+                .AutoSize  = .F.
+                .Alignment = 0
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .ForeColor = RGB(90, 90, 90)
+                .BackStyle = 0
+                .Visible   = .F.
+            ENDWITH
+
             loc_oPagina.AddObject("txt_4c_Tabd", "TextBox")
             WITH loc_oPagina.txt_4c_Tabd
                 .Value     = ""
-                .Top       = 198
+                .Top       = 120
                 .Left      = 108
                 .Width     = 94
                 .Height    = 23
@@ -1579,8 +1564,9 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("txt_4c_Juros", "TextBox")
             WITH loc_oPagina.txt_4c_Juros
                 .Value    = 0
+                .Alignment = 3
                 .InputMask = "99.999"
-                .Top      = 198
+                .Top      = 120
                 .Left     = 294
                 .Width    = 69
                 .Height   = 23
@@ -1592,17 +1578,18 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.AddObject("cmd_4c_SelecionaC", "CommandButton")
             WITH loc_oPagina.cmd_4c_SelecionaC
                 .Caption         = "Selecionar Produtos"
-                .Picture         = gc_4c_CaminhoIcones + "geral_marcar_60.jpg"
-                .PicturePosition = 13
+                .Picture         = gc_4c_CaminhoIcones + "geral_produtos_60.jpg"
+                .PicturePosition = 7
                 .Top             = 31
                 .Left            = 773
                 .Width           = 75
                 .Height          = 75
-                .FontName        = "Tahoma"
+                .FontName        = "Comic Sans MS"
                 .FontSize        = 8
                 .FontBold        = .T.
                 .FontItalic      = .T.
                 .ForeColor       = RGB(90, 90, 90)
+                .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
@@ -1617,11 +1604,12 @@ DEFINE CLASS FormLpr AS FormBase
             *----------------------------------------------------------------------
             loc_oPagina.AddObject("cnt_4c_Compra", "Container")
             WITH loc_oPagina.cnt_4c_Compra
-                .Top         = 196
+                .Top         = 118
                 .Left        = -15
                 .Width       = 512
                 .Height      = 51
                 .BackStyle   = 0
+                .BorderWidth = 0
                 .Visible     = .F.
 
                 .AddObject("lbl_4c_CompraIndice", "Label")
@@ -1632,6 +1620,7 @@ DEFINE CLASS FormLpr AS FormBase
                     .Width     = 85
                     .Height    = 15
                     .BackStyle = 0
+                    .ForeColor = RGB(90, 90, 90)
                     .FontName  = "Tahoma"
                     .FontSize  = 8
                     .Visible   = .T.
@@ -1639,7 +1628,9 @@ DEFINE CLASS FormLpr AS FormBase
 
                 .AddObject("txt_4c_GetIndice", "TextBox")
                 WITH .txt_4c_GetIndice
-                    .Value    = ""
+                    .Value    = 0
+                    .InputMask = "999.9999"
+                    .ToolTipText = "Digite o " + CHR(205) + "ndice de Reajuste"
                     .Top      = 28
                     .Left     = 123
                     .Width    = 94
@@ -1657,6 +1648,7 @@ DEFINE CLASS FormLpr AS FormBase
                     .Width     = 70
                     .Height    = 15
                     .BackStyle = 0
+                    .ForeColor = RGB(90, 90, 90)
                     .FontName  = "Tahoma"
                     .FontSize  = 8
                     .Visible   = .F.
@@ -1665,6 +1657,7 @@ DEFINE CLASS FormLpr AS FormBase
                 .AddObject("txt_4c_GetConta", "TextBox")
                 WITH .txt_4c_GetConta
                     .Value    = ""
+                    .MaxLength = 10
                     .Top      = 2
                     .Left     = 123
                     .Width    = 94
@@ -1677,6 +1670,7 @@ DEFINE CLASS FormLpr AS FormBase
                 .AddObject("txt_4c_GetDconta", "TextBox")
                 WITH .txt_4c_GetDconta
                     .Value    = ""
+                    .MaxLength = 50
                     .Top      = 2
                     .Left     = 219
                     .Width    = 290
@@ -1694,6 +1688,7 @@ DEFINE CLASS FormLpr AS FormBase
                     .Width     = 70
                     .Height    = 15
                     .BackStyle = 0
+                    .ForeColor = RGB(90, 90, 90)
                     .FontName  = "Tahoma"
                     .FontSize  = 8
                     .Visible   = .F.
@@ -1702,6 +1697,9 @@ DEFINE CLASS FormLpr AS FormBase
                 .AddObject("txt_4c_FwVenc", "TextBox")
                 WITH .txt_4c_FwVenc
                     .Value    = {}
+                    .StrictDateEntry = 0
+                    .Format   = "E"
+                    .InputMask = "99/99/9999"
                     .Top      = 28
                     .Left     = 310
                     .Width    = 80
@@ -1726,6 +1724,13 @@ DEFINE CLASS FormLpr AS FormBase
             BINDEVENT(loc_oPagina.grd_4c_Grade,  "AfterRowColChange", THIS, "GradeAfterRowColChange")
             BINDEVENT(loc_oPagina.grd_4c_GradeC, "AfterRowColChange", THIS, "GradeAfterRowColChange")
             BINDEVENT(loc_oPagina.txt_4c_Tabd, "KeyPress",  THIS, "TeclaTabd")
+            BINDEVENT(loc_oPagina.txt_4c_Tabd, "LostFocus", THIS, "ValidarTabd")
+            BINDEVENT(loc_oPagina.cnt_4c_Compra.txt_4c_GetConta,  "LostFocus", THIS, "ValidarGetConta")
+            BINDEVENT(loc_oPagina.cnt_4c_Compra.txt_4c_GetDconta, "LostFocus", THIS, "ValidarGetDconta")
+            BINDEVENT(loc_oPagina.cnt_4c_Compra.txt_4c_FwVenc,    "LostFocus", THIS, "ValidarFwVenc")
+            BINDEVENT(loc_oPagina.grd_4c_GradeC.Column1.Header1, "Click", THIS, "GradeCOrdenarCpros")
+            BINDEVENT(loc_oPagina.grd_4c_GradeC.Column2.Header1, "Click", THIS, "GradeCOrdenarDpros")
+            BINDEVENT(loc_oPagina.grd_4c_GradeC.Column3.Header1, "Click", THIS, "GradeCOrdenarReffs")
             BINDEVENT(loc_oPagina.cnt_4c_Compra.txt_4c_GetConta,  "KeyPress",  THIS, "TeclaGetConta")
             BINDEVENT(loc_oPagina.cnt_4c_Compra.txt_4c_GetDconta, "KeyPress",  THIS, "TeclaGetDconta")
 
@@ -1740,6 +1745,7 @@ DEFINE CLASS FormLpr AS FormBase
             loc_oPagina.txt_4c_Tabd.Visible           = .F.
             loc_oPagina.txt_4c_Juros.Visible          = .F.
             loc_oPagina.cmd_4c_SelecionaC.Visible     = .F.
+            THIS.AjustarVendaCompra()
 
         CATCH TO loException
             MsgErro("Erro: " + loException.Message, "FormLpr.ConfigurarPaginaDados")
@@ -1751,52 +1757,149 @@ DEFINE CLASS FormLpr AS FormBase
     * Chamado pelo cmd_4c_Confirmar da Page2
     *==========================================================================
     PROCEDURE BtnSalvarClick()
-        LOCAL loc_lSucesso
-        loc_lSucesso = .F.
-
-        *-- Validacoes obrigatorias ANTES do TRY (RETURN fora do TRY)
-        LOCAL loc_oPg2
+        LOCAL loc_oPg2, loc_cLpreco, loc_cEmps, loc_nI, loc_oErro, loc_lGravou
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
-        IF EMPTY(ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value))
-            MsgAviso("C" + CHR(243) + "digo da Lista de Pre" + CHR(231) + ;
-                CHR(227) + "o obrigat" + CHR(243) + "rio!", "Aviso")
-            loc_oPg2.txt_4c_Lpreco.SetFocus()
+        *-- Visualizar nao grava; Buscar so localiza (msv_procurar) ao voltar
+        IF INLIST(THIS.this_cPcEscolha, "CONSULTAR", "PROCURAR")
+            THIS.AlternarPagina(1)
             RETURN
         ENDIF
 
+        *-- Validacoes do Salva.Click, na ordem do legado (RETURN fora do TRY)
+        loc_cLpreco = ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value)
+        loc_cEmps   = ALLTRIM(loc_oPg2.txt_4c_Emps.Value)
+        IF EMPTY(loc_cLpreco)
+            MsgAviso("Lista de Pre" + CHR(231) + "o Inv" + CHR(225) + "lida !!!", "")
+            loc_oPg2.txt_4c_Lpreco.SetFocus()
+            RETURN
+        ENDIF
+        IF "'" $ loc_cLpreco
+            MsgAviso("C" + CHR(243) + "digo inv" + CHR(225) + "lido.", "Aviso")
+            loc_oPg2.txt_4c_Lpreco.SetFocus()
+            RETURN
+        ENDIF
+        IF THIS.this_cPcEscolha = "INSERIR"
+            IF THIS.this_oBusinessObject.ExisteLista(loc_cLpreco)
+                MsgAviso("Lista de Pre" + CHR(231) + "o j" + CHR(225) + " cadastrada !!!", "")
+                loc_oPg2.txt_4c_Lpreco.SetFocus()
+                RETURN
+            ENDIF
+            IF !EMPTY(loc_cEmps) AND THIS.this_oBusinessObject.ExisteListaEmpresa(loc_cEmps)
+                MsgAviso("J" + CHR(225) + " Existe uma Lista de Pre" + CHR(231) + "o Cadastrado para a Empresa.", ;
+                         "Aten" + CHR(231) + CHR(227) + "o!!!")
+                loc_oPg2.txt_4c_Lpreco.SetFocus()
+                RETURN
+            ENDIF
+        ENDIF
+
+        loc_lGravou = .F.
         TRY
             THIS.FormParaBO()
-            IF THIS.this_oBusinessObject.Salvar()
-                LOCAL loc_cLprecoSalvo
-                loc_cLprecoSalvo = ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value)
-                IF USED("cursor_4c_Itens") AND RECCOUNT("cursor_4c_Itens") > 0
-                    IF THIS.this_oBusinessObject.SalvarItens(loc_cLprecoSalvo)
-                        MsgInfo("Lista salva com sucesso!", "")
-                        THIS.AlternarPagina(1)
-                    ELSE
-                        MsgErro("Cabe" + CHR(231) + "alho salvo mas houve erro ao salvar itens.", "Aviso")
-                    ENDIF
-                ELSE
-                    MsgInfo("Lista salva com sucesso!", "")
-                    THIS.AlternarPagina(1)
+            IF THIS.PrepararItensParaGravar(loc_cLpreco)
+                IF THIS.this_cPcEscolha = "ALTERAR" AND THIS.this_oBusinessObject.this_lFlags
+                    =fGravarLog("C", "SigCdLpc", THIS.this_cPcEscolha, "Lista de Pre" + CHR(231) + "os: " + loc_cLpreco + ;
+                        " Alterada Ap" + CHR(243) + "s Atualiza" + CHR(231) + CHR(227) + "o de Pre" + CHR(231) + "os.", gc_4c_UsuarioLogado)
+                ENDIF
+                IF THIS.this_cPcEscolha = "ALTERAR"
+                    THIS.GravarLogItens()
+                ENDIF
+                loc_lGravou = THIS.this_oBusinessObject.SalvarComItens()
+            ENDIF
+        CATCH TO loc_oErro
+            loc_lGravou = .F.
+            MsgErro("Erro ao salvar:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnSalvarClick")
+        ENDTRY
+
+        IF loc_lGravou
+            MsgInfo("Lista salva com sucesso!", "")
+            THIS.AlternarPagina(1)
+        ENDIF
+    ENDPROC
+
+    *==========================================================================
+    * PrepararItensParaGravar - laco do Salva.Click: descarta linha sem produto (e,
+    * em compra, sem custo novo), completa lprecos/cidchaves e conta nqtdes
+    *==========================================================================
+    PROTECTED PROCEDURE PrepararItensParaGravar(par_cLpreco)
+        LOCAL loc_nQtdes
+        loc_nQtdes = 0
+        SELECT cursor_4c_LprItens
+        SCAN
+            IF EMPTY(cursor_4c_LprItens.cpros) OR (THIS.this_cCompVenda = "C" AND EMPTY(cursor_4c_LprItens.pcuss))
+                DELETE
+            ELSE
+                REPLACE ordems WITH "", lprecos WITH par_cLpreco, ;
+                        cidchaves WITH IIF(EMPTY(cidchaves), fUniqueIds(), cidchaves) IN cursor_4c_LprItens
+                loc_nQtdes = loc_nQtdes + 1
+            ENDIF
+        ENDSCAN
+        GO TOP IN cursor_4c_LprItens
+        IF loc_nQtdes < 1
+            MsgErro("Nenhum Item Foi Digitado Nesta Lista. Corrija Por Favor!!!", "Erro!!!")
+            RETURN .F.
+        ENDIF
+        THIS.this_oBusinessObject.this_nNqtdes = loc_nQtdes
+        RETURN .T.
+    ENDPROC
+
+    *==========================================================================
+    * GravarLogItens - gravarlog do legado: compara crOriginal x itens atuais.
+    * fGravarLog hoje eh no-op documentado (utils\fgravarlog.prg)
+    *==========================================================================
+    PROTECTED PROCEDURE GravarLogItens()
+        LOCAL loc_cTip, loc_cCpros
+        IF !USED("cursor_4c_LprOriginal")
+            RETURN
+        ENDIF
+        SELECT cursor_4c_LprOriginal
+        SCAN
+            loc_cTip   = ""
+            loc_cCpros = cursor_4c_LprOriginal.cpros
+            SELECT cursor_4c_LprItens
+            LOCATE FOR cpros == loc_cCpros
+            IF EOF("cursor_4c_LprItens")
+                loc_cTip = "EXCLUIR"
+            ELSE
+                IF cursor_4c_LprOriginal.pvens <> cursor_4c_LprItens.pvens OR ;
+                   cursor_4c_LprOriginal.vencis <> cursor_4c_LprItens.vencis OR ;
+                   cursor_4c_LprOriginal.vencfs <> cursor_4c_LprItens.vencfs
+                    loc_cTip = "ALTERAR"
                 ENDIF
             ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao salvar:" + CHR(13) + loException.Message, "FormLpr.BtnSalvarClick")
-        ENDTRY
+            IF !EMPTY(loc_cTip)
+                =fGravarLog("T", "SigCdLpc", loc_cTip, "Lista:" + ALLTRIM(cursor_4c_LprOriginal.lprecos) + ;
+                    "/Produto:" + ALLTRIM(loc_cCpros) + "/Valor:" + ALLTRIM(STR(cursor_4c_LprOriginal.pvens, 12, 2)) + ;
+                    "/Vencto:" + DTOC(cursor_4c_LprOriginal.vencis) + "-" + DTOC(cursor_4c_LprOriginal.vencfs), gc_4c_UsuarioLogado)
+            ENDIF
+            SELECT cursor_4c_LprOriginal
+        ENDSCAN
+        SELECT cursor_4c_LprItens
+        SCAN
+            loc_cCpros = cursor_4c_LprItens.cpros
+            SELECT cursor_4c_LprOriginal
+            LOCATE FOR cpros == loc_cCpros
+            IF EOF("cursor_4c_LprOriginal")
+                =fGravarLog("T", "SigCdLpc", "INCLUIR", "Lista:" + ALLTRIM(cursor_4c_LprItens.lprecos) + ;
+                    "/Produto:" + ALLTRIM(loc_cCpros) + "/Valor:" + ALLTRIM(STR(cursor_4c_LprItens.pvens, 12, 2)) + ;
+                    "/Vencto:" + DTOC(cursor_4c_LprItens.vencis) + "-" + DTOC(cursor_4c_LprItens.vencfs), gc_4c_UsuarioLogado)
+            ENDIF
+            SELECT cursor_4c_LprItens
+        ENDSCAN
+        GO TOP IN cursor_4c_LprItens
     ENDPROC
 
     *==========================================================================
     * BtnCancelarClick - Cancela edicao e volta para a lista (Page1)
     *==========================================================================
     PROCEDURE BtnCancelarClick()
+        LOCAL loc_oErro
         TRY
-            THIS.this_cPcEscolha    = ""
+            THIS.this_oBusinessObject.CancelarEdicao()
             THIS.this_cLprecosAtual = ""
             THIS.AlternarPagina(1)
-        CATCH TO loException
-            MsgErro("Erro ao cancelar:" + CHR(13) + loException.Message, "FormLpr.BtnCancelarClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao cancelar:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnCancelarClick")
         ENDTRY
     ENDPROC
 
@@ -1804,32 +1907,46 @@ DEFINE CLASS FormLpr AS FormBase
     * ValidarEmpresa - LostFocus do txt_4c_Emps
     * Valida empresa digitada; se vazio pre-preenche com empresa logada
     *==========================================================================
-    PROCEDURE ValidarEmpresa(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oPg2, loc_cEmps, loc_nResult
-        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
+    PROCEDURE ValidarEmpresa()
+        IF THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarEmpresaExec()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
 
+    *-- Legado: fAcessoEmpresa(Usuar,'C',valor,getEmps,...) - vazio eh aceito (Salva.Click
+    *-- testa Not Empty); codigo inexistente abre o browse; ESC limpa. fAcessoEmpresa
+    *-- nao foi portada: o filtro SigCdAcE fica em VerificarAcessoEmpresa.
+    PROCEDURE ValidarEmpresaExec()
+        LOCAL loc_oPg2, loc_cEmps, loc_oBusca, loc_oErro
+        loc_oPg2  = THIS.pgf_4c_Paginas.Page2
+        loc_cEmps = ALLTRIM(loc_oPg2.txt_4c_Emps.Value)
+        IF EMPTY(loc_cEmps) OR loc_oPg2.txt_4c_Emps.ReadOnly
+            RETURN
+        ENDIF
         TRY
-            loc_cEmps = ALLTRIM(loc_oPg2.txt_4c_Emps.Value)
-
-            IF EMPTY(loc_cEmps)
-                loc_oPg2.txt_4c_Emps.Value = ALLTRIM(go_4c_Sistema.cCodEmpresa)
-            ELSE
-                *-- Verificar se empresa existe em SigCdEmp
-                LOCAL loc_cSQL
-                loc_cSQL = "SELECT TOP 1 CEmps FROM SigCdEmp WHERE CEmps = " + ;
-                           EscaparSQL(loc_cEmps)
-                loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_VldEmps")
-                IF loc_nResult >= 0 AND RECCOUNT("cursor_4c_VldEmps") = 0
-                    MsgErro("Empresa [" + loc_cEmps + "] n" + CHR(227) + "o encontrada!", "Aviso")
-                    loc_oPg2.txt_4c_Emps.Value = ALLTRIM(go_4c_Sistema.cCodEmpresa)
+            loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, "SigCdEmp", ;
+                "cursor_4c_LprBusEmp", "cemps", loc_cEmps, "Empresas")
+            IF VARTYPE(loc_oBusca) = "O"
+                IF !loc_oBusca.this_lAchouRegistro
+                    loc_oBusca.mAddColuna("cemps", "", "C" + CHR(243) + "digo")
+                    loc_oBusca.mAddColuna("razas", "", "Raz" + CHR(227) + "o Social")
+                    loc_oBusca.Show()
                 ENDIF
-                IF USED("cursor_4c_VldEmps")
-                    USE IN cursor_4c_VldEmps
+                IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_LprBusEmp")
+                    loc_oPg2.txt_4c_Emps.Value = ALLTRIM(cursor_4c_LprBusEmp.cemps)
+                ELSE
+                    loc_oPg2.txt_4c_Emps.Value = ""
                 ENDIF
+                loc_oBusca.Release()
             ENDIF
-
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.ValidarEmpresa")
+            IF USED("cursor_4c_LprBusEmp")
+                USE IN cursor_4c_LprBusEmp
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.ValidarEmpresa")
         ENDTRY
     ENDPROC
 
@@ -1837,47 +1954,25 @@ DEFINE CLASS FormLpr AS FormBase
     * ValidarLpreco - LostFocus do txt_4c_Lpreco
     * Para INSERIR: verifica duplicata. Para PROCURAR: carrega registro.
     *==========================================================================
-    PROCEDURE ValidarLpreco(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oPg2, loc_cLpreco, loc_nResult
-        loc_oPg2   = THIS.pgf_4c_Paginas.Page2
+    PROCEDURE ValidarLpreco()
+        LOCAL loc_oPg2, loc_cLpreco, loc_oErro
+        loc_oPg2    = THIS.pgf_4c_Paginas.Page2
         loc_cLpreco = ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value)
 
-        IF EMPTY(loc_cLpreco) OR loc_cLpreco == THIS.this_cAntLPreco
+        *-- Legado (Valid): so INSERIR consulta duplicata. Em PROCURAR nada acontece aqui
+        *-- - a localizacao eh ao confirmar. SetFocus em LostFocus NAO (erro 103).
+        IF EMPTY(loc_cLpreco) OR THIS.this_cPcEscolha <> "INSERIR" OR loc_cLpreco == THIS.this_cAntLPreco
             RETURN
         ENDIF
-
-        THIS.this_cAntLPreco = loc_cLpreco
-
         TRY
-            IF THIS.this_cPcEscolha = "INSERIR"
-                *-- Verificar duplicata
-                LOCAL loc_cSQL2
-                loc_cSQL2 = "SELECT TOP 1 lprecos FROM SigCdLpc WHERE lprecos = " + ;
-                            EscaparSQL(loc_cLpreco)
-                loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL2, "cursor_4c_VldLpr")
-                IF loc_nResult >= 0 AND RECCOUNT("cursor_4c_VldLpr") > 0
-                    MsgErro("Lista de Pre" + CHR(231) + "o [" + loc_cLpreco + ;
-                        "] j" + CHR(225) + " cadastrada!", "Aviso")
-                    loc_oPg2.txt_4c_Lpreco.Value = THIS.this_cAntLPreco
-                ENDIF
-                IF USED("cursor_4c_VldLpr")
-                    USE IN cursor_4c_VldLpr
-                ENDIF
+            IF THIS.this_oBusinessObject.ExisteLista(loc_cLpreco)
+                MsgAviso("Lista de Pre" + CHR(231) + "o j" + CHR(225) + " cadastrada !!!", "")
+                loc_oPg2.txt_4c_Lpreco.Value = THIS.this_cAntLPreco
             ELSE
-                IF THIS.this_cPcEscolha = "PROCURAR"
-                IF THIS.this_oBusinessObject.CarregarPorCodigo(loc_cLpreco)
-                    THIS.BOParaForm()
-                ELSE
-                    MsgAviso("Lista [" + loc_cLpreco + "] n" + CHR(227) + ;
-                        "o encontrada!", "Aviso")
-                    loc_oPg2.txt_4c_Lpreco.Value = ""
-                    THIS.this_cAntLPreco = ""
-                ENDIF
-                ENDIF
+                THIS.this_cAntLPreco = loc_cLpreco
             ENDIF
-
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.ValidarLpreco")
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.ValidarLpreco")
         ENDTRY
     ENDPROC
 
@@ -2106,38 +2201,36 @@ DEFINE CLASS FormLpr AS FormBase
 
     *==========================================================================
     * BtnBuscaGradeClick - Click do botao Busca na area de pesquisa da grade
-    * Busca no cursor de itens (cursor_4c_Itens) pelo cpros digitado e
+    * Busca no cursor de itens (cursor_4c_LprItens) pelo cpros digitado e
     * posiciona o foco na grade (grade sera vinculada na Fase 6)
     *==========================================================================
     PROCEDURE BtnBuscaGradeClick()
-        LOCAL loc_oPg2, loc_cCpros
+        LOCAL loc_oPg2, loc_cCpros, loc_oErro
         loc_oPg2   = THIS.pgf_4c_Paginas.Page2
-        loc_cCpros = ALLTRIM(loc_oPg2.txt_4c_Txtcpros.Value)
+        loc_cCpros = loc_oPg2.txt_4c_Txtcpros.Value
 
         TRY
-            IF USED("cursor_4c_Itens")
-                SELECT cursor_4c_Itens
+            IF USED("cursor_4c_LprItens")
                 SET NEAR ON
                 IF !EMPTY(loc_cCpros)
-                    SEEK PADR(loc_cCpros, 14) ORDER "cpros"
-                ENDIF
-                SET NEAR OFF
-
-                *-- Tentar focar na grade de itens (adicionada na Fase 6)
-                IF PEMSTATUS(loc_oPg2, "grd_4c_Grade", 5)
-                    loc_oPg2.grd_4c_Grade.Column1.SetFocus()
-                ELSE
-                    IF PEMSTATUS(loc_oPg2, "grd_4c_GradeC", 5)
-                    loc_oPg2.grd_4c_GradeC.Column1.SetFocus()
+                    IF !SEEK(PADR(loc_cCpros, 14), "cursor_4c_LprItens", "cpros")
+                        loc_oPg2.txt_4c_Txtcpros.Value = ""
+                        loc_oPg2.txt_4c_Txtdpros.Value = ""
                     ENDIF
                 ENDIF
+                SET NEAR OFF
+                loc_oPg2.txt_4c_Txtcpros.Refresh()
+                loc_oPg2.txt_4c_Txtdpros.Refresh()
+                IF THIS.this_cCompVenda = "C"
+                    loc_oPg2.grd_4c_GradeC.Refresh()
+                    loc_oPg2.grd_4c_GradeC.Column1.SetFocus()
+                ELSE
+                    loc_oPg2.grd_4c_Grade.Refresh()
+                    loc_oPg2.grd_4c_Grade.Column1.SetFocus()
+                ENDIF
             ENDIF
-
-            loc_oPg2.txt_4c_Txtcpros.Refresh()
-            loc_oPg2.txt_4c_Txtdpros.Refresh()
-
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.BtnBuscaGradeClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.BtnBuscaGradeClick")
         ENDTRY
     ENDPROC
 
@@ -2146,7 +2239,7 @@ DEFINE CLASS FormLpr AS FormBase
     * Fase 5: campos do cabecalho SigCdLpc
     *==========================================================================
     PROTECTED PROCEDURE FormParaBO()
-        LOCAL loc_oPg2
+        LOCAL loc_oPg2, loc_oErro
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
         TRY
@@ -2156,9 +2249,17 @@ DEFINE CLASS FormLpr AS FormBase
                 .this_cFpags   = ALLTRIM(loc_oPg2.txt_4c_Fpg.Value)
                 .this_cTipos   = THIS.this_cCompVenda
                 .this_cTabds   = ALLTRIM(loc_oPg2.txt_4c_Tabd.Value)
+                *-- OptionGroup com ControlSource direto no legado: sem +1/-1 (regra #45)
+                .this_nFormulas   = loc_oPg2.opt_4c_Opt_Formula.Value
+                .this_nComiss     = loc_oPg2.opt_4c_Opt_Comissao.Value
+                .this_nNvencs     = loc_oPg2.opt_4c_Opt_Vencimento.Value
+                .this_nAplictabds = loc_oPg2.opt_4c_Opt_ApliTabD.Value
+                .this_nDescos     = loc_oPg2.txt_4c_Juros.Value
+                .this_cContas     = ALLTRIM(loc_oPg2.cnt_4c_Compra.txt_4c_GetConta.Value)
+                .this_dVencis     = loc_oPg2.cnt_4c_Compra.txt_4c_FwVenc.Value
             ENDWITH
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.FormParaBO")
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.FormParaBO")
         ENDTRY
     ENDPROC
 
@@ -2167,16 +2268,23 @@ DEFINE CLASS FormLpr AS FormBase
     * Fase 5: campos do cabecalho SigCdLpc
     *==========================================================================
     PROTECTED PROCEDURE BOParaForm()
-        LOCAL loc_oPg2
+        LOCAL loc_oPg2, loc_oErro
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
         TRY
             WITH THIS.this_oBusinessObject
                 loc_oPg2.txt_4c_Emps.Value   = ALLTRIM(.this_cEmps)
-                loc_oPg2.txt_4c_Codigo.Value = ALLTRIM(.this_nCodigos)
+                loc_oPg2.txt_4c_Codigo.Value = TRANSFORM(.this_nCodigos)
                 loc_oPg2.txt_4c_Lpreco.Value = ALLTRIM(.this_cLprecos)
                 loc_oPg2.txt_4c_Fpg.Value    = ALLTRIM(.this_cFpags)
                 loc_oPg2.txt_4c_Tabd.Value   = ALLTRIM(.this_cTabds)
+                loc_oPg2.opt_4c_Opt_Formula.Value    = .this_nFormulas
+                loc_oPg2.opt_4c_Opt_Comissao.Value   = .this_nComiss
+                loc_oPg2.opt_4c_Opt_Vencimento.Value = .this_nNvencs
+                loc_oPg2.opt_4c_Opt_ApliTabD.Value   = .this_nAplictabds
+                loc_oPg2.txt_4c_Juros.Value          = .this_nDescos
+                loc_oPg2.cnt_4c_Compra.txt_4c_GetConta.Value = ALLTRIM(.this_cContas)
+                loc_oPg2.cnt_4c_Compra.txt_4c_FwVenc.Value   = ConverterParaData(.this_dVencis)
             ENDWITH
 
             *-- Anti-bounce: atualizar rastreadores
@@ -2185,9 +2293,8 @@ DEFINE CLASS FormLpr AS FormBase
             THIS.this_cAntDPro   = ""
             loc_oPg2.txt_4c_Txtcpros.Value = ""
             loc_oPg2.txt_4c_Txtdpros.Value = ""
-
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.BOParaForm")
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.BOParaForm")
         ENDTRY
     ENDPROC
 
@@ -2195,22 +2302,32 @@ DEFINE CLASS FormLpr AS FormBase
     * LimparCampos - Limpa todos os campos editaveis da Page2
     *==========================================================================
     PROTECTED PROCEDURE LimparCampos()
-        LOCAL loc_oPg2
+        LOCAL loc_oPg2, loc_oErro
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
         TRY
-            loc_oPg2.txt_4c_Emps.Value     = ALLTRIM(go_4c_Sistema.cCodEmpresa)
+            *-- O legado NAO pre-preenche Emps: Salva.Click testa Not Empty(getEmps)
+            loc_oPg2.txt_4c_Emps.Value     = ""
             loc_oPg2.txt_4c_Codigo.Value   = ""
             loc_oPg2.txt_4c_Lpreco.Value   = ""
             loc_oPg2.txt_4c_Fpg.Value      = ""
             loc_oPg2.txt_4c_Tabd.Value     = ""
+            loc_oPg2.txt_4c_Juros.Value    = 0
             loc_oPg2.txt_4c_Txtcpros.Value = ""
             loc_oPg2.txt_4c_Txtdpros.Value = ""
+            loc_oPg2.cnt_4c_Compra.txt_4c_GetConta.Value  = ""
+            loc_oPg2.cnt_4c_Compra.txt_4c_GetDconta.Value = ""
+            loc_oPg2.cnt_4c_Compra.txt_4c_GetIndice.Value = 0
+            loc_oPg2.cnt_4c_Compra.txt_4c_FwVenc.Value    = {}
+            loc_oPg2.opt_4c_Opt_Formula.Value    = 2
+            loc_oPg2.opt_4c_Opt_Comissao.Value   = 2
+            loc_oPg2.opt_4c_Opt_Vencimento.Value = 2
+            loc_oPg2.opt_4c_Opt_ApliTabD.Value   = 2
             THIS.this_cAntLPreco = ""
             THIS.this_cAntCPro   = ""
             THIS.this_cAntDPro   = ""
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.LimparCampos")
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.LimparCampos")
         ENDTRY
     ENDPROC
 
@@ -2219,64 +2336,142 @@ DEFINE CLASS FormLpr AS FormBase
     * par_lHabilitar: .T. = habilitar campos editaveis, .F. = somente leitura
     *==========================================================================
     PROTECTED PROCEDURE HabilitarCampos(par_lHabilitar)
-        LOCAL loc_oPg2, loc_lFlags
-        loc_oPg2  = THIS.pgf_4c_Paginas.Page2
-        loc_lFlags = .F.
+        LOCAL loc_oPg2, loc_lEdita, loc_cEsc, loc_oErro, loc_lVisual, loc_lVenda
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
+        loc_cEsc = THIS.this_cPcEscolha
 
         TRY
-            *-- Verificar se a lista ja foi publicada (flags=1)
-            IF THIS.this_cPcEscolha = "ALTERAR" AND ;
-               USED("cursor_4c_Dados") AND !EOF("cursor_4c_Dados")
-                SELECT cursor_4c_Dados
-                loc_lFlags = (TratarNulo(cursor_4c_Dados.flags, "N") = 1)
-            ENDIF
+            *-- When do legado: (INSERIR) Or (ALTERAR And Not Flags)
+            loc_lEdita = (loc_cEsc = "INSERIR") OR (loc_cEsc = "ALTERAR" AND !THIS.this_oBusinessObject.this_lFlags)
 
-            *-- Emps: editavel apenas em INSERIR e quando nao flags
-            loc_oPg2.txt_4c_Emps.ReadOnly   = !(par_lHabilitar AND !loc_lFlags)
-            *-- Lpreco: editavel apenas em INSERIR (nao pode mudar PK em ALTERAR)
-            loc_oPg2.txt_4c_Lpreco.ReadOnly = !(par_lHabilitar AND THIS.this_cPcEscolha = "INSERIR")
-            *-- Fpg: editavel em INSERIR e ALTERAR (quando nao flags)
-            loc_oPg2.txt_4c_Fpg.ReadOnly    = !(par_lHabilitar AND !loc_lFlags)
-            *-- Campos de busca na grade: sempre editaveis quando ha lista selecionada
-            loc_oPg2.txt_4c_Txtcpros.ReadOnly = !par_lHabilitar
-            loc_oPg2.txt_4c_Txtdpros.ReadOnly = !par_lHabilitar
-            *-- Botoes acao
-            loc_oPg2.cnt_4c_BotoesAcao.cmd_4c_Confirmar.Enabled = par_lHabilitar
+            loc_oPg2.txt_4c_Emps.ReadOnly   = !loc_lEdita
+            loc_oPg2.txt_4c_Lpreco.ReadOnly = !(loc_lEdita OR loc_cEsc = "PROCURAR")
+            loc_oPg2.txt_4c_Fpg.ReadOnly    = !loc_lEdita
+            loc_oPg2.txt_4c_Tabd.ReadOnly   = !loc_lEdita
+            loc_oPg2.txt_4c_Juros.ReadOnly  = !loc_lEdita
+            loc_oPg2.opt_4c_Opt_Formula.Enabled    = loc_lEdita
+            loc_oPg2.opt_4c_Opt_Comissao.Enabled   = loc_lEdita
+            loc_oPg2.opt_4c_Opt_Vencimento.Enabled = loc_lEdita
+            loc_oPg2.opt_4c_Opt_ApliTabD.Enabled   = loc_lEdita
+            WITH loc_oPg2.cnt_4c_Compra
+                .txt_4c_GetIndice.ReadOnly = !loc_lEdita
+                .txt_4c_GetConta.ReadOnly  = !loc_lEdita
+                .txt_4c_GetDconta.ReadOnly = !loc_lEdita
+                .txt_4c_FwVenc.ReadOnly    = !loc_lEdita
+            ENDWITH
+
+            *-- D:3150-3159 - visibilidade dos botoes por modo
+            loc_lVisual = INLIST(loc_cEsc, "INSERIR", "ALTERAR")
+            loc_lVenda  = (THIS.this_cCompVenda <> "C")
+            loc_oPg2.cmd_4c_COPIA.Visible     = loc_lVisual AND loc_lVenda
+            loc_oPg2.cmd_4c_INSERE.Visible    = loc_lVisual AND loc_lVenda
+            loc_oPg2.cmd_4c_DELETE.Visible    = loc_lVisual AND loc_lVenda
+            loc_oPg2.cmd_4c_Seleciona.Visible = loc_lVisual AND loc_lVenda
+            loc_oPg2.cmd_4c_COPIA.Enabled     = loc_lEdita
+            loc_oPg2.cmd_4c_INSERE.Enabled    = loc_lEdita
+            loc_oPg2.cmd_4c_DELETE.Enabled    = loc_lEdita
+            loc_oPg2.cmd_4c_Seleciona.Enabled = loc_lEdita
+            loc_oPg2.cmd_4c_SelecionaC.Enabled = loc_lEdita
+            loc_oPg2.cmd_4c_CmdVencimento.Visible = (loc_cEsc = "ALTERAR")
+            loc_oPg2.cnt_4c_Vencimentos.Visible   = .F.
+            loc_oPg2.cnt_4c_Vencimentos.Enabled   = .F.
+            loc_oPg2.cnt_4c_BotoesAcao.cmd_4c_Confirmar.Enabled = .T.
             loc_oPg2.cnt_4c_BotoesAcao.cmd_4c_Cancelar.Enabled  = .T.
-
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.HabilitarCampos")
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.HabilitarCampos")
         ENDTRY
     ENDPROC
 
     *==========================================================================
-    * CarregarItens - Carrega SigCdLpi no cursor_4c_Itens e vincula grids
+    * AjustarVendaCompra - bloco IF ThisForm.CompVenda = [C] do Init legado
+    *==========================================================================
+    PROTECTED PROCEDURE AjustarVendaCompra()
+        LOCAL loc_oPg2, loc_lCompra
+        loc_oPg2    = THIS.pgf_4c_Paginas.Page2
+        loc_lCompra = (THIS.this_cCompVenda = "C")
+
+        loc_oPg2.lbl_4c_Say1.Visible = !loc_lCompra
+        loc_oPg2.lbl_4c_Say2.Visible = !loc_lCompra
+        loc_oPg2.lbl_4c_Say5.Visible = !loc_lCompra
+        loc_oPg2.lbl_4c_Say6.Visible = !loc_lCompra
+        loc_oPg2.lbl_4c_Say7.Visible = !loc_lCompra
+        loc_oPg2.lbl_4c_Say9.Visible = !loc_lCompra
+        loc_oPg2.opt_4c_Opt_Comissao.Visible   = !loc_lCompra
+        loc_oPg2.opt_4c_Opt_Formula.Visible    = !loc_lCompra
+        loc_oPg2.opt_4c_Opt_Vencimento.Visible = !loc_lCompra
+        loc_oPg2.opt_4c_Opt_ApliTabD.Visible   = !loc_lCompra
+        loc_oPg2.txt_4c_Tabd.Visible           = !loc_lCompra
+        loc_oPg2.txt_4c_Juros.Visible          = !loc_lCompra
+        loc_oPg2.grd_4c_Grade.Visible          = !loc_lCompra
+        loc_oPg2.grd_4c_GradeC.Visible         = loc_lCompra
+        loc_oPg2.cmd_4c_SelecionaC.Visible     = loc_lCompra
+        WITH loc_oPg2.cnt_4c_Compra
+            .Visible = loc_lCompra
+            .lbl_4c_CompraForn.Visible    = loc_lCompra
+            .lbl_4c_CompraDataIni.Visible = loc_lCompra
+            .lbl_4c_CompraIndice.Visible  = loc_lCompra
+            .txt_4c_GetConta.Visible      = loc_lCompra
+            .txt_4c_GetDconta.Visible     = loc_lCompra
+            .txt_4c_FwVenc.Visible        = loc_lCompra
+            .txt_4c_GetIndice.Visible     = loc_lCompra
+        ENDWITH
+    ENDPROC
+
+    *-- Botao do painel de impressao (Cmd_excel/Cmd_Visual/Cmd_Imprimir/cmd_ok)
+    PROCEDURE ConfigurarBotaoImp(par_oBotao, par_cCaption, par_cPicture, par_nLeft)
+        WITH par_oBotao
+            .Caption         = par_cCaption
+            .Picture         = gc_4c_CaminhoIcones + par_cPicture
+            .PicturePosition = 13
+            .Top             = 3
+            .Left            = par_nLeft
+            .Width           = 75
+            .Height          = 75
+            .FontName        = "Comic Sans MS"
+            .FontSize        = 8
+            .FontBold        = .T.
+            .FontItalic      = .T.
+            .ForeColor       = RGB(90, 90, 90)
+            .BackColor       = RGB(255, 255, 255)
+            .Themes          = .F.
+            .MousePointer    = 15
+            .WordWrap        = .T.
+            .Visible         = .T.
+        ENDWITH
+    ENDPROC
+
+    *==========================================================================
+    * CarregarItens - Carrega SigCdLpi no cursor_4c_LprItens e vincula grids
     * par_cLprecos: codigo da lista; vazio = nova lista (cursor nao carregado)
     *==========================================================================
     PROTECTED PROCEDURE CarregarItens(par_cLprecos)
-        LOCAL loc_lSucesso
-        loc_lSucesso = .F.
+        LOCAL loc_oPg2, loc_oErro
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
         TRY
-            IF USED("cursor_4c_Itens")
-                USE IN cursor_4c_Itens
-            ENDIF
-
-            IF !EMPTY(ALLTRIM(par_cLprecos))
-                loc_lSucesso = THIS.this_oBusinessObject.CarregarItens(par_cLprecos, THIS.this_cCompVenda)
-            ENDIF
-
-            IF loc_lSucesso AND USED("cursor_4c_Itens")
-                *-- Criar indice para SEEK em BtnBuscaGradeClick
-                SELECT cursor_4c_Itens
-                INDEX ON PADR(cpros, 14) TAG cpros ADDITIVE
-                GO TOP
-            ENDIF
-
+            *-- Desliga as grades ANTES de recriar o cursor (legado: RecordSource = '')
+            loc_oPg2.grd_4c_Grade.RecordSource  = ""
+            loc_oPg2.grd_4c_GradeC.RecordSource = ""
+            THIS.this_oBusinessObject.CarregarItens(par_cLprecos, THIS.this_cCompVenda)
             THIS.VincularGrade()
-
-        CATCH TO loException
-            MsgErro("Erro ao carregar itens:" + CHR(13) + loException.Message, "FormLpr.CarregarItens")
+            IF USED("cursor_4c_LprOriginal")
+                USE IN cursor_4c_LprOriginal
+            ENDIF
+            IF THIS.this_cPcEscolha = "ALTERAR" AND USED("cursor_4c_LprItens")
+                SELECT * FROM cursor_4c_LprItens INTO CURSOR cursor_4c_LprOriginal
+            ENDIF
+            *-- Legado: ALTERAR posiciona no fim; demais no inicio
+            IF USED("cursor_4c_LprItens")
+                IF THIS.this_cPcEscolha = "ALTERAR"
+                    GO BOTTOM IN cursor_4c_LprItens
+                ELSE
+                    GO TOP IN cursor_4c_LprItens
+                ENDIF
+            ENDIF
+            loc_oPg2.grd_4c_Grade.Refresh()
+            loc_oPg2.grd_4c_GradeC.Refresh()
+        CATCH TO loc_oErro
+            MsgErro("Erro ao carregar itens:" + CHR(13) + loc_oErro.Message, "FormLpr.CarregarItens")
         ENDTRY
     ENDPROC
 
@@ -2285,137 +2480,200 @@ DEFINE CLASS FormLpr AS FormBase
     * Exibe grd_4c_GradeC em modo compra; grd_4c_Grade em modo venda
     *==========================================================================
     PROTECTED PROCEDURE VincularGrade()
-        LOCAL loc_oPg2, loc_lModoCompra, loc_oGrid
-        loc_oPg2       = THIS.pgf_4c_Paginas.Page2
-        loc_lModoCompra = (THIS.this_cCompVenda = "C")
+        LOCAL loc_oPg2, loc_oGrid, loc_oErro, loc_nI
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
         TRY
-            IF loc_lModoCompra
-                *-- Modo compra: grd_4c_GradeC visivel, grd_4c_Grade oculta
-                IF PEMSTATUS(loc_oPg2, "grd_4c_GradeC", 5)
-                    loc_oGrid = loc_oPg2.grd_4c_GradeC
-                    IF USED("cursor_4c_Itens")
-                        loc_oGrid.ColumnCount = 7
-                        loc_oGrid.RecordSource         = "cursor_4c_Itens"
-                        loc_oGrid.Column1.ControlSource = "cursor_4c_Itens.cpros"
-                        loc_oGrid.Column2.ControlSource = "cursor_4c_Itens.dpros"
-                        loc_oGrid.Column3.ControlSource = "cursor_4c_Itens.reffs"
-                        loc_oGrid.Column4.ControlSource = "cursor_4c_Itens.ean13"
-                        loc_oGrid.Column5.ControlSource = "cursor_4c_Itens.pcuss"
-                        loc_oGrid.Column6.ControlSource = "cursor_4c_Itens.moevs"
-                        loc_oGrid.Column7.ControlSource = "cursor_4c_Itens.pvens"
-                        *-- Legado: GradeC.Column1/Column2.Text1.When = .F. - Codigo e
-                        *-- Descricao nao sao digitaveis na grade de compra (Erro191)
-                        loc_oGrid.Column1.ReadOnly = .T.
-                        loc_oGrid.Column2.ReadOnly = .T.
-                    ELSE
-                        loc_oGrid.RecordSource = ""
-                    ENDIF
-                    loc_oGrid.Column1.Header1.Caption = "C" + CHR(243) + "d. Produto"
-                    loc_oGrid.Column2.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o do Produto"
-                    loc_oGrid.Column3.Header1.Caption = "Ref.Fornecedor"
-                    loc_oGrid.Column4.Header1.Caption = "EAN"
-                    loc_oGrid.Column5.Header1.Caption = "Custo Atual"
-                    loc_oGrid.Column6.Header1.Caption = "Moe"
-                    loc_oGrid.Column7.Header1.Caption = "Custo Novo"
-                    loc_oGrid.FontName = "Verdana"
-                    loc_oGrid.FontSize = 8
-                    loc_oGrid.Visible = .T.
-                    loc_oGrid.Refresh()
-                ENDIF
-                IF PEMSTATUS(loc_oPg2, "grd_4c_Grade", 5)
-                    loc_oPg2.grd_4c_Grade.Visible = .F.
-                ENDIF
-            ELSE
-                *-- Modo venda: grd_4c_Grade visivel, grd_4c_GradeC oculta
-                IF PEMSTATUS(loc_oPg2, "grd_4c_Grade", 5)
-                    loc_oGrid = loc_oPg2.grd_4c_Grade
-                    IF USED("cursor_4c_Itens")
-                        loc_oGrid.ColumnCount = 9
-                        loc_oGrid.RecordSource         = "cursor_4c_Itens"
-                        loc_oGrid.Column1.ControlSource = "cursor_4c_Itens.cpros"
-                        loc_oGrid.Column2.ControlSource = "cursor_4c_Itens.dpros"
-                        loc_oGrid.Column3.ControlSource = "cursor_4c_Itens.pvens"
-                        loc_oGrid.Column4.ControlSource = "cursor_4c_Itens.moevs"
-                        loc_oGrid.Column5.ControlSource = "cursor_4c_Itens.comiss"
-                        loc_oGrid.Column6.ControlSource = "cursor_4c_Itens.vencis"
-                        loc_oGrid.Column7.ControlSource = "cursor_4c_Itens.vencfs"
-                        loc_oGrid.Column8.ControlSource = "cursor_4c_Itens.cgrus"
-                        loc_oGrid.Column9.ControlSource = "cursor_4c_Itens.precode"
-                        *-- Celulas Codigo/Descricao com Valid proprio (Erro191)
-                        THIS.InstalarCelulasProduto(loc_oGrid)
-                    ELSE
-                        loc_oGrid.RecordSource = ""
-                    ENDIF
-                    loc_oGrid.Column1.Header1.Caption = "C" + CHR(243) + "d. Produto"
-                    loc_oGrid.Column2.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o do Produto"
-                    loc_oGrid.Column3.Header1.Caption = "Pr. Venda"
-                    loc_oGrid.Column4.Header1.Caption = "Moe"
-                    loc_oGrid.Column5.Header1.Caption = "Comiss."
-                    loc_oGrid.Column6.Header1.Caption = "Venc. Inicial"
-                    loc_oGrid.Column7.Header1.Caption = "Venc. Final"
-                    loc_oGrid.Column8.Header1.Caption = "C"
-                    loc_oGrid.Column9.Header1.Caption = "Pr. De"
-                    loc_oGrid.FontName = "Verdana"
-                    loc_oGrid.FontSize = 8
-                    loc_oGrid.Visible = .T.
-                    loc_oGrid.Refresh()
-                ENDIF
-                IF PEMSTATUS(loc_oPg2, "grd_4c_GradeC", 5)
-                    loc_oPg2.grd_4c_GradeC.Visible = .F.
-                ENDIF
+            IF !USED("cursor_4c_LprItens")
+                RETURN
             ENDIF
-
-        CATCH TO loException
-            MsgErro("Erro ao vincular grade:" + CHR(13) + loException.Message, "FormLpr.VincularGrade")
+            IF THIS.this_cCompVenda = "C"
+                loc_oGrid = loc_oPg2.grd_4c_GradeC
+                loc_oGrid.ColumnCount  = 7
+                loc_oGrid.RecordSource = "cursor_4c_LprItens"
+                loc_oGrid.Column1.ControlSource = "cursor_4c_LprItens.cpros"
+                loc_oGrid.Column2.ControlSource = "cursor_4c_LprItens.dpros"
+                loc_oGrid.Column3.ControlSource = "cursor_4c_LprItens.reffs"
+                loc_oGrid.Column4.ControlSource = "cursor_4c_LprItens.ean13"
+                loc_oGrid.Column5.ControlSource = "cursor_4c_LprItens.pvens"
+                loc_oGrid.Column6.ControlSource = "cursor_4c_LprItens.moevs"
+                loc_oGrid.Column7.ControlSource = "cursor_4c_LprItens.pcuss"
+                loc_oGrid.Column1.Header1.Caption = "C" + CHR(243) + "d. Produto"
+                loc_oGrid.Column2.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o do Produto"
+                loc_oGrid.Column3.Header1.Caption = "Ref.Fornecedor"
+                loc_oGrid.Column4.Header1.Caption = "EAN"
+                loc_oGrid.Column5.Header1.Caption = "Custo Atual"
+                loc_oGrid.Column6.Header1.Caption = "Moe"
+                loc_oGrid.Column7.Header1.Caption = "Custo Novo"
+                *-- Grid.ReadOnly = .F. propaga: 1..6 voltam a ReadOnly DEPOIS dele (When = .F. no legado)
+                loc_oGrid.ReadOnly = .F.
+                FOR loc_nI = 1 TO 6
+                    loc_oGrid.Columns(loc_nI).ReadOnly = .T.
+                ENDFOR
+                THIS.InstalarCelula(loc_oGrid.Column7, "custo", "9999999.999", 0)
+                loc_oGrid.ScrollBars = 2
+                loc_oGrid.Column5.InputMask = "9999999.999"
+                loc_oGrid.RowHeight = 17
+                THIS.FontesGrade(loc_oGrid, "Arial")
+                loc_oGrid.Column1.Width = 108
+                loc_oGrid.Column2.Width = 160
+                loc_oGrid.Column3.Width = 115
+                loc_oGrid.Column4.Width = 98
+                loc_oGrid.Column5.Width = 85
+                loc_oGrid.Column6.Width = 31
+                loc_oGrid.Column7.Width = 85
+            ELSE
+                loc_oGrid = loc_oPg2.grd_4c_Grade
+                loc_oGrid.ColumnCount  = 9
+                loc_oGrid.RecordSource = "cursor_4c_LprItens"
+                loc_oGrid.Column1.ControlSource = "cursor_4c_LprItens.cpros"
+                loc_oGrid.Column2.ControlSource = "cursor_4c_LprItens.dpros"
+                loc_oGrid.Column3.ControlSource = "cursor_4c_LprItens.pvens"
+                loc_oGrid.Column4.ControlSource = "cursor_4c_LprItens.moevs"
+                loc_oGrid.Column5.ControlSource = "cursor_4c_LprItens.comiss"
+                loc_oGrid.Column6.ControlSource = "cursor_4c_LprItens.vencis"
+                loc_oGrid.Column7.ControlSource = "cursor_4c_LprItens.vencfs"
+                loc_oGrid.Column8.ControlSource = "cursor_4c_LprItens.ccontroles"
+                loc_oGrid.Column9.ControlSource = "cursor_4c_LprItens.precode"
+                loc_oGrid.Column1.Header1.Caption = "C" + CHR(243) + "d. Produto"
+                loc_oGrid.Column2.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o do Produto"
+                loc_oGrid.Column3.Header1.Caption = "Pr. Venda"
+                loc_oGrid.Column4.Header1.Caption = "Moe"
+                loc_oGrid.Column5.Header1.Caption = "Comiss."
+                loc_oGrid.Column6.Header1.Caption = "Venc. Inicial"
+                loc_oGrid.Column7.Header1.Caption = "Venc. Final"
+                loc_oGrid.Column8.Header1.Caption = "C"
+                loc_oGrid.Column9.Header1.Caption = "Pr. De"
+                loc_oGrid.ReadOnly = .F.
+                THIS.InstalarCelulasProduto(loc_oGrid)
+                THIS.InstalarCelula(loc_oGrid.Column3, "pvens", "9999,999.99", 0)
+                THIS.InstalarCelula(loc_oGrid.Column4, "moevs", "", 3)
+                THIS.InstalarCelula(loc_oGrid.Column5, "comiss", "999.99", 0)
+                THIS.InstalarCelula(loc_oGrid.Column6, "vencis", "", 0)
+                THIS.InstalarCelula(loc_oGrid.Column7, "vencfs", "", 0)
+                THIS.InstalarCelula(loc_oGrid.Column8, "ccontroles", "", 1)
+                THIS.InstalarCelula(loc_oGrid.Column9, "precode", "9999,999.99", 0)
+                *-- ColumnOrder TROCA com a coluna que ja esta na posicao: a sequencia abaixo
+                *-- produz Cod/Descr/Pr.De/Pr.Venda/Moe/Comiss/VencI/VencF/C como no SCX
+                loc_oGrid.Column9.ColumnOrder = 3
+                loc_oGrid.Column3.ColumnOrder = 4
+                loc_oGrid.Column4.ColumnOrder = 5
+                loc_oGrid.Column5.ColumnOrder = 6
+                loc_oGrid.Column6.ColumnOrder = 7
+                loc_oGrid.Column7.ColumnOrder = 8
+                loc_oGrid.Column8.ColumnOrder = 9
+                loc_oGrid.ScrollBars = 2
+                loc_oGrid.RowHeight = 17
+                THIS.FontesGrade(loc_oGrid, "Tahoma")
+                loc_oGrid.Column8.Visible = (ALLTRIM(THIS.this_oBusinessObject.this_cTpInstalas) == "T")
+                *-- Width por ultimo (regra #41)
+                loc_oGrid.Column1.Width = 108
+                loc_oGrid.Column2.Width = 273
+                loc_oGrid.Column3.Width = 100
+                loc_oGrid.Column4.Width = 25
+                loc_oGrid.Column5.Width = 45
+                loc_oGrid.Column6.Width = 73
+                loc_oGrid.Column7.Width = 73
+                loc_oGrid.Column8.Width = 15
+                loc_oGrid.Column9.Width = 100
+            ENDIF
+            loc_oGrid.Refresh()
+        CATCH TO loc_oErro
+            MsgErro("Erro ao vincular grade:" + CHR(13) + loc_oErro.Message, "FormLpr.VincularGrade")
         ENDTRY
+    ENDPROC
+
+    *-- Fontes do dump: celulas Courier New 8 (Column8 Arial), cabecalho conforme a grade
+    PROTECTED PROCEDURE FontesGrade(par_oGrid, par_cFonteHeader)
+        LOCAL loc_nI, loc_oCol
+        par_oGrid.FontName = "Arial"
+        par_oGrid.FontSize = 8
+        FOR loc_nI = 1 TO par_oGrid.ColumnCount
+            loc_oCol = par_oGrid.Columns(loc_nI)
+            loc_oCol.FontName = IIF(UPPER(loc_oCol.Name) = "COLUMN8", "Arial", "Courier New")
+            loc_oCol.FontSize = 8
+            loc_oCol.Movable   = .F.
+            loc_oCol.Resizable = .F.
+            loc_oCol.Header1.FontName  = par_cFonteHeader
+            loc_oCol.Header1.FontSize  = 8
+            loc_oCol.Header1.Alignment = 2
+        ENDFOR
+    ENDPROC
+
+    *-- Poe TextBoxCelulaLpr_4c na coluna (idempotente). Mascara DEPOIS do ControlSource.
+    PROTECTED PROCEDURE InstalarCelula(par_oCol, par_cCampo, par_cMask, par_nMax)
+        IF !PEMSTATUS(par_oCol, "txt_4c_Celula", 5)
+            par_oCol.AddObject("txt_4c_Celula", "TextBoxCelulaLpr_4c")
+        ENDIF
+        WITH par_oCol.txt_4c_Celula
+            .this_cCampo = par_cCampo
+            .FontName    = IIF(par_cCampo = "ccontroles", "Arial", "Courier New")
+            .FontSize    = 8
+            .BorderStyle = 0
+            .Margin      = 0
+            .Visible     = .T.
+            IF !EMPTY(par_cMask)
+                .InputMask = par_cMask
+            ENDIF
+            IF par_nMax > 0
+                .MaxLength = par_nMax
+            ENDIF
+        ENDWITH
+        par_oCol.CurrentControl = "txt_4c_Celula"
+        par_oCol.Sparse         = .F.
+        par_oCol.ReadOnly       = .F.
+    ENDPROC
+
+    *-- Header.Click da GradeC (legado: Set Order + cabecalho verde)
+    PROCEDURE GradeCOrdenarCpros()
+        THIS.OrdenarGradeC("cpros", 1)
+    ENDPROC
+
+    PROCEDURE GradeCOrdenarDpros()
+        THIS.OrdenarGradeC("dpros", 2)
+    ENDPROC
+
+    PROCEDURE GradeCOrdenarReffs()
+        THIS.OrdenarGradeC("reffs", 3)
+    ENDPROC
+
+    PROCEDURE OrdenarGradeC(par_cTag, par_nColuna)
+        LOCAL loc_oGrid, loc_nI
+        IF !USED("cursor_4c_LprItens") OR UPPER(ORDER("cursor_4c_LprItens")) == UPPER(par_cTag)
+            RETURN
+        ENDIF
+        SELECT cursor_4c_LprItens
+        SET ORDER TO TAG (par_cTag)
+        loc_oGrid = THIS.pgf_4c_Paginas.Page2.grd_4c_GradeC
+        FOR loc_nI = 1 TO 3
+            loc_oGrid.Columns(loc_nI).Header1.BackColor = IIF(loc_nI = par_nColuna, RGB(220, 255, 220), RGB(236, 233, 216))
+        ENDFOR
+        loc_oGrid.Refresh()
     ENDPROC
 
     *==========================================================================
     * BtnINSEREClick - Insere linha em branco no cursor de itens da lista
     *==========================================================================
     PROCEDURE BtnINSEREClick()
-        LOCAL loc_oPg2, loc_cLpreco
-        loc_oPg2    = THIS.pgf_4c_Paginas.Page2
-        loc_cLpreco = ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value)
-
-        IF EMPTY(loc_cLpreco)
-            MsgAviso("Salve o cabe" + CHR(231) + "alho da lista antes de inserir itens.", "Aviso")
-            RETURN
-        ENDIF
+        LOCAL loc_oPg2, loc_nRecno, loc_oErro
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
         TRY
-            IF !USED("cursor_4c_Itens")
-                SET NULL ON
-                CREATE CURSOR cursor_4c_Itens (cidchaves c(20), lprecos c(30), ;
-                    cpros c(14), dpros c(40), reffs c(20), ean13 n(13,0), ;
-                    pcuss n(16,6), moevs c(3), pvens n(16,6), vencis d, ;
-                    vencfs d, comiss n(7,4), cgrus c(3), flagutabs n(1,0), ;
-                    ordems n(6,0), ccontroles c(1), precode n(16,6))
-                SET NULL OFF
-            ENDIF
-
-            SELECT cursor_4c_Itens
-            SET FILTER TO
-            INSERT INTO cursor_4c_Itens (lprecos, ordems) VALUES (loc_cLpreco, 255)
-            SET FILTER TO !DELETED("cursor_4c_Itens")
-
-            THIS.VincularGrade()
-
-            SELECT cursor_4c_Itens
-            GO BOTTOM
-
-            IF THIS.this_cCompVenda = "C" AND PEMSTATUS(loc_oPg2, "grd_4c_GradeC", 5) ;
-                    AND loc_oPg2.grd_4c_GradeC.Visible
-                loc_oPg2.grd_4c_GradeC.Column1.SetFocus()
-            ELSE
-                IF PEMSTATUS(loc_oPg2, "grd_4c_Grade", 5) AND loc_oPg2.grd_4c_Grade.Visible
-                loc_oPg2.grd_4c_Grade.Column1.SetFocus()
+            IF USED("cursor_4c_LprItens")
+                SELECT cursor_4c_LprItens
+                loc_nRecno = RECNO()
+                IF !SEEK(SPACE(14), "cursor_4c_LprItens", "cpros")
+                    INSERT INTO cursor_4c_LprItens (lprecos, ordems, vencis, vencfs) ;
+                        VALUES (ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value), CHR(255), {}, {})
+                    GO BOTTOM
+                ELSE
+                    GO loc_nRecno
                 ENDIF
+                loc_oPg2.grd_4c_Grade.Refresh()
+                loc_oPg2.grd_4c_Grade.Column1.SetFocus()
             ENDIF
-
-        CATCH TO loException
-            MsgErro("Erro ao inserir item:" + CHR(13) + loException.Message, "FormLpr.BtnINSEREClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao inserir item:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnINSEREClick")
         ENDTRY
     ENDPROC
 
@@ -2423,31 +2681,26 @@ DEFINE CLASS FormLpr AS FormBase
     * BtnDELETEClick - Marca item atual como excluido no cursor de itens
     *==========================================================================
     PROCEDURE BtnDELETEClick()
-        LOCAL loc_oPg2
+        LOCAL loc_oPg2, loc_oErro
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
         TRY
-            IF USED("cursor_4c_Itens") AND RECCOUNT("cursor_4c_Itens") > 0 AND ;
-               !EOF("cursor_4c_Itens") AND !BOF("cursor_4c_Itens")
-                IF MsgConfirma("Confirma exclus" + CHR(227) + "o do item?", "Confirmar")
-                    SELECT cursor_4c_Itens
-                    IF !DELETED()
-                        DELETE
-                        SET FILTER TO !DELETED("cursor_4c_Itens")
-                        GO TOP
+            IF !EMPTY(loc_oPg2.txt_4c_Lpreco.Value) AND INLIST(THIS.this_cPcEscolha, "INSERIR", "ALTERAR") ;
+               AND USED("cursor_4c_LprItens") AND !EOF("cursor_4c_LprItens")
+                IF !EMPTY(cursor_4c_LprItens.cpros) AND ;
+                   THIS.this_oBusinessObject.ChecaGrpVenda(cursor_4c_LprItens.cpros)
+                    SELECT cursor_4c_LprItens
+                    DELETE
+                    IF !EOF()
+                        SKIP
+                        SKIP -1
                     ENDIF
-                    IF PEMSTATUS(loc_oPg2, "grd_4c_Grade", 5) AND loc_oPg2.grd_4c_Grade.Visible
-                        loc_oPg2.grd_4c_Grade.Refresh()
-                    ENDIF
-                    IF PEMSTATUS(loc_oPg2, "grd_4c_GradeC", 5) AND loc_oPg2.grd_4c_GradeC.Visible
-                        loc_oPg2.grd_4c_GradeC.Refresh()
-                    ENDIF
+                    loc_oPg2.grd_4c_Grade.Refresh()
+                    loc_oPg2.grd_4c_Grade.SetFocus()
                 ENDIF
-            ELSE
-                MsgAviso("Nenhum item selecionado para excluir.", "Aviso")
             ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao excluir item:" + CHR(13) + loException.Message, "FormLpr.BtnDELETEClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao excluir item:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnDELETEClick")
         ENDTRY
     ENDPROC
 
@@ -2455,127 +2708,114 @@ DEFINE CLASS FormLpr AS FormBase
     * BtnCOPIAClick - Duplica o item atual no cursor de itens
     *==========================================================================
     PROCEDURE BtnCOPIAClick()
-        LOCAL loc_oPg2, loc_cLpreco
-        LOCAL loc_cCpros, loc_cDpros, loc_cMoevs, loc_cCgrus, loc_cReffs
-        LOCAL loc_nPvens, loc_nComiss, loc_nEan13, loc_nPcuss, loc_nPrecode
-        LOCAL loc_dVencis, loc_dVencfs
+        LOCAL loc_oPg2, loc_cLpreco, loc_oSlp, loc_oErro
         loc_oPg2    = THIS.pgf_4c_Paginas.Page2
         loc_cLpreco = ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value)
+        loc_oSlp    = .NULL.
+
+        IF EMPTY(loc_cLpreco) OR !INLIST(THIS.this_cPcEscolha, "INSERIR", "ALTERAR")
+            RETURN
+        ENDIF
 
         TRY
-            IF USED("cursor_4c_Itens") AND RECCOUNT("cursor_4c_Itens") > 0 AND ;
-               !EOF("cursor_4c_Itens") AND !BOF("cursor_4c_Itens")
-                SELECT cursor_4c_Itens
-                loc_cCpros   = ALLTRIM(TratarNulo(cpros,   "C"))
-                loc_cDpros   = ALLTRIM(TratarNulo(dpros,   "C"))
-                loc_cMoevs   = ALLTRIM(TratarNulo(moevs,   "C"))
-                loc_cCgrus   = ALLTRIM(TratarNulo(cgrus,   "C"))
-                loc_cReffs   = ALLTRIM(TratarNulo(reffs,   "C"))
-                loc_nPvens   = TratarNulo(pvens,   "N")
-                loc_nComiss  = TratarNulo(comiss,  "N")
-                loc_nEan13   = TratarNulo(ean13,   "N")
-                loc_nPcuss   = TratarNulo(pcuss,   "N")
-                loc_nPrecode = TratarNulo(precode, "N")
-                loc_dVencis  = TratarNulo(vencis,  "D")
-                loc_dVencfs  = TratarNulo(vencfs,  "D")
-
-                SET FILTER TO
-                INSERT INTO cursor_4c_Itens ;
-                    (lprecos, cpros, dpros, moevs, cgrus, reffs, pvens, comiss, ;
-                     ean13, pcuss, precode, vencis, vencfs, ordems) ;
-                    VALUES (loc_cLpreco, loc_cCpros, loc_cDpros, loc_cMoevs, ;
-                            loc_cCgrus, loc_cReffs, loc_nPvens, loc_nComiss, ;
-                            loc_nEan13, loc_nPcuss, loc_nPrecode, loc_dVencis, ;
-                            loc_dVencfs, 255)
-                SET FILTER TO !DELETED("cursor_4c_Itens")
-
-                THIS.VincularGrade()
-
-                SELECT cursor_4c_Itens
-                GO BOTTOM
-            ELSE
-                MsgAviso("Nenhum item selecionado para duplicar.", "Aviso")
-            ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao duplicar item:" + CHR(13) + loException.Message, "FormLpr.BtnCOPIAClick")
+            THIS.PrepararCursorSlp()
+            loc_oSlp = CREATEOBJECT("FormSigPrSlp", THIS, loc_cLpreco)
+        CATCH TO loc_oErro
+            MsgErro("Erro ao abrir sele" + CHR(231) + CHR(227) + "o de lista:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnCOPIAClick")
+            loc_oSlp = .NULL.
         ENDTRY
+
+        *-- Show modal FORA do TRY (regra #29). O legado esconde ThisForm antes do Do Form;
+        *-- aqui nao: esconder form modal encerra o Show() de quem o abriu no menu.
+        IF VARTYPE(loc_oSlp) = "O"
+            loc_oSlp.Show()
+            loc_oSlp = .NULL.
+        ENDIF
+
+        TRY
+            THIS.MesclarItensSlp()
+        CATCH TO loc_oErro
+            MsgErro("Erro ao copiar itens:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnCOPIAClick")
+        ENDTRY
+    ENDPROC
+
+    *==========================================================================
+    * PrepararCursorSlp / MesclarItensSlp - FormSigPrSlp grava no alias CrSigCdLpi,
+    * com tag CPros e vencis/vencfs T (Insert From MemVar da SigCdLpi). O cursor de
+    * trabalho aqui tem datas D, por isso a ponte, em vez de um USE AGAIN.
+    *==========================================================================
+    PROCEDURE PrepararCursorSlp()
+        LOCAL loc_nArea
+        loc_nArea = SELECT()
+        IF USED("CrSigCdLpi")
+            USE IN CrSigCdLpi
+        ENDIF
+        CREATE CURSOR CrSigCdLpi (cidchaves c(20), lprecos c(30), cpros c(14), dpros c(65), reffs c(40), ;
+            ean13 n(13,0), pcuss n(16,6), moevs c(3), pvens n(16,6), vencis t NULL, vencfs t NULL, ;
+            comiss n(6,2), cgrus c(3), flagutabs l, ordems c(1), ccontroles c(1), precode n(12,5), lNovo4c l)
+        INDEX ON cpros TAG CPros
+        SELECT cursor_4c_LprItens
+        SCAN FOR !EMPTY(cursor_4c_LprItens.cpros)
+            INSERT INTO CrSigCdLpi (cpros, cidchaves, lNovo4c) VALUES (cursor_4c_LprItens.cpros, cursor_4c_LprItens.cidchaves, .F.)
+            SELECT cursor_4c_LprItens
+        ENDSCAN
+        *-- Area livre: a grade do FormSigPrSlp nasce sem RecordSource e liga na area corrente;
+        *-- com um cursor aberto, o CheckBox da Column1 estoura Data type mismatch no AddObject
+        SELECT 0
+    ENDPROC
+
+    PROCEDURE MesclarItensSlp()
+        LOCAL loc_lLegado
+        IF !USED("CrSigCdLpi")
+            RETURN
+        ENDIF
+        SELECT CrSigCdLpi
+        SCAN
+            IF !SEEK(CrSigCdLpi.cpros, "cursor_4c_LprItens", "cpros")
+                INSERT INTO cursor_4c_LprItens (cidchaves, lprecos, cpros, dpros, reffs, ean13, pcuss, moevs, pvens, ;
+                    vencis, vencfs, comiss, cgrus, flagutabs, ccontroles, precode) ;
+                    VALUES (CrSigCdLpi.cidchaves, CrSigCdLpi.lprecos, CrSigCdLpi.cpros, CrSigCdLpi.dpros, ;
+                    NVL(CrSigCdLpi.reffs, ""), NVL(CrSigCdLpi.ean13, 0), NVL(CrSigCdLpi.pcuss, 0), CrSigCdLpi.moevs, ;
+                    CrSigCdLpi.pvens, ConverterParaData(CrSigCdLpi.vencis), ConverterParaData(CrSigCdLpi.vencfs), ;
+                    CrSigCdLpi.comiss, CrSigCdLpi.cgrus, CrSigCdLpi.flagutabs, NVL(CrSigCdLpi.ccontroles, ""), ;
+                    NVL(CrSigCdLpi.precode, 0))
+            ENDIF
+            SELECT CrSigCdLpi
+        ENDSCAN
+        USE IN CrSigCdLpi
+        GO TOP IN cursor_4c_LprItens
+        THIS.pgf_4c_Paginas.Page2.grd_4c_Grade.Refresh()
     ENDPROC
 
     *==========================================================================
     * BtnSelecionaClick - Abre browser de produtos para adicionar item a lista
     *==========================================================================
     PROCEDURE BtnSelecionaClick()
-        LOCAL loc_oPg2, loc_oBusca, loc_nResult, loc_cSQL, loc_cLpreco
-        LOCAL loc_cCpros, loc_cDpros, loc_nPvens, loc_nPcuss, loc_cMoevs
-        LOCAL loc_cCgrus, loc_cReffs, loc_nEan13
-        loc_oPg2    = THIS.pgf_4c_Paginas.Page2
-        loc_cLpreco = ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value)
+        LOCAL loc_oPg2, loc_oErro, loc_cCaption
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
-        IF EMPTY(loc_cLpreco)
-            MsgAviso("Salve o cabe" + CHR(231) + "alho da lista antes de selecionar produtos.", "Aviso")
+        IF EMPTY(loc_oPg2.txt_4c_Lpreco.Value) OR !INLIST(THIS.this_cPcEscolha, "INSERIR", "ALTERAR")
             RETURN
         ENDIF
 
         TRY
-            loc_cSQL = "SELECT TOP 500 cpros, dpros, pvens, pcuss, moevs, cgrus, reffs, ean13" + ;
-                       " FROM SigCdPro ORDER BY cpros"
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_BuscaProd")
-
-            IF loc_nResult >= 0 AND RECCOUNT("cursor_4c_BuscaProd") > 0
-                loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar")
-                IF VARTYPE(loc_oBusca) = "O"
-                    loc_oBusca.DefinirCursor("cursor_4c_BuscaProd", "cpros", "dpros", ;
-                        "Selecionar Produto")
-                    loc_oBusca.this_cCursorDestino = "cursor_4c_BuscaProd"
-                    loc_oBusca.Mostrar()
-
-                    IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaProd")
-                        SELECT cursor_4c_BuscaProd
-                        loc_cCpros  = ALLTRIM(cursor_4c_BuscaProd.cpros)
-                        loc_cDpros  = ALLTRIM(cursor_4c_BuscaProd.dpros)
-                        loc_nPvens  = TratarNulo(cursor_4c_BuscaProd.pvens,  "N")
-                        loc_nPcuss  = TratarNulo(cursor_4c_BuscaProd.pcuss,  "N")
-                        loc_cMoevs  = ALLTRIM(TratarNulo(cursor_4c_BuscaProd.moevs, "C"))
-                        loc_cCgrus  = ALLTRIM(TratarNulo(cursor_4c_BuscaProd.cgrus, "C"))
-                        loc_cReffs  = ALLTRIM(TratarNulo(cursor_4c_BuscaProd.reffs, "C"))
-                        loc_nEan13  = TratarNulo(cursor_4c_BuscaProd.ean13,  "N")
-
-                        IF !USED("cursor_4c_Itens")
-                            SET NULL ON
-                            CREATE CURSOR cursor_4c_Itens (cidchaves c(20), lprecos c(30), ;
-                                cpros c(14), dpros c(40), reffs c(20), ean13 n(13,0), ;
-                                pcuss n(16,6), moevs c(3), pvens n(16,6), vencis d, ;
-                                vencfs d, comiss n(7,4), cgrus c(3), flagutabs n(1,0), ;
-                                ordems n(6,0), ccontroles c(30), precode n(16,6))
-                            SET NULL OFF
-                        ENDIF
-
-                        SELECT cursor_4c_Itens
-                        SET FILTER TO
-                        INSERT INTO cursor_4c_Itens ;
-                            (lprecos, cpros, dpros, moevs, cgrus, reffs, ean13, ordems, ;
-                             pvens, pcuss) ;
-                            VALUES (loc_cLpreco, loc_cCpros, loc_cDpros, loc_cMoevs, ;
-                                    loc_cCgrus, loc_cReffs, loc_nEan13, 255, ;
-                                    IIF(THIS.this_cCompVenda = "C", loc_nPcuss, loc_nPvens), ;
-                                    loc_nPcuss)
-                        SET FILTER TO !DELETED("cursor_4c_Itens")
-                        GO BOTTOM
-
-                        THIS.VincularGrade()
-                    ENDIF
-                    loc_oBusca.Release()
-                ENDIF
+            IF THIS.this_cCompVenda = "C"
+                *-- carregaitens: todos os produtos do fornecedor + indice
+                THIS.this_oBusinessObject.CarregarProdutosFornecedor( ;
+                    loc_oPg2.cnt_4c_Compra.txt_4c_GetConta.Value, ;
+                    loc_oPg2.cnt_4c_Compra.txt_4c_GetIndice.Value, ;
+                    loc_oPg2.cnt_4c_Compra.txt_4c_FwVenc.Value, ;
+                    ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value))
+                loc_oPg2.grd_4c_GradeC.Refresh()
+                loc_oPg2.grd_4c_GradeC.Column7.SetFocus()
             ELSE
-                MsgAviso("Nenhum produto encontrado.", "Aviso")
+                *-- Do Form SigOpSep With ThisForm: form legado NAO esta no acervo
+                MsgAviso("Sele" + CHR(231) + CHR(227) + "o de produtos (SigOpSep) n" + CHR(227) + ;
+                         "o est" + CHR(225) + " dispon" + CHR(237) + "vel: a tela legada n" + CHR(227) + ;
+                         "o existe no acervo migrado. Use Inserir.", "Aviso")
             ENDIF
-
-            IF USED("cursor_4c_BuscaProd")
-                USE IN cursor_4c_BuscaProd
-            ENDIF
-
-        CATCH TO loException
-            MsgErro("Erro ao selecionar produto:" + CHR(13) + loException.Message, "FormLpr.BtnSelecionaClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao selecionar produto:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnSelecionaClick")
         ENDTRY
     ENDPROC
 
@@ -2583,63 +2823,64 @@ DEFINE CLASS FormLpr AS FormBase
     * BtnCmdVencimentoClick - Exibe ou oculta o painel de vencimento em massa
     *==========================================================================
     PROCEDURE BtnCmdVencimentoClick()
-        LOCAL loc_oPg2
-        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
-
+        LOCAL loc_oErro
         TRY
-            IF PEMSTATUS(loc_oPg2, "cnt_4c_Vencimentos", 5)
-                loc_oPg2.cnt_4c_Vencimentos.Visible = !loc_oPg2.cnt_4c_Vencimentos.Visible
-                IF loc_oPg2.cnt_4c_Vencimentos.Visible
-                    *-- Pre-preencher com data atual
-                    loc_oPg2.cnt_4c_Vencimentos.txt_4c_GetVencs.Value = DATE()
-                    loc_oPg2.cnt_4c_Vencimentos.txt_4c_GetVencs.SetFocus()
-                ENDIF
-            ENDIF
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.BtnCmdVencimentoClick")
+            THIS.HabilitarPaginaDados(.F.)
+            WITH THIS.pgf_4c_Paginas.Page2.cnt_4c_Vencimentos
+                .Visible = .T.
+                .Enabled = .T.
+                .txt_4c_GetVencs.SetFocus()
+            ENDWITH
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.BtnCmdVencimentoClick")
         ENDTRY
+    ENDPROC
+
+    *-- cmdVencimento/cmdSalva: habilita ou desabilita tudo menos o painel
+    PROTECTED PROCEDURE HabilitarPaginaDados(par_lEnabled)
+        LOCAL loc_oPg2, loc_nI
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
+        FOR loc_nI = 1 TO loc_oPg2.ControlCount
+            IF UPPER(loc_oPg2.Controls(loc_nI).Name) <> "CNT_4C_VENCIMENTOS"
+                loc_oPg2.Controls(loc_nI).Enabled = par_lEnabled
+            ENDIF
+        ENDFOR
+        IF par_lEnabled
+            THIS.HabilitarCampos(.T.)
+        ENDIF
     ENDPROC
 
     *==========================================================================
     * BtnSalvaVencimentoClick - Aplica data de vencimento a todos os itens
     *==========================================================================
     PROCEDURE BtnSalvaVencimentoClick()
-        LOCAL loc_oPg2, loc_dVenc
-        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
+        LOCAL loc_oPg2, loc_dVenc, loc_lPode, loc_oErro
+        loc_oPg2  = THIS.pgf_4c_Paginas.Page2
+        loc_dVenc = loc_oPg2.cnt_4c_Vencimentos.txt_4c_GetVencs.Value
+
+        IF EMPTY(loc_dVenc)
+            MsgErro("Data Inv" + CHR(225) + "lida!!!", "Aten" + CHR(231) + CHR(227) + "o")
+            RETURN
+        ENDIF
 
         TRY
-            IF PEMSTATUS(loc_oPg2, "cnt_4c_Vencimentos", 5) AND ;
-               PEMSTATUS(loc_oPg2.cnt_4c_Vencimentos, "txt_4c_GetVencs", 5)
-                loc_dVenc = loc_oPg2.cnt_4c_Vencimentos.txt_4c_GetVencs.Value
-            ELSE
-                loc_dVenc = DATE()
+            loc_lPode = .T.
+            SELECT cursor_4c_LprItens
+            SCAN FOR loc_lPode
+                loc_lPode = THIS.this_oBusinessObject.ChecaGrpVenda(cursor_4c_LprItens.cpros)
+                SELECT cursor_4c_LprItens
+            ENDSCAN
+            IF loc_lPode
+                *-- Update crSigCdLpi Set Vencfs = ldDat (so no cursor: grava no Confirmar)
+                REPLACE ALL vencfs WITH loc_dVenc IN cursor_4c_LprItens
+                GO TOP IN cursor_4c_LprItens
+                MsgInfo("Vencimentos Alterados Para " + DTOC(loc_dVenc) + " !!!", "Aten" + CHR(231) + CHR(227) + "o")
+                THIS.HabilitarPaginaDados(.T.)
+                loc_oPg2.grd_4c_Grade.Refresh()
+                loc_oPg2.grd_4c_GradeC.Refresh()
             ENDIF
-
-            IF USED("cursor_4c_Itens") AND VARTYPE(loc_dVenc) = "D" AND !EMPTY(loc_dVenc)
-                SELECT cursor_4c_Itens
-                SET FILTER TO
-                GO TOP
-                SCAN
-                    IF !DELETED()
-                        REPLACE vencis WITH loc_dVenc
-                    ENDIF
-                ENDSCAN
-                SET FILTER TO !DELETED("cursor_4c_Itens")
-                GO TOP
-                IF PEMSTATUS(loc_oPg2, "grd_4c_Grade", 5) AND loc_oPg2.grd_4c_Grade.Visible
-                    loc_oPg2.grd_4c_Grade.Refresh()
-                ENDIF
-                IF PEMSTATUS(loc_oPg2, "grd_4c_GradeC", 5) AND loc_oPg2.grd_4c_GradeC.Visible
-                    loc_oPg2.grd_4c_GradeC.Refresh()
-                ENDIF
-            ENDIF
-
-            IF PEMSTATUS(loc_oPg2, "cnt_4c_Vencimentos", 5)
-                loc_oPg2.cnt_4c_Vencimentos.Visible = .F.
-            ENDIF
-
-        CATCH TO loException
-            MsgErro("Erro ao aplicar vencimento:" + CHR(13) + loException.Message, "FormLpr.BtnSalvaVencimentoClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao aplicar vencimento:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnSalvaVencimentoClick")
         ENDTRY
     ENDPROC
 
@@ -2647,12 +2888,11 @@ DEFINE CLASS FormLpr AS FormBase
     * BtnFechaVencimentoClick - Oculta o painel de vencimento sem salvar
     *==========================================================================
     PROCEDURE BtnFechaVencimentoClick()
+        LOCAL loc_oErro
         TRY
-            IF PEMSTATUS(THIS.pgf_4c_Paginas.Page2, "cnt_4c_Vencimentos", 5)
-                THIS.pgf_4c_Paginas.Page2.cnt_4c_Vencimentos.Visible = .F.
-            ENDIF
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.BtnFechaVencimentoClick")
+            THIS.HabilitarPaginaDados(.T.)
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.BtnFechaVencimentoClick")
         ENDTRY
     ENDPROC
 
@@ -2701,11 +2941,14 @@ DEFINE CLASS FormLpr AS FormBase
             ENDIF
             WITH loc_oCol.txt_4c_Produto
                 .this_cCampo = IIF(loc_nCol = 1, "cpros", "dpros")
-                .FontName    = "Verdana"
+                .FontName    = "Courier New"
                 .FontSize    = 8
                 .BorderStyle = 0
                 .Margin      = 0
-                .MaxLength   = IIF(loc_nCol = 1, 14, 40)   && cpros c(14) / dpros c(40)
+                .MaxLength   = IIF(loc_nCol = 1, 14, 65)   && cpros c(14) / dpros c(65) no schema
+                IF loc_nCol = 1
+                    .InputMask = "!!!!!!!!!!!!!!"
+                ENDIF
                 .Visible     = .T.
             ENDWITH
             loc_oCol.CurrentControl = "txt_4c_Produto"
@@ -2718,17 +2961,142 @@ DEFINE CLASS FormLpr AS FormBase
     *   Empty(cpros) And pcEscolha = INSERIR  Or  (pcEscolha = ALTERAR And !Flags)
     *==========================================================================
     PROCEDURE PodeEditarProdutoGrade()
-        LOCAL loc_lPode, loc_lFlags
-        loc_lPode  = .F.
-        loc_lFlags = .F.
-        IF USED("cursor_4c_Dados") AND !EOF("cursor_4c_Dados")
-            loc_lFlags = (TratarNulo(cursor_4c_Dados.flags, "N") = 1)
-        ENDIF
-        IF USED("cursor_4c_Itens") AND !EOF("cursor_4c_Itens")
-            loc_lPode = (EMPTY(cursor_4c_Itens.cpros) AND THIS.this_cPcEscolha = "INSERIR") OR ;
-                        (THIS.this_cPcEscolha = "ALTERAR" AND !loc_lFlags)
+        LOCAL loc_lPode
+        loc_lPode = .F.
+        IF USED("cursor_4c_LprItens") AND !EOF("cursor_4c_LprItens")
+            loc_lPode = (EMPTY(cursor_4c_LprItens.cpros) AND THIS.this_cPcEscolha = "INSERIR") OR ;
+                        (THIS.this_cPcEscolha = "ALTERAR" AND !THIS.this_oBusinessObject.this_lFlags)
         ENDIF
         RETURN loc_lPode
+    ENDPROC
+
+    *==========================================================================
+    * PodeEditarCelula - When das demais celulas (transcrito coluna a coluna).
+    * "A Or B And C" do legado: AND liga antes do OR.
+    *==========================================================================
+    PROCEDURE PodeEditarCelula(par_cCampo)
+        LOCAL loc_lIns, loc_lAlt, loc_lVazio, loc_lPode
+        IF !USED("cursor_4c_LprItens") OR EOF("cursor_4c_LprItens")
+            RETURN .F.
+        ENDIF
+        loc_lIns   = (THIS.this_cPcEscolha = "INSERIR")
+        loc_lAlt   = (THIS.this_cPcEscolha = "ALTERAR" AND !THIS.this_oBusinessObject.this_lFlags)
+        loc_lVazio = EMPTY(cursor_4c_LprItens.cpros)
+        DO CASE
+            CASE par_cCampo = "pvens"
+                loc_lPode = loc_lIns OR loc_lAlt
+            CASE INLIST(par_cCampo, "moevs", "comiss", "ccontroles")
+                loc_lPode = loc_lIns OR (loc_lAlt AND !loc_lVazio)
+            CASE INLIST(par_cCampo, "vencis", "vencfs", "custo")
+                loc_lPode = INLIST(THIS.this_cPcEscolha, "INSERIR", "ALTERAR") AND !loc_lVazio
+            OTHERWISE      && precode: sem When no legado; Visualizar nao edita
+                loc_lPode = INLIST(THIS.this_cPcEscolha, "INSERIR", "ALTERAR")
+        ENDCASE
+        RETURN loc_lPode
+    ENDPROC
+
+    *-- GotFocus: This.Tag guarda o valor de entrada (usado pelo ChecaGrpVenda)
+    PROCEDURE TagCelula(par_cCampo, par_uValor)
+        LOCAL loc_cTag
+        DO CASE
+            CASE INLIST(par_cCampo, "vencis", "vencfs")
+                loc_cTag = DTOS(par_uValor)
+            CASE par_cCampo = "pvens"
+                loc_cTag = STR(par_uValor, 12, 4)
+            CASE par_cCampo = "moevs"
+                loc_cTag = PADR(par_uValor, 3)
+            OTHERWISE
+                loc_cTag = ""
+        ENDCASE
+        RETURN loc_cTag
+    ENDPROC
+
+    *==========================================================================
+    * ValidarCelula - Valid das celulas (transcrito). fArredondamento do Pr. Venda
+    * nao existe no acervo: calculo nao ganha stub (regra #27), o valor fica como digitado.
+    *==========================================================================
+    PROCEDURE ValidarCelula(par_oTxt)
+        LOCAL loc_cCampo, loc_lOk, loc_oBusca, loc_oErro, loc_lMudou
+        loc_cCampo = par_oTxt.this_cCampo
+        loc_lOk    = .T.
+        TRY
+            loc_lMudou = !(par_oTxt.Tag == THIS.TagCelula(loc_cCampo, par_oTxt.Value))
+            DO CASE
+                CASE loc_cCampo = "pvens"
+                    IF loc_lMudou AND !THIS.this_oBusinessObject.ChecaGrpVenda(cursor_4c_LprItens.cpros)
+                        loc_lOk = .F.
+                    ELSE
+                        IF par_oTxt.Value < 0
+                            MsgAviso("Pre" + CHR(231) + "o de Venda Inv" + CHR(225) + "lido !!!", "")
+                            par_oTxt.Value = 0
+                            loc_lOk = .F.
+                        ENDIF
+                    ENDIF
+                CASE loc_cCampo = "moevs"
+                    IF !EMPTY(par_oTxt.Value)
+                        IF loc_lMudou AND !THIS.this_oBusinessObject.ChecaGrpVenda(cursor_4c_LprItens.cpros)
+                            loc_lOk = .F.
+                        ELSE
+                            loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, "SigCdMoe", ;
+                                "cursor_4c_LprBusMoe", "cmoes", ALLTRIM(par_oTxt.Value), "Moedas")
+                            IF VARTYPE(loc_oBusca) = "O"
+                                IF !loc_oBusca.this_lAchouRegistro
+                                    loc_oBusca.mAddColuna("cmoes", "XXXXXX", "C" + CHR(243) + "digo")
+                                    loc_oBusca.mAddColuna("dmoes", "", "Descri" + CHR(231) + CHR(227) + "o")
+                                    loc_oBusca.Show()
+                                ENDIF
+                                IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_LprBusMoe")
+                                    par_oTxt.Value = cursor_4c_LprBusMoe.cmoes
+                                ELSE
+                                    par_oTxt.Value = ""
+                                ENDIF
+                                loc_oBusca.Release()
+                            ENDIF
+                            IF USED("cursor_4c_LprBusMoe")
+                                USE IN cursor_4c_LprBusMoe
+                            ENDIF
+                        ENDIF
+                    ENDIF
+                CASE loc_cCampo = "comiss"
+                    IF par_oTxt.Value < 0
+                        MsgAviso("Valor de Comiss" + CHR(227) + "o Inv" + CHR(225) + "lido !!!", "")
+                        par_oTxt.Value = 0
+                        loc_lOk = .F.
+                    ENDIF
+                CASE INLIST(loc_cCampo, "vencis", "vencfs")
+                    IF loc_lMudou AND !THIS.this_oBusinessObject.ChecaGrpVenda(cursor_4c_LprItens.cpros)
+                        loc_lOk = .F.
+                    ELSE
+                        IF par_oTxt.Value < cursor_4c_LprItens.vencis
+                            MsgAviso("Vencimento Inv" + CHR(225) + "lido !!!", "")
+                            loc_lOk = .F.
+                        ENDIF
+                    ENDIF
+                CASE loc_cCampo = "custo"
+                    IF par_oTxt.Value < 0
+                        MsgAviso("Valor Inv" + CHR(225) + "lido !!!", "")
+                        loc_lOk = .F.
+                    ENDIF
+            ENDCASE
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "FormLpr.ValidarCelula")
+        ENDTRY
+        RETURN loc_lOk
+    ENDPROC
+
+    *-- Option1 sem fonte definida saia maior que o Option2 (SCX: Tahoma 8 nos dois)
+    PROTECTED PROCEDURE AjustarFonteOpcoes()
+        LOCAL loc_oPg, loc_nI, loc_nB, loc_oObj
+        loc_oPg = THIS.pgf_4c_Paginas.Page2
+        FOR loc_nI = 1 TO loc_oPg.ControlCount
+            loc_oObj = loc_oPg.Controls(loc_nI)
+            IF UPPER(loc_oObj.BaseClass) = "OPTIONGROUP"
+                FOR loc_nB = 1 TO loc_oObj.ButtonCount
+                    loc_oObj.Buttons(loc_nB).FontName = "Tahoma"
+                    loc_oObj.Buttons(loc_nB).FontSize = 8
+                ENDFOR
+            ENDIF
+        ENDFOR
     ENDPROC
 
     *==========================================================================
@@ -2745,7 +3113,7 @@ DEFINE CLASS FormLpr AS FormBase
         loc_cValor   = ALLTRIM(NVL(par_oTxt.Value, ""))
         loc_lRetorno = .T.
 
-        IF !USED("cursor_4c_Itens") OR EOF("cursor_4c_Itens")
+        IF !USED("cursor_4c_LprItens") OR EOF("cursor_4c_LprItens")
             RETURN .T.
         ENDIF
         *-- Legado: If This.Value = ThisForm.AntCPro/AntDPro -> Return
@@ -2755,15 +3123,15 @@ DEFINE CLASS FormLpr AS FormBase
 
         loc_oGrid = par_oTxt.Parent.Parent
         TRY
-            SELECT cursor_4c_Itens
+            SELECT cursor_4c_LprItens
             loc_nRecno = RECNO()
 
             DO CASE
             CASE EMPTY(loc_cValor) AND loc_cCampo = "cpros"
-                *-- Codigo apagado: limpa a linha (ordems 255 = linha vazia, vai ao fim)
+                *-- Codigo apagado: limpa a linha (ordems CHR(255) = linha vazia, vai ao fim)
                 IF !EMPTY(par_oTxt.this_cValorAnterior)
                     REPLACE dpros WITH "", pvens WITH 0, precode WITH 0, moevs WITH "", ;
-                            comiss WITH 0, ordems WITH 255 IN cursor_4c_Itens
+                            comiss WITH 0, ordems WITH CHR(255) IN cursor_4c_LprItens
                 ENDIF
 
             CASE EMPTY(loc_cValor)
@@ -2774,12 +3142,12 @@ DEFINE CLASS FormLpr AS FormBase
                 IF loc_cCampo = "dpros"
                     LOCATE FOR dpros = loc_cValor AND RECNO() <> loc_nRecno
                     IF FOUND()
-                        MsgAviso("Produto " + ALLTRIM(cursor_4c_Itens.cpros) + " j" + CHR(225) + ;
+                        MsgAviso("Produto " + ALLTRIM(cursor_4c_LprItens.cpros) + " j" + CHR(225) + ;
                                  " cadastrado nessa Lista de Pre" + CHR(231) + "os !!!", "Aten" + CHR(231) + CHR(227) + "o")
                         par_oTxt.Value = ""
                         loc_lRetorno   = .F.
                     ENDIF
-                    GO loc_nRecno IN cursor_4c_Itens
+                    GO loc_nRecno IN cursor_4c_LprItens
                 ENDIF
 
                 IF loc_lRetorno
@@ -2813,12 +3181,12 @@ DEFINE CLASS FormLpr AS FormBase
                             *-- (regra #27). Pendencia registrada no Erro191-FormLpr.
                             REPLACE cpros   WITH loc_cCpros, ;
                                     cgrus   WITH cursor_4c_BuscaProdGrade.cgrus, ;
-                                    ordems  WITH 0, ;
+                                    ordems  WITH "", ;
                                     dpros   WITH cursor_4c_BuscaProdGrade.dpros, ;
                                     pvens   WITH NVL(cursor_4c_BuscaProdGrade.pvens, 0), ;
                                     moevs   WITH NVL(cursor_4c_BuscaProdGrade.moevs, ""), ;
                                     precode WITH NVL(cursor_4c_BuscaProdGrade.precode, 0) ;
-                                    IN cursor_4c_Itens
+                                    IN cursor_4c_LprItens
                             par_oTxt.Value = ALLTRIM(EVALUATE("cursor_4c_BuscaProdGrade." + loc_cCampo))
                         ENDIF
                     ELSE
@@ -2831,9 +3199,9 @@ DEFINE CLASS FormLpr AS FormBase
 
                 *-- Codigo: produto repetido na lista (legado: Select ... Where Recno() <> lnRecno)
                 IF loc_lRetorno AND loc_cCampo = "cpros" AND !EMPTY(par_oTxt.Value)
-                    SELECT cursor_4c_Itens
+                    SELECT cursor_4c_LprItens
                     COUNT FOR cpros = PADR(par_oTxt.Value, 14) AND RECNO() <> loc_nRecno TO loc_nDup
-                    GO loc_nRecno IN cursor_4c_Itens
+                    GO loc_nRecno IN cursor_4c_LprItens
                     IF loc_nDup > 0
                         MsgAviso("O Produto " + CHR(34) + ALLTRIM(par_oTxt.Value) + CHR(34) + " J" + CHR(225) + ;
                                  " Est" + CHR(225) + " Em Uso Nesta Lista!!!", "Aten" + CHR(231) + CHR(227) + "o!!!")
@@ -2841,9 +3209,9 @@ DEFINE CLASS FormLpr AS FormBase
                         loc_lRetorno   = .F.     && legado: Return 0 - fica na celula
                         *-- Desvio consciente: o legado ja tinha feito o Replace e
                         *-- deixava descricao/preco do produto RECUSADO na linha;
-                        *-- aqui a linha volta a ficar vazia (ordems 255 = vazia)
+                        *-- aqui a linha volta a ficar vazia (ordems CHR(255) = vazia)
                         REPLACE cpros WITH "", cgrus WITH "", dpros WITH "", pvens WITH 0, ;
-                                moevs WITH "", precode WITH 0, ordems WITH 255 IN cursor_4c_Itens
+                                moevs WITH "", precode WITH 0, ordems WITH CHR(255) IN cursor_4c_LprItens
                     ENDIF
                 ENDIF
             ENDCASE
@@ -2862,66 +3230,67 @@ DEFINE CLASS FormLpr AS FormBase
     * Chama Buscar() no BO com filtro de CompVenda e opcoes de vencimento
     *==========================================================================
     PROCEDURE CarregarLista()
-        LOCAL loc_lResultado, loc_oGrid, loc_nFiltroVenc
-        loc_lResultado  = .F.
-        loc_nFiltroVenc = 1
+        LOCAL loc_lResultado, loc_oGrid, loc_nFiltro, loc_oErro, loc_lCompra, loc_nI
+        loc_lResultado = .F.
+        loc_lCompra    = (THIS.this_cCompVenda = "C")
 
         TRY
+            loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
+            *-- Desliga ANTES de refazer o cursor, senao o VFP destroi as colunas
+            loc_oGrid.RecordSource = ""
             IF TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI
                 IF !USED("cursor_4c_Dados")
-                    CREATE CURSOR cursor_4c_Dados (lprecos c(30), fpags c(12), vencis d, flags n(1,0))
+                    CREATE CURSOR cursor_4c_Dados (lprecos c(30), codigos n(6,0), emps c(3), nqtdes n(5,0), ;
+                        contas c(10), vencis t NULL, flags l)
                 ENDIF
                 loc_lResultado = .T.
             ELSE
-                IF THIS.this_oBusinessObject.Buscar(THIS.this_cCompVenda)
-
-                    *-- Ler filtro de vencimento (1=Todos, 2=A Vencer, 3=Vencidos)
-                    IF PEMSTATUS(THIS.pgf_4c_Paginas.Page1, "cnt_4c_Filtros", 5)
-                        loc_nFiltroVenc = THIS.pgf_4c_Paginas.Page1.cnt_4c_Filtros.opt_4c_Vencimento.Value
-                    ENDIF
-
-                    IF USED("cursor_4c_Dados")
-                        SELECT cursor_4c_Dados
-                        DO CASE
-                            CASE loc_nFiltroVenc = 2
-                                SET FILTER TO vencis >= DATE()
-                            CASE loc_nFiltroVenc = 3
-                                SET FILTER TO !EMPTY(vencis) AND vencis < DATE()
-                            OTHERWISE
-                                SET FILTER TO
-                        ENDCASE
-                        GO TOP
-                    ENDIF
-
-                    *-- Vincular grid: RecordSource -> ControlSources -> Headers
-                    *   VFP9 sobrescreve ControlSources e Headers ao trocar RecordSource
-                    IF PEMSTATUS(THIS.pgf_4c_Paginas.Page1, "grd_4c_Lista", 5)
-                        loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
-                        IF USED("cursor_4c_Dados")
-                            loc_oGrid.ColumnCount = 4
-                            loc_oGrid.RecordSource = "cursor_4c_Dados"
-                            loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.lprecos"
-                            loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.fpags"
-                            loc_oGrid.Column3.ControlSource = "cursor_4c_Dados.vencis"
-                            loc_oGrid.Column4.ControlSource = "cursor_4c_Dados.flags"
-                            loc_oGrid.Column1.Header1.Caption = "Lista de Pre" + CHR(231) + "os"
-                            loc_oGrid.Column2.Header1.Caption = "Cond. Pagamento"
-                            loc_oGrid.Column3.Header1.Caption = "Vencimento"
-                            loc_oGrid.Column4.Header1.Caption = "Atualizada"
-                            THIS.FormatarGridLista(loc_oGrid)
-                            loc_oGrid.Refresh()
-                        ENDIF
-                    ENDIF
-
-                    loc_lResultado = .T.
-                ELSE
-                    loc_lResultado = .F.
-                ENDIF
+                loc_nFiltro = THIS.pgf_4c_Paginas.Page1.cnt_4c_Filtros.opt_4c_Vencimento.Value
+                loc_lResultado = THIS.this_oBusinessObject.Buscar(THIS.this_cCompVenda, loc_nFiltro)
             ENDIF
 
-        CATCH TO loException
-            MsgErro("Erro ao carregar lista:" + CHR(13) + loException.Message + CHR(13) + ;
-                    "Linha: " + TRANSFORM(loException.LineNo), "FormLpr.CarregarLista")
+            IF loc_lResultado AND USED("cursor_4c_Dados")
+                GO BOTTOM IN cursor_4c_Dados    && mAtivaPagina1: Go Bottom
+                *-- pColuna do Init legado
+                loc_oGrid.ColumnCount  = IIF(loc_lCompra, 6, 4)
+                loc_oGrid.RecordSource = "cursor_4c_Dados"
+                loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.lprecos"
+                loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.codigos"
+                loc_oGrid.Column3.ControlSource = "cursor_4c_Dados.emps"
+                loc_oGrid.Column4.ControlSource = "cursor_4c_Dados.nqtdes"
+                loc_oGrid.Column2.InputMask = "999999"
+                loc_oGrid.Column4.InputMask = "999999"
+                loc_oGrid.Column1.Header1.Caption = "Lista de Pre" + CHR(231) + "os"
+                loc_oGrid.Column2.Header1.Caption = "Codigos"
+                loc_oGrid.Column3.Header1.Caption = "Emps"
+                loc_oGrid.Column4.Header1.Caption = "No. Produtos"
+                IF loc_lCompra
+                    loc_oGrid.Column5.ControlSource = "cursor_4c_Dados.contas"
+                    loc_oGrid.Column6.ControlSource = "ConverterParaData(cursor_4c_Dados.vencis)"
+                    loc_oGrid.Column5.Header1.Caption = "Fornecedor"
+                    loc_oGrid.Column6.Header1.Caption = "Iniciar Em"
+                    *-- Legado: lista atualizada em azul; azul nao se usa (regra #12) -> 90,90,90
+                    loc_oGrid.SetAll("DynamicForeColor", ;
+                        "IIF(ConverterParaLogico(cursor_4c_Dados.flags), RGB(90,90,90), RGB(0,0,0))", "Column")
+                ENDIF
+                THIS.FormatarGridLista(loc_oGrid)
+                *-- Width por ultimo (regra #41)
+                loc_oGrid.Column1.Width = 220
+                loc_oGrid.Column2.Width = 50
+                loc_oGrid.Column3.Width = 50
+                loc_oGrid.Column4.Width = 80
+                IF loc_lCompra
+                    loc_oGrid.Column5.Width = 80
+                    loc_oGrid.Column6.Width = 80
+                ENDIF
+                FOR loc_nI = 1 TO loc_oGrid.ColumnCount
+                    loc_oGrid.Columns(loc_nI).ReadOnly = .T.
+                ENDFOR
+                loc_oGrid.Refresh()
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro ao carregar lista:" + CHR(13) + loc_oErro.Message + CHR(13) + ;
+                    "Linha: " + TRANSFORM(loc_oErro.LineNo), "FormLpr.CarregarLista")
             loc_lResultado = .F.
         ENDTRY
 
@@ -2984,27 +3353,45 @@ DEFINE CLASS FormLpr AS FormBase
     * Ao voltar para Page1 (par_nPagina=1) recarrega a lista automaticamente
     *==========================================================================
     PROCEDURE AlternarPagina(par_nPagina)
+        LOCAL loc_oPg2, loc_cLocalizar, loc_oErro
+        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
         TRY
-            THIS.pgf_4c_Paginas.ActivePage = par_nPagina
             THIS.this_cModoAtual = IIF(par_nPagina = 1, "LISTA", "DADOS")
             IF par_nPagina = 1
+                *-- mAtivaPagina1: reposiciona pela lista digitada/gravada
+                loc_cLocalizar = ALLTRIM(loc_oPg2.txt_4c_Lpreco.Value)
+                THIS.pgf_4c_Paginas.ActivePage = 1
                 THIS.this_cPcEscolha    = ""
                 THIS.this_cLprecosAtual = ""
-                THIS.CarregarLista()
+                IF THIS.CarregarLista() AND !EMPTY(loc_cLocalizar) AND USED("cursor_4c_Dados")
+                    SELECT cursor_4c_Dados
+                    LOCATE FOR lprecos = loc_cLocalizar
+                    IF EOF()
+                        GO BOTTOM
+                    ENDIF
+                    THIS.pgf_4c_Paginas.Page1.grd_4c_Lista.Refresh()
+                ENDIF
             ELSE
-                *-- Ir para Page2: preencher cabecalho e carregar itens da lista
+                THIS.pgf_4c_Paginas.ActivePage = 2
                 THIS.LimparCampos()
-                IF THIS.this_cPcEscolha <> "INSERIR"
+                IF THIS.this_cPcEscolha <> "PROCURAR"
                     THIS.BOParaForm()
-                ELSE
-                    THIS.pgf_4c_Paginas.Page2.txt_4c_Emps.Value = ;
-                        ALLTRIM(go_4c_Sistema.cCodEmpresa)
                 ENDIF
                 THIS.CarregarItens(THIS.this_cLprecosAtual)
                 THIS.HabilitarCampos(.T.)
+                IF THIS.Visible
+                    DO CASE
+                        CASE INLIST(THIS.this_cPcEscolha, "INSERIR", "PROCURAR")
+                            loc_oPg2.txt_4c_Lpreco.SetFocus()
+                        CASE THIS.this_cPcEscolha = "ALTERAR" AND THIS.this_cCompVenda <> "C"
+                            loc_oPg2.grd_4c_Grade.Column1.SetFocus()
+                        CASE THIS.this_cPcEscolha = "CONSULTAR"
+                            loc_oPg2.cnt_4c_BotoesAcao.cmd_4c_Confirmar.SetFocus()
+                    ENDCASE
+                ENDIF
             ENDIF
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.AlternarPagina")
+        CATCH TO loc_oErro
+            MsgErro("Erro: " + loc_oErro.Message, "FormLpr.AlternarPagina")
         ENDTRY
     ENDPROC
 
@@ -3012,23 +3399,20 @@ DEFINE CLASS FormLpr AS FormBase
     * BtnIncluirClick - Inicia inclusao de nova lista de precos (vai para Page2)
     *==========================================================================
     PROCEDURE BtnIncluirClick()
+        LOCAL loc_oErro
         TRY
-            THIS.this_cPcEscolha                         = "INSERIR"
-            THIS.this_cLprecosAtual                       = ""
-
-            *-- Erro180 (sweep): antes daqui o metodo so ligava this_lNovoRegistro
-            *-- na mao e NUNCA punha this_lEmEdicao - e BusinessBase.Salvar()
-            *-- comeca com IF !THIS.this_lEmEdicao / ExibirFalha / RETURN .F..
-            *-- Medido no VFP9: Salvar() devolvia .F. com "Nao esta em modo de
-            *-- edicao", ou seja a INCLUSAO NUNCA GRAVAVA. NovoRegistro() eh o
-            *-- caminho canonico: liga os dois flags E dispara o hook
-            *-- InicializarValoresPadrao, que aplica os defaults do ramo INSERIR
-            *-- do legado (formulas/ncomiss/nvencs = 2).
+            THIS.this_cPcEscolha    = "INSERIR"
+            THIS.this_cLprecosAtual = ""
+            *-- NovoRegistro liga this_lEmEdicao/this_lNovoRegistro e aplica os defaults
             THIS.this_oBusinessObject.NovoRegistro()
-            THIS.this_oBusinessObject.this_cLprecos       = ""
+            THIS.this_oBusinessObject.this_cTipos   = THIS.this_cCompVenda
+            THIS.this_oBusinessObject.this_cLprecos = ""
+            *-- D:3082-3083: codigo e chave nascem no INSERIR
+            THIS.this_oBusinessObject.this_nCodigos   = fGerUniqueKey("SigCdLpc")
+            THIS.this_oBusinessObject.this_cCidchaves = fUniqueIds()
             THIS.AlternarPagina(2)
-        CATCH TO loException
-            MsgErro("Erro ao incluir:" + CHR(13) + loException.Message, "FormLpr.BtnIncluirClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao incluir:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnIncluirClick")
         ENDTRY
     ENDPROC
 
@@ -3050,7 +3434,7 @@ DEFINE CLASS FormLpr AS FormBase
 
             IF loc_lOk AND !EMPTY(loc_cLprecos)
                 IF THIS.this_oBusinessObject.CarregarPorCodigo(loc_cLprecos)
-                    THIS.this_cPcEscolha    = "PROCURAR"
+                    THIS.this_cPcEscolha    = "CONSULTAR"     && Consultar do Grupo_Op: nao grava
                     THIS.this_cLprecosAtual = loc_cLprecos
                     THIS.AlternarPagina(2)
                 ENDIF
@@ -3078,17 +3462,11 @@ DEFINE CLASS FormLpr AS FormBase
                !EOF("cursor_4c_Dados") AND !BOF("cursor_4c_Dados")
                 SELECT cursor_4c_Dados
                 loc_cLprecos = ALLTRIM(cursor_4c_Dados.lprecos)
-                loc_nFlags   = TratarNulo(cursor_4c_Dados.flags, "N")
+                loc_nFlags   = IIF(ConverterParaLogico(cursor_4c_Dados.flags), 1, 0)
                 loc_lOk = .T.
             ENDIF
 
             IF loc_lOk AND !EMPTY(loc_cLprecos)
-                IF loc_nFlags = 1
-                    loc_lProsseguir = MsgConfirma("Esta lista j" + CHR(225) + ;
-                        " foi atualizada no sistema." + CHR(13) + ;
-                        "Deseja alterar mesmo assim?", "Aten" + CHR(231) + CHR(227) + "o")
-                ENDIF
-
                 IF loc_lProsseguir
                     IF THIS.this_oBusinessObject.CarregarPorCodigo(loc_cLprecos)
                         *-- Erro180 (sweep): faltava o EditarRegistro(), que eh
@@ -3126,7 +3504,7 @@ DEFINE CLASS FormLpr AS FormBase
                !EOF("cursor_4c_Dados") AND !BOF("cursor_4c_Dados")
                 SELECT cursor_4c_Dados
                 loc_cLprecos = ALLTRIM(cursor_4c_Dados.lprecos)
-                loc_nFlags   = TratarNulo(cursor_4c_Dados.flags, "N")
+                loc_nFlags   = IIF(ConverterParaLogico(cursor_4c_Dados.flags), 1, 0)
                 loc_lOk = .T.
             ENDIF
 
@@ -3140,6 +3518,8 @@ DEFINE CLASS FormLpr AS FormBase
                                    loc_cLprecos + "]?", "Confirmar")
                         IF THIS.this_oBusinessObject.CarregarPorCodigo(loc_cLprecos)
                             IF THIS.this_oBusinessObject.Excluir()
+                                =fGravarLog("C", "SigCdLpc", "EXCLUIR", "Lista de Pre" + CHR(231) + "os: " + ;
+                                    loc_cLprecos + " Exclu" + CHR(237) + "da.", gc_4c_UsuarioLogado)
                                 MsgInfo("Lista exclu" + CHR(237) + "da com sucesso!", "")
                                 THIS.CarregarLista()
                             ENDIF
@@ -3158,10 +3538,15 @@ DEFINE CLASS FormLpr AS FormBase
     * BtnBuscarClick - Recarrega a lista (equivalente a bnt_Busca do legado)
     *==========================================================================
     PROCEDURE BtnBuscarClick()
+        LOCAL loc_oErro
         TRY
-            THIS.CarregarLista()
-        CATCH TO loException
-            MsgErro("Erro ao buscar:" + CHR(13) + loException.Message, "FormLpr.BtnBuscarClick")
+            *-- D:3035-3041: abre Dados com o codigo em foco; Confirmar localiza na lista
+            THIS.this_oBusinessObject.CancelarEdicao()
+            THIS.this_cPcEscolha    = "PROCURAR"
+            THIS.this_cLprecosAtual = ""
+            THIS.AlternarPagina(2)
+        CATCH TO loc_oErro
+            MsgErro("Erro ao buscar:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnBuscarClick")
         ENDTRY
     ENDPROC
 
@@ -3181,64 +3566,108 @@ DEFINE CLASS FormLpr AS FormBase
     * Avisa se lista ja foi publicada e pede confirmacao antes de repetir
     *==========================================================================
     PROCEDURE BtnAtualizarClick()
-        LOCAL loc_cLprecos, loc_nFlags, loc_lOk, loc_lProsseguir
-        loc_cLprecos    = ""
-        loc_nFlags      = 0
-        loc_lOk         = .F.
-        loc_lProsseguir = .T.
+        LOCAL loc_cLprecos, loc_lSeguir, loc_oErro, loc_nAlerta, loc_lPublicou
+        loc_cLprecos  = ""
+        loc_lSeguir   = .F.
+        loc_lPublicou = .F.
 
         TRY
-            IF USED("cursor_4c_Dados") AND RECCOUNT("cursor_4c_Dados") > 0 AND ;
-               !EOF("cursor_4c_Dados") AND !BOF("cursor_4c_Dados")
-                SELECT cursor_4c_Dados
-                loc_cLprecos = ALLTRIM(cursor_4c_Dados.lprecos)
-                loc_nFlags   = TratarNulo(cursor_4c_Dados.flags, "N")
-                loc_lOk = .T.
-            ENDIF
-
-            IF loc_lOk AND !EMPTY(loc_cLprecos)
-                IF loc_nFlags = 1
-                    loc_lProsseguir = MsgConfirma("Lista j" + CHR(225) + ;
-                        " atualizada no sistema." + CHR(13) + ;
-                        "Deseja atualizar novamente?", "Confirmar")
-                ENDIF
-
-                IF loc_lProsseguir
-                    IF THIS.this_oBusinessObject.AtualizarFlags(loc_cLprecos)
-                        MsgInfo("Lista [" + loc_cLprecos + "] atualizada com sucesso!", "")
-                        THIS.CarregarLista()
-                    ENDIF
-                ENDIF
+            IF USED("cursor_4c_Dados") AND !EOF("cursor_4c_Dados") AND !BOF("cursor_4c_Dados")
+                loc_cLprecos = cursor_4c_Dados.lprecos
+                DO CASE
+                    CASE ConverterParaData(cursor_4c_Dados.vencis) > DATE()
+                        MsgAviso("Lista de Pre" + CHR(231) + "o com Data de Vencimento para " + ;
+                                 DTOC(ConverterParaData(cursor_4c_Dados.vencis)), "")
+                    CASE ConverterParaLogico(cursor_4c_Dados.flags)
+                        MsgAviso("Lista de Pre" + CHR(231) + "o j" + CHR(225) + " Atualizada !!!", "")
+                    OTHERWISE
+                        loc_lSeguir = THIS.this_oBusinessObject.LerItensDaLista(loc_cLprecos, "cursor_4c_LprAlerta")
+                ENDCASE
             ELSE
                 MsgAviso("Selecione uma lista de pre" + CHR(231) + "os!", "Aviso")
             ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao atualizar flags:" + CHR(13) + loException.Message, "FormLpr.BtnAtualizarClick")
+
+            IF loc_lSeguir
+                SELECT cursor_4c_LprAlerta
+                COUNT FOR ConverterParaData(vencfs) >= DATE() OR EMPTY(ConverterParaData(vencfs)) TO loc_nAlerta
+                IF loc_nAlerta > 0
+                    loc_lSeguir = MsgConfirma("Existe Produto Com Vencimento Maior Ou Igual a Hoje" + CHR(13) + ;
+                        "Deseja Prosseguir Com a Atualiza" + CHR(231) + CHR(227) + "o Mesmo Assim?", ;
+                        "Aten" + CHR(231) + CHR(227) + "o!!!")
+                ENDIF
+            ENDIF
+            IF loc_lSeguir
+                SELECT cursor_4c_LprAlerta
+                SCAN FOR loc_lSeguir
+                    loc_lSeguir = THIS.this_oBusinessObject.ChecaGrpVenda(cursor_4c_LprAlerta.cpros)
+                    SELECT cursor_4c_LprAlerta
+                ENDSCAN
+            ENDIF
+            IF USED("cursor_4c_LprAlerta")
+                USE IN cursor_4c_LprAlerta
+            ENDIF
+
+            IF loc_lSeguir AND MsgConfirma("Confirma a Atualiza" + CHR(231) + CHR(227) + "o dos Pre" + CHR(231) + "os ", ;
+                                           "Confirma" + CHR(231) + CHR(227) + "o")
+                loc_lPublicou = THIS.this_oBusinessObject.AtualizarPrecos(loc_cLprecos)
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro ao atualizar pre" + CHR(231) + "os:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnAtualizarClick")
         ENDTRY
+
+        IF loc_lPublicou
+            =fGravarLog("T", THIS.this_cNomeFrm, gc_4c_UsuarioLogado, "Atualiza" + CHR(231) + CHR(227) + ;
+                "o de pre" + CHR(231) + "o dos produtos com a lista de pre" + CHR(231) + "o : " + loc_cLprecos)
+            MsgInfo("Lista [" + ALLTRIM(loc_cLprecos) + "] atualizada com sucesso!", "")
+            THIS.CarregarLista()
+        ENDIF
     ENDPROC
 
     *==========================================================================
     * BtnImprimirListaClick - Exibe ou oculta o painel de impressao (toggle)
     *==========================================================================
     PROCEDURE BtnImprimirListaClick()
+        LOCAL loc_oPg1, loc_lAbrir, loc_oErro
+        loc_oPg1 = THIS.pgf_4c_Paginas.Page1
         TRY
-            WITH THIS.pgf_4c_Paginas.Page1.cnt_4c_ImpLista
-                .Visible = !.Visible
-                .Visible     = .T.
-            ENDWITH
-        CATCH TO loException
-            MsgErro("Erro ao exibir impressao:" + CHR(13) + loException.Message, "FormLpr.BtnImprimirListaClick")
+            loc_lAbrir = !loc_oPg1.cnt_4c_ImpLista.Visible
+            IF loc_lAbrir
+                *-- Legado: So abre com lista posicionada; imprime os itens DELA
+                loc_lAbrir = USED("cursor_4c_Dados") AND !EOF("cursor_4c_Dados")
+                IF loc_lAbrir
+                    loc_lAbrir = THIS.this_oBusinessObject.LerItensDaLista(cursor_4c_Dados.lprecos, "cursor_4c_LprImp")
+                ENDIF
+            ENDIF
+            THIS.AlternarPainelImpressao(loc_lAbrir)
+            IF loc_lAbrir
+                loc_oPg1.cnt_4c_ImpLista.opt_4c_TipoImp.Buttons(1).SetFocus()
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro ao exibir impressao:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnImprimirListaClick")
         ENDTRY
+    ENDPROC
+
+    *-- Abre/fecha o painel; o legado trava a lista e os botoes enquanto aberto.
+    *-- cmd_4c_ImprimirLista fica ligado: clicar de novo fecha.
+    PROCEDURE AlternarPainelImpressao(par_lAbrir)
+        WITH THIS.pgf_4c_Paginas.Page1
+            .cnt_4c_ImpLista.ZOrder(0)      && criado antes da grade: sem isto fica atras dela
+            .cnt_4c_ImpLista.Visible = par_lAbrir
+            .cnt_4c_Botoes.Enabled   = !par_lAbrir
+            .grd_4c_Lista.Enabled    = !par_lAbrir
+            .cnt_4c_Saida.Enabled    = !par_lAbrir
+        ENDWITH
     ENDPROC
 
     *==========================================================================
     * FiltroVencimentoChanged - Recarrega lista ao alterar o filtro de vencimento
     *==========================================================================
     PROCEDURE FiltroVencimentoChanged()
+        LOCAL loc_oErro
         TRY
             THIS.CarregarLista()
-        CATCH TO loException
-            MsgErro("Erro ao filtrar:" + CHR(13) + loException.Message, "FormLpr.FiltroVencimentoChanged")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao filtrar:" + CHR(13) + loc_oErro.Message, "FormLpr.FiltroVencimentoChanged")
         ENDTRY
     ENDPROC
 
@@ -3248,152 +3677,215 @@ DEFINE CLASS FormLpr AS FormBase
     * Retorna .T. se cursor montado com dados
     *==========================================================================
     PROTECTED FUNCTION MontarRelatorio(par_nTipo)
-        LOCAL loc_cSQL, loc_nResult, loc_lSucesso, loc_cFiltroTipo
-        loc_lSucesso    = .F.
-        loc_cFiltroTipo = ""
+        LOCAL loc_cSQL, loc_lOk, loc_oErro, loc_nFoto, loc_cCod, loc_cFoto
+        loc_lOk   = .F.
+        loc_nFoto = THIS.pgf_4c_Paginas.Page1.cnt_4c_ImpLista.opt_4c_FotoImp.Value
 
         TRY
-            IF USED("cursor_4c_Relatorio")
-                USE IN cursor_4c_Relatorio
+            *-- Transcricao de montarel (lista corrente, ja lida em cursor_4c_LprImp)
+            IF USED("CsRelatorio")
+                USE IN CsRelatorio
             ENDIF
-
-            DO CASE
-                CASE par_nTipo = 1
-                    loc_cFiltroTipo = " AND b.tipos = ' '"
-                CASE par_nTipo = 2
-                    loc_cFiltroTipo = " AND b.tipos = 'C'"
-                OTHERWISE
-                    loc_cFiltroTipo = ""
-            ENDCASE
-
-            loc_cSQL = "SELECT b.lprecos, b.fpags, b.vencis AS vencis_lista," + ;
-                       " b.flags, b.tipos," + ;
-                       " a.cpros, a.dpros, a.pvens, a.pcuss, a.moevs," + ;
-                       " a.comiss, a.vencis AS vencis_item, a.vencfs," + ;
-                       " a.cgrus, a.ean13, a.reffs, a.ordems, a.precode" + ;
-                       " FROM SigCdLpi a" + ;
-                       " INNER JOIN SigCdLpc b ON a.lprecos = b.lprecos" + ;
-                       " WHERE b.Emps = " + EscaparSQL(go_4c_Sistema.cCodEmpresa) + ;
-                       loc_cFiltroTipo + ;
-                       " ORDER BY b.lprecos, a.ordems, a.cpros"
-
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Relatorio")
-            IF loc_nResult >= 0
-                GO TOP IN cursor_4c_Relatorio
-                loc_lSucesso = .T.
+            IF par_nTipo = 1
+                CREATE CURSOR CsRelatorio (cpros c(14), dpros c(65), cgrus c(3), dgrus c(20), pesoms n(9,3), ;
+                    pvens n(16,6), precode n(16,6), moevs c(3), linhas c(10), situas n(1), indices n(9,3), ;
+                    dcompos c(30), OrdImg c(11))
             ELSE
-                MsgErro("Erro ao montar relat" + CHR(243) + "rio:" + CHR(13) + ;
-                        CapturarErroSQL(), "Erro SQL")
+                CREATE CURSOR CsRelatorio (cpros c(14), dpros c(65), cgrus c(3), dgrus c(20), pvens n(16,6), ;
+                    precode n(16,6), moevs c(3), situas n(1), dcompos c(30), OrdImg c(11))
             ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao montar relat" + CHR(243) + "rio:" + CHR(13) + ;
-                    loException.Message, "FormLpr.MontarRelatorio")
+            loc_lOk = .T.
+            SELECT cursor_4c_LprImp
+            SCAN FOR loc_lOk
+                IF par_nTipo = 1
+                    loc_cSQL = "SELECT a.Cpros, a.linhas, a.cgrus, a.situas, a.pesoms, b.tpvendas, c.dgrus, d.dcompos, a.figJpgs" + ;
+                               " FROM SigCdPro a LEFT JOIN SigCdLin b ON b.linhas = a.linhas" + ;
+                               " LEFT JOIN SigCdGrp c ON c.cgrus = a.cgrus LEFT JOIN SigPrCpo d ON d.cpros = a.cpros" + ;
+                               " WHERE a.cpros = " + EscaparSQL(cursor_4c_LprImp.cpros)
+                ELSE
+                    loc_cSQL = "SELECT cpros, cgrus, situas, figJpgs FROM SigCdPro WHERE cpros = " + EscaparSQL(cursor_4c_LprImp.cpros)
+                ENDIF
+                IF SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_LprRelPro") < 1
+                    MsgErro("Favor reinicializar o processo." + CHR(13) + CapturarErroSQL(), "Falha na Conex" + CHR(227) + "o")
+                    loc_lOk = .F.
+                ELSE
+                    IF !EOF("cursor_4c_LprRelPro")
+                        SELECT cursor_4c_LprImp
+                        SCATTER MEMVAR
+                        m.situas = cursor_4c_LprRelPro.situas
+                        m.cgrus  = cursor_4c_LprRelPro.cgrus
+                        IF par_nTipo = 1
+                            m.dgrus   = NVL(cursor_4c_LprRelPro.dgrus, "")
+                            m.dcompos = NVL(cursor_4c_LprRelPro.dcompos, "")
+                            m.pesoms  = cursor_4c_LprRelPro.pesoms
+                            m.indices = IIF(!EMPTY(cursor_4c_LprRelPro.linhas) AND NVL(cursor_4c_LprRelPro.tpvendas, "0") = "2", m.pesoms, 1)
+                            m.linhas  = cursor_4c_LprRelPro.linhas
+                        ENDIF
+                        INSERT INTO CsRelatorio FROM MEMVAR
+                        IF loc_nFoto = 1
+                            IF ISNULL(cursor_4c_LprRelPro.figJpgs) OR EMPTY(cursor_4c_LprRelPro.figJpgs)
+                                REPLACE OrdImg WITH "FBRANCOS" IN CsRelatorio
+                            ELSE
+                                loc_cCod = CHRTRAN(ALLTRIM(cursor_4c_LprRelPro.Cpros), "/ ,", "")
+                                REPLACE OrdImg WITH "F" + loc_cCod IN CsRelatorio
+                                loc_cFoto = STRTRAN(STRTRAN(STRTRAN(cursor_4c_LprRelPro.figJpgs, "data:image/png;base64,", ""), ;
+                                    "data:image/jpeg;base64,", ""), "data:image/jpg;base64,", "")
+                                STRTOFILE(STRCONV(loc_cFoto, 14), SYS(2023) + "\F" + loc_cCod + ".Jpg")
+                                CLEAR RESOURCES
+                            ENDIF
+                        ENDIF
+                    ENDIF
+                ENDIF
+                SELECT cursor_4c_LprImp
+            ENDSCAN
+            IF USED("cursor_4c_LprRelPro")
+                USE IN cursor_4c_LprRelPro
+            ENDIF
+        CATCH TO loc_oErro
+            loc_lOk = .F.
+            MsgErro("Erro ao montar relat" + CHR(243) + "rio:" + CHR(13) + loc_oErro.Message, "FormLpr.MontarRelatorio")
         ENDTRY
 
-        RETURN loc_lSucesso
+        RETURN loc_lOk
     ENDFUNC
+
+    *==========================================================================
+    * ImprimirLista - Cmd_Visual/Cmd_Imprimir: Normal e Linha = SigCdLpr; Embalagem =
+    * SigCdLp2 (com TmpEmb); Indice = SigCdLp1. Os tres FRX NAO estao no acervo: sem
+    * o arquivo avisa, nao inventa layout.
+    *==========================================================================
+    PROTECTED PROCEDURE ImprimirLista(par_cModo)
+        LOCAL loc_nOpt, loc_cFrx, loc_nI, loc_oErro
+        loc_nOpt = THIS.pgf_4c_Paginas.Page1.cnt_4c_ImpLista.opt_4c_TipoImp.Value
+        loc_cFrx = IIF(loc_nOpt = 2, "SigCdLp2", IIF(INLIST(loc_nOpt, 1, 4), "SigCdLpr", "SigCdLp1"))
+
+        IF !FILE(gc_4c_CaminhoReports + loc_cFrx + ".frx")
+            MsgAviso("Relat" + CHR(243) + "rio " + loc_cFrx + " n" + CHR(227) + "o dispon" + CHR(237) + ;
+                     "vel: o layout legado (.frx) n" + CHR(227) + "o existe no acervo migrado.", "Aviso")
+            RETURN .F.
+        ENDIF
+
+        TRY
+            IF THIS.MontarRelatorio(IIF(loc_nOpt = 2, 2, 1))
+                IF loc_nOpt = 2
+                    THIS.MontarTmpEmb()
+                ENDIF
+                GO TOP IN CsRelatorio
+                SELECT CsRelatorio
+                THIS.ExecutarReportForm(loc_cFrx, par_cModo, "CsRelatorio")
+                IF USED("TmpEmb")
+                    USE IN TmpEmb
+                ENDIF
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro ao imprimir:" + CHR(13) + loc_oErro.Message, "FormLpr.ImprimirLista")
+        ENDTRY
+        THIS.AlternarPainelImpressao(.F.)
+        RETURN .T.
+    ENDPROC
+
+    *-- TmpEmb do relatorio por embalagem (SigCdEmb, ate 5 linhas)
+    PROTECTED PROCEDURE MontarTmpEmb()
+        LOCAL loc_nI, loc_cN
+        CREATE CURSOR TmpEmb (Emb1 c(3), Mult1 n(6,1), Preco1 n(12,2), Emb2 c(3), Mult2 n(6,1), Preco2 n(12,2), ;
+            Emb3 c(3), Mult3 n(6,1), Preco3 n(12,2), Emb4 c(3), Mult4 n(6,1), Preco4 n(12,2), ;
+            Emb5 c(3), Mult5 n(6,1), Preco5 n(12,2), Emb6 c(3), Mult6 n(6,1), Preco6 n(12,2))
+        APPEND BLANK
+        IF SQLEXEC(gnConnHandle, "SELECT * FROM SigCdEmb", "cursor_4c_LprEmb") < 1
+            MsgErro("Favor reinicializar o processo." + CHR(13) + CapturarErroSQL(), "Falha na Conex" + CHR(227) + "o")
+            RETURN
+        ENDIF
+        SELECT cursor_4c_LprEmb
+        FOR loc_nI = 1 TO 5
+            IF EOF("cursor_4c_LprEmb")
+                EXIT
+            ENDIF
+            loc_cN = STR(loc_nI, 1)
+            REPLACE ("Emb" + loc_cN) WITH cursor_4c_LprEmb.cods, ("Mult" + loc_cN) WITH cursor_4c_LprEmb.multis, ;
+                    ("Preco" + loc_cN) WITH cursor_4c_LprEmb.precos IN TmpEmb
+            SKIP IN cursor_4c_LprEmb
+        ENDFOR
+        USE IN cursor_4c_LprEmb
+    ENDPROC
 
     *==========================================================================
     * BtnImpVideoClick - Visualiza relatorio de listas em video (PREVIEW)
     *==========================================================================
     PROCEDURE BtnImpVideoClick()
-        LOCAL loc_nTipo
-        loc_nTipo = 1
-
-        TRY
-            loc_nTipo = THIS.pgf_4c_Paginas.Page1.cnt_4c_ImpLista.opt_4c_TipoImp.Value
-            IF THIS.MontarRelatorio(loc_nTipo)
-                THIS.ExecutarReportForm("SigCdLpr", "PREVIEW", "cursor_4c_Relatorio")
-            ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao visualizar relat" + CHR(243) + "rio:" + CHR(13) + ;
-                    loException.Message, "FormLpr.BtnImpVideoClick")
-        ENDTRY
+        THIS.ImprimirLista("PREVIEW")
     ENDPROC
 
     *==========================================================================
     * BtnImpImpressoraClick - Imprime relatorio de listas na impressora
     *==========================================================================
     PROCEDURE BtnImpImpressoraClick()
-        LOCAL loc_nTipo
-        loc_nTipo = 1
-
-        TRY
-            loc_nTipo = THIS.pgf_4c_Paginas.Page1.cnt_4c_ImpLista.opt_4c_TipoImp.Value
-            IF THIS.MontarRelatorio(loc_nTipo)
-                THIS.ExecutarReportForm("SigCdLpr", "PRINTER_PROMPT", "cursor_4c_Relatorio")
-            ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao imprimir relat" + CHR(243) + "rio:" + CHR(13) + ;
-                    loException.Message, "FormLpr.BtnImpImpressoraClick")
-        ENDTRY
+        THIS.ImprimirLista("PRINTER_PROMPT")
     ENDPROC
 
     *==========================================================================
     * BtnImpExcelClick - Exporta relatorio de listas para Excel (XLS)
     *==========================================================================
     PROCEDURE BtnImpExcelClick()
-        LOCAL loc_nTipo, loc_cArquivo
-        loc_nTipo    = 1
-        loc_cArquivo = ""
-
+        LOCAL loc_cArquivo, loc_oErro
         TRY
-            loc_nTipo    = THIS.pgf_4c_Paginas.Page1.cnt_4c_ImpLista.opt_4c_TipoImp.Value
-            loc_cArquivo = gc_4c_CaminhoReports + "SigCdLpr.xls"
-
-            IF THIS.MontarRelatorio(loc_nTipo)
-                IF USED("cursor_4c_Relatorio")
-                    SELECT cursor_4c_Relatorio
-                    COPY TO (loc_cArquivo) TYPE XL5
-                    MsgInfo("Arquivo exportado:" + CHR(13) + loc_cArquivo, "")
-                ENDIF
+            loc_cArquivo = PUTFILE("Nome da Planilha", "", "XLS")
+            IF !EMPTY(loc_cArquivo)
+                THIS.ExportarExcel(loc_cArquivo)
             ENDIF
-        CATCH TO loException
-            MsgErro("Erro ao exportar Excel:" + CHR(13) + loException.Message, "FormLpr.BtnImpExcelClick")
+        CATCH TO loc_oErro
+            MsgErro("Erro ao exportar Excel:" + CHR(13) + loc_oErro.Message, "FormLpr.BtnImpExcelClick")
         ENDTRY
+        THIS.AlternarPainelImpressao(.F.)
+    ENDPROC
+
+    *-- Cmd_excel: Copy To dos itens da lista corrente
+    PROCEDURE ExportarExcel(par_cArquivo)
+        IF USED("cursor_4c_LprImp") AND fVerificaPasta(par_cArquivo, 2)
+            SELECT cursor_4c_LprImp
+            GO TOP
+            COPY TO (par_cArquivo) TYPE XL5
+            IF FILE(par_cArquivo)
+                MsgInfo("Planilha Gerada Com Sucesso !!!", "")
+                RETURN .T.
+            ENDIF
+        ELSE
+            MsgAviso("Erro na gera" + CHR(231) + CHR(227) + "o da planilha," + CHR(10) + ;
+                     "Verificar Diret" + CHR(243) + "rio ou planilha j" + CHR(225) + " aberta.", "")
+        ENDIF
+        RETURN .F.
     ENDPROC
 
     *==========================================================================
     * BtnImpFecharClick - Oculta o painel de impressao cnt_4c_ImpLista
     *==========================================================================
     PROCEDURE BtnImpFecharClick()
-        TRY
-            THIS.pgf_4c_Paginas.Page1.cnt_4c_ImpLista.Visible = .F.
-        CATCH TO loException
-            MsgErro("Erro ao fechar painel:" + CHR(13) + loException.Message, "FormLpr.BtnImpFecharClick")
-        ENDTRY
+        THIS.AlternarPainelImpressao(.F.)
     ENDPROC
 
     *==========================================================================
     * ValidarTabd - LostFocus do txt_4c_Tabd (Tabela de Desconto)
     * Lookup em SigOpTdz por codigos
     *==========================================================================
-    PROCEDURE ValidarTabd(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oPg2, loc_cTabd, loc_nResult
-        loc_oPg2  = THIS.pgf_4c_Paginas.Page2
-        loc_cTabd = ALLTRIM(loc_oPg2.txt_4c_Tabd.Value)
-
-        IF EMPTY(loc_cTabd)
+    PROCEDURE ValidarTabd()
+        IF THIS.this_lEmLookup OR THIS.pgf_4c_Paginas.Page2.txt_4c_Tabd.ReadOnly
             RETURN
         ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarTabdExec()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
 
-        TRY
-            LOCAL loc_cSQL
-            loc_cSQL = "SELECT TOP 1 codigos, descrs FROM SigOpTdz WHERE codigos = " + EscaparSQL(loc_cTabd)
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_BuscaTabd")
-            IF loc_nResult >= 0 AND RECCOUNT("cursor_4c_BuscaTabd") = 0
-                IF USED("cursor_4c_BuscaTabd")
-                    USE IN cursor_4c_BuscaTabd
-                ENDIF
+    PROCEDURE ValidarTabdExec()
+        LOCAL loc_cTabd, loc_oErro
+        loc_cTabd = ALLTRIM(THIS.pgf_4c_Paginas.Page2.txt_4c_Tabd.Value)
+        IF !EMPTY(loc_cTabd)
+            TRY
+                *-- O proprio FormBuscaAuxiliar faz o match exato
                 THIS.AbrirBuscaTabd()
-            ELSE
-                IF USED("cursor_4c_BuscaTabd")
-                    USE IN cursor_4c_BuscaTabd
-                ENDIF
-            ENDIF
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.ValidarTabd")
-        ENDTRY
+            CATCH TO loc_oErro
+                MsgErro("Erro: " + loc_oErro.Message, "FormLpr.ValidarTabd")
+            ENDTRY
+        ENDIF
     ENDPROC
 
     *==========================================================================
@@ -3441,12 +3933,12 @@ DEFINE CLASS FormLpr AS FormBase
     * F4/F5: abre lookup. ENTER/TAB: valida.
     *==========================================================================
     PROCEDURE TeclaTabd(par_nKeyCode, par_nShiftAltCtrl)
-        IF INLIST(par_nKeyCode, 115, 116)
+        LOCAL loc_lAnt
+        IF INLIST(par_nKeyCode, 115, 116) AND !THIS.pgf_4c_Paginas.Page2.txt_4c_Tabd.ReadOnly
+            loc_lAnt = THIS.this_lEmLookup
+            THIS.this_lEmLookup = .T.
             THIS.AbrirBuscaTabd()
-        ELSE
-            IF INLIST(par_nKeyCode, 13, 9)
-            THIS.ValidarTabd()
-            ENDIF
+            THIS.this_lEmLookup = loc_lAnt
         ENDIF
     ENDPROC
 
@@ -3454,36 +3946,27 @@ DEFINE CLASS FormLpr AS FormBase
     * ValidarGetConta - LostFocus do txt_4c_GetConta (Fornecedor, modo compra)
     * Lookup em SigCdCli por iclis; preenche txt_4c_GetDconta automaticamente
     *==========================================================================
-    PROCEDURE ValidarGetConta(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oPg2, loc_oCnt, loc_cConta, loc_nResult
-        loc_oPg2   = THIS.pgf_4c_Paginas.Page2
-        loc_oCnt   = loc_oPg2.cnt_4c_Compra
-        loc_cConta = ALLTRIM(loc_oCnt.txt_4c_GetConta.Value)
-
-        IF EMPTY(loc_cConta)
-            loc_oCnt.txt_4c_GetDconta.Value = ""
+    PROCEDURE ValidarGetConta()
+        IF THIS.this_lEmLookup OR THIS.pgf_4c_Paginas.Page2.cnt_4c_Compra.txt_4c_GetConta.ReadOnly
             RETURN
         ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarGetContaExec()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
 
-        TRY
-            LOCAL loc_cSQL
-            loc_cSQL = "SELECT TOP 1 iclis, rclis FROM SigCdCli WHERE iclis = " + EscaparSQL(loc_cConta)
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_BuscaForns")
-            IF loc_nResult >= 0 AND RECCOUNT("cursor_4c_BuscaForns") > 0
-                SELECT cursor_4c_BuscaForns
-                loc_oCnt.txt_4c_GetDconta.Value = ALLTRIM(cursor_4c_BuscaForns.rclis)
-            ELSE
-                IF USED("cursor_4c_BuscaForns")
-                    USE IN cursor_4c_BuscaForns
-                ENDIF
+    PROCEDURE ValidarGetContaExec()
+        LOCAL loc_oCnt, loc_oErro
+        loc_oCnt = THIS.pgf_4c_Paginas.Page2.cnt_4c_Compra
+        IF EMPTY(ALLTRIM(loc_oCnt.txt_4c_GetConta.Value))
+            loc_oCnt.txt_4c_GetDconta.Value = ""
+        ELSE
+            TRY
                 THIS.AbrirBuscaGetConta()
-            ENDIF
-            IF USED("cursor_4c_BuscaForns")
-                USE IN cursor_4c_BuscaForns
-            ENDIF
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.ValidarGetConta")
-        ENDTRY
+            CATCH TO loc_oErro
+                MsgErro("Erro: " + loc_oErro.Message, "FormLpr.ValidarGetConta")
+            ENDTRY
+        ENDIF
     ENDPROC
 
     *==========================================================================
@@ -3535,12 +4018,12 @@ DEFINE CLASS FormLpr AS FormBase
     * F4/F5: abre lookup. ENTER/TAB: valida.
     *==========================================================================
     PROCEDURE TeclaGetConta(par_nKeyCode, par_nShiftAltCtrl)
-        IF INLIST(par_nKeyCode, 115, 116)
+        LOCAL loc_lAnt
+        IF INLIST(par_nKeyCode, 115, 116) AND !THIS.pgf_4c_Paginas.Page2.cnt_4c_Compra.txt_4c_GetConta.ReadOnly
+            loc_lAnt = THIS.this_lEmLookup
+            THIS.this_lEmLookup = .T.
             THIS.AbrirBuscaGetConta()
-        ELSE
-            IF INLIST(par_nKeyCode, 13, 9)
-            THIS.ValidarGetConta()
-            ENDIF
+            THIS.this_lEmLookup = loc_lAnt
         ENDIF
     ENDPROC
 
@@ -3548,24 +4031,38 @@ DEFINE CLASS FormLpr AS FormBase
     * ValidarGetDconta - LostFocus do txt_4c_GetDconta (Descricao Fornecedor)
     * Ativo apenas quando txt_4c_GetConta estiver vazio (busca por nome)
     *==========================================================================
-    PROCEDURE ValidarGetDconta(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oPg2, loc_oCnt
-        loc_oPg2 = THIS.pgf_4c_Paginas.Page2
-        loc_oCnt = loc_oPg2.cnt_4c_Compra
-
-        IF !EMPTY(ALLTRIM(loc_oCnt.txt_4c_GetConta.Value))
+    PROCEDURE ValidarGetDconta()
+        IF THIS.this_lEmLookup OR THIS.pgf_4c_Paginas.Page2.cnt_4c_Compra.txt_4c_GetDconta.ReadOnly
             RETURN
         ENDIF
+        THIS.this_lEmLookup = .T.
+        THIS.ValidarGetDcontaExec()
+        THIS.this_lEmLookup = .F.
+    ENDPROC
 
-        IF EMPTY(ALLTRIM(loc_oCnt.txt_4c_GetDconta.Value))
-            RETURN
+    *-- Get_dconta.When: so com Get_conta vazio
+    PROCEDURE ValidarGetDcontaExec()
+        LOCAL loc_oCnt, loc_oErro
+        loc_oCnt = THIS.pgf_4c_Paginas.Page2.cnt_4c_Compra
+        IF EMPTY(ALLTRIM(loc_oCnt.txt_4c_GetConta.Value)) AND !EMPTY(ALLTRIM(loc_oCnt.txt_4c_GetDconta.Value))
+            TRY
+                THIS.AbrirBuscaGetDconta()
+            CATCH TO loc_oErro
+                MsgErro("Erro: " + loc_oErro.Message, "FormLpr.ValidarGetDconta")
+            ENDTRY
         ENDIF
+    ENDPROC
 
-        TRY
-            THIS.AbrirBuscaGetDconta()
-        CATCH TO loException
-            MsgErro("Erro: " + loException.Message, "FormLpr.ValidarGetDconta")
-        ENDTRY
+    *-- fweditdata_VENC.Valid: data passada recusada. Sem SetFocus em LostFocus (erro 103):
+    *-- avisa e limpa; so age se o valor mudou, para nao bloquear lista antiga.
+    PROCEDURE ValidarFwVenc()
+        LOCAL loc_oTxt
+        loc_oTxt = THIS.pgf_4c_Paginas.Page2.cnt_4c_Compra.txt_4c_FwVenc
+        IF !loc_oTxt.ReadOnly AND !EMPTY(loc_oTxt.Value) AND loc_oTxt.Value < DATE() AND ;
+           loc_oTxt.Value <> ConverterParaData(THIS.this_oBusinessObject.this_dVencis)
+            MsgAviso("Vencimento Inv" + CHR(225) + "lido !!!", "")
+            loc_oTxt.Value = {}
+        ENDIF
     ENDPROC
 
     *==========================================================================
@@ -3615,8 +4112,12 @@ DEFINE CLASS FormLpr AS FormBase
     * F4/F5/ENTER/TAB: abre lookup por nome.
     *==========================================================================
     PROCEDURE TeclaGetDconta(par_nKeyCode, par_nShiftAltCtrl)
-        IF INLIST(par_nKeyCode, 115, 116, 13, 9)
+        LOCAL loc_lAnt
+        IF INLIST(par_nKeyCode, 115, 116) AND !THIS.pgf_4c_Paginas.Page2.cnt_4c_Compra.txt_4c_GetDconta.ReadOnly
+            loc_lAnt = THIS.this_lEmLookup
+            THIS.this_lEmLookup = .T.
             THIS.AbrirBuscaGetDconta()
+            THIS.this_lEmLookup = loc_lAnt
         ENDIF
     ENDPROC
 
@@ -3693,11 +4194,17 @@ DEFINE CLASS FormLpr AS FormBase
             IF USED("cursor_4c_Dados")
                 USE IN cursor_4c_Dados
             ENDIF
-            IF USED("cursor_4c_Itens")
-                USE IN cursor_4c_Itens
+            IF USED("cursor_4c_LprItens")
+                USE IN cursor_4c_LprItens
             ENDIF
-            IF USED("cursor_4c_ItensCopia")
-                USE IN cursor_4c_ItensCopia
+            IF USED("cursor_4c_LprOriginal")
+                USE IN cursor_4c_LprOriginal
+            ENDIF
+            IF USED("cursor_4c_LprImp")
+                USE IN cursor_4c_LprImp
+            ENDIF
+            IF USED("cursor_4c_LprItensCopia")
+                USE IN cursor_4c_LprItensCopia
             ENDIF
             IF USED("cursor_4c_BuscaProd")
                 USE IN cursor_4c_BuscaProd
@@ -3739,7 +4246,7 @@ DEFINE CLASS TextBoxProdutoLpr_4c AS TextBox
     this_cValorAnterior = ""
 
     PROCEDURE GotFocus()
-        THIS.Tag = PADR(NVL(THIS.Value, ""), IIF(THIS.this_cCampo = "cpros", 14, 40))
+        THIS.Tag = PADR(NVL(THIS.Value, ""), IIF(THIS.this_cCampo = "cpros", 14, 65))
     ENDPROC
 
     PROCEDURE When()
@@ -3759,5 +4266,26 @@ DEFINE CLASS TextBoxProdutoLpr_4c AS TextBox
             loc_lRetorno = THISFORM.ValidarProdutoGrade(THIS)
         ENDIF
         RETURN loc_lRetorno
+    ENDPROC
+ENDDEFINE
+
+*==============================================================================
+* TextBoxCelulaLpr_4c - demais celulas editaveis das grades (Pr. Venda, Moeda,
+* Comissao, Vencimentos, Controle, Pr. De e Custo Novo). When/Valid/GotFocus
+* embutidos: BINDEVENT em Valid de TextBox de Column nao eh confiavel.
+*==============================================================================
+DEFINE CLASS TextBoxCelulaLpr_4c AS TextBox
+    this_cCampo = ""
+
+    PROCEDURE GotFocus()
+        THIS.Tag = THISFORM.TagCelula(THIS.this_cCampo, THIS.Value)
+    ENDPROC
+
+    PROCEDURE When()
+        RETURN THISFORM.PodeEditarCelula(THIS.this_cCampo)
+    ENDPROC
+
+    PROCEDURE Valid()
+        RETURN THISFORM.ValidarCelula(THIS)
     ENDPROC
 ENDDEFINE

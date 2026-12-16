@@ -96,6 +96,8 @@ DEFINE CLASS FormJUS AS FormBase
             .Height     = THIS.Height + 29
             .PageCount  = 2
             .Tabs       = .F.
+            *-- Sem .TabStretch: eh read-only em runtime ("Property TABSTRETCH
+            *-- is read-only") e derrubava o InicializarForm - a tela nao abria
             .Visible = .T.
         ENDWITH
         THIS.pgf_4c_Paginas.Page1.Caption   = "Lista"
@@ -123,7 +125,7 @@ DEFINE CLASS FormJUS AS FormBase
         *-- Compensa PageFrame.Top=-29: Top_original=2 + 29 = 31
         loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
         WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top         = 29
+            .Top         = 31
             .Left        = 0
             .Width       = THIS.Width
             .Height      = 80
@@ -173,7 +175,7 @@ DEFINE CLASS FormJUS AS FormBase
             .Left        =  542
             .Width       = 390
             .Height      = 85
-            .BackStyle   = 0
+            .BackStyle   = 0     && transparente: fundo escuro desenhava moldura preta
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -348,7 +350,7 @@ DEFINE CLASS FormJUS AS FormBase
         loc_oGrid.Left        = 12
         loc_oGrid.Width       = 890
         loc_oGrid.Height      = 470
-        loc_oGrid.ColumnCount = 2
+        loc_oGrid.ColumnCount = 3
         WITH loc_oGrid
             .FontName           = "Verdana"
             .FontSize           = 8
@@ -372,6 +374,9 @@ DEFINE CLASS FormJUS AS FormBase
         WITH loc_oGrid.Column2
             .Width = 300
         ENDWITH
+        WITH loc_oGrid.Column3
+            .Width = 120
+        ENDWITH
 
         *-- Em modo teste: pre-vincula grid para evitar VFP9 internal error com grid sem RecordSource
         *-- NOTA: Header1.Caption OMITIDO — em modo headless (-T) o grid nunca e renderizado;
@@ -380,10 +385,11 @@ DEFINE CLASS FormJUS AS FormBase
             IF !USED("cursor_4c_Dados")
                 CREATE CURSOR cursor_4c_Dados (cidchaves C(20), cods C(3), cRetrabs C(6), descrs C(30))
             ENDIF
-            loc_oGrid.ColumnCount = 2
+            loc_oGrid.ColumnCount = 3
             loc_oGrid.RecordSource          = "cursor_4c_Dados"
             loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.Cods"
             loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.Descrs"
+            loc_oGrid.Column3.ControlSource = "cursor_4c_Dados.cRetrabs"
         ENDIF
 
         THIS.TornarControlesVisiveis(loc_oPagina)
@@ -399,50 +405,6 @@ DEFINE CLASS FormJUS AS FormBase
 
         *-- Fundo padrao do framework frmcadastro (sem isso a pagina fica branca)
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
-        *-- Cabecalho cinza (identico ao da pagina Lista) - Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-        ENDWITH
 
 
 
@@ -451,11 +413,12 @@ DEFINE CLASS FormJUS AS FormBase
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         loc_oCnt = loc_oPagina.cnt_4c_BotoesAcao
         WITH loc_oCnt
-            .Top         = 29
-            .Left        = 842
+            .Top         = 42
+            .Left        = 619
             .Width       = 160
             .Height      = 85
             .BackStyle   = 0
+            .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
 
@@ -487,7 +450,7 @@ DEFINE CLASS FormJUS AS FormBase
         *-- Botao Cancelar (Grupo_Salva.Cancelar no legado: Top=5, Left=80)
         loc_oCnt.AddObject("cmd_4c_Cancelar", "CommandButton")
         WITH loc_oCnt.cmd_4c_Cancelar
-            .Caption         = "Encerrar"
+            .Caption         = "Cancelar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
             .PicturePosition = 13
             .Top             = 5
@@ -521,7 +484,7 @@ DEFINE CLASS FormJUS AS FormBase
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
-            .ForeColor = RGB(0, 0, 0)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .AutoSize  = .F.
             .Visible   = .T.
@@ -559,7 +522,7 @@ DEFINE CLASS FormJUS AS FormBase
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
-            .ForeColor = RGB(0, 0, 0)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .AutoSize  = .F.
             .Visible   = .T.
@@ -602,10 +565,11 @@ DEFINE CLASS FormJUS AS FormBase
                     CREATE CURSOR cursor_4c_Dados (cidchaves C(20), cods C(3), cRetrabs C(6), descrs C(30))
                 ENDIF
                 loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Dados
-                loc_oGrid.ColumnCount = 2
+                loc_oGrid.ColumnCount = 3
                 loc_oGrid.RecordSource          = "cursor_4c_Dados"
                 loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.Cods"
                 loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.Descrs"
+                loc_oGrid.Column3.ControlSource = "cursor_4c_Dados.cRetrabs"
                 *-- Header1.Caption omitido: em headless (-T) gera erro 2030 nao-capturavel
                 THIS.FormatarGridLista(loc_oGrid)
                 loc_lResultado = .T.
@@ -617,21 +581,23 @@ DEFINE CLASS FormJUS AS FormBase
 
                 IF THIS.this_oBusinessObject.Buscar(loc_cFiltro)
                     loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Dados
-                    loc_oGrid.ColumnCount = 2
+                    *-- Legado (pColuna): Codigo 80 + Descricao 300. A coluna
+                    *-- Retrabalho so entra quando a tela abre pelo menu, sem filtro
+                    loc_oGrid.ColumnCount = IIF(EMPTY(THIS.this_cRetrabalho), 3, 2)
                     loc_oGrid.RecordSource        = "cursor_4c_Dados"
                     loc_oGrid.Column1.ControlSource = "cursor_4c_Dados.Cods"
                     loc_oGrid.Column2.ControlSource = "cursor_4c_Dados.Descrs"
-                    *-- A FONTE vem ANTES das larguras. Medido no VFP9: trocar o
-                    *-- Grid.FontSize REcalcula a Width de toda coluna pelo conteudo
-                    *-- (80/300 voltavam a 43/214). FontName, ForeColor e
-                    *-- Header1.Caption nao resetam.
-                    THIS.FormatarGridLista(loc_oGrid)
-                    *-- Larguras do pColuna do legado: Cods 80, Descrs 300.
-                    loc_oGrid.Column1.Width = 80
-                    loc_oGrid.Column2.Width = 300
-                    *-- Reconfigurar headers: RecordSource reseta captions
                     loc_oGrid.Column1.Header1.Caption = "C" + CHR(243) + "digo"
                     loc_oGrid.Column2.Header1.Caption = "Descri" + CHR(231) + CHR(227) + "o"
+                    IF loc_oGrid.ColumnCount = 3
+                        loc_oGrid.Column3.ControlSource   = "cursor_4c_Dados.cRetrabs"
+                        loc_oGrid.Column3.Header1.Caption = "Retrabalho"
+                        loc_oGrid.Column3.Width           = 120
+                    ENDIF
+                    *-- Width DEPOIS do RecordSource (regra #41)
+                    loc_oGrid.Column1.Width = 80
+                    loc_oGrid.Column2.Width = 300
+                    THIS.FormatarGridLista(loc_oGrid)
                     loc_lResultado = .T.
                 ENDIF
             ENDIF
@@ -806,7 +772,9 @@ DEFINE CLASS FormJUS AS FormBase
                 MsgInfo("Registro exclu" + CHR(237) + "do com sucesso.", "Excluir")
                 THIS.CarregarLista()
             ELSE
-                MsgAviso("N" + CHR(227) + "o foi poss" + CHR(237) + "vel excluir o registro.", "Excluir")
+                IF !THIS.this_oBusinessObject.this_lErroExibido
+                    MsgAviso("N" + CHR(227) + "o foi poss" + CHR(237) + "vel excluir o registro.", "Excluir")
+                ENDIF
             ENDIF
         ELSE
             MsgAviso("Erro ao carregar registro selecionado.", "Excluir")

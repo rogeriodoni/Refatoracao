@@ -224,10 +224,10 @@ DEFINE CLASS CfbBO AS BusinessBase
             THIS.this_cCidChaves    = TratarNulo(cidchaves,    "C")
             THIS.this_cFPags        = TratarNulo(fpags,        "C")
             THIS.this_cCEmps        = TratarNulo(cemps,        "C")
-            THIS.this_dDDatas       = TratarNulo(ddatas,       "D")
+            THIS.this_dDDatas       = IIF(ISNULL(ddatas), {}, ConverterParaData(ddatas))   && ddatas aceita NULL
             THIS.this_cCHoras       = TratarNulo(choras,       "C")
             THIS.this_cCUsuarios    = TratarNulo(cusuarios,    "C")
-            THIS.this_cCTxtCds      = TratarNulo(ctxtcds,      "C")
+            THIS.this_cCTxtCds      = NVL(ctxtcds, "")                                   && ctxtcds aceita NULL
             THIS.this_cCLocals      = TratarNulo(clocals,      "C")
             THIS.this_nNlnLocals    = TratarNulo(nlnlocals,    "N")
             THIS.this_nNclLocals    = TratarNulo(ncllocals,    "N")
@@ -287,7 +287,7 @@ DEFINE CLASS CfbBO AS BusinessBase
                 " nlncepcobs, nclcepcobs," + ;
                 " cnomeimps, cfontepdrs, ntamfontes, ctamfolha)"
 
-            loc_cVals = " VALUES (LEFT(NEWID(), 20)," + ;
+            loc_cVals = " VALUES (" + EscaparSQL(fUniqueIds()) + "," + ;
                 " " + EscaparSQL(ALLTRIM(THIS.this_cFPags)) + "," + ;
                 " " + EscaparSQL(LEFT(ALLTRIM(go_4c_Sistema.cCodEmpresa), 3)) + "," + ;
                 " GETDATE()," + ;
@@ -326,7 +326,7 @@ DEFINE CLASS CfbBO AS BusinessBase
                 " " + EscaparSQL(LEFT(ALLTRIM(THIS.this_cCNomeImps), 128)) + "," + ;
                 " " + EscaparSQL(LEFT(ALLTRIM(THIS.this_cCFontePdrs), 128)) + "," + ;
                 " " + FormatarNumeroSQL(THIS.this_nNTamFontes) + "," + ;
-                " " + EscaparSQL(LEFT(ALLTRIM(THIS.this_cCTamFolha), 50)) + ")"
+                " " + EscaparSQL(LEFT(THIS.this_cCTamFolha, 50)) + ")"
 
             loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL + loc_cVals, "cursor_4c_Ins")
             IF USED("cursor_4c_Ins")
@@ -397,7 +397,7 @@ DEFINE CLASS CfbBO AS BusinessBase
                 " cnomeimps = " + EscaparSQL(LEFT(ALLTRIM(THIS.this_cCNomeImps), 128)) + "," + ;
                 " cfontepdrs = " + EscaparSQL(LEFT(ALLTRIM(THIS.this_cCFontePdrs), 128)) + "," + ;
                 " ntamfontes = " + FormatarNumeroSQL(THIS.this_nNTamFontes) + "," + ;
-                " ctamfolha = " + EscaparSQL(LEFT(ALLTRIM(THIS.this_cCTamFolha), 50)) + ;
+                " ctamfolha = " + EscaparSQL(LEFT(THIS.this_cCTamFolha, 50)) + ;
                 " WHERE fpags = " + EscaparSQL(ALLTRIM(THIS.this_cFPags))
 
             loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Upd")

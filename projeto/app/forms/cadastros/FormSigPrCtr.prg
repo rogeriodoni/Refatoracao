@@ -56,14 +56,15 @@ DEFINE CLASS FormSigPrCtr AS FormBase
                 THIS.ConfigurarPageFrame()
                 THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
                 THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
-                THIS.pgf_4c_Paginas.Page2.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
-                THIS.pgf_4c_Paginas.Page2.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
                 THIS.pgf_4c_Paginas.Visible = .T.
                 THIS.pgf_4c_Paginas.ActivePage = 1
                 THIS.this_cModoAtual = "LISTA"
 
                 IF TYPE("gb_4c_ValidandoUI") != "L" OR !gb_4c_ValidandoUI
                     THIS.CarregarCursoresGlobais()
+                    *-- Lista do dia ja na abertura, como o AddCursor do Init
+                    *-- legado; sem isso a grade abria vazia e com "Header1"
+                    THIS.CarregarLista()
                 ENDIF
 
                 loc_lSucesso = .T.
@@ -213,9 +214,7 @@ DEFINE CLASS FormSigPrCtr AS FormBase
             .Left        = THIS.Width - 458
             .Width       = 390
             .Height      = 85
-            *-- TRANSPARENTE (Erro312): container opaco pinta um anel em volta dos
-            *-- botoes, por cima da faixa do cabecalho. Canonico: FormCor.
-            .BackStyle   = 0
+            .BackStyle   = 0     && transparente: fundo escuro desenhava moldura preta
             .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
@@ -336,13 +335,14 @@ DEFINE CLASS FormSigPrCtr AS FormBase
         ENDWITH
         BINDEVENT(loc_oCnt.cmd_4c_Buscar, "Click", THIS, "BtnBuscarClick")
 
-        *-- Container Saida (padrao canonico - regra #10: Width=90, Encerrar 75x75)
-        *-- Posicionado relativo a THIS.Width (canonico: Left=917 quando Width=1000)
+        *-- Container Saida: Left=1115 do Grupo_Saida legado. O 917 canonico da
+        *-- regra #10 eh para telas de 1000 px; nesta, de 1200, punha o
+        *-- Encerrar por cima de Alterar/Excluir
         loc_oPagina.AddObject("cnt_4c_Saida", "Container")
         WITH loc_oPagina.cnt_4c_Saida
             .Top         = 29
-            .Left        = 917
-            .Width       = 90
+            .Left        = 1115
+            .Width       = 85
             .Height      = 85
             .BackStyle   = 0
             .BorderWidth = 0
@@ -503,7 +503,7 @@ DEFINE CLASS FormSigPrCtr AS FormBase
                 SELECT DISTINCT a.Codigos, MAX(a.Datas) AS Datas, a.OriDopNums,
                     a.Usuars, a.Contas, b.Rclis
                 FROM SigPrCtr a
-                JOIN SigCdCli b ON a.Contas = b.Iclis
+                JOIN SigCdCli b ON a.Contas COLLATE DATABASE_DEFAULT = b.Iclis COLLATE DATABASE_DEFAULT
                 WHERE a.Datas BETWEEN <<FormatarDataSQL(loc_dDataIni)>> AND <<FormatarDataSQL(loc_tDataFim)>>
                 GROUP BY a.Codigos, a.OriDopNums, a.Usuars, a.Contas, b.Rclis
             ENDTEXT
@@ -644,58 +644,15 @@ DEFINE CLASS FormSigPrCtr AS FormBase
 
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho cinza (identico ao da pagina Lista - regra #11)
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-        ENDWITH
 
         *-- Container BotoesAcao - VAZIO nesta fase (Confirmar/Cancelar entram em fase posterior)
         *-- Posicionado relativo a THIS.Width (canonico: Left=842 quando Width=1000)
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
+        *-- Grupo_Salva do SCX: Top=29 (+29 da compensacao = 58), Left=1024, Width=164
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 33
-            .Left        = THIS.Width - 158
-            .Width       = 160
+            .Top         = 58
+            .Left        = 1024
+            .Width       = 164
             .Height      = 85
             .BackStyle = 0
             .BackColor   = RGB(255, 255, 255)
@@ -709,7 +666,7 @@ DEFINE CLASS FormSigPrCtr AS FormBase
             .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
             .PicturePosition = 13
             .Top             = 5
-            .Left            = 5
+            .Left            = 13    && Grupo_Salva.Salva.Left do SCX
             .Width           = 75
             .Height          = 75
             .FontName        = "Comic Sans MS"
@@ -729,11 +686,11 @@ DEFINE CLASS FormSigPrCtr AS FormBase
 
         loc_oPagina.cnt_4c_BotoesAcao.AddObject("cmd_4c_Cancelar", "CommandButton")
         WITH loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Cancelar
-            .Caption         = "Encerrar"
+            .Caption         = "Cancelar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
             .PicturePosition = 13
             .Top             = 5
-            .Left            = 80
+            .Left            = 88    && Grupo_Salva.Cancelar.Left do SCX
             .Width           = 75
             .Height          = 75
             .FontName        = "Comic Sans MS"
@@ -767,17 +724,28 @@ DEFINE CLASS FormSigPrCtr AS FormBase
             .PageCount = 2
             *-- Top/Height ajustados p/ faixa de cabecalho (regra #11 - Top >= 115);
             *-- Left/Width transcritos do legado (Pageframe1.Left=-1/Width=1199)
-            .Top       = 115
+            *-- Pageframe1 do SCX: Top=3 (+29 = 32), Left=-1, Width=1199,
+            *-- Height=624 (vai ate o fim da tela; com 485 a grade era cortada)
+            .Top       = 32
             .Left      = -1
             .Width     = THIS.Width - 1
-            .Height    = 485
+            .Height    = 624
             .Tabs      = .T.
             .Visible   = .T.
 
-            .Page1.Caption   = "Precifica" + CHR(231) + CHR(227) + "o"
+            *-- Legendas do SCX (Page1.Caption / Page2.Caption)
+            .Page1.Caption   = "Filtrar"
+            .Page1.FontName  = "Tahoma"
+            .Page1.FontSize  = 8
+            .Page1.FontBold  = .T.
+            .Page1.ForeColor = RGB(90, 90, 90)
             .Page1.BackColor = RGB(255, 255, 255)
 
-            .Page2.Caption   = "Movimenta" + CHR(231) + CHR(245) + "es"
+            .Page2.Caption   = "Controle"
+            .Page2.FontName  = "Tahoma"
+            .Page2.FontSize  = 8
+            .Page2.FontBold  = .T.
+            .Page2.ForeColor = RGB(90, 90, 90)
             .Page2.BackColor = RGB(255, 255, 255)
         ENDWITH
 
@@ -1157,7 +1125,7 @@ DEFINE CLASS FormSigPrCtr AS FormBase
             .Height      = 110
             .BackStyle   = 0
             .BorderStyle = 0
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
         ENDWITH
 
         *-- processar -> cmd_4c_Processar (legado nao declara Width/Height/
@@ -1170,7 +1138,7 @@ DEFINE CLASS FormSigPrCtr AS FormBase
             .Caption         = "Processar"
             .Picture         = gc_4c_CaminhoIcones + "geral_processar_60.jpg"
             .PicturePosition = 13
-            .Top             = 5
+            .Top             = 7
             .Left            = 962
             .Width           = 75
             .Height          = 75
@@ -1658,6 +1626,12 @@ DEFINE CLASS FormSigPrCtr AS FormBase
         THIS.ConfigurarPgPage2()
 
         THIS.TornarControlesVisiveis(loc_oPagina)
+
+        *-- Confirmar/Cancelar NA FRENTE do PageFrame interno: no SCX o
+        *-- Pageframe1 tem ZOrderSet = 0 e o Grupo_Salva ZOrderSet = 1. Criado
+        *-- depois, o PageFrame cobria os dois botoes e a aba Dados ficava
+        *-- sem como sair (regra #11, excecao do PageFrame que cobre a pagina)
+        loc_oPagina.cnt_4c_BotoesAcao.ZOrder(0)
     ENDPROC
 
     *===========================================================================
@@ -2044,7 +2018,9 @@ DEFINE CLASS FormSigPrCtr AS FormBase
         ELSE
             IF INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR", "VISUALIZAR")
                 TRY
-                    loc_oForm = CREATEOBJECT("FormCTA")
+                    *-- legado: Do Form SIGCDCTA With 0, [SIGCDCTA], conta, .t., [], [], (pcEscolha = CONSULTAR)
+                    loc_oForm = CREATEOBJECT("FormCTA", 0, "SIGCDCTA", ALLTRIM(loc_oPagina.txt_4c_Conta.Value), .T., "", "", ;
+                        (THIS.this_cModoAtual == "VISUALIZAR"))
                 CATCH TO loc_oErro
                     MsgErro("Erro ao abrir o Cadastro de Contas:" + CHR(13) + loc_oErro.Message, "Cadastro de Contas")
                     loc_oForm = .NULL.
@@ -2150,8 +2126,6 @@ DEFINE CLASS FormSigPrCtr AS FormBase
         IF !EMPTY(loc_cClasseForm)
             loc_oForm = .NULL.
             TRY
-                *-- Classe em variavel: o indice da carga sob demanda nao a enxerga
-                GarantirClasse(loc_cClasseForm)
                 loc_oForm = CREATEOBJECT(loc_cClasseForm, loc_cDopes, "C", loc_nNumes, loc_cEmps, .T.)
             CATCH TO loc_oErro
                 MsgErro("Erro ao abrir movimenta" + CHR(231) + CHR(227) + "o:" + CHR(13) + loc_oErro.Message, ;

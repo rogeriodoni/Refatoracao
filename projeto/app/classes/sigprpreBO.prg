@@ -47,6 +47,14 @@ DEFINE CLASS sigprpreBO AS BusinessBase
         RETURN THIS.this_cCidChaves
     ENDFUNC
 
+    PROCEDURE LimparDados()
+        DODEFAULT()
+        STORE "" TO THIS.this_cCidChaves, THIS.this_cCPros, THIS.this_cMoevs, ;
+            THIS.this_cMoevsAnt, THIS.this_cUsuals, THIS.this_cDPros, THIS.this_cCGrus
+        STORE 0 TO THIS.this_nPVens, THIS.this_nPVensAnt, THIS.this_nCKAtuSite
+        THIS.this_dDatas = {}
+    ENDPROC
+
     *--------------------------------------------------------------------------
     * CarregarDoCursor - Carrega propriedades do BO a partir de cursor
     *--------------------------------------------------------------------------
@@ -55,20 +63,20 @@ DEFINE CLASS sigprpreBO AS BusinessBase
         loc_lResultado = .F.
         IF USED(par_cAliasCursor)
             SELECT (par_cAliasCursor)
-            THIS.this_cCidChaves  = TratarNulo(cidchaves,  "C")
-            THIS.this_cCPros      = TratarNulo(cpros,      "C")
-            THIS.this_dDatas      = TratarNulo(datas,      "D")
-            THIS.this_cMoevs      = TratarNulo(moevs,      "C")
-            THIS.this_cMoevsAnt   = TratarNulo(moevsant,   "C")
-            THIS.this_nPVens      = TratarNulo(pvens,      "N")
-            THIS.this_nPVensAnt   = TratarNulo(pvensant,   "N")
-            THIS.this_cUsuals     = TratarNulo(usuals,     "C")
-            THIS.this_nCKAtuSite  = TratarNulo(ckatusite,  "N")
+            THIS.this_cCidChaves  = TratarNulo(cidchaves, "")
+            THIS.this_cCPros      = TratarNulo(cpros, "")
+            THIS.this_dDatas      = TratarNulo(datas, {})
+            THIS.this_cMoevs      = TratarNulo(moevs, "")
+            THIS.this_cMoevsAnt   = TratarNulo(moevsant, "")
+            THIS.this_nPVens      = TratarNulo(pvens, 0)
+            THIS.this_nPVensAnt   = TratarNulo(pvensant, 0)
+            THIS.this_cUsuals     = TratarNulo(usuals, "")
+            THIS.this_nCKAtuSite  = TratarNulo(ckatusite, 0)
             IF TYPE("dpros") != "U"
-                THIS.this_cDPros  = TratarNulo(dpros,      "C")
+                THIS.this_cDPros  = TratarNulo(dpros, "")
             ENDIF
             IF TYPE("cgrus") != "U"
-                THIS.this_cCGrus  = TratarNulo(cgrus,      "C")
+                THIS.this_cCGrus  = TratarNulo(cgrus, "")
             ENDIF
             loc_lResultado = .T.
         ENDIF
@@ -112,7 +120,7 @@ DEFINE CLASS sigprpreBO AS BusinessBase
                        " a.pvens, a.pvensant, a.usuals, a.ckatusite," + ;
                        " b.dpros, b.cgrus" + ;
                        " FROM sigprpre a" + ;
-                       " INNER JOIN SigCdPro b ON b.cpros COLLATE DATABASE_DEFAULT = a.cpros" + ;
+                       " INNER JOIN SigCdPro b ON b.cpros COLLATE DATABASE_DEFAULT = a.cpros COLLATE DATABASE_DEFAULT" + ;
                        " WHERE a.datas BETWEEN " + loc_cDataIni + " AND " + loc_cDataFim + ;
                        " AND a.cpros BETWEEN " + EscaparSQL(ALLTRIM(THIS.this_cFiltroCPro)) + ;
                        " AND " + EscaparSQL(loc_cProdF) + ;
@@ -152,7 +160,7 @@ DEFINE CLASS sigprpreBO AS BusinessBase
                        " a.pvens, a.pvensant, a.usuals, a.ckatusite," + ;
                        " b.dpros, b.cgrus" + ;
                        " FROM sigprpre a" + ;
-                       " INNER JOIN SigCdPro b ON b.cpros COLLATE DATABASE_DEFAULT = a.cpros" + ;
+                       " INNER JOIN SigCdPro b ON b.cpros COLLATE DATABASE_DEFAULT = a.cpros COLLATE DATABASE_DEFAULT" + ;
                        " WHERE a.cidchaves = " + EscaparSQL(ALLTRIM(par_cCidChaves))
 
             IF USED("cursor_4c_Carrega")
@@ -187,15 +195,7 @@ DEFINE CLASS sigprpreBO AS BusinessBase
         LOCAL loc_lResultado, loc_cSQL, loc_oErro, loc_cChaveNova
         loc_lResultado = .F.
         TRY
-            *-- Gerar chave unica para cidchaves (char 20)
-            IF SQLEXEC(gnConnHandle, "SELECT CAST(NEWID() AS CHAR(36)) AS nid", "cursor_4c_NewId") > 0
-                SELECT cursor_4c_NewId
-                loc_cChaveNova = LEFT(ALLTRIM(nid), 20)
-                USE IN cursor_4c_NewId
-            ELSE
-                loc_cChaveNova = LEFT(SYS(2015) + SYS(2015) + SYS(2015), 20)
-            ENDIF
-            THIS.this_cCidChaves = loc_cChaveNova
+            THIS.this_cCidChaves = fUniqueIds()
 
             loc_cSQL = "INSERT INTO sigprpre" + ;
                        " (cidchaves, cpros, datas, moevs, moevsant, pvens, pvensant, usuals, ckatusite)" + ;
@@ -205,10 +205,10 @@ DEFINE CLASS sigprpreBO AS BusinessBase
                        FormatarDataSQL(THIS.this_dDatas) + ", " + ;
                        EscaparSQL(THIS.this_cMoevs)     + ", " + ;
                        EscaparSQL(THIS.this_cMoevsAnt)  + ", " + ;
-                       FormatarNumeroSQL(THIS.this_nPVens)    + ", " + ;
-                       FormatarNumeroSQL(THIS.this_nPVensAnt) + ", " + ;
+                       FormatarNumeroSQL(THIS.this_nPVens, 5)    + ", " + ;
+                       FormatarNumeroSQL(THIS.this_nPVensAnt, 5) + ", " + ;
                        EscaparSQL(THIS.this_cUsuals)    + ", " + ;
-                       FormatarNumeroSQL(THIS.this_nCKAtuSite) + ")"
+                       FormatarNumeroSQL(THIS.this_nCKAtuSite, 0) + ")"
 
             IF SQLEXEC(gnConnHandle, loc_cSQL) > 0
                 THIS.RegistrarAuditoria("INSERIR")
@@ -236,10 +236,10 @@ DEFINE CLASS sigprpreBO AS BusinessBase
                        " datas    = " + FormatarDataSQL(THIS.this_dDatas)     + ", " + ;
                        " moevs    = " + EscaparSQL(THIS.this_cMoevs)          + ", " + ;
                        " moevsant = " + EscaparSQL(THIS.this_cMoevsAnt)       + ", " + ;
-                       " pvens    = " + FormatarNumeroSQL(THIS.this_nPVens)   + ", " + ;
-                       " pvensant = " + FormatarNumeroSQL(THIS.this_nPVensAnt)+ ", " + ;
+                       " pvens    = " + FormatarNumeroSQL(THIS.this_nPVens, 5)   + ", " + ;
+                       " pvensant = " + FormatarNumeroSQL(THIS.this_nPVensAnt, 5)+ ", " + ;
                        " usuals   = " + EscaparSQL(THIS.this_cUsuals)         + ", " + ;
-                       " ckatusite= " + FormatarNumeroSQL(THIS.this_nCKAtuSite) + ;
+                       " ckatusite= " + FormatarNumeroSQL(THIS.this_nCKAtuSite, 0) + ;
                        " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidChaves)
 
             IF SQLEXEC(gnConnHandle, loc_cSQL) > 0

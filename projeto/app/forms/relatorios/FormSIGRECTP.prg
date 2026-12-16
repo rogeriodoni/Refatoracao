@@ -169,7 +169,7 @@ DEFINE CLASS FormSIGRECTP AS FormBase
             .ButtonCount   = 4
             .BackStyle     = 0
             .BorderStyle   = 0
-            .BorderColor   = RGB(136, 189, 188)
+            .BorderColor   = RGB(90, 90, 90)
             .SpecialEffect = 1
             .Themes        = .F.
             .Visible       = .T.
@@ -939,7 +939,7 @@ DEFINE CLASS FormSIGRECTP AS FormBase
                 ENDIF
             ENDIF
             IF loc_lProsseguir
-                THIS.ExecutarReportForm("SigReCtp", "PREVIEW", THIS.this_oRelatorio.this_cCursorDados)
+                THIS.ExecutarReportForm("relsigrectp", "PREVIEW", THIS.this_oRelatorio.this_cCursorDados)
             ENDIF
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message + CHR(13) + ;
@@ -968,7 +968,7 @@ DEFINE CLASS FormSIGRECTP AS FormBase
                 ENDIF
             ENDIF
             IF loc_lProsseguir
-                THIS.ExecutarReportForm("SigReCtp", "PRINTER_PROMPT", THIS.this_oRelatorio.this_cCursorDados)
+                THIS.ExecutarReportForm("relsigrectp", "PRINTER_PROMPT", THIS.this_oRelatorio.this_cCursorDados)
             ENDIF
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message + CHR(13) + ;

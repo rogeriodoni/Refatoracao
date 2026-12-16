@@ -362,6 +362,15 @@ DEFINE CLASS FormSigMvExp AS FormBase
         IF VARTYPE(loc_oFormCab) = "O"
             loc_oFormCab.Show()
         ENDIF
+
+        *-- ENCERRAMENTO: FormSigMvCab e MODAL, entao o Show() acima so retorna
+        *-- quando o usuario fecha a movimentacao. Sem este Release, ESTE dialogo
+        *-- ("Aguarde Processando Dados") fica orfao na tela e o usuario NAO tem
+        *-- como fecha-lo: TitleBar/ControlBox desligados e o unico botao ja foi
+        *-- consumido. Mesmo tratamento ja aplicado no irmao FormSigMvPdt.
+        *-- Liberamos tambem quando o filho NAO pode ser criado, senao o usuario
+        *-- fica preso no dialogo depois da mensagem de erro do CATCH.
+        THIS.Release()
     ENDPROC
 
 ENDDEFINE

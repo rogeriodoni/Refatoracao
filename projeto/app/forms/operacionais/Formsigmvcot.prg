@@ -184,7 +184,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Page1.FontSize  = 8
             .Page1.FontBold  = .T.
             .Page1.BackColor = RGB(255, 255, 255)
-            .Page1.ForeColor = RGB(36, 84, 155)
+            .Page1.ForeColor = RGB(90, 90, 90)
             .Page1.Enabled   = .T.
 
             .Page2.Caption   = "Dados"
@@ -193,7 +193,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Page2.FontSize  = 8
             .Page2.FontBold  = .T.
             .Page2.BackColor = RGB(255, 255, 255)
-            .Page2.ForeColor = RGB(36, 84, 155)
+            .Page2.ForeColor = RGB(90, 90, 90)
             .Page2.Enabled   = .F.
 
             .Page3.Caption   = "Cota" + CHR(231) + CHR(245) + "es"
@@ -202,7 +202,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Page3.FontSize  = 8
             .Page3.FontBold  = .T.
             .Page3.BackColor = RGB(255, 255, 255)
-            .Page3.ForeColor = RGB(36, 84, 155)
+            .Page3.ForeColor = RGB(90, 90, 90)
             .Page3.Enabled   = .F.
 
             .Page4.Caption   = "Pedidos"
@@ -211,7 +211,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Page4.FontSize  = 8
             .Page4.FontBold  = .T.
             .Page4.BackColor = RGB(255, 255, 255)
-            .Page4.ForeColor = RGB(36, 84, 155)
+            .Page4.ForeColor = RGB(90, 90, 90)
             .Page4.Enabled   = .F.
         ENDWITH
     ENDPROC
@@ -237,7 +237,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Height        = 119
             .BackStyle     = 0
             .SpecialEffect = 1
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .Visible       = .T.
         ENDWITH
 
@@ -249,7 +249,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Caption   = "Per" + CHR(237) + "odo :"
             .Left      = 319
             .Top       = 194
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -274,7 +274,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Caption   = CHR(224)
             .Left      = 471
             .Top       = 194
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -301,7 +301,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 307
             .Top       = 219
             .Width     = 62
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -332,7 +332,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 312
             .Top       = 244
             .Width     = 57
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -382,7 +382,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 347
             .Top       = 268
             .Width     = 32
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -448,7 +448,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .MousePointer  = 15
                 .ToolTipText   = "Processar os Dados"
                 .SpecialEffect = 0
-                .ForeColor     = RGB(36, 84, 155)
+                .ForeColor     = RGB(90, 90, 90)
                 .BackColor     = RGB(255, 255, 255)
                 .Themes        = .F.
             ENDWITH
@@ -466,7 +466,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .MousePointer  = 15
                 .ToolTipText   = "Sair do Cadastro"
                 .SpecialEffect = 0
-                .ForeColor     = RGB(36, 84, 155)
+                .ForeColor     = RGB(90, 90, 90)
                 .BackColor     = RGB(255, 255, 255)
                 .Themes        = .F.
             ENDWITH
@@ -1108,7 +1108,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .T.
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -1141,7 +1141,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Marcar Todas as Opera" + CHR(231) + CHR(245) + "es"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1160,7 +1160,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Desmarcar Todas as Opera" + CHR(231) + CHR(245) + "es"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1192,7 +1192,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Gerar Cota" + CHR(231) + CHR(245) + "es"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1225,7 +1225,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Gerar Cota" + CHR(231) + CHR(227) + "o Sem Origem"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1253,7 +1253,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .Height    = 15
                 .AutoSize  = .F.
                 .BackStyle = 0
-                .ForeColor = RGB(36, 84, 155)
+                .ForeColor = RGB(90, 90, 90)
             ENDWITH
 
             WITH .Buttons(2)
@@ -1266,7 +1266,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .BackStyle = 0
                 .FontName  = "Verdana"
                 .FontSize  = 8
-                .ForeColor = RGB(36, 84, 155)
+                .ForeColor = RGB(90, 90, 90)
             ENDWITH
 
             WITH .Buttons(3)
@@ -1279,7 +1279,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .BackStyle = 0
                 .FontName  = "Verdana"
                 .FontSize  = 8
-                .ForeColor = RGB(36, 84, 155)
+                .ForeColor = RGB(90, 90, 90)
             ENDWITH
         ENDWITH
 
@@ -1297,7 +1297,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .T.
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -1315,7 +1315,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .T.
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -1348,7 +1348,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Consultar Cota" + CHR(231) + CHR(245) + "es"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1380,7 +1380,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Alterar Cota" + CHR(231) + CHR(245) + "es"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1399,7 +1399,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Excluir Cota" + CHR(231) + CHR(245) + "es"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1431,7 +1431,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Copiar Cota" + CHR(231) + CHR(245) + "es"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1465,7 +1465,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Voltar Para a P" + CHR(225) + "gina de Filtros"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -1519,7 +1519,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 9
             .Top       = 120
             .Width     = 40
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1552,7 +1552,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 86
             .Top       = 120
             .Width     = 62
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1583,7 +1583,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 195
             .Top       = 120
             .Width     = 39
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1614,7 +1614,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 304
             .Top       = 120
             .Width     = 65
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1648,7 +1648,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 413
             .Top       = 120
             .Width     = 62
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1680,7 +1680,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 522
             .Top       = 120
             .Width     = 63
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1710,7 +1710,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 615
             .Top       = 120
             .Width     = 48
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1740,7 +1740,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 708
             .Top       = 120
             .Width     = 50
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1770,7 +1770,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 801
             .Top       = 120
             .Width     = 67
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1802,7 +1802,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 900
             .Top       = 120
             .Width     = 60
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1874,7 +1874,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Height        = 76
             .BackStyle     = 0
             .SpecialEffect = 1
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .Visible       = .T.
         ENDWITH
 
@@ -1888,7 +1888,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 15
             .Top       = 484
             .Width     = 122
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1919,7 +1919,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 277
             .Top       = 484
             .Width     = 134
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1949,7 +1949,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 16
             .Top       = 519
             .Width     = 136
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1981,7 +1981,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 782
             .Top       = 511
             .Width     = 100
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2087,21 +2087,21 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Page1.FontSize  = 8
             .Page1.FontBold  = .T.
             .Page1.BackColor = RGB(255, 255, 255)
-            .Page1.ForeColor = RGB(36, 84, 155)
+            .Page1.ForeColor = RGB(90, 90, 90)
 
             .Page2.Caption   = "Aprova" + CHR(231) + CHR(227) + "o Final"
             .Page2.FontName  = "Verdana"
             .Page2.FontSize  = 8
             .Page2.FontBold  = .T.
             .Page2.BackColor = RGB(255, 255, 255)
-            .Page2.ForeColor = RGB(36, 84, 155)
+            .Page2.ForeColor = RGB(90, 90, 90)
 
             .Page3.Caption   = "Aprova" + CHR(231) + CHR(227) + "o Solicitante"
             .Page3.FontName  = "Verdana"
             .Page3.FontSize  = 8
             .Page3.FontBold  = .T.
             .Page3.BackColor = RGB(255, 255, 255)
-            .Page3.ForeColor = RGB(36, 84, 155)
+            .Page3.ForeColor = RGB(90, 90, 90)
         ENDWITH
 
         loc_oPg1 = loc_oPgf.Page1
@@ -2118,7 +2118,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Caption   = "Justificativa :"
             .Left      = 5
             .Top       = 20
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2146,7 +2146,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Caption   = "Entrega :"
             .Left      = 33
             .Top       = 42
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2221,7 +2221,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 7
             .Top       = 20
             .Width     = 71
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2251,7 +2251,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 89
             .Top       = 20
             .Width     = 32
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2280,7 +2280,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 155
             .Top       = 21
             .Width     = 173
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2335,7 +2335,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 5
             .Top       = 19
             .Width     = 71
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2364,7 +2364,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 87
             .Top       = 19
             .Width     = 32
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2393,7 +2393,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Left      = 153
             .Top       = 20
             .Width     = 173
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -2460,7 +2460,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .DeleteMark    = .F.
             .RecordMark    = .F.
             .ReadOnly      = .F.
-            .GridLineColor = RGB(128, 128, 128)
+            .GridLineColor = RGB(238, 238, 238)
             .Visible       = .T.
         ENDWITH
 
@@ -2641,7 +2641,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .DeleteMark    = .F.
             .RecordMark    = .F.
             .ReadOnly      = .F.
-            .GridLineColor = RGB(128, 128, 128)
+            .GridLineColor = RGB(238, 238, 238)
             .Visible       = .T.
         ENDWITH
 
@@ -2966,7 +2966,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Excluir o Produto da Cota" + CHR(231) + CHR(227) + "o"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -2985,7 +2985,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Hist" + CHR(243) + "rico do Produto"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -3016,7 +3016,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Voltar Para a P" + CHR(225) + "gina de Dados"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -3046,7 +3046,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Gravar Dados da Cota" + CHR(231) + CHR(227) + "o"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -3065,7 +3065,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Gerar Pedidos"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -3084,7 +3084,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Imprimir Cota" + CHR(231) + CHR(227) + "o"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -6349,7 +6349,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Voltar Para a P" + CHR(225) + "gina de Dados"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -6384,7 +6384,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Gerar Opera" + CHR(231) + CHR(245) + "es dos Pedidos"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -6421,7 +6421,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
                 .ToolTipText     = "Alterar a Opera" + CHR(231) + CHR(227) + "o Gerada"
                 .SpecialEffect   = 0
                 .PicturePosition = 7
-                .ForeColor       = RGB(36, 84, 155)
+                .ForeColor       = RGB(90, 90, 90)
                 .BackColor       = RGB(255, 255, 255)
                 .Themes          = .F.
             ENDWITH
@@ -6467,7 +6467,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -6485,7 +6485,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -6503,7 +6503,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -6521,7 +6521,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -6539,7 +6539,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -6557,7 +6557,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -6726,7 +6726,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -6844,7 +6844,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Alignment = 0
             .AutoSize  = .F.
             .BackStyle = 0
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
 
@@ -7476,13 +7476,13 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .Page1.FontName  = "Verdana"
             .Page1.FontSize  = 8
             .Page1.FontBold  = .T.
-            .Page1.ForeColor = RGB(36, 84, 155)
+            .Page1.ForeColor = RGB(90, 90, 90)
 
             .Page2.Caption   = "Itens"
             .Page2.FontName  = "Verdana"
             .Page2.FontSize  = 8
             .Page2.FontBold  = .T.
-            .Page2.ForeColor = RGB(36, 84, 155)
+            .Page2.ForeColor = RGB(90, 90, 90)
         ENDWITH
 
         THIS.ConfigurarGridCabOperas(loc_oPgf.Page1)
@@ -7542,7 +7542,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .DeleteMark    = .F.
             .RecordMark    = .F.
             .ReadOnly      = .T.
-            .GridLineColor = RGB(128, 128, 128)
+            .GridLineColor = RGB(238, 238, 238)
             .Visible       = .T.
         ENDWITH
 
@@ -7671,7 +7671,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .DeleteMark    = .F.
             .RecordMark    = .F.
             .ReadOnly      = .T.
-            .GridLineColor = RGB(128, 128, 128)
+            .GridLineColor = RGB(238, 238, 238)
             .Visible       = .T.
         ENDWITH
 
@@ -7868,7 +7868,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .AllowHeaderSizing = .F.
             .AllowRowSizing    = .F.
             .ReadOnly          = .F.
-            .GridLineColor     = RGB(128, 128, 128)
+            .GridLineColor     = RGB(238, 238, 238)
             .Visible           = .T.
         ENDWITH
 
@@ -8012,7 +8012,7 @@ DEFINE CLASS Formsigmvcot AS FormBase
             .DeleteMark    = .F.
             .RecordMark    = .F.
             .ReadOnly      = .T.
-            .GridLineColor = RGB(128, 128, 128)
+            .GridLineColor = RGB(238, 238, 238)
             .Visible       = .T.
         ENDWITH
 

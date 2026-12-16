@@ -470,6 +470,7 @@ DEFINE CLASS Formsigopexi AS FormBase
         THIS.AddObject("grd_4c_Dados", "Grid")
         loc_oGrid = THIS.grd_4c_Dados
         WITH loc_oGrid
+            .GridLineColor = RGB(238, 238, 238)
             .Top               = 112
             .Left              = 9
             .Width             = 809

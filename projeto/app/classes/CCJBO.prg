@@ -74,9 +74,9 @@ DEFINE CLASS CCJBO AS BusinessBase
 
         IF USED(par_cAliasCursor)
             SELECT (par_cAliasCursor)
-            THIS.this_cCodigo   = ALLTRIM(TratarNulo(codigo, "C"))
+            THIS.this_cCodigo   = NVL(codigo, "")   && SEM ALLTRIM: char(6) gravado como Str(n,6) ("     1") - o padding eh a chave
             THIS.this_cContas   = ALLTRIM(TratarNulo(contas, "C"))
-            THIS.this_dDataBase = TratarNulo(data_base, "D")
+            THIS.this_dDataBase = ConverterParaData(data_base)   && datetime NULL -> {}; DATE na tela (Get_DataBase InputMask 99/99/9999)
             THIS.this_nFator    = TratarNulo(fator, "N")
             THIS.this_nTotal    = TratarNulo(total, "N")
             THIS.this_nTotLiq   = TratarNulo(totliq, "N")
@@ -160,7 +160,7 @@ DEFINE CLASS CCJBO AS BusinessBase
     ENDPROC
 
     *==========================================================================
-    * GerarCodigo - Gera codigo unico de 6 chars via SQL Server NEWID()
+    * GerarCodigo - Proximo codigo: Str(fGerUniqueKey("SIGCALCJ"), 6), como o legado
     *==========================================================================
     PROCEDURE GerarCodigo()
         LOCAL loc_cSQL, loc_nResultado, loc_cNovoCodigo
@@ -171,12 +171,11 @@ DEFINE CLASS CCJBO AS BusinessBase
                 USE IN cursor_4c_GerarCod
             ENDIF
 
-            loc_cSQL = "SELECT UPPER(LEFT(REPLACE(NEWID(), '-', ''), 6)) AS novoCodigo"
-            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_GerarCod")
-
-            IF loc_nResultado > 0 AND RECCOUNT("cursor_4c_GerarCod") > 0
-                SELECT cursor_4c_GerarCod
-                loc_cNovoCodigo = ALLTRIM(novoCodigo)
+            *-- legado: lcNewCod = Str(fGerUniqueKey('SIGCALCJ'), 6) - numeracao sequencial
+            *-- alinhada a direita em char(6); o NEWID() anterior nao seguia a do legado
+            loc_nResultado = fGerUniqueKey("SIGCALCJ")
+            IF loc_nResultado > 0
+                loc_cNovoCodigo = STR(loc_nResultado, 6)
             ENDIF
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "Erro")

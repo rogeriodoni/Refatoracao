@@ -198,6 +198,7 @@ DEFINE CLASS SigReIfvBO AS RelatorioBase
         TRY
             loc_cDtBase  = RIGHT(ALLTRIM(THIS.this_cDtBase), 4)  + LEFT(ALLTRIM(THIS.this_cDtBase), 2)
             loc_cDtBaseA = RIGHT(ALLTRIM(THIS.this_cDtBaseA), 4) + LEFT(ALLTRIM(THIS.this_cDtBaseA), 2)
+            loc_cDtBaseA = CHRTRAN(loc_cDtBaseA, "/", "")   && "  /    " vazio vira "", como o ldBaseA do legado
             loc_nTipo    = THIS.this_nTipo
             loc_cEmp     = ALLTRIM(THIS.this_cCdEmpresa)
             loc_cMoe     = ALLTRIM(THIS.this_cCdMoeda)
@@ -259,8 +260,15 @@ DEFINE CLASS SigReIfvBO AS RelatorioBase
             ENDIF
 
             IF loc_nTipo <> 2
+                *-- Filtros transcritos do legado (processamento): empresa (so tipo 1),
+                *   data base e grupo/conta. Sem eles o relatorio somava TODOS os balancos.
                 SELECT *, LEFT(DTOS(DtBases),6) AS Bases ;
                 FROM CsBal ;
+                WHERE IIF(loc_nTipo = 1, Emps = PADR(loc_cEmp, 3), .T.) ;
+                    AND (LEFT(DTOS(DtBases),6) = loc_cDtBase ;
+                        OR (LEFT(DTOS(DtBases),6) = loc_cDtBaseA AND loc_nTipo = 2 AND !EMPTY(loc_cDtBaseA))) ;
+                    AND (Grupos = PADR(loc_cGrupo, 10) OR EMPTY(loc_cGrupo)) ;
+                    AND (Contas = PADR(loc_cConta, 10) OR EMPTY(loc_cConta)) ;
                 ORDER BY Emps ;
                 INTO CURSOR Balancos
             ELSE
@@ -272,6 +280,10 @@ DEFINE CLASS SigReIfvBO AS RelatorioBase
                 SELECT a.*, LEFT(DTOS(a.DtBases),6) AS Bases ;
                 FROM CsBal a, cursor_4c_IfvEmps b ;
                 WHERE a.Emps = b.CEmps ;
+                    AND (LEFT(DTOS(a.DtBases),6) = loc_cDtBase ;
+                        OR (LEFT(DTOS(a.DtBases),6) = loc_cDtBaseA AND !EMPTY(loc_cDtBaseA))) ;
+                    AND (a.Grupos = PADR(loc_cGrupo, 10) OR EMPTY(loc_cGrupo)) ;
+                    AND (a.Contas = PADR(loc_cConta, 10) OR EMPTY(loc_cConta)) ;
                 ORDER BY a.Emps ;
                 INTO CURSOR Balancos
 
@@ -429,7 +441,7 @@ DEFINE CLASS SigReIfvBO AS RelatorioBase
                        "LEFT JOIN SigCdPro b ON b.CPros = a.Produto " + ;
                        "LEFT JOIN SigOpEtq c ON c.CBars = a.Barras " + ;
                        "WHERE a.Emps = '" + ALLTRIM(Balancos.Emps) + "' " + ;
-                       "AND a.Codigos = " + ALLTRIM(Balancos.Codigos) + " " + ;
+                       "AND a.Codigos = " + ALLTRIM(STR(Balancos.Codigos, 4)) + " " + ;
                        "ORDER BY a.Emps,a.Codigos,a.Tipos,a.Produto,a.Barras," + ;
                        "a.Apurado,a.Estoque,a.Falta,a.Sobra,a.Ocorrencia," + ;
                        "a.PesReals,a.CCustos,a.Barra2s,a.Ocor2s,a.CCusto2s," + ;
@@ -545,7 +557,7 @@ DEFINE CLASS SigReIfvBO AS RelatorioBase
                        "FROM SigIvTrT a " + ;
                        "LEFT JOIN SigCdPro b ON b.CPros = a.Produto " + ;
                        "WHERE a.Emps = '" + ALLTRIM(Balancos.Emps) + "' " + ;
-                       "AND a.Codigos = " + ALLTRIM(Balancos.Codigos) + " " + ;
+                       "AND a.Codigos = " + ALLTRIM(STR(Balancos.Codigos, 4)) + " " + ;
                        "ORDER BY a.Emps,a.Codigos,a.Tipos,a.Produto,a.Barras," + ;
                        "a.Apurado,a.Estoque,a.Falta,a.Sobra,a.Ocorrencia," + ;
                        "a.PesReals,a.CCustos,a.Barra2s,a.Ocor2s,a.CCusto2s," + ;
@@ -716,7 +728,7 @@ DEFINE CLASS SigReIfvBO AS RelatorioBase
                        "FROM SigIvTrT a " + ;
                        "LEFT JOIN SigCdPro b ON b.CPros = a.Produto " + ;
                        "WHERE a.Emps = '" + ALLTRIM(Balancos.Emps) + "' " + ;
-                       "AND a.Codigos = " + ALLTRIM(Balancos.Codigos) + " " + ;
+                       "AND a.Codigos = " + ALLTRIM(STR(Balancos.Codigos, 4)) + " " + ;
                        "AND a.Barras = " + ALLTRIM(STR(par_nBarra, 8)) + " " + ;
                        "ORDER BY a.Emps,a.Codigos,a.Tipos,a.Produto,a.Barras," + ;
                        "a.Apurado,a.Estoque,a.Falta,a.Sobra,a.Ocorrencia," + ;

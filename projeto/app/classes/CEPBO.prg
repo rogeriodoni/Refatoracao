@@ -136,15 +136,8 @@ DEFINE CLASS CEPBO AS BusinessBase
 		loc_lSucesso = .F.
 
 		TRY
-			*-- Gerar chave unica via SQL Server NEWID()
-			loc_nResultado = SQLEXEC(gnConnHandle, "SELECT LEFT(NEWID(), 20) AS novo_uuid", "cursor_4c_Uuid")
-			IF loc_nResultado >= 0 AND RECCOUNT("cursor_4c_Uuid") > 0
-				SELECT cursor_4c_Uuid
-				THIS.this_cCidChaves = ALLTRIM(cursor_4c_Uuid.novo_uuid)
-			ENDIF
-			IF USED("cursor_4c_Uuid")
-				USE IN cursor_4c_Uuid
-			ENDIF
+			*-- Chave unica como no legado: Replace cIdChaves With fUniqueIds() (regra #22)
+			THIS.this_cCidChaves = fUniqueIds()
 
 			IF EMPTY(THIS.this_cCidChaves)
 				MsgErro("Erro ao gerar chave " + CHR(250) + "nica para o CEP.", "Erro")

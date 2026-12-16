@@ -281,6 +281,199 @@ DEFINE CLASS SigPrMluBO AS BusinessBase
     ENDPROC
 
     *==========================================================================
+    * BuscarMalas - Init/MontaGrades legado: "Select 0 as SelImp, * From
+    * SigMlItn" -> cursor_4c_Itn (grade de selecao do form)
+    *==========================================================================
+    PROCEDURE BuscarMalas()
+        LOCAL loc_lSucesso, loc_oErro
+        loc_lSucesso = .F.
+        TRY
+            IF USED("cursor_4c_Itn")
+                USE IN cursor_4c_Itn
+            ENDIF
+            IF SQLEXEC(gnConnHandle, "SELECT 0 AS SelImp, * FROM SigMlItn", "cursor_4c_Itn") > 0
+                *-- indices da ordenacao por cabecalho (MontaGrades legado)
+                SELECT cursor_4c_Itn
+                INDEX ON Codigos TAG Codigos
+                INDEX ON Descs   TAG Descs
+                INDEX ON UsuIns  TAG UsuIns
+                INDEX ON DatIns  TAG DatIns
+                SET ORDER TO Codigos
+                loc_lSucesso = .T.
+            ELSE
+                MsgErro("Erro ao carregar as malas diretas:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "SigPrMluBO.BuscarMalas")
+        ENDTRY
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *==========================================================================
+    * ProcessarUnificacao - transcricao do Processamento legado:
+    *   1. copia os registros de SigMlCab de cada mala marcada (SelImp = 1)
+    *   2. deduplica pela ChaveUnica = Upper(StrTran(Desti+Ceps+Endes+Nums+Compls,' ',''))
+    *      mantendo a PRIMEIRA ocorrencia (mesma ordem do legado)
+    *   3. grava os registros na mala nova (Codigos = Substr(Sys(2015),3,10),
+    *      cIdChaves = fUniqueIds()) e o cabecalho em SigMlItn - tudo numa transacao
+    *   4. mensagem final com os mesmos totais do legado
+    *==========================================================================
+    PROCEDURE ProcessarUnificacao(par_cNome)
+        LOCAL loc_lOk, loc_oErro, loc_nModoAnt, loc_lAbriu, loc_cNovo, loc_nTot, loc_cUni
+        LOCAL loc_cCampos, loc_cCod, loc_nMalas, loc_nUnicos
+        loc_lOk    = .F.
+        loc_lAbriu = .F.
+        loc_nTot   = 0
+        loc_cUni   = ""
+        loc_nModoAnt = SQLGETPROP(gnConnHandle, "Transactions")
+        loc_cCampos = "a.Cidchaves, a.IClis, a.Codigos, a.Bairs, a.Ceps, a.Compls, a.Estas, a.Faxs, a.Grupos, " + ;
+            "a.Mes, a.Nums, a.Rclis, a.Tel1S, a.Tel2S, a.Cidas, a.Endes, a.Nascs, a.Profiss, a.Sexos, " + ;
+            "a.Ultcomps, a.Aptos, a.Opdest, a.Desti, a.Opini, a.Dtncons, a.Conjuges, " + ;
+            "a.Dtcasas, a.Situas, a.Dataincs, a.Opani, a.Quebras, a.Cpfs"
+        TRY
+            loc_cNovo = PADR(SUBSTR(SYS(2015), 3, 10), 10)
+
+            SELECT Codigos FROM cursor_4c_Itn WHERE SelImp = 1 INTO CURSOR cursor_4c_MalasSel
+            loc_nMalas = RECCOUNT("cursor_4c_MalasSel")
+
+            IF USED("cursor_4c_MalaDup")
+                USE IN cursor_4c_MalaDup
+            ENDIF
+            loc_lOk = .T.
+            SELECT cursor_4c_MalasSel
+            SCAN WHILE loc_lOk
+                loc_cCod = cursor_4c_MalasSel.Codigos
+                loc_cUni = loc_cUni + loc_cCod + "; "
+                loc_lOk = SQLEXEC(gnConnHandle, "SELECT " + loc_cCampos + " FROM SigMlCab a WHERE a.Codigos = " + ;
+                    EscaparSQL(loc_cCod) + " ORDER BY " + loc_cCampos, "cursor_4c_MalaTmp") > 0
+                IF loc_lOk
+                    loc_nTot = loc_nTot + RECCOUNT("cursor_4c_MalaTmp")
+                    IF !USED("cursor_4c_MalaDup")
+                        SELECT * FROM cursor_4c_MalaTmp WHERE .F. INTO CURSOR cursor_4c_MalaDup READWRITE
+                    ENDIF
+                    SELECT cursor_4c_MalaDup
+                    APPEND FROM DBF("cursor_4c_MalaTmp")
+                    USE IN cursor_4c_MalaTmp
+                ENDIF
+                SELECT cursor_4c_MalasSel
+            ENDSCAN
+
+            IF loc_lOk AND USED("cursor_4c_MalaDup")
+                *-- deduplica mantendo a primeira ocorrencia (Seek/Insert do legado)
+                SELECT PADR(UPPER(STRTRAN(NVL(a.Desti, "") + NVL(a.Ceps, "") + NVL(a.Endes, "") + ;
+                    NVL(a.Nums, "") + NVL(a.Compls, ""), " ", "")), 200) AS ChaveUnica, a.* ;
+                    FROM cursor_4c_MalaDup a INTO CURSOR cursor_4c_MalaUni1
+                SELECT * FROM cursor_4c_MalaUni1 WHERE .F. INTO CURSOR cursor_4c_MalaUni READWRITE
+                INDEX ON ChaveUnica TAG idxmalauni
+                SELECT cursor_4c_MalaUni1
+                SCAN
+                    SCATTER MEMVAR MEMO
+                    IF !SEEK(cursor_4c_MalaUni1.ChaveUnica, "cursor_4c_MalaUni", "idxmalauni")
+                        INSERT INTO cursor_4c_MalaUni FROM MEMVAR
+                    ENDIF
+                ENDSCAN
+                loc_nUnicos = RECCOUNT("cursor_4c_MalaUni")
+
+                SQLSETPROP(gnConnHandle, "Transactions", 2)
+                loc_lAbriu = .T.
+                SELECT cursor_4c_MalaUni
+                SCAN WHILE loc_lOk
+                    loc_lOk = SQLEXEC(gnConnHandle, THIS.MontarInsertMalaCab(loc_cNovo)) > 0
+                    IF !loc_lOk
+                        MsgErro("Erro ao gravar a mala unificada:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+                    ENDIF
+                ENDSCAN
+                IF loc_lOk
+                    THIS.LimparDados()
+                    THIS.this_cCodigos  = loc_cNovo
+                    THIS.this_cDescs    = PADR(ALLTRIM(par_cNome), 30)
+                    THIS.this_cUsuIns   = gc_4c_UsuarioLogado
+                    THIS.this_dDatIns   = DATETIME()
+                    THIS.this_nNRegis   = loc_nUnicos
+                    THIS.this_cEspelhos = "SigPrMlu"
+                    THIS.this_cUnificas = loc_cUni
+                    loc_lOk = THIS.Inserir()
+                ENDIF
+                IF loc_lOk
+                    loc_lOk = SQLCOMMIT(gnConnHandle) > 0
+                ENDIF
+                IF !loc_lOk
+                    SQLROLLBACK(gnConnHandle)
+                ENDIF
+            ENDIF
+        CATCH TO loc_oErro
+            IF loc_lAbriu
+                SQLROLLBACK(gnConnHandle)
+            ENDIF
+            loc_lOk = .F.
+            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "SigPrMluBO.ProcessarUnificacao")
+        ENDTRY
+        IF loc_lAbriu
+            SQLSETPROP(gnConnHandle, "Transactions", loc_nModoAnt)
+        ENDIF
+        IF loc_lOk
+            MsgInfo("Unifica" + CHR(231) + CHR(227) + "o " + CHR(34) + ALLTRIM(par_cNome) + CHR(34) + " Conclu" + CHR(237) + "da!!! " + CHR(13) + ;
+                "Foram Selecionados " + ALLTRIM(STR(loc_nUnicos)) + " Registros," + CHR(13) + ;
+                "Retirados de " + ALLTRIM(STR(loc_nMalas)) + " Malas Diretas," + CHR(13) + ;
+                "Que Continham Um Total de " + ALLTRIM(STR(loc_nTot)) + " Registros.", "")
+            THIS.BuscarMalas()
+        ENDIF
+        IF USED("cursor_4c_MalasSel")
+            USE IN cursor_4c_MalasSel
+        ENDIF
+        IF USED("cursor_4c_MalaDup")
+            USE IN cursor_4c_MalaDup
+        ENDIF
+        IF USED("cursor_4c_MalaUni1")
+            USE IN cursor_4c_MalaUni1
+        ENDIF
+        IF USED("cursor_4c_MalaUni")
+            USE IN cursor_4c_MalaUni
+        ENDIF
+        RETURN loc_lOk
+    ENDPROC
+
+    *-- INSERT de UM registro de cursor_4c_MalaUni (posicionado) na mala nova.
+    *-- Grava o registro inteiro como o legado (Gather no crSigMlCab = Select *):
+    *-- os campos copiados + DesDtCom/TelDtCom (NOT NULL) em branco.
+    PROTECTED FUNCTION MontarInsertMalaCab(par_cNovo)
+        LOCAL loc_cSQL, loc_cVal, loc_nI, loc_aCampos[1], loc_nCampos, loc_cNome
+        loc_cSQL = ""
+        loc_cVal = ""
+        loc_nCampos = AFIELDS(loc_aCampos, "cursor_4c_MalaUni")
+        FOR loc_nI = 1 TO loc_nCampos
+            loc_cNome = LOWER(loc_aCampos[loc_nI, 1])
+            IF INLIST(loc_cNome, "chaveunica", "cidchaves", "codigos")
+                LOOP
+            ENDIF
+            loc_cSQL = loc_cSQL + loc_cNome + ", "
+            loc_cVal = loc_cVal + THIS.ValorSQL(EVALUATE("cursor_4c_MalaUni." + loc_cNome)) + ", "
+        ENDFOR
+        RETURN "INSERT INTO SigMlCab (" + loc_cSQL + "cidchaves, codigos, desdtcom, teldtcom) VALUES (" + ;
+            loc_cVal + EscaparSQL(fUniqueIds()) + ", " + EscaparSQL(par_cNovo) + ", '', '')"
+    ENDFUNC
+
+    *-- valor VFP -> literal SQL (preserva NULL)
+    PROTECTED FUNCTION ValorSQL(par_uValor)
+        LOCAL loc_cRet
+        DO CASE
+            CASE ISNULL(par_uValor)
+                loc_cRet = "NULL"
+            CASE INLIST(VARTYPE(par_uValor), "C", "M")
+                loc_cRet = EscaparSQL(RTRIM(par_uValor))
+            CASE INLIST(VARTYPE(par_uValor), "D", "T")
+                loc_cRet = FormatarDataSQL(par_uValor)
+            CASE VARTYPE(par_uValor) = "L"
+                loc_cRet = IIF(par_uValor, "1", "0")
+            CASE INLIST(VARTYPE(par_uValor), "N", "Y")
+                loc_cRet = FormatarNumeroSQL(par_uValor, 4)
+            OTHERWISE
+                loc_cRet = "NULL"
+        ENDCASE
+        RETURN loc_cRet
+    ENDFUNC
+
+    *==========================================================================
     * ObterChavePrimaria - Retorna o codigo (char(10), PK de SigMlItn) do
     * registro atual
     *==========================================================================

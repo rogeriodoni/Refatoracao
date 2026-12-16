@@ -294,8 +294,9 @@ DEFINE CLASS FormSIGPRCNB AS FormBase
                 .Picture       = gc_4c_CaminhoIcones + "geral_adicao_26.jpg"
                 .Caption       = ""
                 .ToolTipText   = "Marcar tudo"
-                .ForeColor     = RGB(36,84,155)
+                .ForeColor     = RGB(90, 90, 90)
                 .BackColor     = RGB(255,255,255)
+                .Themes        = .F.
             ENDWITH
 
             .AddObject("cmd_4c_DesmarcarTudo", "CommandButton")
@@ -309,7 +310,7 @@ DEFINE CLASS FormSIGPRCNB AS FormBase
                 .Picture       = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
                 .Caption       = ""
                 .ToolTipText   = "Desmarcar tudo"
-                .ForeColor     = RGB(36,84,155)
+                .ForeColor     = RGB(90, 90, 90)
                 .BackColor     = RGB(255,255,255)
                 .Themes        = .F.
             ENDWITH
@@ -666,6 +667,14 @@ DEFINE CLASS FormSIGPRCNB AS FormBase
             .Column2.ReadOnly       = .T.
             .Column2.Header1.Alignment = 2
             .Column2.Header1.Caption   = "Opera" + CHR(231) + CHR(227) + "o"
+            WITH .Column2.Text1
+                .FontName    = "Tahoma"
+                .BorderStyle = 0
+                .Margin      = 0
+                .ReadOnly    = .T.
+                .ForeColor   = RGB(0,0,0)
+                .BackColor   = RGB(255,255,255)
+            ENDWITH
         ENDWITH
     ENDPROC
 
@@ -1035,7 +1044,7 @@ DEFINE CLASS FormSIGPRCNB AS FormBase
                 .Picture       = gc_4c_CaminhoIcones + "geral_adicao_26.jpg"
                 .Caption       = ""
                 .ToolTipText   = "Marcar tudo"
-                .ForeColor     = RGB(36,84,155)
+                .ForeColor     = RGB(90, 90, 90)
                 .BackColor     = RGB(255,255,255)
             ENDWITH
 
@@ -1050,7 +1059,7 @@ DEFINE CLASS FormSIGPRCNB AS FormBase
                 .Picture       = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
                 .Caption       = ""
                 .ToolTipText   = "Desmarcar tudo"
-                .ForeColor     = RGB(36,84,155)
+                .ForeColor     = RGB(90, 90, 90)
                 .BackColor     = RGB(255,255,255)
                 .Themes        = .F.
             ENDWITH
@@ -1158,29 +1167,32 @@ DEFINE CLASS FormSIGPRCNB AS FormBase
             loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_OperacoesTmp")
 
             IF loc_nResultado >= 0
-                IF USED("cursor_4c_Operacoes")
-                    USE IN cursor_4c_Operacoes
+                *-- O grid ja esta ligado a cursor_4c_Operacoes (placeholder do
+                *-- ConfigurarPaginaLista). Fechar/recriar o cursor DESTROI as
+                *-- colunas do Grid: o VFP as recria com Header1 "Header1", sem o
+                *-- CheckBox da Column1 (o logico aparecia como "F") e sem
+                *-- largura/fonte. Repovoar o MESMO cursor preserva a grade.
+                IF !USED("cursor_4c_Operacoes")
+                    SET NULL ON
+                    CREATE CURSOR cursor_4c_Operacoes (Dopes C(20) NULL, Marca L NULL)
+                    SET NULL OFF
                 ENDIF
+                SELECT cursor_4c_Operacoes
+                ZAP
 
-                SELECT * FROM cursor_4c_OperacoesTmp INTO CURSOR cursor_4c_Operacoes READWRITE
+                SELECT cursor_4c_OperacoesTmp
+                SCAN
+                    INSERT INTO cursor_4c_Operacoes (Dopes, Marca) ;
+                        VALUES (NVL(cursor_4c_OperacoesTmp.Dopes, ""), ;
+                                ConverterParaLogico(cursor_4c_OperacoesTmp.Marca))
+                ENDSCAN
 
                 IF USED("cursor_4c_OperacoesTmp")
                     USE IN cursor_4c_OperacoesTmp
                 ENDIF
 
-                IF RECCOUNT("cursor_4c_Operacoes") > 0
-                    SELECT cursor_4c_Operacoes
-                    GO TOP
-                ENDIF
-
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Operacoes.ColumnCount = 3
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Operacoes.RecordSource = "cursor_4c_Operacoes"
-
-                *-- RecordSource reatribuido faz o Grid auto-bindar as colunas
-                *-- pela ordem dos campos do cursor, ignorando o ControlSource
-                *-- anterior - redefinir explicitamente (regra GRID-RECORDSOURCE-AUTOBIND).
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Operacoes.Column1.ControlSource = "cursor_4c_Operacoes.Marca"
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Operacoes.Column2.ControlSource = "cursor_4c_Operacoes.Dopes"
+                SELECT cursor_4c_Operacoes
+                GO TOP
 
                 THIS.pgf_4c_Paginas.Page1.grd_4c_Operacoes.Refresh()
 
@@ -1394,6 +1406,10 @@ DEFINE CLASS FormSIGPRCNB AS FormBase
             loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_TitulosTmp")
 
             IF loc_nResultado >= 0
+                *-- Desligar a grade ANTES de fechar o cursor (legado:
+                *-- grdope.RecordSource = [] na linha 1425). Fechar o cursor
+                *-- ainda ligado destroi as colunas e o CheckBox da Column1.
+                THIS.pgf_4c_Paginas.Page2.grd_4c_Titulos.RecordSource = ""
                 IF USED("cursor_4c_Titulos")
                     USE IN cursor_4c_Titulos
                 ENDIF

@@ -121,6 +121,7 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
     * por property.
     *==========================================================================
     this_lImprimirEtiquetas = .F.
+    this_nUltimoCustoF      = 0
 
     *==========================================================================
     * Init - Inicializa o Business Object configurando tabela/chave primaria
@@ -304,11 +305,6 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                 SCAN
                     loc_cMoePcs  = IIF(EMPTY(ALLTRIM(THIS.this_cMoeCusto)), ALLTRIM(TratarNulo(cursor_4c_ProdutosOrigem.Moepcs, "")), ALLTRIM(THIS.this_cMoeCusto))
                     loc_nFCustos = IIF(THIS.this_nFator > 0 AND !EMPTY(loc_cMoePcs), THIS.this_nFator, TratarNulo(cursor_4c_ProdutosOrigem.fCustos, 0))
-                    *-- Legado: m.CustoFs = Iif(Fator>0 AND !Empty(Moepcs), TmpPro.CustoFs, m.CustoF)
-                    *-- onde m.CustoF ja veio de TmpPro.CustoFs - as DUAS ramas do IIF
-                    *-- avaliam para o MESMO valor (vestigio do legado, igual ao
-                    *-- "Replace CustoFs With m.CustoF" ja documentado em CalcPreco)
-                    loc_nCustoFs = TratarNulo(cursor_4c_ProdutosOrigem.CustoFs, 0)
 
                     DO CASE
                     CASE THIS.this_nTipo = 1
@@ -316,12 +312,15 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                     CASE THIS.this_nTipo = 2
                         loc_nValAtu = THIS.CalcPreco(THIS.this_nMarkUp2, "cursor_4c_ProdutosOrigem")
                     CASE THIS.this_nTipo = 3
-                        loc_nCotId  = THIS.ObterCotacaoResolvida(cursor_4c_ProdutosOrigem.Moedas)
-                        loc_nCotVd  = THIS.ObterCotacaoResolvida(cursor_4c_ProdutosOrigem.Moevs)
+                        loc_nCotId  = THIS.CarregarCambio(cursor_4c_ProdutosOrigem.Moedas, DATE())
+                        loc_nCotVd  = THIS.CarregarCambio(cursor_4c_ProdutosOrigem.Moevs, DATE())
                         loc_nPven   = cursor_4c_ProdutosOrigem.PVideals * loc_nCotId / loc_nCotVd
                         loc_nValAtu = loc_nPven / IIF(cursor_4c_ProdutosOrigem.Encargos <> 0, cursor_4c_ProdutosOrigem.Encargos, 1)
                     ENDCASE
 
+                    *-- Legado L2041: com Fator e MoePcs, CustoFs eh o recalculado pelo CalcPreco
+                    loc_nCustoFs = IIF(THIS.this_nTipo = 2 AND THIS.this_nFator > 0 AND !EMPTY(loc_cMoePcs), ;
+                        THIS.this_nUltimoCustoF, TratarNulo(cursor_4c_ProdutosOrigem.CustoFs, 0))
                     INSERT INTO cursor_4c_Produtos (lMarca, CPros, DPros, ValAnt, ValAtu, fCustos, MoePcs, CustoFs, Manual) ;
                         VALUES (1, cursor_4c_ProdutosOrigem.CPros, cursor_4c_ProdutosOrigem.DPros, cursor_4c_ProdutosOrigem.PVens, ;
                             loc_nValAtu, loc_nFCustos, loc_cMoePcs, loc_nCustoFs, 0)
@@ -408,7 +407,7 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
         IF EMPTY(ALLTRIM(THIS.this_cIdChaves))
             THIS.this_cIdChaves = fUniqueIds()
         ENDIF
-        THIS.this_cPromoPro = LEFT(ALLTRIM(THIS.this_cPromo) + ALLTRIM(THIS.this_cCpros), 35)
+        THIS.this_cPromoPro = LEFT(PADR(THIS.this_cPromo, 25) + PADR(THIS.this_cCpros, 14), 35)
 
         TRY
             TEXT TO loc_cSQL TEXTMERGE NOSHOW
@@ -445,36 +444,12 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
     *==========================================================================
     * CarregarCambio - Cotacao (Valos) mais recente da moeda na data informada
     * (SigCdCot, filtrando por Cmoes + Datas <= data, a mais recente primeiro).
-    * fBuscarCotacao NAO foi portada (regra CLAUDE.md) - substituicao local.
+    * Delega a fBuscarCotacao (functions.prg), com data+hora e R$ como o legado.
     * Sem cotacao encontrada, devolve 1 (mesmo fallback do legado: nunca
     * zera o preco por falta de cambio).
     *==========================================================================
     PROTECTED FUNCTION CarregarCambio(par_cMoeda, par_dData)
-        LOCAL loc_cMoeda, loc_dData, loc_nCotacao, loc_cSQL
-
-        loc_cMoeda   = ALLTRIM(TratarNulo(par_cMoeda, ""))
-        loc_dData    = IIF(EMPTY(par_dData), DATE(), ConverterParaData(par_dData))
-        loc_nCotacao = 0
-
-        IF EMPTY(loc_cMoeda)
-            RETURN 1
-        ENDIF
-
-        IF USED("cursor_4c_Cotacao")
-            USE IN cursor_4c_Cotacao
-        ENDIF
-        loc_cSQL = "SELECT TOP 1 valos FROM SigCdCot WHERE cmoes = " + EscaparSQL(loc_cMoeda) + ;
-            " AND datas <= " + FormatarDataSQL(loc_dData) + " ORDER BY datas DESC"
-        SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Cotacao")
-
-        IF USED("cursor_4c_Cotacao") AND !EOF("cursor_4c_Cotacao")
-            loc_nCotacao = TratarNulo(cursor_4c_Cotacao.valos, 0)
-        ENDIF
-        IF USED("cursor_4c_Cotacao")
-            USE IN cursor_4c_Cotacao
-        ENDIF
-
-        RETURN IIF(loc_nCotacao = 0, 1, loc_nCotacao)
+        RETURN fBuscarCotacao(par_cMoeda, IIF(EMPTY(par_dData), DATE(), ConverterParaData(par_dData)), gnConnHandle)
     ENDFUNC
 
     *==========================================================================
@@ -534,50 +509,59 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
     PROTECTED FUNCTION CalcPreco(par_nMargem, par_cAliasProduto)
         LOCAL loc_cMoeCusto, loc_nFatCusto, loc_cMoeIdeal, loc_nCusto, loc_nFPeso, loc_nFeitio
         LOCAL loc_nMoeC, loc_nMoeP, loc_nMoeV, loc_nMoeCF, loc_nMoedas, loc_nMoeFT
-        LOCAL loc_nCustoF, loc_nIdeal
+        LOCAL loc_nCustoF, loc_nIdeal, loc_cMoeCs, loc_cMoeVs, loc_cMoeCFs, loc_cMFtios
 
         SELECT (par_cAliasProduto)
 
-        loc_cMoeCusto = IIF(EMPTY(ALLTRIM(THIS.this_cMoeCusto)), ALLTRIM(TratarNulo(MoePCs, "")), ALLTRIM(THIS.this_cMoeCusto))
+        *-- Le tudo antes das cotacoes: SQLEXEC + USE IN dentro de
+        *-- ObterCotacaoResolvida trocam a area corrente e campo sem alias estoura
+        loc_cMoeCs    = PADR(TratarNulo(MoeCs, ""), 3)
+        loc_cMoeVs    = PADR(TratarNulo(MoeVs, ""), 3)
+        loc_cMoeCFs   = PADR(TratarNulo(MoeCusFs, ""), 3)
+        loc_cMFtios   = PADR(TratarNulo(MFtios, ""), 3)
+        loc_cMoeCusto = IIF(EMPTY(THIS.this_cMoeCusto), PADR(TratarNulo(MoePCs, ""), 3), PADR(THIS.this_cMoeCusto, 3))
         loc_nFatCusto = IIF(THIS.this_nFator > 0 AND !EMPTY(loc_cMoeCusto), THIS.this_nFator, TratarNulo(fCustos, 0))
-        loc_cMoeIdeal = IIF(EMPTY(ALLTRIM(THIS.this_cMoedas)), ALLTRIM(TratarNulo(Moedas, "")), ALLTRIM(THIS.this_cMoedas))
+        loc_cMoeIdeal = IIF(EMPTY(THIS.this_cMoedas), PADR(TratarNulo(Moedas, ""), 3), PADR(THIS.this_cMoedas, 3))
 
         loc_nCusto  = TratarNulo(PCuss, 0)
         loc_nFPeso  = TratarNulo(PesoMs, 0) * loc_nFatCusto
         loc_nFeitio = TratarNulo(PFtios, 0)
 
-        loc_nMoeC   = THIS.ObterCotacaoResolvida(MoeCs)
+        loc_nMoeC   = THIS.ObterCotacaoResolvida(loc_cMoeCs)
         loc_nMoeP   = THIS.ObterCotacaoResolvida(loc_cMoeCusto)
-        loc_nMoeV   = THIS.ObterCotacaoResolvida(MoeVs)
-        loc_nMoeCF  = THIS.ObterCotacaoResolvida(MoeCusFs)
+        loc_nMoeV   = THIS.ObterCotacaoResolvida(loc_cMoeVs)
+        loc_nMoeCF  = THIS.ObterCotacaoResolvida(loc_cMoeCFs)
         loc_nMoedas = THIS.ObterCotacaoResolvida(loc_cMoeIdeal)
-        loc_nMoeFT  = THIS.ObterCotacaoResolvida(MFtios)
+        loc_nMoeFT  = THIS.ObterCotacaoResolvida(loc_cMFtios)
 
-        IF ALLTRIM(TratarNulo(MFtios, "")) != ALLTRIM(TratarNulo(MoeCusFs, ""))
+        IF !(loc_cMFtios == loc_cMoeCFs)
             loc_nFeitio = (loc_nFeitio * loc_nMoeFT) / loc_nMoeCF
         ENDIF
 
-        IF ALLTRIM(TratarNulo(MoeCs, "")) != ALLTRIM(TratarNulo(MoeCusFs, ""))
+        IF !(loc_cMoeCs == loc_cMoeCFs)
             loc_nCustoF = (loc_nCusto * loc_nMoeC) / loc_nMoeCF
         ELSE
             loc_nCustoF = loc_nCusto
         ENDIF
 
         IF THIS.this_nCalcCusts = 2
-            IF loc_cMoeCusto != ALLTRIM(TratarNulo(MoeCusFs, ""))
+            IF !(loc_cMoeCusto == loc_cMoeCFs)
                 loc_nCustoF = loc_nCustoF * IIF(loc_nFatCusto = 0, 1, loc_nFatCusto * loc_nMoeP / loc_nMoeCF)
             ELSE
                 loc_nCustoF = loc_nCustoF * IIF(loc_nFatCusto = 0, 1, loc_nFatCusto)
             ENDIF
         ELSE
-            IF loc_cMoeCusto != ALLTRIM(TratarNulo(MoeCusFs, ""))
+            IF !(loc_cMoeCusto == loc_cMoeCFs)
                 loc_nCustoF = loc_nCustoF + (loc_nFPeso * loc_nMoeP / loc_nMoeCF)
             ELSE
                 loc_nCustoF = loc_nCustoF + loc_nFPeso
             ENDIF
         ENDIF
 
-        IF ALLTRIM(TratarNulo(MoeCusFs, "")) != loc_cMoeIdeal
+        *-- Legado: Replace CustoFs With lnCustof In TmpPro (usado no Processa, L2041)
+        THIS.this_nUltimoCustoF = loc_nCustoF
+
+        IF !(loc_cMoeCFs == loc_cMoeIdeal)
             loc_nIdeal = (loc_nCustoF + loc_nFeitio) * loc_nMoeCF / loc_nMoedas * par_nMargem
         ELSE
             loc_nIdeal = (loc_nCustoF + loc_nFeitio) * par_nMargem
@@ -618,8 +602,8 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                 CASE THIS.this_nTipo = 2
                     loc_nValAtu = THIS.CalcPreco(THIS.this_nMarkUp2, "cursor_4c_ProdutoManual")
                 CASE THIS.this_nTipo = 3
-                    loc_nCotId  = THIS.ObterCotacaoResolvida(cursor_4c_ProdutoManual.Moedas)
-                    loc_nCotVd  = THIS.ObterCotacaoResolvida(cursor_4c_ProdutoManual.MoeVs)
+                    loc_nCotId  = THIS.CarregarCambio(cursor_4c_ProdutoManual.Moedas, DATE())
+                    loc_nCotVd  = THIS.CarregarCambio(cursor_4c_ProdutoManual.MoeVs, DATE())
                     loc_nValAtu = (cursor_4c_ProdutoManual.PVideals * loc_nCotId / loc_nCotVd) / ;
                         IIF(cursor_4c_ProdutoManual.Encargos <> 0, cursor_4c_ProdutoManual.Encargos, 1)
                 ENDCASE
@@ -666,7 +650,7 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
         SQLEXEC(gnConnHandle, "SELECT cidchaves FROM SigPrCpo WHERE cpros = " + EscaparSQL(par_cCpros), "cursor_4c_ComposicaoAtual")
 
         IF USED("cursor_4c_ComposicaoAtual")
-            loc_cHora = SUBSTR(TTOC(DATETIME()), 10, 8)
+            loc_cHora = SUBSTR(TTOC(DATETIME()), 12, 8)
             SELECT cursor_4c_ComposicaoAtual
             SCAN
                 loc_cIdOrigem = cursor_4c_ComposicaoAtual.cidchaves
@@ -681,7 +665,7 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                         cidchaves, dataalts, horaalts, usuaalts
                     )
                     SELECT
-                        cats, cgrus, cpros, datatrans, dcompos, dscgrp, etiqs, grupos, mats, moeds,
+                        cats, cgrus, cpros, datatrans, LEFT(dcompos, 30), dscgrp, etiqs, grupos, mats, moeds,
                         obscompos, ordems, pcompos, qtds, qtscons, unicompos, compos, ordcompos, qtdcvs, vlrcvs,
                         dtmovs, cunips, markcvs, pesos, totas, tpalts, vlrpvs, ordts, tipos, matriz,
                         obsofs,
@@ -729,7 +713,7 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
         LOCAL loc_nPVensNovo, loc_nPCussNovo, loc_nCustoFsNovo, loc_nMargemNovo, loc_nPVIdealsNovo
         LOCAL loc_nFCustosNovo, loc_cMoePcsNovo, loc_nCotIdeal, loc_nCotVenda, loc_nPVenCambio
         LOCAL loc_cMoeCsNovo, loc_cMoeCusFsNovo, loc_cMoedasNovo, loc_cCFtiosNovo, loc_cMoeVsNovo
-        LOCAL loc_nMarkupA
+        LOCAL loc_nMarkupA, loc_lTemQs, loc_cSGrusNovo
 
         loc_lSucesso = .F.
         loc_lOk      = .T.
@@ -749,6 +733,7 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
         ENDIF
 
         TRY
+            SQLSETPROP(gnConnHandle, "Transactions", 2)   && manual: sem isto o ROLLBACK nao desfaz nada
             SELECT cursor_4c_Produtos
             SCAN FOR lMarca = 1
 
@@ -759,19 +744,19 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                     USE IN cursor_4c_ProdutoAtual
                 ENDIF
                 SQLEXEC(gnConnHandle, ;
-                    "SELECT cpros, pcuss, pesoms, pftios, moecs, moepcs, moevs, moecusfs, mftios, " + ;
+                    "SELECT cpros, cgrus, sgrus, custofs, pcuss, pesoms, pftios, moecs, moepcs, moevs, moecusfs, mftios, " + ;
                     "fcustos, moedas, cftios, pvens, pvideals, encargos, margems " + ;
                     "FROM SigCdPro WHERE cpros = " + EscaparSQL(loc_cCproAtual), "cursor_4c_ProdutoAtual")
 
                 IF !USED("cursor_4c_ProdutoAtual") OR EOF("cursor_4c_ProdutoAtual")
-                    THIS.this_cMensagemErro = "Produto " + loc_cCproAtual + " n" + CHR(227) + "o encontrado."
-                    loc_lOk = .F.
-                    EXIT
+                    *-- Legado: If Seek(...) - produto que sumiu eh pulado, nao aborta o lote
+                    SELECT cursor_4c_Produtos
+                    LOOP
                 ENDIF
 
                 *-- 2) Snapshot de historico (SigCdPrc) com os valores ANTIGOS, ANTES do recalculo
                 loc_cIdChavesHistorico = fUniqueIds()
-                loc_cHoraAtual = SUBSTR(TTOC(DATETIME()), 10, 8)
+                loc_cHoraAtual = SUBSTR(TTOC(DATETIME()), 12, 8)
                 loc_cOrigem    = LEFT(TTOC(DATETIME()) + " SIGALTPC", 30)
 
                 TEXT TO loc_cSQL TEXTMERGE NOSHOW
@@ -796,10 +781,10 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                     SELECT
                         matprincs, dtcomps, cbars, cgrus, clfiscals, colecoes, comis, cpros, cunis, custofs,
                         cvens, datas, datatrans, descfis, dpros, dtfilms, fcustos, figjpgs, flagctabs, fvendas,
-                        icms, ifors, linhas, locals, margems, moecs, moecusfs, moedas, moepcs, moepvs,
+                        icms, ifors, linhas, LEFT(locals, 6), margems, moecs, moecusfs, moedas, moepcs, moepvs,
                         moevs, notas, obspeds, obspes, origmercs, pcuss, pesoms, pvens, pvideals, qmins,
-                        reffs, sittricms, tcomps, tipos, transps, valors, varias, situas, dtincs, sgrus,
-                        metals, teors, cftios, codservs, mftios, pftios, codcors, codtams, compos, montadescs,
+                        reffs, LEFT(sittricms, 2), tcomps, tipos, transps, valors, varias, situas, dtincs, sgrus,
+                        metals, teors, cftios, codservs, mftios, pftios, codcors, LEFT(codtams, 2), compos, montadescs,
                         digimaxs, ordcompos, ean13, cproeqs, qtdcpnts, impetiqs, chkfunds, casas, mercs, pesobs,
                         tamhs, tamls, tamps, tptribs, volumes, ipis, dpro2s, dsccompras, encoms, figtecs,
                         obscompras, codacbs, cravcers, cunips, obsetqs, ultcomps, vultcomps, multcomps, markupa, tinsts,
@@ -845,8 +830,8 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                     loc_cMoePcsNovo   = ALLTRIM(TratarNulo(cursor_4c_Produtos.MoePcs, ""))
                     loc_nCustoFsNovo  = TratarNulo(cursor_4c_Produtos.CustoFs, 0)
                 CASE THIS.this_nTipo = 3
-                    loc_nCotIdeal   = THIS.ObterCotacaoResolvida(cursor_4c_ProdutoAtual.moedas)
-                    loc_nCotVenda   = THIS.ObterCotacaoResolvida(cursor_4c_ProdutoAtual.moevs)
+                    loc_nCotIdeal   = THIS.CarregarCambio(cursor_4c_ProdutoAtual.moedas, DATE())
+                    loc_nCotVenda   = THIS.CarregarCambio(cursor_4c_ProdutoAtual.moevs, DATE())
                     loc_nPVenCambio = cursor_4c_ProdutoAtual.pvideals * loc_nCotIdeal / loc_nCotVenda
                     loc_nPVensNovo  = loc_nPVenCambio / IIF(cursor_4c_ProdutoAtual.encargos <> 0, cursor_4c_ProdutoAtual.encargos, 1)
                 ENDCASE
@@ -864,9 +849,30 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                 loc_cMoeVsNovo    = IIF(EMPTY(ALLTRIM(THIS.this_cMoeVs)),    ALLTRIM(TratarNulo(cursor_4c_ProdutoAtual.moevs, "")),    ALLTRIM(THIS.this_cMoeVs))
 
                 *-- 4) Recalcula o MarkUp Aplicado (Calcmarkpa) com os valores NOVOS
-                loc_nCotIdeal = THIS.ObterCotacaoResolvida(loc_cMoeVsNovo)
+                *-- Legado L1640-1641: sem MoeQs a moeda de venda usa a cotacao de MoeCusFs
+                SQLEXEC(gnConnHandle, "SELECT MoeQs FROM SigCdMoe WHERE CMoes = " + EscaparSQL(loc_cMoeVsNovo), "cursor_4c_MoedaCot")
+                loc_lTemQs = USED("cursor_4c_MoedaCot") AND !EOF("cursor_4c_MoedaCot") AND !EMPTY(TratarNulo(cursor_4c_MoedaCot.MoeQs, ""))
+                IF USED("cursor_4c_MoedaCot")
+                    USE IN cursor_4c_MoedaCot
+                ENDIF
+                loc_nCotIdeal = IIF(loc_lTemQs, THIS.ObterCotacaoResolvida(loc_cMoeVsNovo), THIS.CarregarCambio(loc_cMoeCusFsNovo, DATE()))
                 loc_nCotVenda = THIS.ObterCotacaoResolvida(loc_cMoeCusFsNovo)
                 loc_nMarkupA  = IIF(loc_nCustoFsNovo = 0, 0, ROUND((loc_nPVensNovo * loc_nCotIdeal) / (loc_nCustoFsNovo * loc_nCotVenda), 3))
+
+                *-- Legado L2214-2240: subgrupo pela faixa de preco
+                loc_cSGrusNovo = cursor_4c_ProdutoAtual.sgrus
+                IF THIS.this_nChkSubGrs = 1
+                    SQLEXEC(gnConnHandle, "SELECT TOP 1 Codigos FROM SigCdPsg WHERE CGrus = " + ;
+                        EscaparSQL(cursor_4c_ProdutoAtual.cgrus) + " AND nFaixaFins >= " + ;
+                        FormatarNumeroSQL(IIF(loc_nPVensNovo = 0, loc_nPVIdealsNovo, loc_nPVensNovo), 5) + ;
+                        " ORDER BY nFaixaFins", "cursor_4c_FaixaSGru")
+                    IF USED("cursor_4c_FaixaSGru")
+                        IF !EOF("cursor_4c_FaixaSGru")
+                            loc_cSGrusNovo = cursor_4c_FaixaSGru.Codigos
+                        ENDIF
+                        USE IN cursor_4c_FaixaSGru
+                    ENDIF
+                ENDIF
 
                 *-- 5) Grava o novo preco em SigCdPro
                 TEXT TO loc_cSQL TEXTMERGE NOSHOW
@@ -884,6 +890,7 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                         moedas   = <<EscaparSQL(loc_cMoedasNovo)>>,
                         cftios   = <<EscaparSQL(loc_cCFtiosNovo)>>,
                         moevs    = <<EscaparSQL(loc_cMoeVsNovo)>>,
+                        sgrus    = <<EscaparSQL(loc_cSGrusNovo)>>,
                         markupa  = <<FormatarNumeroSQL(loc_nMarkupA, 3)>>
                     WHERE cpros = <<EscaparSQL(loc_cCproAtual)>>
                 ENDTEXT
@@ -965,9 +972,11 @@ DEFINE CLASS SigPrAprBO AS BusinessBase
                 ENDIF
                 loc_lSucesso = .F.
             ENDIF
+            SQLSETPROP(gnConnHandle, "Transactions", 1)
 
         CATCH TO loc_oErro
             SQLROLLBACK(gnConnHandle)
+            SQLSETPROP(gnConnHandle, "Transactions", 1)
             THIS.this_cMensagemErro = loc_oErro.Message
             loc_lSucesso = .F.
         ENDTRY

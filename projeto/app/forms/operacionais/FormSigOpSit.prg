@@ -1,758 +1,231 @@
-*====================================================================
-* FormSigOpSit.prg
-*
-* Form OPERACIONAL "Descricao do Item" - dialogo modal invocado de
-* dentro do fluxo de movimentacao (grade de itens de uma operacao),
-* para detalhar/editar a discriminacao de Tamanho/Cor/Embalagem de um
-* item (SigMvIts) vinculado a uma linha de movimento (SigMvItn).
-*
-* PILAR 1 (UX): dialogo modal identico ao legado SIGOPSIT - sem barra
-* de titulo (TitleBar = 0), sem controle de janela (ControlBox = .F.),
-* 1000x600, com a faixa de cabecalho cinza (cntSombra) no topo.
-*
-* PILAR 3 (arquitetura): o legado (SIGOPSIT) e um form FLAT do VFP -
-* SEM PageFrame, SEM Page1/Page2: todos os controles (Label1,
-* Get_Produto, Get_Descricao, fwGrade, Shape1, ok, Apaga) sao filhos
-* DIRETOS do form. Este form migrado segue a mesma estrutura flat
-* (excecao documentada em CLAUDE.md para o Gate da Fase 3 quando o
-* legado nao tem PageFrame - nao inventar Page1/Page2 que o original
-* nao possui). O unico container do legado e cntSombra (faixa do
-* cabecalho), reproduzido aqui como cnt_4c_Sombra.
-*
-* FASE 3/8 - ESTRUTURA BASE: esqueleto do form (propriedades visuais,
-* Init/InicializarForm, BO e o cabecalho). CONCLUIDA.
-*
-* FASE 4/8 - GRID E BOTOES: grade de itens (fwGrade -> grd_4c_Dados,
-* 10 colunas estaticas do SCX) + Shape1, textboxes Get_Produto/
-* Get_Descricao (-> txt_4c_Produto/txt_4c_Descricao), Get_TQtde/
-* Get_TPeso (-> txt_4c_TQtde/txt_4c_TPeso) e os dois botoes reais do
-* legado: "ok" (-> cmd_4c_Ok, Encerrar/Cancel) e "Apaga" (->
-* cmd_4c_Apaga, remove linha da grade). Este form NAO tem os 6 botoes
-* CRUD genericos (Incluir/Visualizar/Alterar/Excluir/Buscar/Encerrar)
-* nem PageFrame/AlternarPagina - e um dialogo modal flat com grade +
-* 2 botoes, como no SCX original. CONCLUIDA.
-*
-* FASE 5/8 - CAMPOS PRINCIPAIS (PARTE 1): o roteiro generico desta fase
-* ("ConfigurarPaginaDados() com metade dos campos") nao se aplica - este
-* form e FLAT (sem Page2/PageFrame, ver nota do PILAR 3 acima) e TODOS
-* os controles de dados ja foram criados nas Fases 3/4. O que a Fase 4
-* deixou como placeholder (txt_4c_Produto/txt_4c_Descricao vazios e o
-* Caption estatico do cabecalho) e exatamente o que esta fase preenche
-* com dado REAL, equivalente ao trecho do Init legado que depende do
-* item/operacao corrente (linhas 1253-1263 e 1687-1688 do dump):
-*
-*     .Caption = AllTrim(CrSigCdOpe.Dopes) + ': ' + AllTrim(crTpmMvItn.CPros) + ;
-*                ' ' + AllTrim(CrTmpGru.CGrus) + '-' + AllTrim(CrTmpGru.DGrus)
-*     ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
-*     ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
-*     ...
-*     .Get_Produto.Value   = crTpmMvItn.CPros
-*     .Get_Descri??o.Value = crTpmMvItn.DPros
-*
-* Como a arquitetura nova substitui o acesso direto aos cursores do
-* form pai (crTpmMvItn/CrSigCdOpe/CrTmpGru, compartilhados via
-* DataSession) por parametros explicitos do chamador - mesma decisao
-* da familia de dialogos filhos SigOp* (ver FormSigOpTop.prg, que fez
-* o mesmo para CrSigCdOpe.Dopes) -, o Init ganhou 5 parametros novos
-* (par_cCPros/par_cDPros/par_cDescOperacao/par_cCGrus/par_cDGrus, ver
-* "Parametros de Init" abaixo) e AtualizarDadosItem() aplica essa
-* formula assim que o BO existe. CONCLUIDA.
-*
-* FASE 6/8 - LOOKUPS: as 4 celulas digitaveis da grade com lookup
-* (Tamanho/codtams, Cor/codcors, Embalagem/codembs, Embalagem de
-* Entrega/codembents) ganharam When/Valid/KeyPress via
-* TextBoxCelulaSit_4c (classes\textboxgridlookup.PRG), instalada com
-* Column.AddObject + CurrentControl + Sparse = .F. (regra #18) -
-* NUNCA via AfterRowColChange (regra #46), que so cobre os totais.
-* Equivalente ao Do Case de SIGOPSIT.mValidaColunas para essas quatro
-* colunas: busca exata primeiro, picker (FormBuscaAuxiliar) so quando
-* ela falha (regra #37), ESC restaura o valor anterior da celula
-* (this_cOldValorCelula - ThisForm.OldValue do legado NAO existe como
-* propriedade nativa em VFP9). Embalagem replica QtdEmbs e preenche
-* Embalagem de Entrega quando vazia; Embalagem de Entrega recalcula
-* QtdEnts - ver AplicarEfeitosCelulaSit(). CONCLUIDA.
-*
-* FASE 7/8 - MODO/COLUNAS/CARGA REAL: this_cModoAtual (Op_Escolha),
-* Visible/ReadOnly das colunas estaticas e do total de peso conforme os
-* flags do grupo (AjustarColunasPorGrupo), Visible/Enabled de
-* cmd_4c_Apaga (AjustarBotaoApaga), carga real das linhas de SigMvIts
-* (CarregarDados/SigOpSitBO.BuscarItensMovimento, equivalente
-* ao "Select * From crTpmMvIts Where CItens = ..." do Init legado,
-* reposicao de linha em branco no BtnApagaClick) e a validacao de Peso
-* obrigatorio em BtnEncerrarClick. Tudo recebido via novos parametros
-* OPCIONAIS do Init (par_cModoOperacao, par_lTemCodBarras,
-* par_lGrupo*, par_nTipoEstos, par_*Movimento, par_nConfes,
-* par_nDopesOperacao, par_nSubNObrigs, par_nEPesos, par_nPesoItem,
-* par_lAltEtiqs). CONCLUIDA.
-*
-* A restricao de exclusividade de Cor por operacao/grupo/conta
-* (SigCdRpo, legado mValidaColunas) e a gravacao de volta no grid do
-* form pai (Qtd/Peso totais, baixa de sub-nivel via xBaixa) dependem de
-* cursores do form pai (TprMvCab/CrTmpPro/TmpOperacao/
-* Parentform.fwgrade) que esse dialogo ainda nao recebe - o form pai
-* (grade de itens da movimentacao) NAO FOI MIGRADO NESTA TASK nem em
-* nenhuma task anterior do acervo (sem FormSigMvItn/FormSigMvCab
-* equivalente em projeto\app\forms\). Ficam como LIMITACAO CONHECIDA,
-* documentada e nao escondida, ate que esse form pai exista e possa
-* fornecer TprMvCab/CrTmpPro/TmpOperacao/Parentform.fwgrade via
-* parametro de Init (mesmo padrao this_oFormPai ja usado aqui) - nao ha
-* "Fase 9" nesta task para endereca-las.
-*
-* FASE 8/8 - EVENTOS AUXILIARES E CONSOLIDACAO FINAL: o roteiro
-* GENERICO desta fase (BtnBuscarClick/BtnSalvarClick/BtnCancelarClick,
-* FormParaBO/BOParaForm, HabilitarCampos/LimparCampos, CarregarLista,
-* AjustarBotoesPorModo) e o padrao do form CRUD frmcadastro
-* (Page1=Lista/Page2=Dados, um registro por vez) - este form e FLAT
-* (ver PILAR 3 acima) e NENHUM desses botoes/metodos existe no legado:
-* o dump (SECAO 1 da extracao) lista EXATAMENTE 2
-* "BaseClass: commandbutton" no form inteiro - "ok" e "Apaga" -, ja
-* entregues nas Fases 4/7 como cmd_4c_Ok/BtnEncerrarClick (Encerrar/Cancel,
-* equivalente ao unico botao de saida do legado) e
-* cmd_4c_Apaga/BtnApagaClick (remove linha da grade). Criar os seis
-* metodos genericos aqui seria inventar UI que o legado nao possui
-* (PILAR 1 / "NUNCA inventar", mesma decisao tomada pelo dialogo irmao
-* FormSigOpTop.prg na fase equivalente) - cria-los so para deixa-los
-* sem implementacao de verdade seria exatamente o stub disfarcado que
-* a regra de completude do pipeline proibe. Nenhuma das duas opcoes
-* foi adotada: esses seis metodos simplesmente nao existem neste form.
-*
-* FormParaBO()/BOParaForm() tambem nao se aplicam pela mesma razao
-* arquitetural que explica a ausencia de um botao Salvar: o legado
-* NUNCA grava SigMvIts a partir deste dialogo (SECAO 3 nao tem um
-* unico Insert/Update/SqlExecute de escrita contra SigMvIts - so
-* leitura e manipulacao do cursor compartilhado crTpmMvIts, via
-* DataSession do form pai). "ok" so fecha o dialogo (This.Release +
-* reabilita o form pai); quem persiste e o form pai, quando salva a
-* movimentacao inteira. SigOpSitBO.Inserir()/Atualizar() (Fases 1/2)
-* continuam existindo e funcionais, prontos para quando o form pai for
-* migrado e precisar grava-los - mas nao sao, e nao devem ser,
-* chamados por este dialogo. CarregarLista/AjustarBotoesPorModo/
-* HabilitarCampos/LimparCampos sao conceitos da pagina Lista/Dados do
-* frmcadastro (regra #35 do CLAUDE.md) - este form nao tem PageFrame
-* nem essas duas paginas; o equivalente real de "carregar lista" e
-* CarregarDados() (Fase 7) e o de "habilitar campos" e
-* AjustarColunasPorGrupo() (Fase 7), ambos ja implementados.
-*
-* O que esta fase CONFERE e DEIXA EXPLICITO (nada de codigo novo foi
-* necessario alem desta documentacao): os tres blocos de codigo da
-* SECAO 3 do dump fecham TODOS cobertos -
-*   SIGOPSIT.Init            -> Init + InicializarForm + metodos
-*                               Configurar*/Atualizar*/Ajustar* (Fases
-*                               3, 4, 5, 7)
-*   SIGOPSIT.Load            -> "=fConfigGeral()" fica de fora: no
-*                               Fortyus era inicializacao GLOBAL da
-*                               aplicacao, hoje coberta pelo startup
-*                               (config.prg) - mesma decisao documentada
-*                               no cabecalho de SigOpTopBO.prg e
-*                               irmaos da familia SigOp*
-*   SIGOPSIT.mNovaLinha      -> comportamento de navegacao por teclado
-*                               (Keyboard "{DNARROW}"/"{PGDN}" apos
-*                               inserir linha) ligado a arranjo DINAMICO
-*                               de colunas do legado (Column1 sempre
-*                               "#"/sequencia, foco pulava para Column3);
-*                               nesta migracao as 10 colunas sao
-*                               ESTATICAS (Fase 4) e Column1 JA e
-*                               Tamanho, a primeira coluna editavel - o
-*                               "pular para a 3a coluna" do legado nao
-*                               tem equivalente a reproduzir
-*   SIGOPSIT.mValidaColunas  -> ValidarCelulaSitExec/
-*                               AbrirLookupCelulaSitGrade/
-*                               AplicarEfeitosCelulaSit (Fase 6), com os
-*                               ramos de Cor/Qtds/QtdEnts/Pesos que
-*                               dependem do form pai documentados como
-*                               limitacao conhecida acima
-*   SIGOPSIT.mValidaGets     -> QtdEmbs (Column4) e SEMPRE ReadOnly =
-*                               .T. nesta migracao (AjustarColunasPorGrupo,
-*                               Fase 7) - mais restritivo que o legado,
-*                               nunca editavel, logo a checagem de Multis
-*                               > 0 do legado (que so BLOQUEARIA a
-*                               edicao) e redundante por construcao
-*   SIGOPSIT.ok.Click        -> BtnEncerrarClick (Fase 7)
-*   SIGOPSIT.Apaga.When/Click-> AjustarBotaoApaga + BtnApagaClick
-*                               (Fase 7)
-*   SIGOPSIT.fwGrade.*       -> GradeAfterRowColChange (Fase 4) +
-*                               TextBoxCelulaSit_4c (Fase 6)
-*   SIGOPSIT.Get_TQtde/TPeso -> ConfigurarTotais, sempre Enabled = .F.
-*                               (Fase 4/5)
-*
-* Integracao (menu.prg/config.prg/indice_classes.txt): este dialogo,
-* como toda a familia SigOp* de dialogos FILHOS (FormSigOpTop.prg,
-* FormSigOpTrf.prg, FormSIGOPTOR.prg), e invocado PROGRAMATICAMENTE
-* pelo form pai (CREATEOBJECT("FormSigOpSit", par_oFormPai, ...) +
-* .Show()) - NUNCA por item de menu proprio, porque precisa dos
-* parametros de contexto do item/operacao corrente (ver "Parametros de
-* Init" acima) para fazer sentido. NAO adicionar entrada em
-* popMovimentos/menu.prg nem SET PROCEDURE em config.prg (regra "Carga
-* SOB DEMANDA" do CLAUDE.md) - confirmado por precedente: nenhum dos
-* dialogos filhos irmaos (SigOpTop/SigOpTrf/SIGOPTOR) tem entrada em
-* menu.prg. O indice_classes.txt ja resolve as dependencias
-* (formbase.prg/FormBuscaAuxiliar.prg/SigOpSitBO.prg/
-* textboxgridlookup.PRG) via GarantirClasse(), chamado pelo form pai
-* quando ele instanciar este dialogo.
-*
-* SigOpSitBO.prg e FormSigOpSit.prg compilam limpos no VFP9 (COMPILE
-* sem gerar .err, 2026-12-03).
-*
-* Parametros de Init (equivalentes ao legado LParameters poForm,
-* pnDatSes):
-*   par_oFormPai        - poForm: form que abriu este dialogo (a tela
-*                         de movimentacao/grade de itens). O legado
-*                         faz poForm.Enabled = .F. enquanto o dialogo
-*                         esta aberto - replicado nas fases seguintes,
-*                         junto com a leitura dos cursores do pai.
-*   par_nDataSessionPai - pnDatSes: numero da DataSession do form pai.
-*                          O legado faz "Set DataSession to pnDatSes"
-*                          no inicio do Init para acessar os cursores
-*                          do pai (crTpmMvIts/crTpmMvItn/CrTmpGru/
-*                          CrSigCdOpe/CrSigOpCdc/TmpOperacao) sem
-*                          qualificar - a arquitetura nova substitui
-*                          esse acesso direto a cursor por SQLEXEC no
-*                          BO, e a leitura do item/operacao corrente
-*                          fica para a Fase 5/6 (campos + lookups).
-*   par_cCPros          - crTpmMvItn.CPros: codigo do produto da linha
-*                          de movimento (Fase 5 - campos principais).
-*   par_cDPros          - crTpmMvItn.DPros: descricao do produto
-*                          (Fase 5 - campos principais).
-*   par_cDescOperacao   - CrSigCdOpe.Dopes: descricao da operacao, usada
-*                          no Caption do cabecalho (Fase 5).
-*   par_cCGrus          - CrTmpGru.CGrus: codigo do grande grupo, usado
-*                          no Caption do cabecalho (Fase 5).
-*   par_cDGrus          - CrTmpGru.DGrus: descricao do grande grupo,
-*                          usada no Caption do cabecalho (Fase 5).
-*
-* Todos os 5 parametros novos sao OPCIONAIS (IIF(VARTYPE(...)="C",...)):
-* sem eles (instanciacao do harness/ValidarUIFidelity, que cria o form
-* sem argumento nenhum) o Caption/Produto/Descricao mantem o valor
-* estatico definido nas Fases 3/4, sem estourar.
-*
-* O cursor local da grade (this_cCursorGrade = "cursor_4c_Dados") nasce
-* com as colunas de SigMvIts usadas pelas 10 colunas estaticas; a carga
-* real a partir do BO (equivalente ao SELECT * From crTpmMvIts Where
-* CItens = ... do Init legado) e as validacoes cruzadas dos botoes
-* Ok/Apaga (peso obrigatorio, limite de venda, baixa de sub-nivel,
-* lookups de Tamanho/Cor/Embalagem) estao implementadas em
-* CarregarDados/ValidarCelulaSitExec/BtnEncerrarClick (Fases 6/7).
-*====================================================================
+*==============================================================================
+* Formsigopsit.prg - Descricao do Item (sub-nivel: Tamanho/Cor/Embalagem/Qtde/Peso)
+* Migrado de: SIGOPSIT.SCX (form plano, filho do movimento - NAO eh CRUD)
+* Aberto pelo form pai: CREATEOBJECT("Formsigopsit", oFormPai, nDataSession)
+* Trabalha sobre os cursores do pai (crTpmMvIts / crTpmMvItn / CrTmpGru /
+* CrSigCdOpe); quem grava no banco eh o pai.
+* Layout legado 1000 x 600, sem barra de titulo, modal, fundo new_background.jpg.
+* Nao ha PageFrame: o SCX tem so cabecalho, grade e totais soltos no form.
+*==============================================================================
 
-DEFINE CLASS FormSigOpSit AS FormBase
+*------------------------------------------------------------------------------
+* TextBoxCelulaOpsit: TextBox posto nas colunas Tamanho/Cor/Embalagem da grade.
+* O legado valida a celula no Valid/When do Text1 da coluna (BINDEVENT nao eh
+* confiavel em Column) - por isso o evento mora na classe e delega ao form.
+* this_cTipo: "TAM" | "COR" | "EMB" | "EMBENT"
+*------------------------------------------------------------------------------
+DEFINE CLASS TextBoxCelulaOpsit AS TextBox
 
-    *-- Propriedades visuais (pixel-perfect SCX original - PILAR 1)
-    Width       = 1000
-    Height      = 600
-    Caption     = "Descri" + CHR(231) + CHR(227) + "o do Item"
-    WindowType  = 1
-    ShowWindow = 1
-    ControlBox  = .F.
-    MaxButton   = .F.
-    MinButton   = .F.
-    TitleBar    = 0
-    BorderStyle = 2
-    ShowTips    = .T.
-    DataSession = 2
+    this_cTipo  = ""
+    BorderStyle = 0
 
-    *-- Referencia ao form pai e ao Business Object
-    this_oFormPai         = .NULL.
-    this_oBusinessObject  = .NULL.
-
-    *-- Parametro recebido do form pai (equivalente a pnDatSes do legado)
-    this_nDataSessionPai  = 0
-
-    *-- .T. quando o usuario confirma (botao Ok/Encerrar) com dados validos
-    this_lConfirmou       = .F.
-
-    *-- Dados do item/operacao corrente, recebidos do form pai no Init
-    *-- (Fase 5 - ver "Parametros de Init" no cabecalho do arquivo).
-    *-- Equivalentes a crTpmMvItn.CPros/DPros, CrSigCdOpe.Dopes e
-    *-- CrTmpGru.CGrus/DGrus do legado, usados em AtualizarDadosItem().
-    this_cCPros           = ""
-    this_cDPros           = ""
-    this_cDescOperacao    = ""
-    this_cCGrus           = ""
-    this_cDGrus           = ""
-
-    *-- Nome do cursor local da grade de itens (placeholder - ver Fase 5/6
-    *-- para a carga real a partir de SigMvIts via SigOpSitBO)
-    this_cCursorGrade     = "cursor_4c_Dados"
-
-    *-- Valor da celula da grade ANTES da edicao (equivalente ao
-    *-- ThisForm.OldValue do legado, que NAO existe como propriedade
-    *-- nativa em VFP9 - ver TextBoxCelulaSit_4c.When em
-    *-- classes\textboxgridlookup.PRG, que a preenche).
-    this_cOldValorCelula  = ""
-
-    *-- FASE 7 - Modo de operacao atual do dialogo, equivalente ao
-    *-- Thisform.Op_Escolha do legado (Init: "Iif(IsEmpty(crTpmMvItn.
-    *-- CodBarras), poForm.Op_Escolha, 'CONSULTAR')"). Controla
-    *-- editabilidade da grade (AjustarColunasPorGrupo), Visible/Enabled
-    *-- de cmd_4c_Apaga (AjustarBotaoApaga) e o guard de BtnEncerrarClick.
-    this_cModoAtual       = "CONSULTAR"
-
-    *-- Flags do grande grupo do item (CrTmpGru do form pai), recebidos
-    *-- via Init - definem quais colunas estaticas da grade (Fase 4) sao
-    *-- exibidas/editaveis e a disponibilidade do total de peso (ver
-    *-- AjustarColunasPorGrupo e EhLinhaIncompleta).
-    this_lGrupoTams       = .F.
-    this_lGrupoCores      = .F.
-    this_lGrupoEmbs       = .F.
-    this_lGrupoEntregas   = .F.
-    this_lGrupoPesos      = .F.
-    this_nTipoEstos       = 0
-
-    *-- Chave do item de movimento (TprMvCab/crTpmMvItn do form pai),
-    *-- usada para carregar e inserir linhas reais de SigMvIts
-    *-- (CarregarDados/SigOpSitBO.BuscarItensMovimento).
-    this_cEmpsMovimento   = ""
-    this_cDopesMovimento  = ""
-    this_nNumesMovimento  = 0
-    this_nCitensMovimento = 0
-
-    *-- Parametros da operacao/item (CrSigCdOpe/crTpmMvItn do form pai),
-    *-- usados em AjustarBotaoApaga, CarregarDados/
-    *-- BtnApagaClick (reinsercao de linha em branco) e BtnEncerrarClick.
-    this_nConfes          = 0
-    this_nDopesOperacao   = 0
-    this_nSubNObrigs      = 0
-    this_nEPesos          = 0
-    this_nPesoItem        = 0
-    this_lAltEtiqs        = .F.
-
-    *====================================================================
-    * Init - Armazena os parametros recebidos do form pai (poForm,
-    * pnDatSes do legado) antes de chamar DODEFAULT(), que executa
-    *====================================================================
-    PROCEDURE Init(par_oFormPai, par_nDataSessionPai, par_cCPros, par_cDPros, ;
-                   par_cDescOperacao, par_cCGrus, par_cDGrus, par_cModoOperacao, ;
-                   par_lTemCodBarras, par_lGrupoTams, par_lGrupoCores, par_lGrupoEmbs, ;
-                   par_lGrupoEntregas, par_lGrupoPesos, par_nTipoEstos, par_cEmpsMovimento, ;
-                   par_cDopesMovimento, par_nNumesMovimento, par_nCitensMovimento, ;
-                   par_nConfes, par_nDopesOperacao, par_nSubNObrigs, par_nEPesos, ;
-                   par_nPesoItem, par_lAltEtiqs)
-        LOCAL loc_lResultado
-        loc_lResultado = .F.
-
-        IF VARTYPE(par_oFormPai) = "O"
-            THIS.this_oFormPai = par_oFormPai
-        ENDIF
-
-        THIS.this_nDataSessionPai = IIF(VARTYPE(par_nDataSessionPai) = "N", par_nDataSessionPai, 0)
-
-        *-- Dados do item/operacao corrente (Fase 5 - campos principais).
-        *-- Todos opcionais: sem eles o Caption/Produto/Descricao mantem o
-        *-- valor estatico das Fases 3/4 (ver AtualizarDadosItem).
-        THIS.this_cCPros        = IIF(VARTYPE(par_cCPros) = "C", par_cCPros, "")
-        THIS.this_cDPros        = IIF(VARTYPE(par_cDPros) = "C", par_cDPros, "")
-        THIS.this_cDescOperacao = IIF(VARTYPE(par_cDescOperacao) = "C", par_cDescOperacao, "")
-        THIS.this_cCGrus        = IIF(VARTYPE(par_cCGrus) = "C", par_cCGrus, "")
-        THIS.this_cDGrus        = IIF(VARTYPE(par_cDGrus) = "C", par_cDGrus, "")
-
-        *-- FASE 7 - modo atual (Op_Escolha): item com CodBarras
-        *-- preenchido forca CONSULTAR, igual ao legado, independente do
-        *-- modo do form pai.
-        THIS.this_cModoAtual = IIF(IIF(VARTYPE(par_lTemCodBarras) = "L", par_lTemCodBarras, .F.), ;
-            "CONSULTAR", ;
-            IIF(VARTYPE(par_cModoOperacao) = "C" AND !EMPTY(par_cModoOperacao), par_cModoOperacao, "CONSULTAR"))
-
-        THIS.this_lGrupoTams     = IIF(VARTYPE(par_lGrupoTams) = "L", par_lGrupoTams, .F.)
-        THIS.this_lGrupoCores    = IIF(VARTYPE(par_lGrupoCores) = "L", par_lGrupoCores, .F.)
-        THIS.this_lGrupoEmbs     = IIF(VARTYPE(par_lGrupoEmbs) = "L", par_lGrupoEmbs, .F.)
-        THIS.this_lGrupoEntregas = IIF(VARTYPE(par_lGrupoEntregas) = "L", par_lGrupoEntregas, .F.)
-        THIS.this_lGrupoPesos    = IIF(VARTYPE(par_lGrupoPesos) = "L", par_lGrupoPesos, .F.)
-        THIS.this_nTipoEstos     = IIF(VARTYPE(par_nTipoEstos) = "N", par_nTipoEstos, 0)
-
-        THIS.this_cEmpsMovimento   = IIF(VARTYPE(par_cEmpsMovimento) = "C", par_cEmpsMovimento, "")
-        THIS.this_cDopesMovimento  = IIF(VARTYPE(par_cDopesMovimento) = "C", par_cDopesMovimento, "")
-        THIS.this_nNumesMovimento  = IIF(VARTYPE(par_nNumesMovimento) = "N", par_nNumesMovimento, 0)
-        THIS.this_nCitensMovimento = IIF(VARTYPE(par_nCitensMovimento) = "N", par_nCitensMovimento, 0)
-
-        THIS.this_nConfes        = IIF(VARTYPE(par_nConfes) = "N", par_nConfes, 0)
-        THIS.this_nDopesOperacao = IIF(VARTYPE(par_nDopesOperacao) = "N", par_nDopesOperacao, 0)
-        THIS.this_nSubNObrigs    = IIF(VARTYPE(par_nSubNObrigs) = "N", par_nSubNObrigs, 0)
-        THIS.this_nEPesos        = IIF(VARTYPE(par_nEPesos) = "N", par_nEPesos, 0)
-        THIS.this_nPesoItem      = IIF(VARTYPE(par_nPesoItem) = "N", par_nPesoItem, 0)
-        THIS.this_lAltEtiqs      = IIF(VARTYPE(par_lAltEtiqs) = "L", par_lAltEtiqs, .F.)
-
-        loc_lResultado = DODEFAULT()
-        RETURN loc_lResultado
+    PROCEDURE When()
+        RETURN THISFORM.CelulaEditavel(THIS)
     ENDPROC
 
-    *====================================================================
-    * InicializarForm - Cria o Business Object e monta o cabecalho, os
-    * controles de produto, a grade de itens e os botoes, aplica os
-    * dados reais do item recebidos no Init (AtualizarDadosItem, Fase 5)
-    * e, por fim, o modo/colunas/botao Apagar e a carga real das LINHAS
-    * da grade a partir de SigMvIts (AjustarColunasPorGrupo/
-    * AjustarBotaoApaga/CarregarDados, Fase 7).
-    *====================================================================
-    PROTECTED PROCEDURE InicializarForm()
+    PROCEDURE Valid()
+        THISFORM.ValidarCelula(THIS, THIS.this_cTipo)
+        THIS.Refresh()
+    ENDPROC
+
+ENDDEFINE
+
+DEFINE CLASS Formsigopsit AS FormBase
+
+    Width        = 1000
+    Height       = 600
+    AutoCenter   = .T.
+    TitleBar     = 0
+    ShowWindow   = 1
+    WindowType   = 1
+    ControlBox   = .F.
+    MaxButton    = .F.
+    MinButton    = .F.
+    Movable      = .F.
+    BorderStyle  = 1
+    ClipControls = .F.
+    ShowTips     = .T.
+    Themes       = .F.
+    Caption      = ""
+
+    *-- Init do legado: ParentForm, Op_Escolha e pnDatSes
+    this_oParentForm  = .NULL.
+    this_cOpEscolha   = ""
+    this_nDataSession = 0
+
+    *-- Grade (Init legado): coluna do Peso, deslocamentos dos totais e SLeitura<N>
+    this_cColunaPeso  = ""
+    this_nLeftPeso    = 0
+    this_nLeftQtde    = 0
+    DIMENSION this_aSLeitura[20]
+
+    *-- Lookup de celula (legado OldValue / fwBuscaExt): valor antes da edicao,
+    *-- guarda de reentrancia do picker modal e resultado da resolucao do codigo
+    this_xValorAnterior = ""
+    this_lEmLookup      = .F.
+    this_cCelCodigo     = ""
+    this_cCelDescricao  = ""
+
+    *--------------------------------------------------------------------------
+    * Init(poForm, pnDatSes): desabilita o pai, entra na datasession dele e
+    * resolve o modo (CONSULTAR quando o item pai ja tem codigo de barras)
+    *--------------------------------------------------------------------------
+    PROCEDURE Init(par_oParentForm, par_nDataSes)
         LOCAL loc_lSucesso, loc_oErro
         loc_lSucesso = .F.
-
         TRY
-            THIS.Picture    = gc_4c_CaminhoIcones + "new_background.jpg"
-            THIS.AutoCenter = .T.
-
-            *-- Legado: "poForm.Enabled = .F." no inicio do Init - o form
-            *-- pai fica desabilitado enquanto este dialogo modal esta
-            *-- aberto. BtnEncerrarClick/Destroy ja fazem o inverso (reabilitar)
-            *-- - sem este par, o form pai nunca era desabilitado de fato.
-            *-- PEMSTATUS/VARTYPE guardam o caso de teste (form pai .NULL.
-            *-- ou stub sem a property Enabled).
-            IF VARTYPE(THIS.this_oFormPai) = "O"
-                IF PEMSTATUS(THIS.this_oFormPai, "Enabled", 5)
-                    THIS.this_oFormPai.Enabled = .F.
+            IF VARTYPE(par_nDataSes) = "N" AND par_nDataSes > 0
+                THIS.this_nDataSession = par_nDataSes
+                SET DATASESSION TO par_nDataSes
+            ENDIF
+            IF VARTYPE(par_oParentForm) = "O"
+                THIS.this_oParentForm = par_oParentForm
+                IF PEMSTATUS(par_oParentForm, "Op_Escolha", 5)
+                    THIS.this_cOpEscolha = UPPER(ALLTRIM(par_oParentForm.Op_Escolha))
+                ENDIF
+                par_oParentForm.Enabled = .F.
+            ENDIF
+            *-- Op_Escolha = Iif(IsEmpty(crTpmMvItn.CodBarras), poForm.Op_Escolha, 'CONSULTAR')
+            IF USED("crTpmMvItn")
+                IF !EMPTY(crTpmMvItn.CodBarras)
+                    THIS.this_cOpEscolha = "CONSULTAR"
                 ENDIF
             ENDIF
-
-            *-- Instanciar Business Object
-            THIS.this_oBusinessObject = CREATEOBJECT("SigOpSitBO")
-            IF VARTYPE(THIS.this_oBusinessObject) <> "O"
-                MsgErro("Erro ao criar SigOpSitBO. VARTYPE retornou: " + ;
-                        VARTYPE(THIS.this_oBusinessObject), "FormSigOpSit.InicializarForm")
-            ELSE
-                THIS.ConfigurarCabecalho()
-                THIS.ConfigurarControlesProduto()
-                THIS.ConfigurarGrid()
-                THIS.ConfigurarTotais()
-                THIS.ConfigurarBotoes()
-
-                *-- Fase 5: dados REAIS do item/operacao corrente (Caption +
-                *-- Produto/Descricao), recebidos do form pai no Init - ver
-                *-- AtualizarDadosItem(). Chamado DEPOIS dos controles
-                *-- acima, que os criam com o placeholder das Fases 3/4.
-                THIS.AtualizarDadosItem()
-
-                *-- FASE 7: modo atual + flags do grupo ja ajustam a
-                *-- grade/botao, e a carga real de SigMvIts substitui o
-                *-- cursor placeholder das Fases 3/4.
-                THIS.AjustarColunasPorGrupo()
-                THIS.AjustarBotaoApaga()
-                THIS.CarregarDados()
-
-                loc_lSucesso = .T.
-            ENDIF
+            loc_lSucesso = DODEFAULT()
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message + CHR(13) + ;
-                    "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
-                    "Procedure: " + loc_oErro.Procedure, ;
-                    "Erro em FormSigOpSit.InicializarForm")
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro Formsigopsit.Init")
         ENDTRY
-
         RETURN loc_lSucesso
     ENDPROC
 
-    *====================================================================
-    * ConfigurarCabecalho - Faixa cinza do topo (cntSombra do legado),
-    * com os dois labels sobrepostos (sombra + titulo). Criados aqui com
-    * o Caption estatico do form (placeholder do SCX, "Descricao do
-    * Item") - o legado recalcula o Caption em runtime (AllTrim(
-    * CrSigCdOpe.Dopes) + ...), dependente dos cursores do form pai;
-    * essa recomputacao e aplicada depois, em AtualizarDadosItem()
-    * (Fase 5), chamado por InicializarForm() apos a criacao de todos
-    * os controles.
-    *====================================================================
-    PROTECTED PROCEDURE ConfigurarCabecalho()
-        LOCAL loc_oCnt
+    *--------------------------------------------------------------------------
+    * InicializarForm: chamado pelo FormBase.Init (via DODEFAULT) - UMA vez so
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE InicializarForm()
+        LOCAL loc_lSucesso, loc_oErro
+        loc_lSucesso = .F.
+        TRY
+            THIS.Caption = "Descri" + CHR(231) + CHR(227) + "o do Item"
+            THIS.Picture = gc_4c_CaminhoIcones + "new_background.jpg"
+            THIS.this_oBusinessObject = CREATEOBJECT("sigopsitBO")
+            IF VARTYPE(THIS.this_oBusinessObject) != "O"
+                MsgErro("Erro ao criar Business Object sigopsitBO.", "Erro")
+            ELSE
+                THIS.this_oBusinessObject.this_cOpEscolha   = THIS.this_cOpEscolha
+                THIS.this_oBusinessObject.this_nDataSession = THIS.this_nDataSession
+                THIS.ConfigurarCabecalho()
+                THIS.ConfigurarBotoes()
+                THIS.ConfigurarCamposProduto()
+                IF THIS.ConfigurarGrade()
+                    THIS.ConfigurarTotais()
+                    THIS.TornarControlesVisiveis(THIS)
+                    *-- DEPOIS do TornarControlesVisiveis: ele forca Visible = .T. em tudo
+                    THIS.AjustarBotaoApaga()
+                    THIS.AjustarVisibilidadeTotais()
+                    THIS.CarregarDados()
+                    loc_lSucesso = .T.
+                ENDIF
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro InicializarForm")
+        ENDTRY
+        RETURN loc_lSucesso
+    ENDPROC
 
-        THIS.AddObject("cnt_4c_Sombra", "Container")
-        loc_oCnt = THIS.cnt_4c_Sombra
-        WITH loc_oCnt
+    *--------------------------------------------------------------------------
+    * cntSombra: Top=0, Left=0, Height=80, BackColor 100,100,100
+    * lblSombra Top=18 (preto) / lblTitulo Top=17 (branco): Tahoma 18 bold
+    * Container na largura TOTAL do form (o SCX tem 1004)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ConfigurarCabecalho()
+        THIS.AddObject("cnt_4c_Cabecalho", "Container")
+        WITH THIS.cnt_4c_Cabecalho
             .Top         = 0
             .Left        = 0
-            .Width       = 1004
+            .Width       = THIS.Width
             .Height      = 80
-            .BorderWidth = 0
             .BackColor   = RGB(100, 100, 100)
+            .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
-
-        loc_oCnt.AddObject("lbl_4c_Sombra", "Label")
-        WITH loc_oCnt.lbl_4c_Sombra
-            .FontBold      = .T.
-            .FontName      = "Tahoma"
-            .FontSize      = 18
-            .FontUnderline = .F.
-            .WordWrap      = .T.
-            .Alignment     = 0
-            .BackStyle     = 0
-            .AutoSize      = .F.
-            .Caption       = THIS.Caption
-            .Height        = 40
-            .Left          = 10
-            .Top           = 18
-            .Width         = 769
-            .ForeColor     = RGB(0, 0, 0)
-            .Visible       = .T.
-        ENDWITH
-
-        loc_oCnt.AddObject("lbl_4c_Titulo", "Label")
-        WITH loc_oCnt.lbl_4c_Titulo
-            .FontBold    = .T.
-            .FontName    = "Tahoma"
-            .FontSize    = 18
-            .WordWrap    = .T.
-            .Alignment   = 0
-            .BackStyle   = 0
-            .AutoSize    = .F.
-            .Caption     = THIS.Caption
-            .Height      = 46
-            .Left        = 10
-            .Top         = 17
-            .Width       = 769
-            .ForeColor   = RGB(255, 255, 255)
-            .ToolTipText = "T" + CHR(237) + "tulo do Relat" + CHR(243) + "rio"
-            .Visible     = .T.
-        ENDWITH
-    ENDPROC
-
-    *====================================================================
-    * ConfigurarControlesProduto - Label1 + Get_Produto/Get_Descricao do
-    * legado: textboxes READONLY que exibem o produto da linha de
-    * movimento (crTpmMvItn.CPros/DPros no legado). Criados aqui com
-    * .Value = "" (estrutura visual, igual ao dump do SCX) - o
-    * preenchimento REAL com o produto recebido do form pai acontece
-    * depois, em AtualizarDadosItem() (Fase 5), chamado por
-    * InicializarForm() apos este metodo.
-    *====================================================================
-    PROTECTED PROCEDURE ConfigurarControlesProduto()
-        THIS.AddObject("lbl_4c_Produto", "Label")
-        WITH THIS.lbl_4c_Produto
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+        THIS.cnt_4c_Cabecalho.AddObject("lbl_4c_Sombra", "Label")
+        WITH THIS.cnt_4c_Cabecalho.lbl_4c_Sombra
             .AutoSize  = .F.
+            .Caption   = THIS.Caption
+            .Top       = 18
+            .Left      = 10
+            .Width     = 769
+            .Height    = 40
+            .FontName  = "Tahoma"
+            .FontSize  = 18
+            .FontBold  = .T.
+            .WordWrap  = .T.
             .Alignment = 0
+            .ForeColor = RGB(0, 0, 0)
             .BackStyle = 0
-            .Caption   = "Produto : "
-            .Height    = 15
-            .Left      = 85
-            .Top       = 87
-            .Width     = 50
-            .ForeColor = RGB(90, 90, 90)
             .Visible   = .T.
         ENDWITH
-
-        THIS.AddObject("txt_4c_Produto", "TextBox")
-        WITH THIS.txt_4c_Produto
-            .FontName          = "Courier New"
-            .Enabled           = .T.
-            .Height            = 23
-            .Left              = 142
-            .Top               = 83
-            .Width             = 112
-            .ReadOnly          = .T.
-            .Value             = ""
-            .DisabledBackColor = RGB(255, 255, 255)
-            .ToolTipText       = "C" + CHR(243) + "digo do Produto"
-            .Visible           = .T.
-        ENDWITH
-
-        THIS.AddObject("txt_4c_Descricao", "TextBox")
-        WITH THIS.txt_4c_Descricao
-            .FontName          = "Courier New"
-            .Enabled           = .T.
-            .Height            = 23
-            .Left              = 256
-            .Top               = 83
-            .Width             = 312
-            .ReadOnly          = .T.
-            .Value             = ""
-            .DisabledBackColor = RGB(255, 255, 255)
-            .ToolTipText       = "Descri" + CHR(231) + CHR(227) + "o do Produto"
-            .Visible           = .T.
+        THIS.cnt_4c_Cabecalho.AddObject("lbl_4c_Titulo", "Label")
+        WITH THIS.cnt_4c_Cabecalho.lbl_4c_Titulo
+            .AutoSize  = .F.
+            .Caption   = THIS.Caption
+            .Top       = 17
+            .Left      = 10
+            .Width     = 769
+            .Height    = 46
+            .FontName  = "Tahoma"
+            .FontSize  = 18
+            .FontBold  = .T.
+            .WordWrap  = .T.
+            .Alignment = 0
+            .ForeColor = RGB(255, 255, 255)
+            .BackStyle = 0
+            .Visible   = .T.
         ENDWITH
     ENDPROC
 
-    *====================================================================
-    * AtualizarDadosItem - preenche com dado REAL o que ConfigurarCabecalho
-    * e ConfigurarControlesProduto criaram com placeholder (Fase 5 -
-    * campos principais). Equivalente ao trecho do Init legado que depende
-    * do item/operacao corrente:
-    *
-    *   .Caption = AllTrim(CrSigCdOpe.Dopes) + ': ' + AllTrim(crTpmMvItn.CPros) + ;
-    *              ' ' + AllTrim(CrTmpGru.CGrus) + '-' + AllTrim(CrTmpGru.DGrus)
-    *   ThisForm.cntSombra.lblSombra.Caption = ThisForm.Caption
-    *   ThisForm.cntSombra.lblTitulo.Caption = ThisForm.Caption
-    *   ...
-    *   .Get_Produto.Value   = crTpmMvItn.CPros
-    *   .Get_Descri??o.Value = crTpmMvItn.DPros
-    *
-    * O Caption so e recalculado quando o chamador informou
-    * this_cDescOperacao (par_cDescOperacao do Init) - sem ela (form
-    * instanciado sem parametros, caso do harness/ValidarUIFidelity),
-    * mantem o placeholder estatico ("Descricao do Item") das Fases 3/4,
-    * sem produzir um Caption pela metade (": -").
-    *====================================================================
-    PROTECTED PROCEDURE AtualizarDadosItem()
-        LOCAL loc_cCaption
-
-        THIS.txt_4c_Produto.Value   = ALLTRIM(THIS.this_cCPros)
-        THIS.txt_4c_Descricao.Value = ALLTRIM(THIS.this_cDPros)
-
-        IF !EMPTY(THIS.this_cDescOperacao)
-            loc_cCaption = ALLTRIM(THIS.this_cDescOperacao) + ": " + ;
-                           ALLTRIM(THIS.this_cCPros) + " " + ;
-                           ALLTRIM(THIS.this_cCGrus) + "-" + ALLTRIM(THIS.this_cDGrus)
-
-            THIS.Caption = loc_cCaption
-            THIS.cnt_4c_Sombra.lbl_4c_Sombra.Caption = loc_cCaption
-            THIS.cnt_4c_Sombra.lbl_4c_Titulo.Caption = loc_cCaption
-        ENDIF
+    *--------------------------------------------------------------------------
+    * TornarControlesVisiveis: AddObject cria com Visible=.F.
+    * Containers que nao devem ser forcados a Visible=.T. ficam no INLIST abaixo
+    * (cnt_4c_Cabecalho: ja nasce visivel e seus labels sao configurados no
+    * ConfigurarCabecalho). Percorre Pages de PageFrame e Controls de container.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE TornarControlesVisiveis(par_oContainer)
+        LOCAL loc_nI, loc_nP, loc_oObjeto
+        FOR loc_nI = 1 TO par_oContainer.ControlCount
+            loc_oObjeto = par_oContainer.Controls(loc_nI)
+            IF VARTYPE(loc_oObjeto) = "O" AND ;
+               !INLIST(UPPER(loc_oObjeto.Name), "CNT_4C_CABECALHO")
+                IF PEMSTATUS(loc_oObjeto, "Visible", 5)
+                    loc_oObjeto.Visible = .T.
+                ENDIF
+                IF UPPER(loc_oObjeto.BaseClass) = "PAGEFRAME"
+                    FOR loc_nP = 1 TO loc_oObjeto.PageCount
+                        THIS.TornarControlesVisiveis(loc_oObjeto.Pages(loc_nP))
+                    ENDFOR
+                ELSE
+                    IF UPPER(loc_oObjeto.BaseClass) != "OPTIONGROUP" AND ;
+                       UPPER(loc_oObjeto.BaseClass) != "COMMANDGROUP" AND ;
+                       UPPER(loc_oObjeto.BaseClass) != "GRID"
+                        IF PEMSTATUS(loc_oObjeto, "ControlCount", 5)
+                            THIS.TornarControlesVisiveis(loc_oObjeto)
+                        ENDIF
+                    ENDIF
+                ENDIF
+            ENDIF
+        ENDFOR
     ENDPROC
 
-    *====================================================================
-    * ConfigurarGrid - Grade de itens (fwGrade -> grd_4c_Dados) com as
-    * 10 colunas estaticas declaradas no SCX (Tamanho/Cor/Embalagem/
-    * Qtd.Embalag/Qtde./Embalagem/Qtde./Peso/#/C.Barras) + Shape1. No
-    * legado o Init() REESCREVE o ColumnCount/ControlSource em runtime
-    * conforme flags de CrTmpGru (Tams/Cores/Embs/Pesos/Entregas) lidas
-    * do cursor do form pai - aqui as 10 colunas estaticas permanecem
-    * fixas e so a Visible/ReadOnly muda conforme esses flags
-    * (AjustarColunasPorGrupo, Fase 7), para preservar os controles de
-    * lookup instalados por Column.AddObject na Fase 6 (regra
-    * "ColumnCount reset destroi AddObject", CLAUDE.md #44/#48). O
-    * cursor placeholder (this_cCursorGrade) espelha as colunas de
-    * SigMvIts que a grade usa; a carga real a partir da tabela (via
-    * SigOpSitBO.BuscarItensMovimento) esta em CarregarDados
-    * (Fase 7, regra "cursor placeholder = cursor real", CLAUDE.md).
-    *====================================================================
-    PROTECTED PROCEDURE ConfigurarGrid()
-        LOCAL loc_oGrid
-
-        IF USED(THIS.this_cCursorGrade)
-            USE IN (THIS.this_cCursorGrade)
-        ENDIF
-
-        CREATE CURSOR (THIS.this_cCursorGrade) ;
-            (cidchaves C(20), citens N(4, 0), codtams C(4), codcors C(4), ;
-             codembs C(3), qtdembs N(5, 1), qtds N(9, 3), codembents C(3), ;
-             qtdents N(9, 3), pesos N(9, 3), codbarras N(14, 0))
-
-        THIS.AddObject("grd_4c_Dados", "Grid")
-        loc_oGrid = THIS.grd_4c_Dados
-        WITH loc_oGrid
-            .Top               = 109
-            .Left              = 73
-            .Width             = 755
-            .Height            = 455
-            .FontName          = "Verdana"
-            .FontSize          = 8
-            .AllowHeaderSizing = .F.
-            .DeleteMark        = .F.
-            .RecordMark        = .F.
-            .RowHeight         = 16
-            .ScrollBars        = 2
-            .ReadOnly          = .F.
-            .ToolTipText       = "Grade de Itens"
-            .ColumnCount       = 10
-            .RecordSource      = THIS.this_cCursorGrade
-
-            .Column1.ControlSource  = THIS.this_cCursorGrade + ".codtams"
-            .Column2.ControlSource  = THIS.this_cCursorGrade + ".codcors"
-            .Column3.ControlSource  = THIS.this_cCursorGrade + ".codembs"
-            .Column4.ControlSource  = THIS.this_cCursorGrade + ".qtdembs"
-            .Column5.ControlSource  = THIS.this_cCursorGrade + ".qtds"
-            .Column6.ControlSource  = THIS.this_cCursorGrade + ".codembents"
-            .Column7.ControlSource  = THIS.this_cCursorGrade + ".qtdents"
-            .Column8.ControlSource  = THIS.this_cCursorGrade + ".pesos"
-            .Column9.ControlSource  = THIS.this_cCursorGrade + ".citens"
-            .Column10.ControlSource = THIS.this_cCursorGrade + ".codbarras"
-
-            .Column1.Header1.Caption  = "Tamanho"
-            .Column2.Header1.Caption  = "Cor"
-            .Column3.Header1.Caption  = "Embalagem"
-            .Column4.Header1.Caption  = "Qtd. Embalag"
-            .Column5.Header1.Caption  = "Qtde."
-            .Column6.Header1.Caption  = "Embalagem"
-            .Column7.Header1.Caption  = "Qtde."
-            .Column8.Header1.Caption  = "Peso"
-            .Column9.Header1.Caption  = "#"
-            .Column10.Header1.Caption = "C.Barras"
-
-            .SetAll("Alignment", 2, "Header")
-
-            .Column1.Width  = 60
-            .Column2.Width  = 60
-            .Column3.Width  = 70
-            .Column4.Width  = 70
-            .Column5.Width  = 70
-            .Column6.Width  = 79
-            .Column7.Width  = 70
-            .Column8.Width  = 70
-            .Column9.Width  = 70
-            .Column10.Width = 95
-
-            .Column1.Text1.BorderStyle  = 0
-            .Column2.Text1.BorderStyle  = 0
-            .Column3.Text1.BorderStyle  = 0
-            .Column4.Text1.BorderStyle  = 0
-            .Column5.Text1.BorderStyle  = 0
-            .Column6.Text1.BorderStyle  = 0
-            .Column7.Text1.BorderStyle  = 0
-            .Column8.Text1.BorderStyle  = 0
-            .Column9.Text1.BorderStyle  = 0
-            .Column10.Text1.BorderStyle = 0
-
-            .Column1.Text1.Margin  = 0
-            .Column2.Text1.Margin  = 0
-            .Column3.Text1.Margin  = 0
-            .Column4.Text1.Margin  = 0
-            .Column5.Text1.Margin  = 0
-            .Column6.Text1.Margin  = 0
-            .Column7.Text1.Margin  = 0
-            .Column8.Text1.Margin  = 0
-            .Column9.Text1.Margin  = 0
-            .Column10.Text1.Margin = 0
-
-            .Column1.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column2.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column3.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column4.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column5.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column6.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column7.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column8.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column9.Text1.ForeColor  = RGB(0, 0, 0)
-            .Column10.Text1.ForeColor = RGB(0, 0, 0)
-
-            .Column1.Text1.BackColor  = RGB(255, 255, 255)
-            .Column2.Text1.BackColor  = RGB(255, 255, 255)
-            .Column3.Text1.BackColor  = RGB(255, 255, 255)
-            .Column4.Text1.BackColor  = RGB(255, 255, 255)
-            .Column5.Text1.BackColor  = RGB(255, 255, 255)
-            .Column6.Text1.BackColor  = RGB(255, 255, 255)
-            .Column7.Text1.BackColor  = RGB(255, 255, 255)
-            .Column8.Text1.BackColor  = RGB(255, 255, 255)
-            .Column9.Text1.BackColor  = RGB(255, 255, 255)
-            .Column10.Text1.BackColor = RGB(255, 255, 255)
-
-            *-- Fase 6: lookups de Tamanho/Cor/Embalagem/Embalagem de
-            *-- Entrega (legado: SIGOPSIT.mValidaColunas) - celula com
-            *-- When/Valid/KeyPress embutidos (TextBoxCelulaSit_4c, em
-            *-- classes\textboxgridlookup.PRG), instalada com
-            *-- Column.AddObject + CurrentControl + Sparse = .F.
-            *-- (regra #18), nunca via AfterRowColChange (regra #46).
-            .Column1.AddObject("txt_4c_CelulaTam", "TextBoxCelulaSit_4c")
-            .Column1.txt_4c_CelulaTam.this_cPapel = "TAM"
-            .Column1.CurrentControl = "txt_4c_CelulaTam"
-            .Column1.Sparse         = .F.
-
-            .Column2.AddObject("txt_4c_CelulaCor", "TextBoxCelulaSit_4c")
-            .Column2.txt_4c_CelulaCor.this_cPapel = "COR"
-            .Column2.CurrentControl = "txt_4c_CelulaCor"
-            .Column2.Sparse         = .F.
-
-            .Column3.AddObject("txt_4c_CelulaEmb", "TextBoxCelulaSit_4c")
-            .Column3.txt_4c_CelulaEmb.this_cPapel = "EMB"
-            .Column3.CurrentControl = "txt_4c_CelulaEmb"
-            .Column3.Sparse         = .F.
-
-            .Column6.AddObject("txt_4c_CelulaEmbEnt", "TextBoxCelulaSit_4c")
-            .Column6.txt_4c_CelulaEmbEnt.this_cPapel = "EMBENT"
-            .Column6.CurrentControl = "txt_4c_CelulaEmbEnt"
-            .Column6.Sparse         = .F.
-
-            .Visible = .T.
-        ENDWITH
-
+    *--------------------------------------------------------------------------
+    * ConfigurarBotoes: Shape1 (invisivel no legado), Encerrar (ok) e Apaga.
+    * Posicoes do SCX: Encerrar 921,3 75x75 / Apaga 837,257 45x45.
+    * Azul 36,84,155 do legado nao se usa: vira RGB(90, 90, 90).
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ConfigurarBotoes()
         THIS.AddObject("shp_4c_Shape1", "Shape")
         WITH THIS.shp_4c_Shape1
             .Top         = 12
@@ -762,298 +235,18 @@ DEFINE CLASS FormSigOpSit AS FormBase
             .BackStyle   = 0
             .BorderStyle = 0
             .BorderColor = RGB(136, 189, 188)
-            .Visible     = .T.
         ENDWITH
 
-        BINDEVENT(loc_oGrid, "AfterRowColChange", THIS, "GradeAfterRowColChange")
-    ENDPROC
-
-    *====================================================================
-    * GradeAfterRowColChange - Equivalente ao AfterRowColChange do legado:
-    * recalcula os totais de Quantidade/Peso somando o cursor da grade
-    * (crTpmMvIts no legado). BINDEVENT exige metodo PUBLIC (regra #3).
-    *====================================================================
-    PROCEDURE GradeAfterRowColChange(par_nColIndex)
-        LOCAL loc_nTotalQtds, loc_nTotalPesos
-
-        IF USED(THIS.this_cCursorGrade)
-            SELECT SUM(qtds) AS TotQtds, SUM(pesos) AS TotPesos ;
-                FROM (THIS.this_cCursorGrade) ;
-                WHERE !EMPTY(qtds) ;
-                INTO CURSOR cursor_4c_TotaisGrade
-
-            loc_nTotalQtds  = TratarNulo(cursor_4c_TotaisGrade.TotQtds, 0)
-            loc_nTotalPesos = TratarNulo(cursor_4c_TotaisGrade.TotPesos, 0)
-
-            IF USED("cursor_4c_TotaisGrade")
-                USE IN cursor_4c_TotaisGrade
-            ENDIF
-
-            THIS.txt_4c_TQtde.Value = loc_nTotalQtds
-            THIS.txt_4c_TPeso.Value = loc_nTotalPesos
-        ENDIF
-    ENDPROC
-
-    *====================================================================
-    * CapturarOldValorCelulaSit - Guarda o valor da celula ANTES da
-    * edicao (equivalente ao ThisForm.OldValue do legado, que nao
-    * existe como propriedade nativa em VFP9). Chamado pelo When de
-    * TextBoxCelulaSit_4c (classes\textboxgridlookup.PRG) - evento
-    * sobrescrito na propria classe, nao BINDEVENT (regra #3/#46 nao
-    * se aplica aqui).
-    *====================================================================
-    PROCEDURE CapturarOldValorCelulaSit(par_oTxt)
-        THIS.this_cOldValorCelula = ALLTRIM(NVL(par_oTxt.Value, ""))
-    ENDPROC
-
-    *====================================================================
-    * ValidarCelulaSitExec - Valid das celulas de lookup da grade
-    * (Tamanho/Cor/Embalagem/Embalagem de Entrega), equivalente ao
-    * trecho de SIGOPSIT.mValidaColunas que faz a busca exata e so abre
-    * o picker (fwBuscaExt) quando ela falha - mesmo contrato de
-    * FormBuscaAuxiliar da regra #37. Celula vazia sai sem lookup
-    * nenhum (o legado so dispara com !IsEmpty(poColumn.Value)).
-    *
-    * As restricoes de exclusividade de Cor por operacao/grupo/conta
-    * (SigCdRpo, legado) dependem de cursores do form pai (TprMvCab,
-    * resultado de consulta a SigCdRpo) que esse dialogo ainda nao
-    * recebe - o form pai (grade de itens da movimentacao) nao foi
-    * migrado nesta task; fica para a Fase 8. As validacoes de Qtds/
-    * Pesos alcancaveis com os dados ja recebidos (grupo/operacao) estao
-    * em BtnEncerrarClick (peso obrigatorio) e EhLinhaIncompleta (Fase 7).
-    *====================================================================
-    PROCEDURE ValidarCelulaSitExec(par_cPapel, par_oTxt)
-        LOCAL loc_cValor, loc_cTabela, loc_nResultado
-
-        loc_cValor = ALLTRIM(NVL(par_oTxt.Value, ""))
-
-        IF EMPTY(loc_cValor)
-            RETURN .T.
-        ENDIF
-
-        DO CASE
-            CASE par_cPapel == "TAM"
-                loc_cTabela = "SigCdTam"
-            CASE par_cPapel == "COR"
-                loc_cTabela = "SigCdCor"
-            CASE par_cPapel == "EMB" OR par_cPapel == "EMBENT"
-                loc_cTabela = "SigCdEmb"
-            OTHERWISE
-                RETURN .T.
-        ENDCASE
-
-        IF USED("cursor_4c_ValidaCelulaSit")
-            USE IN cursor_4c_ValidaCelulaSit
-        ENDIF
-        loc_nResultado = SQLEXEC(gnConnHandle, ;
-            "SELECT cods FROM " + loc_cTabela + " WHERE cods = " + EscaparSQL(loc_cValor), ;
-            "cursor_4c_ValidaCelulaSit")
-
-        IF loc_nResultado > 0 AND RECCOUNT("cursor_4c_ValidaCelulaSit") > 0
-            par_oTxt.Value = ALLTRIM(cursor_4c_ValidaCelulaSit.cods)
-            IF USED("cursor_4c_ValidaCelulaSit")
-                USE IN cursor_4c_ValidaCelulaSit
-            ENDIF
-            THIS.AplicarEfeitosCelulaSit(par_cPapel, par_oTxt)
-        ELSE
-            IF USED("cursor_4c_ValidaCelulaSit")
-                USE IN cursor_4c_ValidaCelulaSit
-            ENDIF
-            THIS.AbrirLookupCelulaSitGrade(par_cPapel, par_oTxt)
-        ENDIF
-
-        RETURN .T.
-    ENDPROC
-
-    *====================================================================
-    * AbrirLookupCelulaSitGrade - Abre o picker (FormBuscaAuxiliar) para
-    * as celulas de Tamanho/Cor/Embalagem/Embalagem de Entrega. Segue o
-    * contrato canonico (regra #37): Show() so quando o Init NAO achou
-    * match exato, atribuicao SO sob this_lSelecionou. Cancelado (ESC,
-    * this_lSelecionou = .F.), restaura o valor anterior da celula
-    * (this_cOldValorCelula) - equivalente a "poColumn.Value = ...
-    * Thisform.OldValue" do legado.
-    *====================================================================
-    PROCEDURE AbrirLookupCelulaSitGrade(par_cPapel, par_oTxt)
-        LOCAL loc_cTabela, loc_cTitulo, loc_oBusca
-
-        DO CASE
-            CASE par_cPapel == "TAM"
-                loc_cTabela = "SigCdTam"
-                loc_cTitulo = "Busca de Tamanho"
-            CASE par_cPapel == "COR"
-                loc_cTabela = "SigCdCor"
-                loc_cTitulo = "Busca de Cor"
-            CASE par_cPapel == "EMB" OR par_cPapel == "EMBENT"
-                loc_cTabela = "SigCdEmb"
-                loc_cTitulo = "Busca de Embalagem"
-            OTHERWISE
-                RETURN
-        ENDCASE
-
-        loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, ;
-            loc_cTabela, "cursor_4c_BuscaCelulaSit", "cods", ;
-            ALLTRIM(NVL(par_oTxt.Value, "")), loc_cTitulo)
-
-        IF VARTYPE(loc_oBusca) = "O"
-            IF !loc_oBusca.this_lAchouRegistro
-                loc_oBusca.mAddColuna("cods", "", "C" + CHR(243) + "digo")
-                loc_oBusca.mAddColuna("descs", "", "Descri" + CHR(231) + CHR(227) + "o")
-                loc_oBusca.Show()
-            ENDIF
-
-            IF loc_oBusca.this_lSelecionou AND USED("cursor_4c_BuscaCelulaSit")
-                par_oTxt.Value = ALLTRIM(cursor_4c_BuscaCelulaSit.cods)
-                THIS.AplicarEfeitosCelulaSit(par_cPapel, par_oTxt)
-            ELSE
-                par_oTxt.Value = THIS.this_cOldValorCelula
-            ENDIF
-
-            loc_oBusca.Release()
-        ENDIF
-
-        IF USED("cursor_4c_BuscaCelulaSit")
-            USE IN cursor_4c_BuscaCelulaSit
-        ENDIF
-
-        par_oTxt.Refresh()
-    ENDPROC
-
-    *====================================================================
-    * AplicarEfeitosCelulaSit - Efeitos colaterais do legado ao
-    * confirmar Embalagem/Embalagem de Entrega na linha corrente da
-    * grade (mValidaColunas):
-    *   EMB    -> replica QtdEmbs (SigCdEmb.multis) e preenche
-    *             CodEmbEnts quando ainda vazio ("Replace QtdEmbs With
-    *             CrListaRemota.MultiS" + "If IsEmpty(CodEmbEnts)...
-    *             Replace CodEmbEnts With poColumn.Value")
-    *   EMBENT -> recalcula QtdEnts = QtdEmbs * Qtds / Multis ("Replace
-    *             QtdEnts With QtdEmbs * Qtds / CrTmpEmb.MultiS")
-    * A checagem de preco uniforme entre embalagens da mesma linha de
-    * movimento (legado: Scan em crTpmMvIts comparando PrEmbs, com
-    * gravacao do preco no item do form pai) depende do form pai da
-    * movimentacao, ainda nao migrado nesta task - fica para a Fase 8.
-    *====================================================================
-    PROCEDURE AplicarEfeitosCelulaSit(par_cPapel, par_oTxt)
-        LOCAL loc_cCodEmb, loc_nMultis, loc_nResultado
-
-        IF !USED(THIS.this_cCursorGrade)
-            RETURN
-        ENDIF
-
-        DO CASE
-            CASE par_cPapel == "EMB"
-                loc_cCodEmb = ALLTRIM(NVL(par_oTxt.Value, ""))
-                IF !EMPTY(loc_cCodEmb)
-                    IF USED("cursor_4c_SigCdEmb")
-                        USE IN cursor_4c_SigCdEmb
-                    ENDIF
-                    loc_nResultado = SQLEXEC(gnConnHandle, ;
-                        "SELECT multis FROM SigCdEmb WHERE cods = " + EscaparSQL(loc_cCodEmb), ;
-                        "cursor_4c_SigCdEmb")
-
-                    IF loc_nResultado > 0 AND RECCOUNT("cursor_4c_SigCdEmb") > 0
-                        loc_nMultis = TratarNulo(cursor_4c_SigCdEmb.multis, 0)
-
-                        SELECT (THIS.this_cCursorGrade)
-                        REPLACE qtdembs WITH loc_nMultis
-
-                        IF EMPTY(ALLTRIM(NVL(codembents, "")))
-                            REPLACE codembents WITH loc_cCodEmb
-                        ENDIF
-                    ENDIF
-                    IF USED("cursor_4c_SigCdEmb")
-                        USE IN cursor_4c_SigCdEmb
-                    ENDIF
-                ENDIF
-
-            CASE par_cPapel == "EMBENT"
-                SELECT (THIS.this_cCursorGrade)
-                loc_cCodEmb = ALLTRIM(NVL(codembents, ""))
-                IF !EMPTY(loc_cCodEmb)
-                    IF USED("cursor_4c_SigCdEmb")
-                        USE IN cursor_4c_SigCdEmb
-                    ENDIF
-                    loc_nResultado = SQLEXEC(gnConnHandle, ;
-                        "SELECT multis FROM SigCdEmb WHERE cods = " + EscaparSQL(loc_cCodEmb), ;
-                        "cursor_4c_SigCdEmb")
-
-                    IF loc_nResultado > 0 AND RECCOUNT("cursor_4c_SigCdEmb") > 0
-                        loc_nMultis = TratarNulo(cursor_4c_SigCdEmb.multis, 0)
-                        IF loc_nMultis <> 0
-                            SELECT (THIS.this_cCursorGrade)
-                            REPLACE qtdents WITH qtdembs * qtds / loc_nMultis
-                        ENDIF
-                    ENDIF
-                    IF USED("cursor_4c_SigCdEmb")
-                        USE IN cursor_4c_SigCdEmb
-                    ENDIF
-                ENDIF
-        ENDCASE
-
-        THIS.grd_4c_Dados.Refresh()
-    ENDPROC
-
-    *====================================================================
-    * ConfigurarTotais - Get_TQtde/Get_TPeso do legado: textboxes
-    * numericos, somente leitura (o legado os desabilita e so os
-    * atualiza via AfterRowColChange). Posicao estatica do SCX - o
-    * legado reposiciona em runtime conforme a largura das colunas
-    * geradas dinamicamente (Fase 5/6, quando a largura real da grade
-    * estiver disponivel).
-    *====================================================================
-    PROTECTED PROCEDURE ConfigurarTotais()
-        THIS.AddObject("txt_4c_TQtde", "TextBox")
-        WITH THIS.txt_4c_TQtde
-            .FontName          = "Tahoma"
-            .FontSize          = 8
-            .Height            = 23
-            .Left              = 498
-            .Top               = 568
-            .Width             = 72
-            .Value             = 0
-            .Enabled           = .F.
-            .DisabledBackColor = RGB(255, 255, 220)
-            .ToolTipText       = "Total de Quantidade"
-            .Visible           = .T.
-        ENDWITH
-
-        THIS.AddObject("txt_4c_TPeso", "TextBox")
-        WITH THIS.txt_4c_TPeso
-            .FontName          = "Tahoma"
-            .FontSize          = 8
-            .Height            = 23
-            .Left              = 569
-            .Top               = 568
-            .Width             = 72
-            .Value             = 0
-            .Enabled           = .F.
-            .DisabledBackColor = RGB(255, 255, 220)
-            .ToolTipText       = "Total de Peso"
-            .Visible           = .T.
-        ENDWITH
-    ENDPROC
-
-    *====================================================================
-    * ConfigurarBotoes - Botoes reais do legado: "ok" (Encerrar/Cancel,
-    * fecha o dialogo) e "Apaga" (remove a linha corrente da grade).
-    * Standalone CommandButton com .Picture -> Themes = .F. (igual ao
-    * legado, que mantem os dois sempre habilitados aqui na Fase 4;
-    * o guard de Visible/Enabled do Apaga por modo/permissao - When do
-    * legado - fica para a Fase 7/8, quando this_cModoAtual e
-    * fChecaAcesso estiverem disponiveis).
-    *====================================================================
-    PROTECTED PROCEDURE ConfigurarBotoes()
-        THIS.AddObject("cmd_4c_Ok", "CommandButton")
-        WITH THIS.cmd_4c_Ok
+        THIS.AddObject("cmd_4c_Encerrar", "CommandButton")
+        WITH THIS.cmd_4c_Encerrar
             .Top         = 3
             .Left        = 921
             .Height      = 75
             .Width       = 75
-            .FontBold    = .T.
-            .FontItalic  = .T.
             .FontName    = "Comic Sans MS"
             .FontSize    = 8
+            .FontBold    = .T.
+            .FontItalic  = .T.
             .Picture     = gc_4c_CaminhoIcones + "cadastro_sair_60.jpg"
             .Cancel      = .T.
             .Caption     = "Encerrar"
@@ -1063,7 +256,7 @@ DEFINE CLASS FormSigOpSit AS FormBase
             .Themes           = .T.
             .Visible     = .T.
         ENDWITH
-        BINDEVENT(THIS.cmd_4c_Ok, "Click", THIS, "BtnEncerrarClick")
+        BINDEVENT(THIS.cmd_4c_Encerrar, "Click", THIS, "BtnEncerrarClick")
 
         THIS.AddObject("cmd_4c_Apaga", "CommandButton")
         WITH THIS.cmd_4c_Apaga
@@ -1071,313 +264,1337 @@ DEFINE CLASS FormSigOpSit AS FormBase
             .Left        = 837
             .Height      = 45
             .Width       = 45
-            .FontBold    = .T.
-            .FontItalic  = .T.
             .FontName    = "Verdana"
             .FontSize    = 8
+            .FontBold    = .T.
+            .FontItalic  = .T.
             .Picture     = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
             .Caption     = ""
             .ToolTipText = "Apagar Item"
-            .ForeColor   = RGB(36, 84, 155)
+            .ForeColor   = RGB(90, 90, 90)
             .BackColor   = RGB(255, 255, 255)
-            .Themes      = .T.
-            .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
-            .Visible     = .T.
+            .Themes           = .T.
+            .Visible     = .F.
         ENDWITH
         BINDEVENT(THIS.cmd_4c_Apaga, "Click", THIS, "BtnApagaClick")
     ENDPROC
 
-    *====================================================================
-    * AjustarColunasPorGrupo - Mostra/oculta as colunas estaticas da
-    * grade (Fase 4) conforme os flags do grande grupo do item (CrTmpGru
-    * do form pai, recebidos no Init - Fase 7), equivalente a
-    * reconstrucao dinamica do ColumnCount feita pelo Init legado ("If
-    * CrTmpGru.Tams = 1 ... If CrTmpGru.Cores = 1 ... If CrTmpGru.Embs
-    * = 1 ... If CrTmpGru.Entregas = 1 ... If CrTmpGru.Pesos = 1"). As
-    * 10 colunas estaticas continuam todas existindo - aqui so a
-    * Visible/ReadOnly muda, preservando os controles de lookup
-    * instalados na Fase 6 (regra "ColumnCount reset destroi AddObject",
-    * CLAUDE.md #44/#48 - NUNCA reatribuir ColumnCount aqui).
-    *
-    * Editabilidade (equivalente a Thisform.SLeitura&N. do legado):
-    *   Not ( (Op_Escolha = 'INSERIR') Or
-    *         (Op_Escolha = 'ALTERAR' And CrSigOpCdc.AltEtiqs # 1) )
-    * QtdEmbs(4) e QtdEnts(7) sao SEMPRE somente-leitura no legado
-    * (calculadas por AplicarEfeitosCelulaSit, Fase 6) - nunca entram no
-    * calculo de editabilidade. #(9) e C.Barras(10) tambem sao sempre
-    * somente-leitura (sequencia/codigo de barras do produto).
-    *====================================================================
-    PROTECTED PROCEDURE AjustarColunasPorGrupo()
-        LOCAL loc_lEditavel, loc_oGrid
-        loc_oGrid = THIS.grd_4c_Dados
+    *--------------------------------------------------------------------------
+    * ConfigurarCamposProduto: Label1 "Produto :" + Get_Produto + Get_Descricao
+    * (campos de identificacao do item pai, somente leitura - preenchidos em
+    * CarregarDados a partir de crTpmMvItn.CPros / DPros).
+    * Posicoes do SCX (form plano, sem PageFrame: Top sem compensacao):
+    *   Label1 85,87 50x15 | Get_Produto 142,83 112x23 | Get_Descricao 256,83 312x23
+    * O label vem ANTES dos TextBox (criado primeiro, nao bloqueia o clique) e
+    * leva AutoSize = .F. com Width/Height do SCX (AutoSize eh no-op em AddObject).
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ConfigurarCamposProduto()
+        THIS.AddObject("lbl_4c_Label1", "Label")
+        WITH THIS.lbl_4c_Label1
+            .AutoSize  = .F.
+            .Caption   = "Produto : "
+            .Top       = 87
+            .Left      = 85
+            .Width     = 50
+            .Height    = 15
+            .FontName  = "Tahoma"
+            .FontSize  = 8
+            .Alignment = 0
+            .BackStyle = 0
+            .ForeColor = RGB(90, 90, 90)
+            .Visible   = .T.
+        ENDWITH
 
-        loc_lEditavel = (THIS.this_cModoAtual == "INSERIR") OR ;
-                        (THIS.this_cModoAtual == "ALTERAR" AND !THIS.this_lAltEtiqs)
+        THIS.AddObject("txt_4c_Produto", "TextBox")
+        WITH THIS.txt_4c_Produto
+            .Value             = ""
+            .Top               = 83
+            .Left              = 142
+            .Width             = 112
+            .Height            = 23
+            .FontName          = "Courier New"
+            .ReadOnly          = .T.
+            .Enabled           = .T.
+            .DisabledBackColor = RGB(255, 255, 255)
+            .ToolTipText       = "C" + CHR(243) + "digo do Produto"
+            .Visible           = .T.
+        ENDWITH
 
-        loc_oGrid.Column1.Visible  = THIS.this_lGrupoTams
-        loc_oGrid.Column1.ReadOnly = !loc_lEditavel
-
-        loc_oGrid.Column2.Visible  = THIS.this_lGrupoCores
-        loc_oGrid.Column2.ReadOnly = !loc_lEditavel
-
-        loc_oGrid.Column3.Visible  = THIS.this_lGrupoEmbs
-        loc_oGrid.Column3.ReadOnly = !loc_lEditavel
-
-        loc_oGrid.Column4.Visible  = THIS.this_lGrupoEmbs
-        loc_oGrid.Column4.ReadOnly = .T.
-
-        loc_oGrid.Column5.ReadOnly = !loc_lEditavel
-
-        loc_oGrid.Column6.Visible  = THIS.this_lGrupoEntregas
-        loc_oGrid.Column6.ReadOnly = !loc_lEditavel
-
-        loc_oGrid.Column7.Visible  = THIS.this_lGrupoEntregas
-        loc_oGrid.Column7.ReadOnly = .T.
-
-        loc_oGrid.Column8.Visible  = THIS.this_lGrupoPesos
-        loc_oGrid.Column8.ReadOnly = !loc_lEditavel
-
-        loc_oGrid.Column9.ReadOnly  = .T.
-        loc_oGrid.Column10.ReadOnly = .T.
-
-        THIS.txt_4c_TPeso.Visible = THIS.this_lGrupoPesos
+        THIS.AddObject("txt_4c_DescProduto", "TextBox")
+        WITH THIS.txt_4c_DescProduto
+            .Value             = ""
+            .Top               = 83
+            .Left              = 256
+            .Width             = 312
+            .Height            = 23
+            .FontName          = "Courier New"
+            .ReadOnly          = .T.
+            .Enabled           = .T.
+            .DisabledBackColor = RGB(255, 255, 255)
+            .ToolTipText       = "Descri" + CHR(231) + CHR(227) + "o do Produto"
+            .Visible           = .T.
+        ENDWITH
     ENDPROC
 
-    *====================================================================
-    * AjustarBotaoApaga - Visible/Enabled de cmd_4c_Apaga, equivalente ao
-    * legado:
-    *   .Apaga.Visible = (CrSigCdOpe.Confes # 1) And
-    *                    InList(Op_Escolha, 'INSERIR', 'ALTERAR')
-    *   .Apaga.Enabled = .Apaga.Visible And
-    *                    fChecaAcesso(Padl(CrSigCdOpe.nDopes,8,'0'), "CANCITEM")
-    * CrSigCdOpe.Confes/nDopes recebidos no Init (Fase 7 -
-    * this_nConfes/this_nDopesOperacao).
-    *====================================================================
+    *--------------------------------------------------------------------------
+    * AjustarBotaoApaga: legado Apaga.Visible/Enabled =
+    *   (CrSigCdOpe.Confes # 1) AND InList(Op_Escolha, 'INSERIR','ALTERAR')
+    *   [AND fChecaAcesso(PadL(nDopes,8,'0'), "CANCITEM") no Enabled]
+    * Botao so de icone nao pode ficar Enabled = .F. (icone some): o acesso
+    * entra na Visible, em vez de desabilitar.
+    *--------------------------------------------------------------------------
     PROTECTED PROCEDURE AjustarBotaoApaga()
         LOCAL loc_lVisivel
-
-        loc_lVisivel = (THIS.this_nConfes <> 1) AND ;
-                       INLIST(THIS.this_cModoAtual, "INSERIR", "ALTERAR")
-
+        loc_lVisivel = .F.
+        IF USED("CrSigCdOpe")
+            loc_lVisivel = (CrSigCdOpe.Confes # 1) AND ;
+                INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
+            IF loc_lVisivel
+                loc_lVisivel = fChecaAcesso(PADL(CrSigCdOpe.nDopes, 8, "0"), "CANCITEM")
+            ENDIF
+        ENDIF
         THIS.cmd_4c_Apaga.Visible = loc_lVisivel
-        THIS.cmd_4c_Apaga.Enabled = loc_lVisivel AND ;
-            fChecaAcesso(PADL(TRANSFORM(THIS.this_nDopesOperacao), 8, "0"), "CANCITEM")
     ENDPROC
 
-    *====================================================================
-    * EhLinhaIncompleta - Equivalente ao Thisform.cWhere do legado
-    * (Init): define quando a linha corrente da grade esta incompleta
-    * para a composicao de Tamanho/Cor/Embalagem exigida pelo grande
-    * grupo do item - usado por BtnApagaClick (so remove linha completa
-    * com quantidade; legado: "If (Not (&lcWhere.)) And Not
-    * IsEmpty(Qtds)"). Sem Case correspondente, a linha nunca e
-    * considerada incompleta (legado: cWhere = '.f.' por default).
-    *   Case (TipoEstos=2) Or (Cores=1 And Tams#1): IsEmpty(CodCors)
-    *   Case (TipoEstos=3) Or (Cores#1 And Tams=1): IsEmpty(CodTams)
-    *   Case (TipoEstos=4) Or (Cores=1 And Tams=1) : IsEmpty(CodCors) And IsEmpty(CodTams)
-    *   Case (Embs=1)                              : IsEmpty(CodEmbs)
-    *====================================================================
-    PROTECTED FUNCTION EhLinhaIncompleta()
-        LOCAL loc_lIncompleta
-
-        IF !USED(THIS.this_cCursorGrade)
-            RETURN .F.
+    *--------------------------------------------------------------------------
+    * AtualizarCaptionItem: legado Init - Caption = Dopes: CPros CGrus-DGrus,
+    * copiado para lblSombra e lblTitulo
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE AtualizarCaptionItem()
+        LOCAL loc_cCaption
+        IF USED("CrSigCdOpe") AND USED("crTpmMvItn") AND USED("CrTmpGru")
+            loc_cCaption = ALLTRIM(CrSigCdOpe.Dopes) + ": " + ALLTRIM(crTpmMvItn.CPros) + " " + ;
+                ALLTRIM(CrTmpGru.CGrus) + "-" + ALLTRIM(CrTmpGru.DGrus)
+            THIS.Caption = loc_cCaption
+            THIS.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = loc_cCaption
+            THIS.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = loc_cCaption
         ENDIF
-
-        SELECT (THIS.this_cCursorGrade)
-        loc_lIncompleta = .F.
-
-        DO CASE
-            CASE THIS.this_nTipoEstos = 2 OR (THIS.this_lGrupoCores AND !THIS.this_lGrupoTams)
-                loc_lIncompleta = EMPTY(ALLTRIM(NVL(codcors, "")))
-            CASE THIS.this_nTipoEstos = 3 OR (!THIS.this_lGrupoCores AND THIS.this_lGrupoTams)
-                loc_lIncompleta = EMPTY(ALLTRIM(NVL(codtams, "")))
-            CASE THIS.this_nTipoEstos = 4 OR (THIS.this_lGrupoCores AND THIS.this_lGrupoTams)
-                loc_lIncompleta = EMPTY(ALLTRIM(NVL(codcors, ""))) AND EMPTY(ALLTRIM(NVL(codtams, "")))
-            CASE THIS.this_lGrupoEmbs
-                loc_lIncompleta = EMPTY(ALLTRIM(NVL(codembs, "")))
-        ENDCASE
-
-        RETURN loc_lIncompleta
-    ENDFUNC
-
-    *====================================================================
-    * CarregarDados - Carga REAL das linhas da grade a partir de
-    * SigMvIts (Fase 7), equivalente ao Init legado ("Select * From
-    * crTpmMvIts Where CItens = crTpmMvItn.CItens"). Chave de filtro
-    * (emps/dopes/numes/citens) recebida no Init - ver
-    * this_cEmpsMovimento/this_cDopesMovimento/this_nNumesMovimento/
-    * this_nCitensMovimento. SQLEXEC SEMPRE em cursor temporario (no BO)
-    * + ZAP/APPEND FROM DBF() no cursor_4c_Dados ja ligado ao grid (regra
-    * "SQLEXEC sobre alias de grid zera ColumnCount", CLAUDE.md) - NUNCA
-    * reatribuir RecordSource aqui, para preservar os controles de
-    * lookup instalados na Fase 6.
-    *
-    * Linha em branco quando a grade fica vazia (legado: "If Eof() And
-    * CrSigCdOpe.SubNObrigs # 1 / Insert Into crTpmMvIts(...)") - so em
-    * modo INSERIR/ALTERAR. Os defaults de CodCors/CodTams/CuniFors do
-    * PRODUTO (CrTmpPro no legado) nao estao disponiveis neste dialogo -
-    * o form pai (grade de itens da movimentacao) ainda nao foi migrado
-    * nesta task; ficam vazios/em branco e sao retomados na Fase 8,
-    * quando esse dado puder ser recebido via Init.
-    *====================================================================
-    PROCEDURE CarregarDados()
-        IF !USED(THIS.this_cCursorGrade)
-            RETURN
-        ENDIF
-
-        IF THIS.this_oBusinessObject.BuscarItensMovimento(THIS.this_cEmpsMovimento, ;
-                THIS.this_cDopesMovimento, THIS.this_nNumesMovimento, THIS.this_nCitensMovimento)
-            IF USED("cursor_4c_ItensMovTemp")
-                SELECT (THIS.this_cCursorGrade)
-                ZAP
-                APPEND FROM DBF("cursor_4c_ItensMovTemp")
-                USE IN cursor_4c_ItensMovTemp
-            ENDIF
-        ENDIF
-
-        SELECT (THIS.this_cCursorGrade)
-        IF EOF() AND INLIST(THIS.this_cModoAtual, "INSERIR", "ALTERAR") AND THIS.this_nSubNObrigs <> 1
-            APPEND BLANK
-            REPLACE cidchaves WITH LEFT(fUniqueIds(), 20), ;
-                    citens    WITH THIS.this_nCitensMovimento, ;
-                    qtdembs   WITH IIF(THIS.this_lGrupoEmbs, 0, 1), ;
-                    pesos     WITH IIF(THIS.this_lGrupoPesos, THIS.this_nPesoItem, 0), ;
-                    codcors   WITH "", ;
-                    codtams   WITH " ", ;
-                    codembs   WITH " "
-        ENDIF
-
-        GO TOP IN (THIS.this_cCursorGrade)
-        THIS.grd_4c_Dados.Refresh()
-        THIS.GradeAfterRowColChange(1)
     ENDPROC
 
-    *====================================================================
-    * BtnApagaClick - Equivalente ao Apaga.Click do legado: remove a
-    * linha corrente da grade quando ela tem quantidade preenchida E nao
-    * esta incompleta para o grupo do item (EhLinhaIncompleta -
-    * equivalente ao "If (Not (&lcWhere.)) And Not IsEmpty(Qtds)" do
-    * legado, Fase 7), renumera a coluna de sequencia (#/citens no
-    * cursor local) e reinsere uma linha em branco quando a grade fica
-    * vazia (legado: "If Eof() And CrSigCdOpe.SubNObrigs # 1 / Insert
-    * Into crTpmMvIts(...)"). Os defaults de produto (CrTmpPro) ficam de
-    * fora pelo mesmo motivo documentado em CarregarDados.
-    *====================================================================
-    PROCEDURE BtnApagaClick()
-        LOCAL loc_nSeq
+    *--------------------------------------------------------------------------
+    * ConfigurarGrade: transcricao do bloco With Thisform.fwgrade do Init legado.
+    * Os cursores (crTpmMvIts etc.) sao do form PAI; sem eles (modo de teste) a
+    * grade fica criada e sem colunas ligadas. Ordem: ColumnCount -> RecordSource
+    * -> ControlSource -> Width (por ULTIMO, RecordSource/ControlSource recalcula
+    * as larguras para 90).
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ConfigurarGrade()
+        LOCAL loc_lSucesso, loc_oErro, loc_oBO, loc_oGrid
+        LOCAL loc_nCols, loc_nColuna, loc_nLargura, loc_nLargMax, loc_nDesl, loc_nI
+        LOCAL loc_lEdita, loc_lLeitura, loc_lDescTams, loc_lDescCors, loc_lDescEmbs
+        LOCAL loc_cMascara, loc_nAltEtiqs, loc_nEPesos
+        LOCAL ARRAY loc_aLarg[20]
+        loc_lSucesso = .T.
 
-        IF !USED(THIS.this_cCursorGrade)
-            RETURN
-        ENDIF
+        TRY
+            THIS.AddObject("grd_4c_Dados", "Grid")
+            loc_oGrid = THIS.grd_4c_Dados
+            WITH loc_oGrid
+                .Top               = 109
+                .Left              = 73
+                .Width             = 755
+                .Height            = 455
+                .FontName          = "Courier New"
+                .FontSize          = 8
+                .AllowHeaderSizing = .F.
+                .DeleteMark        = .F.
+                .RecordMark        = .F.
+                .RowHeight         = 16
+                .ScrollBars        = 2
+                .ReadOnly          = .F.
+                .GridLineColor     = RGB(238, 238, 238)
+                .ToolTipText       = "Grade de Itens"
+                .Visible           = .T.
+            ENDWITH
 
-        SELECT (THIS.this_cCursorGrade)
-        IF !EOF() AND !EMPTY(qtds) AND !THIS.EhLinhaIncompleta()
-            DELETE
-            GO TOP
+            IF USED("crTpmMvIts") AND USED("crTpmMvItn") AND USED("CrTmpGru") AND ;
+               USED("CrSigCdOpe") AND USED("CrSigOpCdd")
 
-            loc_nSeq = 1
-            SCAN
-                REPLACE citens WITH loc_nSeq
-                loc_nSeq = loc_nSeq + 1
-            ENDSCAN
-            GO TOP
+                loc_oBO = THIS.this_oBusinessObject
+                THIS.AtualizarCaptionItem()
 
-            IF EOF() AND INLIST(THIS.this_cModoAtual, "INSERIR", "ALTERAR") AND THIS.this_nSubNObrigs <> 1
-                APPEND BLANK
-                REPLACE cidchaves WITH LEFT(fUniqueIds(), 20), ;
-                        citens    WITH THIS.this_nCitensMovimento, ;
-                        qtdembs   WITH IIF(THIS.this_lGrupoEmbs, 0, 1), ;
-                        pesos     WITH IIF(THIS.this_lGrupoPesos, THIS.this_nPesoItem, 0), ;
-                        codcors   WITH "", ;
-                        codtams   WITH " ", ;
-                        codembs   WITH " "
+                *-- legado cWhere: expressao da linha "em branco"
+                loc_oBO.ConfigurarFiltroLinha(CrTmpGru.TipoEstos, CrTmpGru.Cores, ;
+                    CrTmpGru.Tams, CrTmpGru.Embs)
+
+                *-- legado lSubNivel: algum TmpOperacao.Codigos preenchido
+                loc_oBO.this_lSubNivel = .F.
+                IF USED("TmpOperacao")
+                    SELECT TmpOperacao
+                    SCAN FOR !EMPTY(Codigos)
+                        loc_oBO.this_lSubNivel = .T.
+                    ENDSCAN
+                ENDIF
+
+                THIS.PrepararLinhaInicial()
+                THIS.PrepararCursorDescricoes()
+
+                loc_nAltEtiqs = IIF(USED("CrSigOpCdc"), CrSigOpCdc.AltEtiqs, 0)
+                loc_nEPesos   = CrSigCdOpe.EPesos
+                loc_lEdita    = INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
+
+                FOR loc_nI = 1 TO 20
+                    THIS.this_aSLeitura[loc_nI] = .T.
+                ENDFOR
+                FOR loc_nI = 1 TO 20
+                    loc_aLarg[loc_nI] = 0
+                ENDFOR
+
+                loc_nCols = loc_oBO.ContarColunasGrade(CrTmpGru.TipoEstos, CrTmpGru.Cores, ;
+                    CrTmpGru.Tams, CrTmpGru.Embs, CrTmpGru.Entregas, CrTmpGru.Pesos)
+                loc_lDescTams = loc_oBO.this_lDescTams
+                loc_lDescCors = loc_oBO.this_lDescCors
+                loc_lDescEmbs = loc_oBO.this_lDescEmbs
+
+                SELECT crTpmMvIts
                 GO TOP
-            ENDIF
-        ENDIF
 
-        THIS.grd_4c_Dados.Refresh()
-        THIS.GradeAfterRowColChange(1)
+                loc_oGrid.ColumnCount = loc_nCols
+                loc_oGrid.RecordSource = "crTpmMvIts"
+
+                loc_nColuna  = 1
+                loc_nDesl    = 40
+                loc_nLargura = 40
+                THIS.this_nLeftPeso = 0
+
+                *-- #
+                loc_aLarg[loc_nColuna] = 40
+                THIS.ConfigurarColunaGrade(loc_nColuna, "csTmpDesc.nLinhas", "#", .T., ;
+                    "", "9999", 4, .F.)
+                loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                loc_nColuna  = loc_nColuna + 1
+
+                *-- C.Barras (14 posicoes - MonteCarlo)
+                loc_aLarg[loc_nColuna] = 100
+                THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.CodBarras", "C.Barras", .T., ;
+                    "", "99999999999999", 14, .F.)
+                loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                loc_nColuna  = loc_nColuna + 1
+
+                *-- Tamanho (+ descricao)
+                IF CrTmpGru.Tams = 1
+                    THIS.this_aSLeitura[loc_nColuna] = .F.
+                    loc_lLeitura = !loc_lEdita
+                    loc_aLarg[loc_nColuna] = 40
+                    THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.CodTams", "Tamanho", ;
+                        loc_lLeitura, "K", "!!!!", 0, .F., .NULL., "TAM")
+                    loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                    loc_nColuna  = loc_nColuna + 1
+                    IF loc_lDescTams
+                        loc_aLarg[loc_nColuna] = 140
+                        THIS.ConfigurarColunaGrade(loc_nColuna, "csTmpDesc.cDescTams", ;
+                            "Descri" + CHR(231) + CHR(227) + "o do Tamanho", .T., "", "", 0, .T.)
+                        loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                        loc_nColuna  = loc_nColuna + 1
+                    ENDIF
+                ENDIF
+
+                *-- Cor (+ descricao)
+                IF CrTmpGru.Cores = 1
+                    THIS.this_aSLeitura[loc_nColuna] = .F.
+                    loc_lLeitura = !loc_lEdita
+                    loc_aLarg[loc_nColuna] = 40
+                    THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.CodCors", "Cor", ;
+                        loc_lLeitura, "K", "!!!!", 0, .F., .NULL., "COR")
+                    loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                    loc_nColuna  = loc_nColuna + 1
+                    IF loc_lDescCors
+                        loc_aLarg[loc_nColuna] = 240
+                        THIS.ConfigurarColunaGrade(loc_nColuna, "csTmpDesc.cDescCors", ;
+                            "Descri" + CHR(231) + CHR(227) + "o da Cor", .T., "", "", 0, .T.)
+                        loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                        loc_nColuna  = loc_nColuna + 1
+                    ENDIF
+                ENDIF
+
+                *-- Embalagem (+ descricao) e Qtde Embalagem
+                IF CrTmpGru.Embs = 1
+                    THIS.this_aSLeitura[loc_nColuna] = loc_oBO.ColunaSomenteLeitura("EMB", loc_nEPesos, loc_nAltEtiqs)
+                    loc_lLeitura = THIS.this_aSLeitura[loc_nColuna] OR !loc_lEdita
+                    loc_aLarg[loc_nColuna] = 40
+                    THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.CodEmbs", "Embalag", ;
+                        loc_lLeitura, "K", "!!!", 0, .F., 9, "EMB")
+                    STORE RGB(0, 0, 0) TO ("loc_oGrid.Column" + ALLTRIM(STR(loc_nColuna)) + ".ForeColor")
+                    loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                    loc_nColuna  = loc_nColuna + 1
+                    IF loc_lDescEmbs
+                        loc_aLarg[loc_nColuna] = 140
+                        THIS.ConfigurarColunaGrade(loc_nColuna, "csTmpDesc.cDescEmbs", ;
+                            "Descri" + CHR(231) + CHR(227) + "o ", .T., "", "", 0, .T.)
+                        loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                        loc_nColuna  = loc_nColuna + 1
+                    ENDIF
+                    THIS.this_aSLeitura[loc_nColuna] = loc_oBO.ColunaSomenteLeitura("EMB", loc_nEPesos, loc_nAltEtiqs)
+                    loc_aLarg[loc_nColuna] = 60
+                    THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.QtdEmbs", "Qtde Embalag", ;
+                        .T., "K", "9999.9", 0, .F.)
+                    loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                    loc_nColuna  = loc_nColuna + 1
+                ENDIF
+
+                *-- Peso
+                IF CrTmpGru.Pesos = 1
+                    THIS.this_cColunaPeso = ALLTRIM(STR(loc_nColuna))
+                    THIS.this_aSLeitura[loc_nColuna] = loc_oBO.ColunaSomenteLeitura("PESO", loc_nEPesos, loc_nAltEtiqs)
+                    loc_lLeitura = THIS.this_aSLeitura[loc_nColuna] OR !loc_lEdita
+                    THIS.this_nLeftPeso = loc_nLargura - loc_nDesl
+                    loc_aLarg[loc_nColuna] = 70
+                    THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.Pesos", "Peso", ;
+                        loc_lLeitura, "", "9999.999", 0, .F.)
+                    loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                    loc_nColuna  = loc_nColuna + 1
+                ENDIF
+
+                *-- Qtde (mascara pelo CasQtds da operacao)
+                loc_cMascara = loc_oBO.ObterMascaraQuantidade(CrSigOpCdd.CasQtds)
+                THIS.this_nLeftQtde = loc_nLargura - loc_nDesl
+                THIS.this_aSLeitura[loc_nColuna] = loc_oBO.ColunaSomenteLeitura("EMB", loc_nEPesos, loc_nAltEtiqs)
+                loc_lLeitura = THIS.this_aSLeitura[loc_nColuna] OR !loc_lEdita
+                loc_aLarg[loc_nColuna] = 70
+                THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.Qtds", "Qtde", ;
+                    loc_lLeitura, "", loc_cMascara, 0, .F.)
+                STORE loc_cMascara TO ("loc_oGrid.Column" + ALLTRIM(STR(loc_nColuna)) + ".Text1.InputMask")
+                loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                loc_nColuna  = loc_nColuna + 1
+
+                *-- Entrega (embalagem e qtde)
+                IF CrTmpGru.Entregas = 1
+                    *-- Embalagem de entrega: SLeitura = Not (INSERIR Or (ALTERAR And AltEtiqs # 1))
+                    *-- e lookup fwBuscaExt em SigCdEmb (Case 'crTpmMvIts.CodEmbEnts' legado)
+                    THIS.this_aSLeitura[loc_nColuna] = loc_oBO.ColunaSomenteLeitura("EMB", loc_nEPesos, loc_nAltEtiqs)
+                    loc_lLeitura = THIS.this_aSLeitura[loc_nColuna] OR !loc_lEdita
+                    loc_aLarg[loc_nColuna] = 60
+                    THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.CodEmbEnts", "Embalagem", ;
+                        loc_lLeitura, "", "", 0, .F., .NULL., "EMBENT")
+                    loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                    loc_nColuna  = loc_nColuna + 1
+                    THIS.this_aSLeitura[loc_nColuna] = loc_oBO.ColunaSomenteLeitura("EMB", loc_nEPesos, loc_nAltEtiqs)
+                    loc_lLeitura = THIS.this_aSLeitura[loc_nColuna] OR !loc_lEdita
+                    loc_aLarg[loc_nColuna] = 60
+                    THIS.ConfigurarColunaGrade(loc_nColuna, "crTpmMvIts.QtdEnts", "Qtde", ;
+                        loc_lLeitura, "", "", 0, .F.)
+                    loc_nLargura = loc_nLargura + loc_aLarg[loc_nColuna]
+                    loc_nColuna  = loc_nColuna + 1
+                ENDIF
+
+                *-- Larguras por ULTIMO (RecordSource/ControlSource as recalcula)
+                FOR loc_nI = 1 TO loc_nColuna - 1
+                    STORE loc_aLarg[loc_nI] TO ("loc_oGrid.Column" + ALLTRIM(STR(loc_nI)) + ".Width")
+                ENDFOR
+
+                loc_nLargMax = loc_oGrid.Width
+                loc_oGrid.Left  = loc_oGrid.Left + IIF(loc_nLargura > loc_nLargMax, 0, INT((loc_nLargMax - loc_nLargura) / 2))
+                loc_oGrid.Width = loc_nLargura
+                loc_oGrid.SetAll("DynamicForeColor", ;
+                    "IIF(crTpmMvItn.iConfs = .T., RGB(0,0,255), RGB(0,0,0))", "Column")
+
+                SELECT crTpmMvIts
+                GO TOP
+                loc_oGrid.Refresh()
+            ENDIF
+            *-- fwGrade.AfterRowColChange do legado: totais + relacao a cada troca de linha
+            BINDEVENT(loc_oGrid, "AfterRowColChange", THIS, "GradeAfterRowColChange")
+        CATCH TO loc_oErro
+            loc_lSucesso = .F.
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro ConfigurarGrade")
+        ENDTRY
+        RETURN loc_lSucesso
     ENDPROC
 
-    *====================================================================
-    * BtnEncerrarClick - Equivalente ao ok.Click do legado: so roda a limpeza/
-    * validacao em INSERIR/ALTERAR ("If Inlist(Op_Escolha,'INSERIR',
-    * 'ALTERAR')" - Fase 7); em CONSULTAR/VISUALIZAR fecha direto, sem
-    * mexer no cursor. Remove linhas sem quantidade e exige Peso quando
-    * o grupo usa peso e CrSigCdOpe.EPesos = 3 ("Case CrTmpGru.Pesos = 1
-    * And CrSigCdOpe.EPesos = 3 And Not IsEmpty(Qtds) And IsEmpty(Pesos)
-    * / lcMsg = 'Obrigatorio Informar Peso do Item...'").
-    *
-    * As demais validacoes cruzadas do legado (limite de venda/LtMinSv,
-    * ZerQtds, baixa de sub-nivel via xBaixa, e a gravacao do total de
-    * Qtd/Peso de volta no grid do form pai) dependem de cursores do
-    * form pai (CrTmpPro/TmpOperacao/xBaixa/Parentform.fwgrade) que esse
-    * dialogo ainda nao recebe - o form pai (grade de itens da
-    * movimentacao) nao foi migrado nesta task; ficam para a Fase 8,
-    * quando ele existir e puder fornecer esses dados/callbacks. Aqui o
-    * fechamento do dialogo (equivalente a "Thisform.Release" +
-    * reabilitar o form pai) ja e completo e funcional.
-    *====================================================================
-    PROCEDURE BtnEncerrarClick()
-        LOCAL loc_lPesoObrigFaltando
+    *--------------------------------------------------------------------------
+    * ConfigurarColunaGrade: propriedades comuns de cada coluna do legado.
+    * NAO define Width (vai por ultimo, ver ConfigurarGrade).
+    * par_lDescricao = coluna de descricao (Text1.Margin = 2 / Text1.ReadOnly)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ConfigurarColunaGrade(par_nIdx, par_cFonte, par_cTitulo, par_lLeitura, ;
+            par_cFormato, par_cMascara, par_nTamMax, par_lDescricao, par_nFonteTam, par_cTipoCelula)
+        LOCAL loc_oGrid, loc_oColuna
+        loc_oGrid = THIS.grd_4c_Dados
+        loc_oColuna = EVALUATE("loc_oGrid.Column" + ALLTRIM(STR(par_nIdx)))
 
-        IF INLIST(THIS.this_cModoAtual, "INSERIR", "ALTERAR") AND USED(THIS.this_cCursorGrade)
-            SELECT (THIS.this_cCursorGrade)
-            SCAN FOR EMPTY(qtds) OR qtds = 0
-                DELETE
-            ENDSCAN
+        *-- Coluna com lookup (Tamanho/Cor/Embalagem): TextBox com When/Valid proprios.
+        *-- AddObject + CurrentControl ANTES do ControlSource; Sparse = .F. para valer
+        *-- em todas as linhas; Visible explicito (TornarControlesVisiveis nao entra em Grid)
+        IF VARTYPE(par_cTipoCelula) = "C" AND !EMPTY(par_cTipoCelula)
+            loc_oColuna.AddObject("txt_4c_Celula", "TextBoxCelulaOpsit")
+            loc_oColuna.txt_4c_Celula.this_cTipo = par_cTipoCelula
+            loc_oColuna.txt_4c_Celula.FontName   = "Courier New"
+            IF VARTYPE(par_nFonteTam) = "N"
+                loc_oColuna.txt_4c_Celula.FontSize = par_nFonteTam
+            ENDIF
+            loc_oColuna.txt_4c_Celula.Visible = .T.
+            loc_oColuna.CurrentControl = "txt_4c_Celula"
+            loc_oColuna.Sparse         = .F.
+        ENDIF
+
+        WITH loc_oColuna
+            .FontName      = "Courier New"
+            IF VARTYPE(par_nFonteTam) = "N"
+                .FontSize  = par_nFonteTam
+            ENDIF
+            .ControlSource = par_cFonte
+            .Movable       = .F.
+            .Resizable     = .F.
+            .ReadOnly      = par_lLeitura
+            .Visible       = .T.
+            IF !EMPTY(par_cFormato)
+                .Format    = par_cFormato
+            ENDIF
+            IF !EMPTY(par_cMascara)
+                .InputMask = par_cMascara
+            ENDIF
+            IF par_nTamMax > 0
+                .Text1.MaxLength = par_nTamMax
+            ENDIF
+            IF par_lDescricao
+                .Text1.Margin   = 2
+                .Text1.ReadOnly = .T.
+            ENDIF
+            .Header1.Alignment = 2
+            .Header1.Caption   = par_cTitulo
+            .Header1.FontName  = "Arial"
+            .Header1.FontSize  = 7
+        ENDWITH
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * PrepararLinhaInicial: legado Init - em INSERIR (ou ALTERAR sem AltEtiqs) e
+    * sem nenhuma linha para o item, insere a linha em branco; senao Go Top
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE PrepararLinhaInicial()
+        LOCAL loc_nCItens, loc_lEditaLinhas, loc_nAltEtiqs
+        LOCAL ARRAY loc_aCnt[1]
+        loc_nAltEtiqs = IIF(USED("CrSigOpCdc"), CrSigOpCdc.AltEtiqs, 0)
+        loc_lEditaLinhas = (THIS.this_cOpEscolha == "INSERIR") OR ;
+            (loc_nAltEtiqs # 1 AND THIS.this_cOpEscolha == "ALTERAR")
+
+        IF loc_lEditaLinhas
+            loc_nCItens = crTpmMvItn.CItens
+            SELECT COUNT(*) FROM crTpmMvIts WHERE CItens = m.loc_nCItens INTO ARRAY loc_aCnt
+            IF loc_aCnt[1] = 0
+                THIS.InserirLinhaVazia(.F.)
+            ENDIF
+        ELSE
+            SELECT crTpmMvIts
             GO TOP
-
-            loc_lPesoObrigFaltando = .F.
-            IF THIS.this_lGrupoPesos AND THIS.this_nEPesos = 3
-                SELECT (THIS.this_cCursorGrade)
-                LOCATE FOR !EMPTY(qtds) AND EMPTY(pesos)
-                loc_lPesoObrigFaltando = FOUND()
-            ENDIF
-
-            IF loc_lPesoObrigFaltando
-                MsgAviso("Obrigat" + CHR(243) + "rio informar o Peso de todos os itens com quantidade.", ;
-                    "Aten" + CHR(231) + CHR(227) + "o")
-                THIS.grd_4c_Dados.Column8.SetFocus()
-                RETURN
-            ENDIF
-
-            GO TOP IN (THIS.this_cCursorGrade)
         ENDIF
-
-        THIS.this_lConfirmou = .T.
-
-        IF VARTYPE(THIS.this_oFormPai) = "O" AND !ISNULL(THIS.this_oFormPai)
-            IF PEMSTATUS(THIS.this_oFormPai, "Enabled", 5)
-                THIS.this_oFormPai.Enabled = .T.
-            ENDIF
-        ENDIF
-
-        THIS.Release()
     ENDPROC
 
-    *====================================================================
-    * Destroy - Rede de seguranca: se o form pai foi desabilitado (ver
-    * Fase 4/8 - CarregarLista, equivalente ao "poForm.Enabled = .F."
-    * do legado, feito enquanto este dialogo modal esta aberto),
-    * reabilita-lo aqui garante que ele nao fique morto mesmo que este
-    * dialogo seja liberado por um caminho diferente do botao Encerrar
-    * (Release externo, erro). Repetir a atribuicao e inofensivo. A
-    * liberacao do Business Object e a restauracao do menu ja sao
-    * feitas por FormBase.Destroy() via DODEFAULT().
-    *====================================================================
-    PROCEDURE Destroy()
-        IF VARTYPE(THIS.this_oFormPai) = "O" AND !ISNULL(THIS.this_oFormPai)
-            IF PEMSTATUS(THIS.this_oFormPai, "Enabled", 5)
-                THIS.this_oFormPai.Enabled = .T.
+    *--------------------------------------------------------------------------
+    * InserirLinhaVazia: Insert Into crTpmMvIts (...) do legado, via BO.
+    * par_lCabecalho = .T. busca Emps/Dopes/Numes em TprMvCab (Apaga.Click);
+    * .F. usa crTpmMvItn (Init)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE InserirLinhaVazia(par_lCabecalho)
+        LOCAL loc_oBO, loc_nRec, loc_cCor, loc_cTam, loc_cUni
+        loc_oBO = THIS.this_oBusinessObject
+        IF par_lCabecalho AND USED("TprMvCab")
+            loc_oBO.this_cEmps  = TprMvCab.Emps
+            loc_oBO.this_cDopes = TprMvCab.Dopes
+            loc_oBO.this_nNumes = TprMvCab.Numes
+        ELSE
+            loc_oBO.this_cEmps  = crTpmMvItn.Emps
+            loc_oBO.this_cDopes = crTpmMvItn.Dopes
+            loc_oBO.this_nNumes = crTpmMvItn.Numes
+        ENDIF
+        loc_oBO.this_cCpros = crTpmMvItn.CPros
+        loc_oBO.this_nCitens = crTpmMvItn.CItens
+
+        loc_cCor = ""
+        loc_cTam = " "
+        loc_cUni = " "
+        IF USED("CrTmpPro")
+            loc_cCor = CrTmpPro.Codcors
+            loc_cTam = CrTmpPro.CodTams
+            loc_cUni = CrTmpPro.CuniFors
+        ENDIF
+        loc_nRec = loc_oBO.InserirLinhaPadrao(CrTmpGru.Embs, CrTmpGru.Pesos, CrTmpGru.Cores, ;
+            CrTmpGru.Tams, loc_cCor, loc_cTam, loc_cUni, crTpmMvItn.Pesos)
+        RETURN loc_nRec
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * PrepararCursorDescricoes: csTmpDesc (nLinhas/nControle/cDesc*) com indice
+    * iControle, uma linha por registro de crTpmMvIts (nControle = RECNO),
+    * nLinhas renumerado em sequencia, e Set Relation crTpmMvIts -> csTmpDesc
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE PrepararCursorDescricoes()
+        LOCAL loc_nLinha, loc_cControle
+        IF !USED("csTmpDesc")
+            CREATE CURSOR csTmpDesc (nLinhas N(4), nControle N(8), cDescTams C(20), ;
+                cDescCors C(40), cDescEmbs C(20))
+            INDEX ON STR(nControle, 8) TAG iControle
+        ENDIF
+
+        loc_nLinha = 1
+        SELECT crTpmMvIts
+        GO TOP
+        SCAN
+            loc_cControle = STR(RECNO("crTpmMvIts"), 8)
+            SELECT csTmpDesc
+            SET ORDER TO iControle
+            IF !SEEK(loc_cControle)
+                INSERT INTO csTmpDesc (nControle) VALUES (RECNO("crTpmMvIts"))
+            ENDIF
+            REPLACE nLinhas WITH loc_nLinha IN csTmpDesc
+            loc_nLinha = loc_nLinha + 1
+            SELECT crTpmMvIts
+        ENDSCAN
+        THIS.this_oBusinessObject.this_nProximoItem = loc_nLinha
+
+        SELECT csTmpDesc
+        SET ORDER TO iControle
+        SELECT crTpmMvIts
+        SET RELATION TO STR(RECNO("crTpmMvIts"), 8) INTO csTmpDesc
+        GO TOP
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * CarregarDados: carga/repintura da grade de sub-itens. Transcreve o
+    * fwGrade.AfterRowColChange legado:
+    *   Select [ ] as Agrupar, Sum(Qtds) As TQtdes, Sum(Pesos) As TPesos
+    *     From crTpmMvIts Where CItens = crTpmMvItn.CItens And Not IsEmpty(Qtds)
+    *   Get_TQtde.Value = TQtdes / Get_TPeso.Value = TPesos
+    *   Column1/Column2.ReadOnly = .T.
+    *   Set Relation to Str(Recno('crTpmMvIts'),8) Into csTmpDesc
+    * + GO TOP / Refresh do Init legado (regra #21: popular cursor nao repinta).
+    * Totais de EXIBICAO (Sum simples, como o legado). Os totais do BO
+    * (TotalizarItens, ponderados por QtdEmbs) sao do Encerrar - nao mexer aqui.
+    *--------------------------------------------------------------------------
+    PROCEDURE CarregarDados(par_lManterPosicao)
+        LOCAL loc_lSucesso, loc_oErro, loc_oGrid, loc_nCItens, loc_nQtde, loc_nPeso
+        LOCAL ARRAY loc_aTot[1, 2]
+        loc_lSucesso = .F.
+        TRY
+            loc_oGrid = THIS.grd_4c_Dados
+            IF USED("crTpmMvIts") AND USED("crTpmMvItn")
+                loc_nCItens = crTpmMvItn.CItens
+                loc_aTot[1, 1] = 0
+                loc_aTot[1, 2] = 0
+                SELECT SUM(Qtds), SUM(Pesos) FROM crTpmMvIts ;
+                    WHERE CItens = m.loc_nCItens AND !EMPTY(Qtds) ;
+                    INTO ARRAY loc_aTot
+                loc_nQtde = IIF(_TALLY > 0, NVL(loc_aTot[1, 1], 0), 0)
+                loc_nPeso = IIF(_TALLY > 0, NVL(loc_aTot[1, 2], 0), 0)
+
+                *-- legado: Get_Produto.Value = CPros / Get_Descricao.Value = DPros
+                THIS.txt_4c_Produto.Value     = ALLTRIM(NVL(crTpmMvItn.CPros, ""))
+                THIS.txt_4c_DescProduto.Value = ALLTRIM(NVL(crTpmMvItn.DPros, ""))
+
+                IF PEMSTATUS(THIS, "txt_4c_TQtde", 5)
+                    THIS.txt_4c_TQtde.Value = loc_nQtde
+                ENDIF
+                IF PEMSTATUS(THIS, "txt_4c_TPeso", 5)
+                    THIS.txt_4c_TPeso.Value = loc_nPeso
+                ENDIF
+
+                IF loc_oGrid.ColumnCount >= 2
+                    loc_oGrid.Column1.ReadOnly = .T.
+                    loc_oGrid.Column2.ReadOnly = .T.
+                ENDIF
+
+                SELECT crTpmMvIts
+                IF USED("csTmpDesc")
+                    SET RELATION TO STR(RECNO("crTpmMvIts"), 8) INTO csTmpDesc
+                ENDIF
+                IF !par_lManterPosicao
+                    GO TOP IN crTpmMvIts
+                ENDIF
+                loc_oGrid.Refresh()
+            ENDIF
+            loc_lSucesso = .T.
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro CarregarDados")
+        ENDTRY
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * GradeAfterRowColChange: handler do BINDEVENT (PUBLIC, recebe nColIndex).
+    * Sem filtro de coluna - recalcula os totais da linha corrente (regra #46:
+    * esse eh o uso certo de AfterRowColChange; validacao de celula fica no Valid).
+    *--------------------------------------------------------------------------
+    PROCEDURE GradeAfterRowColChange(par_nColIndex)
+        THIS.CarregarDados(.T.)
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ConfigurarTotais: Get_TQtde / Get_TPeso do SCX (Top 568, 72x23, sempre
+    * desabilitados - When = .F. e Enabled = .F. no Init, DisabledBackColor
+    * 255,255,220). Left = Left da grade + deslocamento da coluna + 16 (Init legado).
+    * Os valores sao preenchidos em CarregarDados.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ConfigurarTotais()
+        LOCAL loc_nLeftGrade
+        loc_nLeftGrade = THIS.grd_4c_Dados.Left
+
+        THIS.AddObject("txt_4c_TQtde", "TextBox")
+        WITH THIS.txt_4c_TQtde
+            .Value             = 0
+            .Top               = 568
+            .Left              = loc_nLeftGrade + THIS.this_nLeftQtde + 16
+            .Width             = 72
+            .Height            = 23
+            .FontName          = "Courier New"
+            .Enabled           = .F.
+            .DisabledBackColor = RGB(255, 255, 220)
+            .ToolTipText       = "Total de Quantidade"
+            .Visible           = .T.
+        ENDWITH
+
+        THIS.AddObject("txt_4c_TPeso", "TextBox")
+        WITH THIS.txt_4c_TPeso
+            .Value             = 0
+            .Top               = 568
+            .Left              = loc_nLeftGrade + THIS.this_nLeftPeso + 16
+            .Width             = 72
+            .Height            = 23
+            .FontName          = "Courier New"
+            .Enabled           = .F.
+            .DisabledBackColor = RGB(255, 255, 220)
+            .ToolTipText       = "Total de Peso"
+            .Visible           = .T.
+        ENDWITH
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AjustarVisibilidadeTotais: Get_TPeso.Visible = (CrTmpGru.Pesos = 1);
+    * Get_TQtde sempre visivel. Roda DEPOIS do TornarControlesVisiveis.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE AjustarVisibilidadeTotais()
+        LOCAL loc_lPeso
+        loc_lPeso = .F.
+        IF USED("CrTmpGru")
+            loc_lPeso = (CrTmpGru.Pesos = 1)
+        ENDIF
+        THIS.txt_4c_TPeso.Visible = loc_lPeso
+        THIS.txt_4c_TQtde.Visible = .T.
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * CelulaEditavel: When do Text1 da coluna (legado). Guarda o valor antes da
+    * edicao (Thisform.OldValue) e libera a celula so em INSERIR/ALTERAR e se a
+    * coluna nao for SLeitura<N>. PUBLIC: chamado de dentro do TextBox da coluna.
+    *--------------------------------------------------------------------------
+    PROCEDURE CelulaEditavel(par_oTxt)
+        LOCAL loc_nColuna, loc_lEdita
+        THIS.this_xValorAnterior = par_oTxt.Value
+        loc_nColuna = par_oTxt.Parent.ColumnOrder
+        loc_lEdita  = INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
+        IF loc_lEdita AND BETWEEN(loc_nColuna, 1, 20)
+            loc_lEdita = !THIS.this_aSLeitura[loc_nColuna]
+        ENDIF
+        RETURN loc_lEdita
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ResolverCodigoCelula: o fwBuscaExt do legado - tenta o codigo EXATO e, se
+    * nao achar, abre o picker (LIKE por prefixo, fallback lista completa).
+    * Devolve .T. com this_cCelCodigo/this_cCelDescricao preenchidos; .F. quando
+    * o usuario cancelou (ESC) ou nao ha registro.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ResolverCodigoCelula(par_cTabela, par_cValor, par_cTitulo)
+        LOCAL loc_lResolvido, loc_nResultado
+        loc_lResolvido = .F.
+        THIS.this_cCelCodigo    = ""
+        THIS.this_cCelDescricao = ""
+
+        loc_nResultado = SQLEXEC(gnConnHandle, ;
+            "SELECT Cods, Descs FROM " + par_cTabela + " WHERE Cods = " + EscaparSQL(par_cValor), ;
+            "cursor_4c_CelExata")
+        IF loc_nResultado > 0 AND USED("cursor_4c_CelExata")
+            IF RECCOUNT("cursor_4c_CelExata") > 0
+                THIS.this_cCelCodigo    = ALLTRIM(TratarNulo(cursor_4c_CelExata.Cods, ""))
+                THIS.this_cCelDescricao = ALLTRIM(TratarNulo(cursor_4c_CelExata.Descs, ""))
+                loc_lResolvido = .T.
+            ENDIF
+        ENDIF
+        IF USED("cursor_4c_CelExata")
+            USE IN cursor_4c_CelExata
+        ENDIF
+
+        IF !loc_lResolvido
+            *-- legado: If Not loLista.plAchouRegistro -> mAddColuna + Show
+            loc_lResolvido = THIS.AbrirLookupCelula(par_cTabela, par_cValor, par_cTitulo)
+        ENDIF
+        RETURN loc_lResolvido
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AbrirLookupCelula: picker do fwBuscaExt legado para as celulas Tamanho
+    * (SigCdTam), Cor (SigCdCor), Embalagem e Embalagem de Entrega (SigCdEmb).
+    * Colunas do legado: mAddColuna('Cods','','Codigo') / ('Descs','','Descricao').
+    * Pattern A: SQL no caller com LIKE por prefixo em codigo OU descricao e
+    * fallback lista completa quando o prefixo nao casa nada; FormBuscaAuxiliar
+    * sem parametros + DefinirCursor + Mostrar (respeita this_lSelecionou).
+    * Sem aviso quando o universo eh vazio (regra #50): devolve .F. e o Valid
+    * aplica a regra do ESC do legado (valor anterior se AltEtiqs = 1, senao '').
+    * Devolve .T. com this_cCelCodigo/this_cCelDescricao preenchidos.
+    *--------------------------------------------------------------------------
+    PROCEDURE AbrirLookupCelula(par_cTabela, par_cValor, par_cTitulo)
+        LOCAL loc_lSelecionou, loc_oBusca, loc_cCursor, loc_cSQLBase, loc_cSQL
+        LOCAL loc_nResultado, loc_cFiltro, loc_oErro
+        loc_lSelecionou = .F.
+        loc_oBusca      = .NULL.
+        loc_cCursor     = "cursor_4c_BuscaCelula"
+        loc_cFiltro     = IIF(VARTYPE(par_cValor) = "C", ALLTRIM(par_cValor), "")
+        THIS.this_cCelCodigo    = ""
+        THIS.this_cCelDescricao = ""
+
+        TRY
+            IF USED(loc_cCursor)
+                USE IN (loc_cCursor)
+            ENDIF
+            loc_cSQLBase = "SELECT Cods, Descs FROM " + par_cTabela
+
+            *-- 1a consulta: prefixo digitado no codigo (legado: Seek pelo codigo)
+            loc_nResultado = 0
+            IF !EMPTY(loc_cFiltro)
+                loc_cSQL = loc_cSQLBase + ;
+                    " WHERE Cods LIKE " + EscaparSQL(loc_cFiltro + "%") + ;
+                    " ORDER BY Cods"
+                loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, loc_cCursor)
+            ENDIF
+
+            *-- 2a consulta (fallback): lista completa
+            IF EMPTY(loc_cFiltro) OR loc_nResultado < 1 OR !USED(loc_cCursor) OR RECCOUNT(loc_cCursor) = 0
+                IF USED(loc_cCursor)
+                    USE IN (loc_cCursor)
+                ENDIF
+                loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQLBase + " ORDER BY Cods", loc_cCursor)
+            ENDIF
+
+            IF loc_nResultado < 1
+                MsgErro("Erro ao consultar " + par_cTabela + CHR(13) + CapturarErroSQL(), ;
+                    "Erro SQL")
+            ELSE
+                IF USED(loc_cCursor) AND RECCOUNT(loc_cCursor) > 0
+                    SELECT (loc_cCursor)
+                    GO TOP
+                    loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar")
+                    IF VARTYPE(loc_oBusca) = "O"
+                        *-- Modo 2 (sem params): cursor local pre-existente, antes do Show
+                        loc_oBusca.this_cCursorDestino = loc_cCursor
+                        loc_oBusca.DefinirCursor(loc_cCursor, "Cods", "Descs", ;
+                            IIF(VARTYPE(par_cTitulo) = "C", par_cTitulo, ;
+                            "Sele" + CHR(231) + CHR(227) + "o"))
+                        *-- titulos das colunas iguais ao legado
+                        loc_oBusca.this_nColunas = 0
+                        loc_oBusca.mAddColuna("Cods", "", "C" + CHR(243) + "digo")
+                        loc_oBusca.mAddColuna("Descs", "", "Descri" + CHR(231) + CHR(227) + "o")
+                        IF loc_oBusca.Mostrar()
+                            THIS.this_cCelCodigo    = ALLTRIM(loc_oBusca.cCodigoSelecionado)
+                            THIS.this_cCelDescricao = ALLTRIM(loc_oBusca.cDescricaoSelecionada)
+                            loc_lSelecionou = !EMPTY(THIS.this_cCelCodigo)
+                        ENDIF
+                    ENDIF
+                ENDIF
+            ENDIF
+        CATCH TO loc_oErro
+            loc_lSelecionou = .F.
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro AbrirLookupCelula")
+        ENDTRY
+
+        IF VARTYPE(loc_oBusca) = "O"
+            loc_oBusca.Release()
+        ENDIF
+        loc_oBusca = .NULL.
+        IF USED(loc_cCursor)
+            USE IN (loc_cCursor)
+        ENDIF
+        RETURN loc_lSelecionou
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AtualizarDescricaoLinha: Select csTmpDesc / Seek Str(Recno('crTpmMvIts'),8)
+    * / Replace csTmpDesc.<campo> With <descricao> (legado, ao fim de cada Case)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE AtualizarDescricaoLinha(par_cCampo, par_cDescricao)
+        LOCAL loc_cChave
+        IF USED("csTmpDesc") AND USED("crTpmMvIts")
+            loc_cChave = STR(RECNO("crTpmMvIts"), 8)
+            SELECT csTmpDesc
+            SET ORDER TO iControle
+            IF SEEK(loc_cChave)
+                REPLACE &par_cCampo. WITH par_cDescricao IN csTmpDesc
+            ENDIF
+            SELECT crTpmMvIts
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * RefrescarColunasEditaveis: fim do mValidaColunas legado - repinta cada
+    * coluna que nao eh SLeitura<N>
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE RefrescarColunasEditaveis()
+        LOCAL loc_nI, loc_oColuna
+        IF USED("crTpmMvIts")
+            SELECT crTpmMvIts
+            FOR loc_nI = 1 TO MIN(THIS.grd_4c_Dados.ColumnCount, 20)
+                IF !THIS.this_aSLeitura[loc_nI]
+                    loc_oColuna = EVALUATE("THIS.grd_4c_Dados.Column" + ALLTRIM(STR(loc_nI)))
+                    loc_oColuna.Refresh()
+                ENDIF
+            ENDFOR
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ValidarCelula: Valid das colunas Tamanho/Cor/Embalagem (Case CodTams /
+    * CodCors / CodEmbs do mValidaColunas legado). PUBLIC: chamado de dentro do
+    * TextBox da coluna (regra #46 - validacao de celula mora no Valid, nunca
+    * em AfterRowColChange). Sem RETURN: o Valid da classe devolve o default.
+    *   - valor vazio/ESC/setas: so restaura o valor anterior quando AltEtiqs = 1
+    *   - achou: segue direto; senao abre o picker (ESC volta ao valor anterior
+    *     se AltEtiqs = 1, ou limpa)
+    *   - TAM: zera aQtds, traz Peso (SigPrTam.PesoMs) e preco (Precops = 1)
+    *   - COR: restricao da operacao por cor (SigCdRpo), zera aQtds
+    *   - EMB: Qtde Embalagem/Preco da embalagem, preco unico, CodEmbEnts
+    *   - EMBENT: Embalagem de entrega (SigCdEmb); ESC limpa; recalcula QtdEnts
+    *--------------------------------------------------------------------------
+    PROCEDURE ValidarCelula(par_oTxt, par_cTipo)
+        LOCAL loc_oErro, loc_oBO, loc_cValor, loc_cCodigo, loc_cDescricao, loc_cTabela, loc_cCampoDesc
+        LOCAL loc_nAltEtiqs, loc_lMudou, loc_lAbortar, loc_nPeso, loc_nValor, loc_nMultis, loc_nPreco
+        LOCAL loc_cMsg, loc_cTitulo, loc_nTamCor
+
+        IF !THIS.this_lEmLookup
+            *-- guarda de reentrancia: o picker eh MODAL e devolve o foco ao campo
+            THIS.this_lEmLookup = .T.
+            TRY
+                loc_oBO       = THIS.this_oBusinessObject
+                loc_nAltEtiqs = IIF(USED("CrSigOpCdc"), CrSigOpCdc.AltEtiqs, 0)
+                loc_cValor    = IIF(VARTYPE(par_oTxt.Value) = "C", ALLTRIM(par_oTxt.Value), "")
+                loc_lAbortar  = .F.
+                loc_cDescricao = ""
+
+                IF !INLIST(LASTKEY(), 5, 24) AND !EMPTY(loc_cValor)
+                    DO CASE
+                        CASE par_cTipo == "TAM"
+                            loc_cTabela = "SigCdTam"
+                            loc_cCampoDesc = "cDescTams"
+                        CASE par_cTipo == "COR"
+                            loc_cTabela = "SigCdCor"
+                            loc_cCampoDesc = "cDescCors"
+                        CASE par_cTipo == "EMBENT"
+                            loc_cTabela = "SigCdEmb"
+                            loc_cCampoDesc = ""
+                        OTHERWISE
+                            loc_cTabela = "SigCdEmb"
+                            loc_cCampoDesc = "cDescEmbs"
+                    ENDCASE
+                    loc_cTitulo = "Sele" + CHR(231) + CHR(227) + "o"
+
+                    IF THIS.ResolverCodigoCelula(loc_cTabela, loc_cValor, loc_cTitulo)
+                        par_oTxt.Value = THIS.this_cCelCodigo
+                        loc_cDescricao = THIS.this_cCelDescricao
+                    ELSE
+                        *-- EmbEntrega no legado: Iif(Lastkey() == 27, '', Cods) - sem AltEtiqs
+                        IF par_cTipo == "EMBENT"
+                            par_oTxt.Value = ""
+                        ELSE
+                            par_oTxt.Value = IIF(loc_nAltEtiqs = 1, THIS.this_xValorAnterior, "")
+                        ENDIF
+                        loc_cDescricao = ""
+                    ENDIF
+
+                    *-- COR: restricao de operacao (SigCdRpo) antes de aceitar o valor
+                    IF par_cTipo == "COR" AND USED("TprMvCab") AND USED("CrTmpGru")
+                        loc_nTamCor = FSIZE("CodCors", "crTpmMvIts")
+                        loc_cMsg = loc_oBO.ValidarRestricaoCor(TprMvCab.Dopes, TprMvCab.ContaDs, ;
+                            TprMvCab.ContaOs, PADR(ALLTRIM(par_oTxt.Value), loc_nTamCor), ;
+                            CrTmpGru.Cgrus, CrTmpGru.Mercs)
+                        IF !EMPTY(loc_cMsg)
+                            IF LEFT(loc_cMsg, 5) == "Favor"
+                                MsgErro(loc_cMsg, "Falha na Conex" + CHR(227) + "o")
+                                loc_lAbortar = .T.
+                            ELSE
+                                MsgAviso(loc_cMsg, "Restri" + CHR(231) + CHR(227) + "o")
+                                par_oTxt.Value = ""
+                            ENDIF
+                        ENDIF
+                    ENDIF
+
+                    IF !loc_lAbortar
+                        loc_cCodigo = ALLTRIM(par_oTxt.Value)
+                        loc_lMudou  = (VARTYPE(par_oTxt.Value) # VARTYPE(THIS.this_xValorAnterior)) OR ;
+                            (par_oTxt.Value # THIS.this_xValorAnterior)
+
+                        DO CASE
+                            CASE par_cTipo == "TAM"
+                                IF loc_lMudou
+                                    REPLACE aQtds WITH 0 IN crTpmMvIts
+                                    IF !EMPTY(loc_cCodigo)
+                                        IF loc_oBO.ObterDadosPrecoTamanho(crTpmMvIts.Cpros, loc_cCodigo)
+                                            IF USED("cursor_4c_PrTam")
+                                                IF RECCOUNT("cursor_4c_PrTam") > 0
+                                                    loc_nPeso = TratarNulo(cursor_4c_PrTam.PesoMs, "N")
+                                                    IF !EMPTY(loc_nPeso)
+                                                        REPLACE Pesos WITH loc_nPeso IN crTpmMvIts
+                                                    ENDIF
+                                                    IF CrSigCdOpe.Precops = 1
+                                                        loc_nValor = TratarNulo(cursor_4c_PrTam.Valor, "N")
+                                                        IF !EMPTY(loc_nValor)
+                                                            REPLACE Units WITH loc_nValor IN crTpmMvItn
+                                                        ENDIF
+                                                    ENDIF
+                                                ENDIF
+                                                USE IN cursor_4c_PrTam
+                                            ENDIF
+                                        ENDIF
+                                    ENDIF
+                                ENDIF
+                                THIS.AtualizarDescricaoLinha("cDescTams", loc_cDescricao)
+
+                            CASE par_cTipo == "COR"
+                                IF loc_lMudou
+                                    REPLACE aQtds WITH 0 IN crTpmMvIts
+                                ENDIF
+                                THIS.AtualizarDescricaoLinha("cDescCors", loc_cDescricao)
+
+                            CASE par_cTipo == "EMBENT"
+                                *-- legado: Cursorquery('SigCdEmb',...,CodEmbEnts) e, com MultiS,
+                                *-- Replace QtdEnts With QtdEmbs * Qtds / CrTmpEmb.MultiS
+                                IF !EMPTY(loc_cCodigo)
+                                    loc_nMultis = loc_oBO.ObterMultiplicadorEmbalagem(loc_cCodigo)
+                                    IF !EMPTY(loc_nMultis)
+                                        REPLACE QtdEnts WITH crTpmMvIts.QtdEmbs * crTpmMvIts.Qtds / loc_nMultis ;
+                                            IN crTpmMvIts
+                                    ENDIF
+                                ENDIF
+
+                            OTHERWISE
+                                THIS.AtualizarDescricaoLinha("cDescEmbs", loc_cDescricao)
+                                IF !EMPTY(loc_cCodigo)
+                                    loc_nMultis = loc_oBO.ObterMultiplicadorEmbalagem(loc_cCodigo)
+                                    loc_nPreco  = loc_oBO.this_nPrecoEmb
+                                    IF !loc_oBO.AplicarPrecoEmbalagem(loc_nMultis, loc_nPreco, loc_cCodigo)
+                                        MsgAviso("Todas as embalagens devem ter o mesmo pre" + CHR(231) + "o!", ;
+                                            "Aten" + CHR(231) + CHR(227) + "o")
+                                        par_oTxt.Value = ""
+                                    ENDIF
+                                    IF loc_oBO.this_nPrecoEmb # 0
+                                        REPLACE unitembs WITH loc_oBO.this_nPrecoEmb IN crTpmMvItn
+                                    ENDIF
+                                ENDIF
+                        ENDCASE
+                    ENDIF
+                ELSE
+                    IF EMPTY(loc_cValor) AND loc_nAltEtiqs = 1
+                        par_oTxt.Value = THIS.this_xValorAnterior
+                        par_oTxt.Refresh()
+                    ENDIF
+                ENDIF
+
+                IF !loc_lAbortar
+                    THIS.RefrescarColunasEditaveis()
+                ENDIF
+            CATCH TO loc_oErro
+                MsgErro(loc_oErro.Message + CHR(13) + ;
+                    "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                    "Procedure: " + loc_oErro.Procedure, "Erro ValidarCelula")
+            ENDTRY
+            THIS.this_lEmLookup = .F.
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnApagaClick: transcricao do Apaga.Click legado
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnApagaClick()
+        LOCAL loc_oBO, loc_oErro, loc_cControle, loc_nRec, loc_oColuna
+        loc_oBO = THIS.this_oBusinessObject
+        TRY
+            IF USED("crTpmMvIts") AND USED("csTmpDesc")
+                loc_oBO.this_nProximoItem = 1
+                SELECT crTpmMvIts
+                IF !loc_oBO.LinhaEstaVazia() AND !EMPTY(crTpmMvIts.Qtds)
+                    SELECT crTpmMvIts
+                    SET RELATION OFF INTO csTmpDesc
+                    loc_cControle = STR(RECNO("crTpmMvIts"), 8)
+                    DELETE
+                    SELECT csTmpDesc
+                    SET ORDER TO iControle
+                    =SEEK(loc_cControle)
+                    IF !EOF()
+                        DELETE
+                    ENDIF
+                    loc_oBO.this_nProximoItem = 1
+                    SELECT csTmpDesc
+                    GO TOP
+                    SCAN
+                        REPLACE nLinhas WITH loc_oBO.this_nProximoItem IN csTmpDesc
+                        loc_oBO.this_nProximoItem = loc_oBO.this_nProximoItem + 1
+                    ENDSCAN
+                    SELECT crTpmMvIts
+                    SET RELATION TO STR(RECNO("crTpmMvIts"), 8) INTO csTmpDesc
+                    THIS.grd_4c_Dados.Column1.Refresh()
+                ENDIF
+
+                SELECT crTpmMvIts
+                IF EOF() AND (CrSigCdOpe.SubNObrigs # 1)
+                    loc_nRec = THIS.InserirLinhaVazia(.T.)
+                    IF loc_nRec > 0
+                        *-- InserirLinhaPadrao ja avancou o contador (nCItem2 + 1)
+                        INSERT INTO csTmpDesc (nControle, nLinhas) ;
+                            VALUES (RECNO("crTpmMvIts"), loc_oBO.this_nProximoItem - 1)
+                    ENDIF
+                ENDIF
+
+                SELECT crTpmMvIts
+                THIS.CarregarDados(.T.)
+                loc_oColuna = THIS.grd_4c_Dados.Column3
+                loc_oColuna.SetFocus()
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro BtnApagaClick")
+        ENDTRY
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnEncerrarClick: transcricao do ok.Click legado. Em INSERIR/ALTERAR valida
+    * e totaliza; recusando, o form continua aberto. Em qualquer caso fechando,
+    * fecha csTmpDesc, reabilita o pai (lValidaQtd = .T.) e libera o form.
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnEncerrarClick()
+        LOCAL loc_lFechar, loc_oErro
+        loc_lFechar = .T.
+        TRY
+            IF INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
+                loc_lFechar = THIS.ValidarEncerramentoItens()
+            ENDIF
+
+            IF loc_lFechar
+                IF USED("csTmpDesc")
+                    USE IN csTmpDesc
+                ENDIF
+                IF VARTYPE(THIS.this_oParentForm) = "O"
+                    THIS.this_oParentForm.Enabled = .T.
+                    IF PEMSTATUS(THIS.this_oParentForm, "lValidaQtd", 5)
+                        THIS.this_oParentForm.lValidaQtd = .T.
+                    ENDIF
+                ENDIF
+            ENDIF
+        CATCH TO loc_oErro
+            loc_lFechar = .F.
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro BtnEncerrarClick")
+        ENDTRY
+
+        IF loc_lFechar
+            THIS.Release()
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ValidarEncerramentoItens: corpo do ok.Click - totaliza (apagando linhas de
+    * Qtde 0), exige peso, confere multiplo/qtde, baixa o sub-nivel (xBaixa) e
+    * devolve Qtde/Peso ao item pai. .F. = recusou (ja avisou o usuario)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ValidarEncerramentoItens()
+        LOCAL loc_lOk, loc_oBO, loc_cMsg, loc_oColuna, loc_nLtMinSv
+        LOCAL loc_lCarregaItens, loc_lChecaQtde, loc_lChecaOper, loc_lVoltar, loc_nPeso
+        loc_lOk = .T.
+        loc_oBO = THIS.this_oBusinessObject
+
+        IF !(USED("crTpmMvIts") AND USED("crTpmMvItn") AND USED("CrTmpGru") AND ;
+             USED("CrSigCdOpe") AND USED("CrSigOpCdd"))
+            RETURN .T.
+        ENDIF
+
+        loc_cMsg = loc_oBO.TotalizarItens(CrTmpGru.Pesos, CrSigCdOpe.EPesos, ;
+            CrSigCdOpe.NCPesos, crTpmMvItn.Pesos)
+
+        IF !EMPTY(loc_cMsg)
+            loc_lOk = .F.
+            IF loc_oBO.this_nLinhaErro > 0 AND USED("csTmpDesc")
+                SELECT crTpmMvIts
+                GO loc_oBO.this_nLinhaErro
+                loc_cMsg = "Obrigat" + CHR(243) + "rio Informar Peso do Item " + ;
+                    ALLTRIM(STR(csTmpDesc.nLinhas)) + "."
+            ENDIF
+            MsgAviso(loc_cMsg, "Aten" + CHR(231) + CHR(227) + "o")
+            IF !EMPTY(THIS.this_cColunaPeso)
+                loc_oColuna = EVALUATE("THIS.grd_4c_Dados.Column" + THIS.this_cColunaPeso)
+                loc_oColuna.SetFocus()
+            ENDIF
+        ELSE
+            loc_nLtMinSv = IIF(USED("CrTmpPro"), CrTmpPro.LtMinSv, 0)
+            loc_cMsg = loc_oBO.ValidarEncerramento(CrSigCdOpe.ZerQtds, CrSigOpCdd.ChkQtMinv, loc_nLtMinSv)
+            IF !EMPTY(loc_cMsg)
+                loc_lOk = .F.
+                MsgAviso(loc_cMsg, "Aten" + CHR(231) + CHR(227) + "o")
             ENDIF
         ENDIF
 
-        IF USED(THIS.this_cCursorGrade)
-            USE IN (THIS.this_cCursorGrade)
+        IF loc_lOk
+            SELECT crTpmMvIts
+            SET ORDER TO
+            loc_nPeso = IIF(CrTmpGru.Pesos = 1, loc_oBO.this_nPesoMedio, crTpmMvItn.Pesos)
+
+            loc_lCarregaItens = INLIST(CrSigCdOpe.ItAutos, 1, 3, 4, 5)
+            loc_lChecaQtde    = (CrSigCdOpe.ChkQtdss = 4)
+            loc_lChecaOper    = .T.
+            IF USED("CrSigOpCdc")
+                loc_lChecaOper = EMPTY(CrSigOpCdc.ChkOpers) OR (crTpmMvItn.Opers = CrSigOpCdc.ChkOpers)
+            ENDIF
+
+            loc_lVoltar = .F.
+            IF loc_oBO.this_lSubNivel AND loc_lChecaQtde AND loc_lChecaOper AND ;
+               !loc_lCarregaItens AND loc_oBO.this_nTotalQtde > 0 AND USED("xBaixa")
+                SELECT xBaixa
+                IF !SEEK(crTpmMvItn.CPros)
+                    MsgAviso("Produto " + crTpmMvItn.CPros + " n" + CHR(227) + "o encontrado para baixa!!", "Aten" + CHR(231) + CHR(227) + "o")
+                    loc_lVoltar = .T.
+                ELSE
+                    IF loc_oBO.this_nTotalQtde > xBaixa.Qtds - xBaixa.QtBaixas + crTpmMvItn.Qtds
+                        MsgAviso("Imposs" + CHR(237) + "vel baixar uma quantidade maior do que a pendente no subn" + CHR(237) + "vel!", "Aten" + CHR(231) + CHR(227) + "o")
+                        loc_lVoltar = .T.
+                    ELSE
+                        REPLACE QtBaixas WITH QtBaixas + loc_oBO.this_nTotalQtde - crTpmMvItn.Qtds IN xBaixa
+                    ENDIF
+                ENDIF
+            ENDIF
+
+            SELECT crTpmMvIts
+            SET ORDER TO
+            IF TAGNO("CItens", "", "crTpmMvIts") > 0
+                SET ORDER TO CItens
+            ENDIF
+            SET KEY TO crTpmMvItn.CItens
+
+            IF loc_lVoltar
+                loc_lOk = .F.
+            ELSE
+                *-- legado: Parentform.fwgrade.Qtd/Peso.Text1.Value (ligados a crTpmMvItn)
+                SELECT crTpmMvItn
+                REPLACE Qtds WITH loc_oBO.this_nTotalQtde, Pesos WITH loc_nPeso IN crTpmMvItn
+                IF VARTYPE(THIS.this_oParentForm) = "O"
+                    THIS.this_oParentForm.Refresh()
+                ENDIF
+            ENDIF
         ENDIF
 
+        RETURN loc_lOk
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ItemBloqueadoParaEdicao: legado Op_Escolha = Iif(IsEmpty(CodBarras), Op,
+    * 'CONSULTAR') - item pai ja com codigo de barras eh sempre so de consulta
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ItemBloqueadoParaEdicao()
+        LOCAL loc_lBloqueado
+        loc_lBloqueado = .F.
+        IF USED("crTpmMvItn")
+            loc_lBloqueado = !EMPTY(crTpmMvItn.CodBarras)
+        ENDIF
+        RETURN loc_lBloqueado
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AplicarModo: troca o modo (INSERIR/ALTERAR/CONSULTAR) e repinta o que o
+    * legado deriva dele: botao Apaga, celulas editaveis (When/SLeitura<N>) e
+    * a grade. Sem RETURN dentro do TRY.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE AplicarModo(par_cModo)
+        LOCAL loc_oErro
+        TRY
+            THIS.this_cOpEscolha = par_cModo
+            IF VARTYPE(THIS.this_oBusinessObject) = "O"
+                THIS.this_oBusinessObject.this_cOpEscolha = par_cModo
+            ENDIF
+            THIS.AjustarBotaoApaga()
+            THIS.RefrescarColunasEditaveis()
+            THIS.grd_4c_Dados.Refresh()
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro AplicarModo")
+        ENDTRY
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnIncluirClick: entra em modo INSERIR (celulas editaveis, Apaga visivel).
+    * Recusa quando o item pai ja tem codigo de barras (so consulta).
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnIncluirClick()
+        IF THIS.ItemBloqueadoParaEdicao()
+            MsgAviso("Item com c" + CHR(243) + "digo de barras: somente consulta.", ;
+                "Aten" + CHR(231) + CHR(227) + "o")
+        ELSE
+            THIS.AplicarModo("INSERIR")
+            THIS.CarregarDados(.T.)
+            THIS.grd_4c_Dados.Column3.SetFocus()
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnAlterarClick: entra em modo ALTERAR sobre as linhas ja carregadas
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnAlterarClick()
+        IF THIS.ItemBloqueadoParaEdicao()
+            MsgAviso("Item com c" + CHR(243) + "digo de barras: somente consulta.", ;
+                "Aten" + CHR(231) + CHR(227) + "o")
+        ELSE
+            THIS.AplicarModo("ALTERAR")
+            THIS.grd_4c_Dados.Column3.SetFocus()
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnVisualizarClick: volta ao modo CONSULTAR (celulas travadas, sem Apaga)
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnVisualizarClick()
+        THIS.AplicarModo("CONSULTAR")
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnExcluirClick: apaga a linha corrente - mesmo caminho do Apaga.Click
+    * legado, so em INSERIR/ALTERAR
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnExcluirClick()
+        IF INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
+            THIS.BtnApagaClick()
+        ELSE
+            MsgAviso("Exclus" + CHR(227) + "o dispon" + CHR(237) + "vel apenas em Inclus" + CHR(227) + "o ou Altera" + CHR(231) + CHR(227) + "o.", ;
+                "Aten" + CHR(231) + CHR(227) + "o")
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * CarregarLista: PUBLIC (o harness de teste chama de fora). A "lista" deste
+    * form eh a grade de sub-itens: recarrega totais e repinta a grade, voltando
+    * ao topo (regra #21: popular cursor nao repinta a grade).
+    *--------------------------------------------------------------------------
+    PROCEDURE CarregarLista()
+        RETURN THIS.CarregarDados(.F.)
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AjustarBotoesPorModo: PUBLIC. Unico botao que depende do modo eh o Apaga
+    * (legado: Visible = nao Confes AND InList(Op_Escolha,'INSERIR','ALTERAR')).
+    * Encerrar fica sempre habilitado. Botao so de icone nao leva Enabled = .F.
+    *--------------------------------------------------------------------------
+    PROCEDURE AjustarBotoesPorModo()
+        THIS.AjustarBotaoApaga()
+        THIS.cmd_4c_Encerrar.Enabled = .T.
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * HabilitarCampos: liga/desliga a edicao das celulas. .T. reaplica o modo
+    * corrente (colunas SLeitura<N> continuam travadas); .F. trava tudo e
+    * equivale ao modo CONSULTAR.
+    *--------------------------------------------------------------------------
+    PROCEDURE HabilitarCampos(par_lHabilitar)
+        IF VARTYPE(par_lHabilitar) != "L"
+            par_lHabilitar = .T.
+        ENDIF
+        IF par_lHabilitar
+            THIS.AplicarModo(IIF(INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR"), ;
+                THIS.this_cOpEscolha, "ALTERAR"))
+        ELSE
+            THIS.AplicarModo("CONSULTAR")
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * LimparCampos: zera os campos de identificacao e os totais da tela (os
+    * dados da grade pertencem ao pai e nao sao apagados aqui)
+    *--------------------------------------------------------------------------
+    PROCEDURE LimparCampos()
+        THIS.txt_4c_Produto.Value     = ""
+        THIS.txt_4c_DescProduto.Value = ""
+        THIS.txt_4c_TQtde.Value       = 0
+        THIS.txt_4c_TPeso.Value       = 0
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * FormParaBO: leva a linha corrente da grade (crTpmMvIts) para as
+    * properties do BO. Devolve .F. quando nao ha linha ou a leitura falha.
+    *--------------------------------------------------------------------------
+    PROCEDURE FormParaBO()
+        LOCAL loc_lSucesso, loc_oErro
+        loc_lSucesso = .F.
+        TRY
+            IF USED("crTpmMvIts") AND !EOF("crTpmMvIts") AND ;
+               VARTYPE(THIS.this_oBusinessObject) = "O"
+                loc_lSucesso = THIS.this_oBusinessObject.CarregarDoCursor("crTpmMvIts")
+            ENDIF
+        CATCH TO loc_oErro
+            loc_lSucesso = .F.
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro FormParaBO")
+        ENDTRY
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BOParaForm: mostra na tela o produto do BO e os totais de EXIBICAO da
+    * linha (Sum simples, como o legado) via CarregarDados
+    *--------------------------------------------------------------------------
+    PROCEDURE BOParaForm()
+        LOCAL loc_lSucesso, loc_oErro
+        loc_lSucesso = .F.
+        TRY
+            IF VARTYPE(THIS.this_oBusinessObject) = "O" AND ;
+               !EMPTY(THIS.this_oBusinessObject.this_cCpros)
+                THIS.txt_4c_Produto.Value = ALLTRIM(THIS.this_oBusinessObject.this_cCpros)
+            ENDIF
+            loc_lSucesso = THIS.CarregarDados(.T.)
+        CATCH TO loc_oErro
+            loc_lSucesso = .F.
+            MsgErro(loc_oErro.Message + CHR(13) + ;
+                "Linha: " + TRANSFORM(loc_oErro.LineNo) + CHR(13) + ;
+                "Procedure: " + loc_oErro.Procedure, "Erro BOParaForm")
+        ENDTRY
+        RETURN loc_lSucesso
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnBuscarClick: o legado nao tem busca; a acao equivalente eh reler a
+    * grade e os totais e devolver o foco para a coluna editavel
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnBuscarClick()
+        THIS.CarregarLista()
+        IF THIS.grd_4c_Dados.ColumnCount >= 3
+            THIS.grd_4c_Dados.Column3.SetFocus()
+        ENDIF
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnSalvarClick: o legado grava no ok.Click (valida, totaliza e devolve
+    * Qtde/Peso ao item pai; quem persiste no banco eh o pai). Mesmo caminho.
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnSalvarClick()
+        THIS.BtnEncerrarClick()
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * BtnCancelarClick: o botao de saida do legado eh Cancel = .T. (ESC) e eh o
+    * mesmo ok.Click - nao existe descarte separado
+    *--------------------------------------------------------------------------
+    PROCEDURE BtnCancelarClick()
+        THIS.BtnEncerrarClick()
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * Destroy: reabilita o pai (poForm.Enabled = .F. no Init legado)
+    *--------------------------------------------------------------------------
+    PROCEDURE Destroy()
+        IF VARTYPE(THIS.this_oParentForm) = "O"
+            THIS.this_oParentForm.Enabled = .T.
+        ENDIF
+        THIS.this_oParentForm     = .NULL.
+        THIS.this_oBusinessObject = .NULL.
         DODEFAULT()
     ENDPROC
 

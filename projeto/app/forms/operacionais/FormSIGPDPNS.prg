@@ -252,7 +252,7 @@ DEFINE CLASS FormSIGPDPNS AS FormBase
         THIS.AddObject("cmd_4c_Encerrar", "CommandButton")
         WITH THIS.cmd_4c_Encerrar
             .Top             = 3
-            .Left            = 673   && legado: Encerrar solto no form (nao em cnt_4c_Saida); Left=5 era residuo do Pattern #182 pre-Erro501
+            .Left = 5
             .Height          = 75
             .Width           = 75
             .Caption         = "Encerrar"
@@ -471,6 +471,7 @@ DEFINE CLASS FormSIGPDPNS AS FormBase
         THIS.grd_4c_Rodape.ColumnCount  = 3
         THIS.grd_4c_Rodape.RecordSource = "cursor_4c_Rodape"
         WITH THIS.grd_4c_Rodape
+            .GridLineColor = RGB(238, 238, 238)
             .Top               = 530
             .Left              = 17
             .Width             = 885

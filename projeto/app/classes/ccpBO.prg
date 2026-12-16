@@ -156,7 +156,7 @@ DEFINE CLASS ccpBO AS BusinessBase
     *==========================================================================
     * CarregarDoCursor - Mapeia campos do cursor para propriedades do BO
     *==========================================================================
-    PROTECTED PROCEDURE CarregarDoCursor(par_cAliasCursor)
+    PROCEDURE CarregarDoCursor(par_cAliasCursor)
         LOCAL loc_lSucesso
         loc_lSucesso = .F.
 
@@ -200,50 +200,50 @@ DEFINE CLASS ccpBO AS BusinessBase
     ENDPROC
 
     *==========================================================================
-    * GerarProximoCodigo - Gera proximo codigo sequencial para SigCdCcp
+    * ReservarCodigo - legado (Grupo_op.Click, INSERIR):
+    *   lnCod = fGerUniqueKey([SIGCDCCP])
+    *   Replace Codigo With Alltrim(Str(lnCod,3)) in crSigCdCcp
+    * O codigo aparece na tela ja no Incluir (getCodigo so edita em PROCURAR).
     *==========================================================================
-    PROTECTED FUNCTION GerarProximoCodigo()
-        LOCAL loc_cSQL, loc_nResultado, loc_nProximo
-        loc_nProximo = 0
+    PROCEDURE ReservarCodigo()
+        LOCAL loc_nCod
+        loc_nCod = fGerUniqueKey("SIGCDCCP")
+        THIS.this_cCodigo = IIF(loc_nCod > 0, ALLTRIM(STR(loc_nCod, 3)), "")
+        RETURN !EMPTY(THIS.this_cCodigo)
+    ENDPROC
 
-        TRY
-            loc_cSQL = "SELECT ISNULL(MAX(CAST(RTRIM(codigo) AS INT)), 0) + 1 AS proximo" + ;
-                       " FROM SigCdCcp"
-            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Proximo")
-            IF loc_nResultado >= 0 AND RECCOUNT("cursor_4c_Proximo") > 0
-                SELECT cursor_4c_Proximo
-                loc_nProximo = cursor_4c_Proximo.proximo
-            ENDIF
-            IF USED("cursor_4c_Proximo")
-                USE IN cursor_4c_Proximo
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro("Erro ao gerar c" + CHR(243) + "digo:" + CHR(13) + loc_oErro.Message, "Erro")
-            IF USED("cursor_4c_Proximo")
-                USE IN cursor_4c_Proximo
-            ENDIF
-        ENDTRY
-
-        RETURN loc_nProximo
-    ENDFUNC
-
+    *==========================================================================
+    * CodigoJaCadastrado - legado (Salva.Click, INSERIR):
+    *   Select Codigo From SigCdCcp Where Codigo = Padr(getCodigo.Value, 3)
+    *==========================================================================
+    PROCEDURE CodigoJaCadastrado(par_cCodigo)
+        LOCAL loc_lExiste, loc_nRet
+        loc_lExiste = .F.
+        IF USED("cursor_4c_CcpDup")
+            USE IN cursor_4c_CcpDup
+        ENDIF
+        loc_nRet = SQLEXEC(gnConnHandle, "SELECT codigo FROM SigCdCcp WHERE codigo = " + ;
+            EscaparSQL(PADR(ALLTRIM(par_cCodigo), 3)), "cursor_4c_CcpDup")
+        IF loc_nRet > 0
+            loc_lExiste = (RECCOUNT("cursor_4c_CcpDup") > 0)
+        ELSE
+            MsgErro("Favor Reinicializar o Processo!!!" + CHR(13) + CapturarErroSQL(), ;
+                "Falha na Conex" + CHR(227) + "o (LocalBus 1)")
+            loc_lExiste = .T.   && na duvida nao grava
+        ENDIF
+        IF USED("cursor_4c_CcpDup")
+            USE IN cursor_4c_CcpDup
+        ENDIF
+        RETURN loc_lExiste
+    ENDPROC
     *==========================================================================
     * Inserir - INSERT na tabela SigCdCcp
     *==========================================================================
     PROTECTED PROCEDURE Inserir()
-        LOCAL loc_cSQL, loc_nResultado, loc_lSucesso, loc_cCidChaves, loc_nProxCodigo
+        LOCAL loc_cSQL, loc_nResultado, loc_lSucesso, loc_cCidChaves
         loc_lSucesso = .F.
 
         TRY
-            *-- Gerar codigo sequencial se nao informado
-            IF EMPTY(ALLTRIM(THIS.this_cCodigo))
-                loc_nProxCodigo = THIS.GerarProximoCodigo()
-                IF loc_nProxCodigo <= 0
-                    MsgErro("Erro ao gerar c" + CHR(243) + "digo sequencial.", "Erro")
-                ELSE
-                    THIS.this_cCodigo = PADL(TRANSFORM(loc_nProxCodigo), 3, "0")
-                ENDIF
-            ENDIF
 
             *-- Gerar cIdChaves (PK interna do framework)
             loc_cCidChaves = LEFT(fUniqueIds(), 20)
@@ -258,7 +258,7 @@ DEFINE CLASS ccpBO AS BusinessBase
                        " VALUES (" + ;
                        EscaparSQL(loc_cCidChaves) + "," + ;
                        EscaparSQL(THIS.this_cCodigo) + "," + ;
-                       FormatarNumeroSQL(IIF(THIS.this_lInativa, 1, 0)) + "," + ;
+                       FormatarNumeroSQL(IIF(THIS.this_lInativa, 1, 0), 0) + "," + ;
                        EscaparSQL(THIS.this_cCFornecs) + "," + ;
                        EscaparSQL(THIS.this_cMercI) + "," + ;
                        EscaparSQL(THIS.this_cMercF) + "," + ;
@@ -274,19 +274,19 @@ DEFINE CLASS ccpBO AS BusinessBase
                        EscaparSQL(THIS.this_cColf) + "," + ;
                        EscaparSQL(THIS.this_cMoedai) + "," + ;
                        EscaparSQL(THIS.this_cMoedaf) + "," + ;
-                       FormatarNumeroSQL(THIS.this_nOpcMoedaTp) + "," + ;
+                       FormatarNumeroSQL(THIS.this_nOpcMoedaTp, 0) + "," + ;
                        FormatarNumeroSQL(THIS.this_nMrki) + "," + ;
                        FormatarNumeroSQL(THIS.this_nMrkf) + "," + ;
                        FormatarNumeroSQL(THIS.this_nEncI) + "," + ;
                        FormatarNumeroSQL(THIS.this_nEncf) + "," + ;
                        FormatarNumeroSQL(THIS.this_nVariacao) + "," + ;
                        EscaparSQL(THIS.this_cFeitio) + "," + ;
-                       FormatarNumeroSQL(THIS.this_nOpcSit) + "," + ;
-                       FormatarNumeroSQL(THIS.this_nOpcRecalc) + "," + ;
+                       FormatarNumeroSQL(THIS.this_nOpcSit, 0) + "," + ;
+                       FormatarNumeroSQL(THIS.this_nOpcRecalc, 0) + "," + ;
                        FormatarNumeroSQL(THIS.this_nReajuste) + "," + ;
                        FormatarNumeroSQL(THIS.this_nEncargo) + "," + ;
                        FormatarNumeroSQL(THIS.this_nNMrk) + "," + ;
-                       FormatarNumeroSQL(THIS.this_nOpcpven) + "," + ;
+                       FormatarNumeroSQL(THIS.this_nOpcpven, 0) + "," + ;
                        EscaparSQL(THIS.this_cNewMkp) + ;
                        ")"
 
@@ -313,7 +313,7 @@ DEFINE CLASS ccpBO AS BusinessBase
 
         TRY
             loc_cSQL = "UPDATE SigCdCcp SET" + ;
-                       " Inativas = " + FormatarNumeroSQL(IIF(THIS.this_lInativa, 1, 0)) + "," + ;
+                       " Inativas = " + FormatarNumeroSQL(IIF(THIS.this_lInativa, 1, 0), 0) + "," + ;
                        " cfornecs = " + EscaparSQL(THIS.this_cCFornecs) + "," + ;
                        " merci = " + EscaparSQL(THIS.this_cMercI) + "," + ;
                        " mercf = " + EscaparSQL(THIS.this_cMercF) + "," + ;
@@ -329,19 +329,19 @@ DEFINE CLASS ccpBO AS BusinessBase
                        " colf = " + EscaparSQL(THIS.this_cColf) + "," + ;
                        " moedai = " + EscaparSQL(THIS.this_cMoedai) + "," + ;
                        " moedaf = " + EscaparSQL(THIS.this_cMoedaf) + "," + ;
-                       " opcmoedatp = " + FormatarNumeroSQL(THIS.this_nOpcMoedaTp) + "," + ;
+                       " opcmoedatp = " + FormatarNumeroSQL(THIS.this_nOpcMoedaTp, 0) + "," + ;
                        " mrki = " + FormatarNumeroSQL(THIS.this_nMrki) + "," + ;
                        " mrkf = " + FormatarNumeroSQL(THIS.this_nMrkf) + "," + ;
                        " enci = " + FormatarNumeroSQL(THIS.this_nEncI) + "," + ;
                        " encf = " + FormatarNumeroSQL(THIS.this_nEncf) + "," + ;
                        " variacao = " + FormatarNumeroSQL(THIS.this_nVariacao) + "," + ;
                        " feitio = " + EscaparSQL(THIS.this_cFeitio) + "," + ;
-                       " opcSit = " + FormatarNumeroSQL(THIS.this_nOpcSit) + "," + ;
-                       " opcrecalc = " + FormatarNumeroSQL(THIS.this_nOpcRecalc) + "," + ;
+                       " opcSit = " + FormatarNumeroSQL(THIS.this_nOpcSit, 0) + "," + ;
+                       " opcrecalc = " + FormatarNumeroSQL(THIS.this_nOpcRecalc, 0) + "," + ;
                        " reajuste = " + FormatarNumeroSQL(THIS.this_nReajuste) + "," + ;
                        " encargo = " + FormatarNumeroSQL(THIS.this_nEncargo) + "," + ;
                        " nmrk = " + FormatarNumeroSQL(THIS.this_nNMrk) + "," + ;
-                       " opcpven = " + FormatarNumeroSQL(THIS.this_nOpcpven) + "," + ;
+                       " opcpven = " + FormatarNumeroSQL(THIS.this_nOpcpven, 0) + "," + ;
                        " newmkp = " + EscaparSQL(THIS.this_cNewMkp) + ;
                        " WHERE RTRIM(codigo) = " + EscaparSQL(ALLTRIM(THIS.this_cCodigo))
 

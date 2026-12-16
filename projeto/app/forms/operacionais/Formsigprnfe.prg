@@ -820,6 +820,7 @@ DEFINE CLASS Formsigprnfe AS FormBase
             .RecordSource  = "csOperacoes"
             .ReadOnly      = .T.
             .GridLines     = 1
+            .GridLineColor = RGB(238, 238, 238)
             .GridLineWidth = 1
             .HeaderHeight  = 22
             .RowHeight     = 20
@@ -1214,6 +1215,7 @@ DEFINE CLASS Formsigprnfe AS FormBase
             .ColumnCount   = 6
             .ReadOnly      = .F.
             .GridLines     = 1
+            .GridLineColor = RGB(238, 238, 238)
             .GridLineWidth = 1
             .HeaderHeight  = 22
             .RowHeight     = 20

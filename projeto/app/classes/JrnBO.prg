@@ -71,11 +71,19 @@ DEFINE CLASS JrnBO AS BusinessBase
     * refers(6) + cargos(substituindo espacos por "0") + iclis(idem)
     *--------------------------------------------------------------------------
     PROTECTED FUNCTION CalcularPkChave()
-        LOCAL loc_cPk
-        loc_cPk = ALLTRIM(THIS.this_cRefers) + ;
-                  STRTRAN(THIS.this_cCargos, " ", "0") + ;
-                  STRTRAN(THIS.this_cIclis,  " ", "0")
-        RETURN loc_cPk
+        RETURN THIS.MontarPkChave(THIS.this_cRefers)
+    ENDFUNC
+
+    *--------------------------------------------------------------------------
+    * MontarPkChave - chave POSICIONAL de 26 (pkchave char(26)): refers(6) +
+    * cargos(10) + iclis(10), espacos trocados por "0". O legado fazia o
+    * Strtran sobre a coluna char(10) do cursor, ja com o padding; o form
+    * passa os valores com ALLTRIM, entao o PADR eh obrigatorio (regra #42)
+    *--------------------------------------------------------------------------
+    PROTECTED FUNCTION MontarPkChave(par_cRefers)
+        RETURN PADR(ALLTRIM(par_cRefers), 6) + ;
+               STRTRAN(PADR(ALLTRIM(THIS.this_cCargos), 10), " ", "0") + ;
+               STRTRAN(PADR(ALLTRIM(THIS.this_cIclis),  10), " ", "0")
     ENDFUNC
 
     *--------------------------------------------------------------------------
@@ -309,8 +317,13 @@ DEFINE CLASS JrnBO AS BusinessBase
         TRY
             loc_cDias = THIS.ConstruirDias()
 
+            *-- iclis/cargos tambem: o legado deixa trocar os dois no ALTERAR
+            *-- (When dos campos inclui 'ALTERAR') e grava o buffer inteiro.
+            *-- A pkchave nao eh recalculada, como no legado.
             loc_cSQL = "UPDATE SigCdJrn SET" + ;
                        " refers  = " + EscaparSQL(THIS.this_cRefers) + "," + ;
+                       " iclis   = " + EscaparSQL(THIS.this_cIclis) + "," + ;
+                       " cargos  = " + EscaparSQL(THIS.this_cCargos) + "," + ;
                        " dias    = " + EscaparSQL(loc_cDias) + "," + ;
                        " hora01  = " + EscaparSQL(THIS.this_cHora01) + "," + ;
                        " hora02  = " + EscaparSQL(THIS.this_cHora02) + "," + ;
@@ -371,6 +384,27 @@ DEFINE CLASS JrnBO AS BusinessBase
     * par_cMes:  mes destino (2 chars, ex: "03")
     * Retorna .T. se copiou com sucesso
     *--------------------------------------------------------------------------
+    *--------------------------------------------------------------------------
+    * ExisteJornadaMes - .T. se ja ha jornada do mesmo funcionario/cargo no mes
+    * destino (o Seek pela pkchave do Command2.Click legado). -1 em erro de SQL
+    *--------------------------------------------------------------------------
+    PROCEDURE ExisteJornadaMes(par_cAno, par_cMes)
+        LOCAL loc_nExiste
+        loc_nExiste = -1
+
+        IF SQLEXEC(gnConnHandle, "SELECT COUNT(*) AS qtd FROM SigCdJrn WHERE pkchave = " + ;
+                EscaparSQL(THIS.MontarPkChave(ALLTRIM(par_cAno) + ALLTRIM(par_cMes))), ;
+                "cursor_4c_ChkCopia") > 0
+            loc_nExiste = IIF(cursor_4c_ChkCopia.qtd > 0, 1, 0)
+        ELSE
+            MsgErro("Erro ao verificar registro destino:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+        ENDIF
+        IF USED("cursor_4c_ChkCopia")
+            USE IN cursor_4c_ChkCopia
+        ENDIF
+        RETURN loc_nExiste
+    ENDPROC
+
     PROCEDURE CopiarParaMes(par_cAno, par_cMes)
         LOCAL loc_cNovoRefers, loc_cNovoPk, loc_cSQL, loc_nResult, loc_lSucesso
         loc_lSucesso = .F.
@@ -387,9 +421,7 @@ DEFINE CLASS JrnBO AS BusinessBase
             ELSE
 
             loc_cNovoRefers = ALLTRIM(par_cAno) + ALLTRIM(par_cMes)
-            loc_cNovoPk     = loc_cNovoRefers + ;
-                              STRTRAN(THIS.this_cCargos, " ", "0") + ;
-                              STRTRAN(THIS.this_cIclis,  " ", "0")
+            loc_cNovoPk     = THIS.MontarPkChave(loc_cNovoRefers)
 
             *-- Verifica se ja existe registro para o mes destino
             loc_cSQL = "SELECT COUNT(*) AS qtd FROM SigCdJrn WHERE pkchave = " + ;
@@ -397,7 +429,7 @@ DEFINE CLASS JrnBO AS BusinessBase
             IF SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_ChkCopia") > 0
                 SELECT cursor_4c_ChkCopia
                 IF cursor_4c_ChkCopia.qtd > 0
-                    *-- Registro existente: UPDATE
+                    *-- Registro existente: UPDATE (a tela ja perguntou "deseja alterar?")
                     loc_cSQL = "UPDATE SigCdJrn SET" + ;
                                " refers  = " + EscaparSQL(loc_cNovoRefers) + "," + ;
                                " dias    = " + EscaparSQL(THIS.ConstruirDias()) + "," + ;
@@ -498,28 +530,47 @@ DEFINE CLASS JrnBO AS BusinessBase
     *--------------------------------------------------------------------------
     * ValidarDados - valida campos obrigatorios antes de salvar
     *--------------------------------------------------------------------------
+    *-- So DEFINE this_cMensagemErro: quem exibe eh o BusinessBase.Salvar
+    *-- (exibir aqui tambem mostrava o aviso + "Nao foi possivel concluir")
     PROCEDURE ValidarDados()
-        LOCAL loc_lValido
+        LOCAL loc_lValido, loc_nExiste
         loc_lValido = .T.
 
         IF EMPTY(ALLTRIM(THIS.this_cRefers))
-            MsgErro("Refer" + CHR(234) + "ncia (Ano/M" + CHR(234) + "s) " + ;
-                    CHR(233) + " obrigat" + CHR(243) + "ria.", "Valida" + CHR(231) + CHR(227) + "o")
+            THIS.this_cMensagemErro = "Refer" + CHR(234) + "ncia (Ano/M" + CHR(234) + "s) " + ;
+                CHR(233) + " obrigat" + CHR(243) + "ria."
             loc_lValido = .F.
         ENDIF
 
-        IF loc_lValido AND EMPTY(ALLTRIM(THIS.this_cIclis)) AND EMPTY(ALLTRIM(THIS.this_cCargos))
-            MsgAviso("Informe o Funcion" + CHR(225) + "rio ou o Cargo.", "Valida" + CHR(231) + CHR(227) + "o")
-            loc_lValido = .F.
-        ENDIF
-
+        *-- Sem exigir Funcionario ou Cargo: o legado nao exige (jornada geral
+        *-- grava cargos/iclis em branco e a pkchave com zeros).
+        *-- Horario vazio com InputMask "99:99" chega como "  :  " - EMPTY()
+        *-- puro nao pega; o legado testava o 1o caractere (= [ ])
         IF loc_lValido
-            IF EMPTY(ALLTRIM(THIS.this_cHora01)) OR EMPTY(ALLTRIM(THIS.this_cHora02)) OR ;
-               EMPTY(ALLTRIM(THIS.this_cHora03)) OR EMPTY(ALLTRIM(THIS.this_cHora04))
-                MsgAviso("Aten" + CHR(231) + CHR(227) + "o!! Todos os hor" + CHR(225) + ;
-                        "rios devem ser preenchidos.", "Valida" + CHR(231) + CHR(227) + "o")
+            IF EMPTY(CHRTRAN(THIS.this_cHora01, ": ", "")) OR EMPTY(CHRTRAN(THIS.this_cHora02, ": ", "")) OR ;
+               EMPTY(CHRTRAN(THIS.this_cHora03, ": ", "")) OR EMPTY(CHRTRAN(THIS.this_cHora04, ": ", ""))
+                THIS.this_cMensagemErro = "Aten" + CHR(231) + CHR(227) + "o!! Todos os hor" + CHR(225) + ;
+                    "rios devem ser preenchidos."
                 loc_lValido = .F.
             ENDIF
+        ENDIF
+
+        *-- Duplicado: no schema pkchave eh PRIMARY KEY e o legado levava o erro
+        *-- do servidor; o banco deste ambiente esta SEM a constraint e aceitava
+        *-- a 2a jornada do mesmo mes/cargo/funcionario (Alterar e Excluir
+        *-- passavam a mexer nas duas linhas)
+        IF loc_lValido AND THIS.this_lNovoRegistro
+            loc_nExiste = THIS.ExisteJornadaMes(LEFT(ALLTRIM(THIS.this_cRefers), 4), SUBSTR(ALLTRIM(THIS.this_cRefers), 5, 2))
+            DO CASE
+                CASE loc_nExiste = 1
+                    THIS.this_cMensagemErro = "J" + CHR(225) + " existe jornada cadastrada para este m" + CHR(234) + ;
+                        "s com o mesmo funcion" + CHR(225) + "rio e cargo."
+                    loc_lValido = .F.
+                CASE loc_nExiste < 0
+                    *-- ExisteJornadaMes ja mostrou o erro do SQL
+                    THIS.this_lErroExibido = .T.
+                    loc_lValido = .F.
+            ENDCASE
         ENDIF
 
         RETURN loc_lValido

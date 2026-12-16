@@ -1,1259 +1,3706 @@
 *====================================================================
 * OPEBO.prg
 *
-* Business Object para Cadastro de Tipos de Operacao
-* Tabela: SigCdOpe
+* Business Object para Cadastro de Movimentacoes de Estoque (SIGCDOPE)
+* Tabela principal: SigCdOpe  (PK: dopes)
+* Tabelas filhas gravadas junto: SigOpCdd, SigOpCdc, SigOpCdi, SigCdPaf,
+*                                SigOpFin, SigOpCsn, SigCdPrg
 * Herda de: BusinessBase
+*
+* Convencao das propriedades:
+*   SigCdOpe : this_<tipo><Coluna>          ex: this_cDopes, this_nNdopes
+*   filhas   : this_<tipo><Sufixo>_<Coluna> ex: this_nCdd_Qtddocs
+*   tipo: c=char/text  n=numeric  d=datetime  l=bit
+*   Sufixos: Cdd=SigOpCdd Cdc=SigOpCdc Cdi=SigOpCdi Paf=SigCdPaf
+*            Fin=SigOpFin Csn=SigOpCsn Prg=SigCdPrg
 *====================================================================
 
 DEFINE CLASS OPEBO AS BusinessBase
 
-    *-- Propriedades da entidade (mapeamento para tabela SigCdOpe)
-    *-- PK
-    this_cDopes         = ""    && dopes char(20) - PK
-    *-- numeric(1,0) flags / boolean-like
-    this_nPedclis       = 0     && pedclis numeric(1,0)
-    this_nZerqtds       = 0     && zerqtds numeric(1,0)
-    this_nValinotas     = 0     && valinotas numeric(1,0)
-    this_nValitems      = 0     && valitems numeric(1,0)
-    this_nExibsits      = 0     && exibsits numeric(1,0)
-    this_nChkqtds       = 0     && chkqtds numeric(1,0)
-    this_nDtcontab      = 0     && dtcontab numeric(1,0)
-    this_nAltdescs      = 0     && altdescs numeric(1,0)
-    this_nAntecs        = 0     && antecs numeric(1,0)
-    this_nAptpfats      = 0     && aptpfats numeric(1,0)
-    this_nArreds        = 0     && arreds numeric(1,0)
-    this_nBaixasns      = 0     && baixasns numeric(1,0)
-    this_nBxautos       = 0     && bxautos numeric(1,0)
-    this_nBxparcials    = 0     && bxparcials numeric(1,0)
-    this_nCadclis       = 0     && cadclis numeric(1,0)
-    this_nCaixas        = 0     && caixas numeric(1,0)
-    this_nCalcfecs      = 0     && calcfecs numeric(1,0)
-    this_nCarnes        = 0     && carnes numeric(1,0)
-    this_nCcomis        = 0     && ccomis numeric(1,0)
-    this_nCdesps        = 0     && cdesps numeric(1,0)
-    this_nChdtentrs     = 0     && chdtentrs numeric(1,0)
-    this_nCheqs         = 0     && cheqs numeric(1,0)
-    this_nCodbars       = 0     && codbars numeric(1,0)
-    this_nComcargs      = 0     && comcargs numeric(1,0)
-    this_nCondsubs      = 0     && condsubs numeric(1,0)
-    this_nConfes        = 0     && confes numeric(1,0)
-    this_nConosubs      = 0     && conosubs numeric(1,0)
-    this_nConsclis      = 0     && consclis numeric(1,0)
-    this_nConsers       = 0     && consers numeric(1,0)
-    this_nConsgs        = 0     && consgs numeric(1,0)
-    this_nCopers        = 0     && copers numeric(1,0)
-    this_nCrepls        = 0     && crepls numeric(1,0)
-    this_nCtipos        = 0     && ctipos numeric(1,0)
-    this_nCupfis        = 0     && cupfis numeric(1,0)
-    this_nDeacrs        = 0     && deacrs numeric(1,0)
-    this_nDesmembs      = 0     && desmembs numeric(1,0)
-    this_nDestinos      = 0     && destinos numeric(1,0)
-    this_nDfpags        = 0     && dfpags numeric(1,0)
-    this_nDigdoc        = 0     && digdoc numeric(1,0)
-    this_nDigitens      = 0     && digitens numeric(1,0)
-    this_nDigobs        = 0     && digobs numeric(1,0)
-    this_nDtentrs       = 0     && dtentrs numeric(1,0)
-    this_nEdcotas       = 0     && edcotas numeric(1,0)
-    this_nEdtpfats      = 0     && edtpfats numeric(1,0)
-    this_nEfators       = 0     && efators numeric(1,0)
-    this_nEpesos        = 0     && epesos numeric(1,0)
-    this_nEprecos       = 0     && eprecos numeric(1,0)
-    this_nEstdests      = 0     && estdests numeric(1,0)
-    this_nEstoqs        = 0     && estoqs numeric(1,0)
-    this_nEstorigs      = 0     && estorigs numeric(1,0)
-    this_nExpends       = 0     && expends numeric(1,0)
-    this_nFatauts       = 0     && fatauts numeric(1,0)
-    this_nGlobalizas    = 0     && globalizas numeric(1,0)
-    this_nImagems       = 0     && imagems numeric(1,0)
-    this_nItemalfas     = 0     && itemalfas numeric(1,0)
-    this_nItemzeros     = 0     && itemzeros numeric(1,0)
-    this_nLimcres       = 0     && limcres numeric(1,0)
-    this_nLimpauts      = 0     && limpauts numeric(1,0)
-    this_nLprecos       = 0     && lprecos numeric(1,0)
-    this_nMestoqs       = 0     && mestoqs numeric(1,0)
-    this_nNdebitos      = 0     && ndebitos numeric(1,0)
-    this_nNfiscals      = 0     && nfiscals numeric(1,0)
-    this_nNumeras       = 0     && numeras numeric(1,0)
-    this_nOpcrs         = 0     && opcrs numeric(1,0)
-    this_nOpers         = 0     && opers numeric(1,0)
-    this_nOrigems       = 0     && origems numeric(1,0)
-    this_nParautos      = 0     && parautos numeric(1,0)
-    this_nParcontas     = 0     && parcontas numeric(1,0)
-    this_nParcs         = 0     && parcs numeric(1,0)
-    this_nParrecals     = 0     && parrecals numeric(1,0)
-    this_nPesoauts      = 0     && pesoauts numeric(1,0)
-    this_nPesods        = 0     && pesods numeric(1,0)
-    this_nPesos         = 0     && pesos numeric(1,0)
-    this_nPesovts       = 0     && pesovts numeric(1,0)
-    this_nPrecoauts     = 0     && precoauts numeric(1,0)
-    this_nPrecods       = 0     && precods numeric(1,0)
-    this_nPrecovts      = 0     && precovts numeric(1,0)
-    this_nProduc        = 0     && produc numeric(1,0)
-    this_nQtdpesos      = 0     && qtdpesos numeric(1,0)
-    this_nQtdprecos     = 0     && qtdprecos numeric(1,0)
-    this_nQtdrelevs     = 0     && qtdrelevs numeric(1,0)
-    this_nRelfechas     = 0     && relfechas numeric(1,0)
-    this_nReservas      = 0     && reservas numeric(1,0)
-    this_nResults       = 0     && results numeric(1,0)
-    this_nSituas        = 0     && situas numeric(1,0)
-    this_nSubns         = 0     && subns numeric(1,0)
-    this_nTabdescs      = 0     && tabdescs numeric(1,0)
-    this_nTransons      = 0     && transons numeric(1,0)
-    this_nTransps       = 0     && transps numeric(1,0)
-    this_nTranss        = 0     && transs numeric(1,0)
-    this_nUnitpesos     = 0     && unitpesos numeric(1,0)
-    this_nValests       = 0     && valests numeric(1,0)
-    this_nValpends      = 0     && valpends numeric(1,0)
-    this_nValpres       = 0     && valpres numeric(1,0)
-    this_nVars          = 0     && vars numeric(1,0)
-    this_nVendas        = 0     && vendas numeric(1,0)
-    this_nVendes        = 0     && vendes numeric(1,0)
-    this_nSemetiqs      = 0     && semetiqs numeric(1,0)
-    this_nCasas         = 0     && casas numeric(1,0)
-    this_nAlttrans      = 0     && alttrans numeric(1,0)
-    this_nDadosnotas    = 0     && dadosnotas numeric(1,0)
-    this_nObsdests      = 0     && obsdests numeric(1,0)
-    this_nObsorigs      = 0     && obsorigs numeric(1,0)
-    this_nServicos      = 0     && servicos numeric(1,0)
-    this_nSubnobrigs    = 0     && subnobrigs numeric(1,0)
-    this_nTphist2s      = 0     && tphist2s numeric(1,0)
-    this_nTphists       = 0     && tphists numeric(1,0)
-    this_nBlqdatas      = 0     && blqdatas numeric(1,0)
-    this_nSenhads       = 0     && senhads numeric(1,0)
-    this_nSenhaos       = 0     && senhaos numeric(1,0)
-    this_nDemocreds     = 0     && democreds numeric(1,0)
-    this_nDigcpfs       = 0     && digcpfs numeric(1,0)
-    this_nCongvends     = 0     && congvends numeric(1,0)
-    this_nChkqtdss      = 0     && chkqtdss numeric(1,0)
-    this_nValitnegs     = 0     && valitnegs numeric(1,0)
-    this_nCalcmos       = 0     && calcmos numeric(1,0)
-    this_nChkdval       = 0     && chkdval numeric(1,0)
-    this_nTabdobrigs    = 0     && tabdobrigs numeric(1,0)
-    this_nDtemis        = 0     && dtemis numeric(1,0)
-    this_nConprecs      = 0     && conprecs numeric(1,0)
-    this_nTrocoauts     = 0     && trocoauts numeric(1,0)
-    this_nParczeros     = 0     && parczeros numeric(1,0)
-    this_nBxvlopcrs     = 0     && bxvlopcrs numeric(1,0)
-    this_nCadcliauts    = 0     && cadcliauts numeric(1,0)
-    this_nObsitems      = 0     && obsitems numeric(1,0)
-    this_nVaritems      = 0     && varitems numeric(1,0)
-    this_nItsituas      = 0     && itsituas numeric(1,0)
-    this_nHabsubits     = 0     && habsubits numeric(1,0)
-    this_nOppends       = 0     && oppends numeric(1,0)
-    this_nCadprods      = 0     && cadprods numeric(1,0)
-    this_nSubnautos     = 0     && subnautos numeric(1,0)
-    this_nSenhars       = 0     && senhars numeric(1,0)
-    this_nTotcompos     = 0     && totcompos numeric(1,0)
-    this_nChkedesc      = 0     && chkedesc numeric(1,0)
-    this_nNcpesos       = 0     && ncpesos numeric(1,0)
-    this_nEditdocs      = 0     && editdocs numeric(1,0)
-    this_nCempsubns     = 0     && cempsubns numeric(1,0)
-    this_nCarcbars      = 0     && carcbars numeric(1,0)
-    this_nCtrllotes     = 0     && ctrllotes numeric(1,0)
-    this_nOrilotes      = 0     && orilotes numeric(1,0)
-    this_nReffs         = 0     && reffs numeric(1,0)
-    this_nCcustos       = 0     && ccustos numeric(1,0)
-    this_nDcpns         = 0     && dcpns numeric(1,0)
-    this_nDtbars        = 0     && dtbars numeric(1,0)
-    this_nAciosens      = 0     && aciosens numeric(1,0)
-    this_nCliods        = 0     && cliods numeric(1,0)
-    this_nEdcomis       = 0     && edcomis numeric(1,0)
-    this_nInfoipis      = 0     && infoipis numeric(1,0)
-    this_nAgrupas       = 0     && agrupas numeric(1,0)
-    this_nDigenves      = 0     && digenves numeric(1,0)
-    this_nDigrecs       = 0     && digrecs numeric(1,0)
-    this_nEmpsubns      = 0     && empsubns numeric(1,0)
-    this_nFechmals      = 0     && fechmals numeric(1,0)
-    this_nHabservs      = 0     && habservs numeric(1,0)
-    this_nMarcasubns    = 0     && marcasubns numeric(1,0)
-    this_nTiponfs       = 0     && tiponfs numeric(1,0)
-    this_nChkacpro      = 0     && chkacpro numeric(1,0)
-    this_nEdunis        = 0     && edunis numeric(1,0)
-    this_nAnprodzs      = 0     && anprodzs numeric(1,0)
-    this_nAutenticas    = 0     && autenticas numeric(1,0)
-    this_nAutoins       = 0     && autoins numeric(1,0)
-    this_nBxpagos       = 0     && bxpagos numeric(1,0)
-    this_nCarvends      = 0     && carvends numeric(1,0)
-    this_nCbxsubns      = 0     && cbxsubns numeric(1,0)
-    this_nChecpagos     = 0     && checpagos numeric(1,0)
-    this_nChkagends     = 0     && chkagends numeric(1,0)
-    this_nInibcchqs     = 0     && inibcchqs numeric(1,0)
-    this_nInibmens      = 0     && inibmens numeric(1,0)
-    this_nInibmlcs      = 0     && inibmlcs numeric(1,0)
-    this_nNcarsubs      = 0     && ncarsubs numeric(1,0)
-    this_nObrigvd2s     = 0     && obrigvd2s numeric(1,0)
-    this_nObrigvds      = 0     && obrigvds numeric(1,0)
-    this_nTplprecs      = 0     && tplprecs numeric(1,0)
-    this_nFpubl         = 0     && fpubl numeric(1,0)
-    this_nNfcompls      = 0     && nfcompls numeric(1,0)
-    *-- numeric(2,0)
-    this_nDocus         = 0     && docus numeric(2,0)
-    this_nItautos       = 0     && itautos numeric(2,0)
-    this_nPrecops       = 0     && precops numeric(2,0)
-    this_nComisdivs     = 0     && comisdivs numeric(2,0)
-    this_nTipoops       = 0     && tipoops numeric(2,0)
-    this_nTrnfis        = 0     && trnfis numeric(2,0)
-    *-- numeric(3,0)
-    this_nObspads       = 0     && obspads numeric(3,0)
-    this_nObsfins       = 0     && obsfins numeric(3,0)
-    this_nObsinis       = 0     && obsinis numeric(3,0)
-    this_nCdopes        = 0     && cdopes numeric(3,0)
-    *-- numeric(4,0)
-    this_nNdopes        = 0     && ndopes numeric(4,0)
-    this_nOrdes         = 0     && ordes numeric(4,0)
-    this_nQtdites       = 0     && qtdites numeric(4,0)
-    *-- numeric(5,2)
-    this_nPorcs         = 0     && porcs numeric(5,2)
-    this_nVcompensas    = 0     && vcompensas numeric(5,2)
-    *-- bit columns
-    this_lFixcdests     = .F.   && fixcdests bit
-    this_lFixcnopes     = .F.   && fixcnopes bit
-    this_lFixcorigs     = .F.   && fixcorigs bit
-    this_lFixgdests     = .F.   && fixgdests bit
-    this_lFixgorigs     = .F.   && fixgorigs bit
-    this_lFixgropes     = .F.   && fixgropes bit
-    this_lFixgvends     = .F.   && fixgvends bit
-    this_lChkfunds      = .F.   && chkfunds bit
-    this_lFixgven2s     = .F.   && fixgven2s bit
-    *-- datetime
-    this_dDatatrans     = {}    && datatrans datetime
-    *-- char columns
-    this_cDopeetrfs     = ""    && dopeetrfs char(20)
-    this_cAbrevs        = ""    && abrevs char(3)
-    this_cCcentrals     = ""    && ccentrals char(2)
-    this_cCmoes         = ""    && cmoes char(3)
-    this_cCnopes        = ""    && cnopes char(10)
-    this_cCondests      = ""    && condests char(10)
-    this_cConorigs      = ""    && conorigs char(10)
-    this_cContas        = ""    && contas char(10)
-    this_cEmppads       = ""    && emppads char(3)
-    this_cGrudests      = ""    && grudests char(10)
-    this_cGruorigs      = ""    && gruorigs char(10)
-    this_cGrupos        = ""    && grupos char(10)
-    this_cGrvends       = ""    && grvends char(20)
-    this_cMenus         = ""    && menus char(10)
-    this_cNivels        = ""    && nivels char(20)
-    this_cNopcrs        = ""    && nopcrs char(20)
-    this_cTabdps        = ""    && tabdps char(10)
-    this_cDopcs         = ""    && dopcs char(20)
-    this_cEspecies      = ""    && especies char(6)
-    this_cSeries        = ""    && series char(3)
-    this_cHist2s        = ""    && hist2s char(30)
-    this_cHists         = ""    && hists char(30)
-    this_cSubmenus      = ""    && submenus char(15)
-    this_cGrucados      = ""    && grucados char(10)
-    this_cGrucadds      = ""    && grucadds char(10)
-    this_cGrucadvs      = ""    && grucadvs char(20)
-    this_cCfos          = ""    && cfos char(10)
-    this_cRelfechgrs    = ""    && relfechgrs char(2)
-    this_cTitopes       = ""    && titopes char(30)
-    this_cDopestrfs     = ""    && dopestrfs char(20)
-    this_cOperchqes     = ""    && operchqes char(15)
-    this_cOperchqss     = ""    && operchqss char(15)
-    this_cGremiss       = ""    && gremiss char(10)
-    this_cConemiss      = ""    && conemiss char(10)
-    this_cOperfisics    = ""    && operfisics char(2)
-    this_cCodpropads    = ""    && codpropads char(14)
-    this_cFpagopcrs     = ""    && fpagopcrs char(12)
-    this_cLprecopads    = ""    && lprecopads char(30)
-    this_cMascvens      = ""    && mascvens char(20)
-    this_cImpclis       = ""    && impclis char(1)
-    this_cOpernf        = ""    && opernf char(2)
-    this_cCodconpads    = ""    && codconpads char(10)
-    this_cEmpbxs        = ""    && empbxs char(3)
-    this_cEmplancs      = ""    && emplancs char(3)
-    this_cOpepads       = ""    && opepads char(1)
-    this_cProgramas     = ""    && programas char(15)
-    this_cCtipomarms    = ""    && ctipomarms char(1) NULL
-    this_cCarqicones    = ""    && carqicones char(64) NULL
-    this_cDopcreds      = ""    && dopcreds char(20)
-    this_cCfgfinancs    = ""    && cfgfinancs char(20)
-    *-- text/memo
-    this_mObsopes       = ""    && obsopes text
+    *-- ===== Tabela SigCdOpe (252 colunas) =====
+    this_nPedclis                      = 0    && pedclis numeric(1,0)
+    this_nZerqtds                      = 0    && zerqtds numeric(1,0)
+    this_nValinotas                    = 0    && valinotas numeric(1,0)
+    this_cDopeetrfs                    = ""   && dopeetrfs char(20)
+    this_nValitems                     = 0    && valitems numeric(1,0)
+    this_nExibsits                     = 0    && exibsits numeric(1,0)
+    this_nChkqtds                      = 0    && chkqtds numeric(1,0)
+    this_nDtcontab                     = 0    && dtcontab numeric(1,0)
+    this_cAbrevs                       = ""   && abrevs char(3)
+    this_nAltdescs                     = 0    && altdescs numeric(1,0)
+    this_nAntecs                       = 0    && antecs numeric(1,0)
+    this_nAptpfats                     = 0    && aptpfats numeric(1,0)
+    this_nArreds                       = 0    && arreds numeric(1,0)
+    this_nBaixasns                     = 0    && baixasns numeric(1,0)
+    this_nBxautos                      = 0    && bxautos numeric(1,0)
+    this_nBxparcials                   = 0    && bxparcials numeric(1,0)
+    this_nCadclis                      = 0    && cadclis numeric(1,0)
+    this_nCaixas                       = 0    && caixas numeric(1,0)
+    this_nCalcfecs                     = 0    && calcfecs numeric(1,0)
+    this_nCarnes                       = 0    && carnes numeric(1,0)
+    this_cCcentrals                    = ""   && ccentrals char(2)
+    this_nCcomis                       = 0    && ccomis numeric(1,0)
+    this_nCdesps                       = 0    && cdesps numeric(1,0)
+    this_nChdtentrs                    = 0    && chdtentrs numeric(1,0)
+    this_nCheqs                        = 0    && cheqs numeric(1,0)
+    this_cCmoes                        = ""   && cmoes char(3)
+    this_cCnopes                       = ""   && cnopes char(10)
+    this_nCodbars                      = 0    && codbars numeric(1,0)
+    this_nComcargs                     = 0    && comcargs numeric(1,0)
+    this_cCondests                     = ""   && condests char(10)
+    this_nCondsubs                     = 0    && condsubs numeric(1,0)
+    this_nConfes                       = 0    && confes numeric(1,0)
+    this_cConorigs                     = ""   && conorigs char(10)
+    this_nConosubs                     = 0    && conosubs numeric(1,0)
+    this_nConsclis                     = 0    && consclis numeric(1,0)
+    this_nConsers                      = 0    && consers numeric(1,0)
+    this_nConsgs                       = 0    && consgs numeric(1,0)
+    this_cContas                       = ""   && contas char(10)
+    this_nCopers                       = 0    && copers numeric(1,0)
+    this_nCrepls                       = 0    && crepls numeric(1,0)
+    this_nCtipos                       = 0    && ctipos numeric(1,0)
+    this_nCupfis                       = 0    && cupfis numeric(1,0)
+    this_dDatatrans                    = {}   && datatrans datetime
+    this_nDeacrs                       = 0    && deacrs numeric(1,0)
+    this_nDesmembs                     = 0    && desmembs numeric(1,0)
+    this_nDestinos                     = 0    && destinos numeric(1,0)
+    this_nDfpags                       = 0    && dfpags numeric(1,0)
+    this_nDigdoc                       = 0    && digdoc numeric(1,0)
+    this_nDigitens                     = 0    && digitens numeric(1,0)
+    this_nDigobs                       = 0    && digobs numeric(1,0)
+    this_nDocus                        = 0    && docus numeric(2,0)
+    this_cDopes                        = ""   && dopes char(20)
+    this_nDtentrs                      = 0    && dtentrs numeric(1,0)
+    this_nEdcotas                      = 0    && edcotas numeric(1,0)
+    this_nEdtpfats                     = 0    && edtpfats numeric(1,0)
+    this_nEfators                      = 0    && efators numeric(1,0)
+    this_cEmppads                      = ""   && emppads char(3)
+    this_nEpesos                       = 0    && epesos numeric(1,0)
+    this_nEprecos                      = 0    && eprecos numeric(1,0)
+    this_nEstdests                     = 0    && estdests numeric(1,0)
+    this_nEstoqs                       = 0    && estoqs numeric(1,0)
+    this_nEstorigs                     = 0    && estorigs numeric(1,0)
+    this_nExpends                      = 0    && expends numeric(1,0)
+    this_nFatauts                      = 0    && fatauts numeric(1,0)
+    this_lFixcdests                    = .F.  && fixcdests bit
+    this_lFixcnopes                    = .F.  && fixcnopes bit
+    this_lFixcorigs                    = .F.  && fixcorigs bit
+    this_lFixgdests                    = .F.  && fixgdests bit
+    this_lFixgorigs                    = .F.  && fixgorigs bit
+    this_lFixgropes                    = .F.  && fixgropes bit
+    this_lFixgvends                    = .F.  && fixgvends bit
+    this_nGlobalizas                   = 0    && globalizas numeric(1,0)
+    this_cGrudests                     = ""   && grudests char(10)
+    this_cGruorigs                     = ""   && gruorigs char(10)
+    this_cGrupos                       = ""   && grupos char(10)
+    this_cGrvends                      = ""   && grvends char(20)
+    this_nImagems                      = 0    && imagems numeric(1,0)
+    this_nItautos                      = 0    && itautos numeric(2,0)
+    this_nItemalfas                    = 0    && itemalfas numeric(1,0)
+    this_nItemzeros                    = 0    && itemzeros numeric(1,0)
+    this_nLimcres                      = 0    && limcres numeric(1,0)
+    this_nLimpauts                     = 0    && limpauts numeric(1,0)
+    this_nLprecos                      = 0    && lprecos numeric(1,0)
+    this_cMenus                        = ""   && menus char(10)
+    this_nMestoqs                      = 0    && mestoqs numeric(1,0)
+    this_nNdebitos                     = 0    && ndebitos numeric(1,0)
+    this_nNdopes                       = 0    && ndopes numeric(4,0)
+    this_nNfiscals                     = 0    && nfiscals numeric(1,0)
+    this_cNivels                       = ""   && nivels char(20)
+    this_cNopcrs                       = ""   && nopcrs char(20)
+    this_nNumeras                      = 0    && numeras numeric(1,0)
+    this_nOpcrs                        = 0    && opcrs numeric(1,0)
+    this_nOpers                        = 0    && opers numeric(1,0)
+    this_nOrdes                        = 0    && ordes numeric(4,0)
+    this_nOrigems                      = 0    && origems numeric(1,0)
+    this_nParautos                     = 0    && parautos numeric(1,0)
+    this_nParcontas                    = 0    && parcontas numeric(1,0)
+    this_nParcs                        = 0    && parcs numeric(1,0)
+    this_nParrecals                    = 0    && parrecals numeric(1,0)
+    this_nPesoauts                     = 0    && pesoauts numeric(1,0)
+    this_nPesods                       = 0    && pesods numeric(1,0)
+    this_nPesos                        = 0    && pesos numeric(1,0)
+    this_nPesovts                      = 0    && pesovts numeric(1,0)
+    this_nPorcs                        = 0    && porcs numeric(5,2)
+    this_nPrecoauts                    = 0    && precoauts numeric(1,0)
+    this_nPrecods                      = 0    && precods numeric(1,0)
+    this_nPrecops                      = 0    && precops numeric(2,0)
+    this_nPrecovts                     = 0    && precovts numeric(1,0)
+    this_nProduc                       = 0    && produc numeric(1,0)
+    this_nQtdites                      = 0    && qtdites numeric(4,0)
+    this_nQtdpesos                     = 0    && qtdpesos numeric(1,0)
+    this_nQtdprecos                    = 0    && qtdprecos numeric(1,0)
+    this_nQtdrelevs                    = 0    && qtdrelevs numeric(1,0)
+    this_nRelfechas                    = 0    && relfechas numeric(1,0)
+    this_nReservas                     = 0    && reservas numeric(1,0)
+    this_nResults                      = 0    && results numeric(1,0)
+    this_nSituas                       = 0    && situas numeric(1,0)
+    this_nSubns                        = 0    && subns numeric(1,0)
+    this_nTabdescs                     = 0    && tabdescs numeric(1,0)
+    this_cTabdps                       = ""   && tabdps char(10)
+    this_nTipoops                      = 0    && tipoops numeric(2,0)
+    this_nTransons                     = 0    && transons numeric(1,0)
+    this_nTransps                      = 0    && transps numeric(1,0)
+    this_nTranss                       = 0    && transs numeric(1,0)
+    this_nUnitpesos                    = 0    && unitpesos numeric(1,0)
+    this_nValests                      = 0    && valests numeric(1,0)
+    this_nValpends                     = 0    && valpends numeric(1,0)
+    this_nValpres                      = 0    && valpres numeric(1,0)
+    this_nVars                         = 0    && vars numeric(1,0)
+    this_nVendas                       = 0    && vendas numeric(1,0)
+    this_nVendes                       = 0    && vendes numeric(1,0)
+    this_cDopcs                        = ""   && dopcs char(20)
+    this_cEspecies                     = ""   && especies char(6)
+    this_nSemetiqs                     = 0    && semetiqs numeric(1,0)
+    this_cSeries                       = ""   && series char(3)
+    this_nCasas                        = 0    && casas numeric(1,0)
+    this_nAlttrans                     = 0    && alttrans numeric(1,0)
+    this_nDadosnotas                   = 0    && dadosnotas numeric(1,0)
+    this_cHist2s                       = ""   && hist2s char(30)
+    this_cHists                        = ""   && hists char(30)
+    this_nObsdests                     = 0    && obsdests numeric(1,0)
+    this_nObsorigs                     = 0    && obsorigs numeric(1,0)
+    this_nServicos                     = 0    && servicos numeric(1,0)
+    this_nSubnobrigs                   = 0    && subnobrigs numeric(1,0)
+    this_nTphist2s                     = 0    && tphist2s numeric(1,0)
+    this_nTphists                      = 0    && tphists numeric(1,0)
+    this_nBlqdatas                     = 0    && blqdatas numeric(1,0)
+    this_nSenhads                      = 0    && senhads numeric(1,0)
+    this_nSenhaos                      = 0    && senhaos numeric(1,0)
+    this_nDemocreds                    = 0    && democreds numeric(1,0)
+    this_nDigcpfs                      = 0    && digcpfs numeric(1,0)
+    this_nCongvends                    = 0    && congvends numeric(1,0)
+    this_cSubmenus                     = ""   && submenus char(15)
+    this_nChkqtdss                     = 0    && chkqtdss numeric(1,0)
+    this_nValitnegs                    = 0    && valitnegs numeric(1,0)
+    this_nObspads                      = 0    && obspads numeric(3,0)
+    this_cGrucados                     = ""   && grucados char(10)
+    this_cGrucadds                     = ""   && grucadds char(10)
+    this_cGrucadvs                     = ""   && grucadvs char(20)
+    this_nCdopes                       = 0    && cdopes numeric(3,0)
+    this_nCalcmos                      = 0    && calcmos numeric(1,0)
+    this_cCfos                         = ""   && cfos char(10)
+    this_nChkdval                      = 0    && chkdval numeric(1,0)
+    this_cObsopes                      = ""   && obsopes text
+    this_cRelfechgrs                   = ""   && relfechgrs char(2)
+    this_cTitopes                      = ""   && titopes char(30)
+    this_nTrnfis                       = 0    && trnfis numeric(2,0)
+    this_cDopestrfs                    = ""   && dopestrfs char(20)
+    this_nTabdobrigs                   = 0    && tabdobrigs numeric(1,0)
+    this_nDtemis                       = 0    && dtemis numeric(1,0)
+    this_nConprecs                     = 0    && conprecs numeric(1,0)
+    this_cOperchqes                    = ""   && operchqes char(15)
+    this_cOperchqss                    = ""   && operchqss char(15)
+    this_nTrocoauts                    = 0    && trocoauts numeric(1,0)
+    this_cGremiss                      = ""   && gremiss char(10)
+    this_cConemiss                     = ""   && conemiss char(10)
+    this_nParczeros                    = 0    && parczeros numeric(1,0)
+    this_nBxvlopcrs                    = 0    && bxvlopcrs numeric(1,0)
+    this_cOperfisics                   = ""   && operfisics char(2)
+    this_cCodpropads                   = ""   && codpropads char(14)
+    this_nCadcliauts                   = 0    && cadcliauts numeric(1,0)
+    this_cFpagopcrs                    = ""   && fpagopcrs char(12)
+    this_nObsitems                     = 0    && obsitems numeric(1,0)
+    this_nVaritems                     = 0    && varitems numeric(1,0)
+    this_nItsituas                     = 0    && itsituas numeric(1,0)
+    this_nHabsubits                    = 0    && habsubits numeric(1,0)
+    this_nOppends                      = 0    && oppends numeric(1,0)
+    this_nCadprods                     = 0    && cadprods numeric(1,0)
+    this_nSubnautos                    = 0    && subnautos numeric(1,0)
+    this_nSenhars                      = 0    && senhars numeric(1,0)
+    this_nTotcompos                    = 0    && totcompos numeric(1,0)
+    this_nChkedesc                     = 0    && chkedesc numeric(1,0)
+    this_nNcpesos                      = 0    && ncpesos numeric(1,0)
+    this_cLprecopads                   = ""   && lprecopads char(30)
+    this_nEditdocs                     = 0    && editdocs numeric(1,0)
+    this_nCempsubns                    = 0    && cempsubns numeric(1,0)
+    this_nComisdivs                    = 0    && comisdivs numeric(2,0)
+    this_nCarcbars                     = 0    && carcbars numeric(1,0)
+    this_nCtrllotes                    = 0    && ctrllotes numeric(1,0)
+    this_cMascvens                     = ""   && mascvens char(20)
+    this_nOrilotes                     = 0    && orilotes numeric(1,0)
+    this_nReffs                        = 0    && reffs numeric(1,0)
+    this_nCcustos                      = 0    && ccustos numeric(1,0)
+    this_nDcpns                        = 0    && dcpns numeric(1,0)
+    this_nDtbars                       = 0    && dtbars numeric(1,0)
+    this_nAciosens                     = 0    && aciosens numeric(1,0)
+    this_lChkfunds                     = .F.  && chkfunds bit
+    this_nCliods                       = 0    && cliods numeric(1,0)
+    this_nEdcomis                      = 0    && edcomis numeric(1,0)
+    this_cImpclis                      = ""   && impclis char(1)
+    this_cOpernf                       = ""   && opernf char(2)
+    this_nInfoipis                     = 0    && infoipis numeric(1,0)
+    this_nAgrupas                      = 0    && agrupas numeric(1,0)
+    this_cCodconpads                   = ""   && codconpads char(10)
+    this_nDigenves                     = 0    && digenves numeric(1,0)
+    this_nDigrecs                      = 0    && digrecs numeric(1,0)
+    this_cEmpbxs                       = ""   && empbxs char(3)
+    this_cEmplancs                     = ""   && emplancs char(3)
+    this_nEmpsubns                     = 0    && empsubns numeric(1,0)
+    this_nFechmals                     = 0    && fechmals numeric(1,0)
+    this_nHabservs                     = 0    && habservs numeric(1,0)
+    this_nMarcasubns                   = 0    && marcasubns numeric(1,0)
+    this_cOpepads                      = ""   && opepads char(1)
+    this_cProgramas                    = ""   && programas char(15)
+    this_nTiponfs                      = 0    && tiponfs numeric(1,0)
+    this_nChkacpro                     = 0    && chkacpro numeric(1,0)
+    this_nEdunis                       = 0    && edunis numeric(1,0)
+    this_cCtipomarms                   = ""   && ctipomarms char(1)
+    this_nAnprodzs                     = 0    && anprodzs numeric(1,0)
+    this_nObsfins                      = 0    && obsfins numeric(3,0)
+    this_nObsinis                      = 0    && obsinis numeric(3,0)
+    this_nAutenticas                   = 0    && autenticas numeric(1,0)
+    this_nAutoins                      = 0    && autoins numeric(1,0)
+    this_nBxpagos                      = 0    && bxpagos numeric(1,0)
+    this_cCarqicones                   = ""   && carqicones char(64)
+    this_nCarvends                     = 0    && carvends numeric(1,0)
+    this_nCbxsubns                     = 0    && cbxsubns numeric(1,0)
+    this_nChecpagos                    = 0    && checpagos numeric(1,0)
+    this_nChkagends                    = 0    && chkagends numeric(1,0)
+    this_cDopcreds                     = ""   && dopcreds char(20)
+    this_lFixgven2s                    = .F.  && fixgven2s bit
+    this_nInibcchqs                    = 0    && inibcchqs numeric(1,0)
+    this_nInibmens                     = 0    && inibmens numeric(1,0)
+    this_nInibmlcs                     = 0    && inibmlcs numeric(1,0)
+    this_nNcarsubs                     = 0    && ncarsubs numeric(1,0)
+    this_nObrigvd2s                    = 0    && obrigvd2s numeric(1,0)
+    this_nObrigvds                     = 0    && obrigvds numeric(1,0)
+    this_nTplprecs                     = 0    && tplprecs numeric(1,0)
+    this_nVcompensas                   = 0    && vcompensas numeric(5,2)
+    this_nFpubl                        = 0    && fpubl numeric(1,0)
+    this_nNfcompls                     = 0    && nfcompls numeric(1,0)
+    this_cCfgfinancs                   = ""   && cfgfinancs char(20)
 
+    *-- ===== Tabela SigOpCdd (249 colunas) =====
+    this_nCdd_Altvd2s                  = 0    && altvd2s numeric(1,0)
+    this_nCdd_Carpms                   = 0    && carpms numeric(1,0)
+    this_nCdd_Cbxpagos                 = 0    && cbxpagos numeric(1,0)
+    this_nCdd_Dcklogos                 = 0    && dcklogos numeric(1,0)
+    this_nCdd_Diaspends                = 0    && diaspends numeric(3,0)
+    this_cCdd_Dopes                    = ""   && dopes char(20)
+    this_nCdd_Ncardims                 = 0    && ncardims numeric(1,0)
+    this_nCdd_Ncarfrts                 = 0    && ncarfrts numeric(1,0)
+    this_nCdd_Pgsubnns                 = 0    && pgsubnns numeric(1,0)
+    this_nCdd_Pnompads                 = 0    && pnompads numeric(1,0)
+    this_nCdd_Casqtds                  = 0    && casqtds numeric(2,0)
+    this_nCdd_Chkimpdp                 = 0    && chkimpdp numeric(1,0)
+    this_nCdd_Chklimops                = 0    && chklimops numeric(1,0)
+    this_nCdd_Dckacess                 = 0    && dckacess numeric(1,0)
+    this_nCdd_Dckimppd                 = 0    && dckimppd numeric(1,0)
+    this_nCdd_Ddblqs                   = 0    && ddblqs numeric(5,0)
+    this_cCdd_Docacess                 = ""   && docacess char(12)
+    this_nCdd_Locentobs                = 0    && locentobs numeric(1,0)
+    this_nCdd_Mtcubs                   = 0    && mtcubs numeric(4,0)
+    this_nCdd_Ncardesps                = 0    && ncardesps numeric(1,0)
+    this_nCdd_Nzerdcs                  = 0    && nzerdcs numeric(1,0)
+    this_nCdd_Subntimers               = 0    && subntimers numeric(3,0)
+    this_nCdd_Tpfatos                  = 0    && tpfatos numeric(1,0)
+    this_nCdd_Tptletiqs                = 0    && tptletiqs numeric(1,0)
+    this_nCdd_Chkuteis                 = 0    && chkuteis numeric(1,0)
+    this_nCdd_Editagends               = 0    && editagends numeric(1,0)
+    this_cCdd_Agemasks                 = ""   && agemasks char(6)
+    this_cCdd_Agepads                  = ""   && agepads char(10)
+    this_nCdd_Calcvols                 = 0    && calcvols numeric(1,0)
+    this_nCdd_Carloclzs                = 0    && carloclzs numeric(1,0)
+    this_nCdd_Chkdupls                 = 0    && chkdupls numeric(1,0)
+    this_nCdd_Chkifors                 = 0    && chkifors numeric(1,0)
+    this_nCdd_Chkimpmon                = 0    && chkimpmon numeric(1,0)
+    this_nCdd_Chkimprot                = 0    && chkimprot numeric(1,0)
+    this_nCdd_Chkvdocp                 = 0    && chkvdocp numeric(1,0)
+    this_nCdd_Contades                 = 0    && contades numeric(1,0)
+    this_cCdd_Docprzljs                = ""   && docprzljs char(12)
+    this_cCdd_Empprcs                  = ""   && empprcs char(3)
+    this_nCdd_Grvautos                 = 0    && grvautos numeric(1,0)
+    this_nCdd_Itclfs                   = 0    && itclfs numeric(1,0)
+    this_nCdd_Itunifs                  = 0    && itunifs numeric(1,0)
+    this_nCdd_Libcsens                 = 0    && libcsens numeric(1,0)
+    this_nCdd_Ncardscs                 = 0    && ncardscs numeric(1,0)
+    this_cCdd_Origmercs                = ""   && origmercs char(1)
+    this_nCdd_Palmests                 = 0    && palmests numeric(1,0)
+    this_nCdd_Przljs                   = 0    && przljs numeric(1,0)
+    this_nCdd_Subfretes                = 0    && subfretes numeric(1,0)
+    this_nCdd_Varps                    = 0    && varps numeric(1,0)
+    this_cCdd_Contaods                 = ""   && contaods char(10)
+    this_nCdd_Dckdpro3s                = 0    && dckdpro3s numeric(1,0)
+    this_nCdd_Dmcppqs                  = 0    && dmcppqs numeric(1,0)
+    this_nCdd_Identpro                 = 0    && identpro numeric(1,0)
+    this_nCdd_Optcts                   = 0    && optcts numeric(1,0)
+    this_nCdd_Unicrefs                 = 0    && unicrefs numeric(1,0)
+    this_nCdd_Consigs                  = 0    && consigs numeric(1,0)
+    this_nCdd_Acaos                    = 0    && acaos numeric(1,0)
+    this_nCdd_Chkqtminv                = 0    && chkqtminv numeric(1,0)
+    this_cCdd_Status                   = ""   && status char(3)
+    this_nCdd_Unidopes                 = 0    && unidopes numeric(1,0)
+    this_nCdd_Atuapesos                = 0    && atuapesos numeric(1,0)
+    this_nCdd_Atucotas                 = 0    && atucotas numeric(1,0)
+    this_nCdd_Bcsts                    = 0    && bcsts numeric(1,0)
+    this_nCdd_Cancnfs                  = 0    && cancnfs numeric(1,0)
+    this_nCdd_Cardnfs                  = 0    && cardnfs numeric(1,0)
+    this_nCdd_Carouvlrs                = 0    && carouvlrs numeric(1,0)
+    this_nCdd_Carvliqos                = 0    && carvliqos numeric(1,0)
+    this_nCdd_Carvlliqs                = 0    && carvlliqs numeric(1,0)
+    this_nCdd_Chkcfop                  = 0    && chkcfop numeric(1,0)
+    this_nCdd_Chkconta                 = 0    && chkconta numeric(1,0)
+    this_nCdd_Chklmpss                 = 0    && chklmpss numeric(1,0)
+    this_cCdd_Codbcrts                 = ""   && codbcrts char(5)
+    this_cCdd_Codstss                  = ""   && codstss char(3)
+    this_cCdd_Codtgops                 = ""   && codtgops char(10)
+    this_nCdd_Confics                  = 0    && confics numeric(1,0)
+    this_nCdd_Consubnvs                = 0    && consubnvs numeric(1,0)
+    this_nCdd_Ctacusus                 = 0    && ctacusus numeric(1,0)
+    this_nCdd_Ctipiicms                = 0    && ctipiicms numeric(1,0)
+    this_nCdd_Dckeqs                   = 0    && dckeqs numeric(1,0)
+    this_nCdd_Dckidenti                = 0    && dckidenti numeric(1,0)
+    this_nCdd_Dckimpcd                 = 0    && dckimpcd numeric(1,0)
+    this_nCdd_Dckimpiss                = 0    && dckimpiss numeric(1,0)
+    this_nCdd_Ddintopes                = 0    && ddintopes numeric(3,0)
+    this_nCdd_Distribs                 = 0    && distribs numeric(1,0)
+    this_cCdd_Doceqs                   = ""   && doceqs char(20)
+    this_cCdd_Docidenti                = ""   && docidenti char(12)
+    this_cCdd_Dociss                   = ""   && dociss char(12)
+    this_nCdd_Dstkipis                 = 0    && dstkipis numeric(1,0)
+    this_nCdd_Dtvcpars                 = 0    && dtvcpars numeric(1,0)
+    this_nCdd_Etqsaids                 = 0    && etqsaids numeric(1,0)
+    this_cCdd_Finpads                  = ""   && finpads char(3)
+    this_nCdd_Fisaltdes                = 0    && fisaltdes numeric(1,0)
+    this_nCdd_Gernetiqs                = 0    && gernetiqs numeric(1,0)
+    this_nCdd_Impcdpronf               = 0    && impcdpronf numeric(1,0)
+    this_nCdd_Impdfpronf               = 0    && impdfpronf numeric(1,0)
+    this_nCdd_Impfxsers                = 0    && impfxsers numeric(1,0)
+    this_nCdd_Impvres                  = 0    && impvres numeric(1,0)
+    this_nCdd_Inibcasas                = 0    && inibcasas numeric(1,0)
+    this_cCdd_Mercs                    = ""   && mercs char(3)
+    this_nCdd_Mindesps                 = 0    && mindesps numeric(9,2)
+    this_nCdd_Minfretes                = 0    && minfretes numeric(9,2)
+    this_nCdd_Minseguros               = 0    && minseguros numeric(9,2)
+    this_nCdd_Nchkgrps                 = 0    && nchkgrps numeric(1,0)
+    this_nCdd_Nidentfixa               = 0    && nidentfixa numeric(1,0)
+    this_nCdd_Nlimpafoto               = 0    && nlimpafoto numeric(1,0)
+    this_nCdd_Nnfobrigs                = 0    && nnfobrigs numeric(1,0)
+    this_nCdd_Nrecfins                 = 0    && nrecfins numeric(2,0)
+    this_nCdd_Nseriapads               = 0    && nseriapads numeric(1,0)
+    this_nCdd_Opcsnas                  = 0    && opcsnas numeric(1,0)
+    this_cCdd_Opegops                  = ""   && opegops char(1)
+    this_cCdd_Opepadcs                 = ""   && opepadcs char(1)
+    this_nCdd_Otica                    = 0    && otica numeric(1,0)
+    this_nCdd_Pendsvs                  = 0    && pendsvs numeric(1,0)
+    this_nCdd_Pscomis                  = 0    && pscomis numeric(1,0)
+    this_nCdd_Qtdias                   = 0    && qtdias numeric(3,0)
+    this_nCdd_Rcfinas                  = 0    && rcfinas numeric(1,0)
+    this_nCdd_Recvsubs                 = 0    && recvsubs numeric(1,0)
+    this_cCdd_Rpss                     = ""   && rpss char(10)
+    this_nCdd_Servzs                   = 0    && servzs numeric(1,0)
+    this_nCdd_Subnitbxs                = 0    && subnitbxs numeric(1,0)
+    this_nCdd_Trfservs                 = 0    && trfservs numeric(1,0)
+    this_nCdd_Abrerefs                 = 0    && abrerefs numeric(1,0)
+    this_nCdd_Blqvars                  = 0    && blqvars numeric(1,0)
+    this_cCdd_Cargv1s                  = ""   && cargv1s char(10)
+    this_cCdd_Cargv2s                  = ""   && cargv2s char(10)
+    this_cCdd_Ccors                    = ""   && ccors char(4)
+    this_nCdd_Dckfators                = 0    && dckfators numeric(1,0)
+    this_nCdd_Desutils                 = 0    && desutils numeric(1,0)
+    this_cCdd_Docfators                = ""   && docfators char(12)
+    this_nCdd_Impfps                   = 0    && impfps numeric(1,0)
+    this_cCdd_Msgvars                  = ""   && msgvars char(60)
+    this_nCdd_Proeqs                   = 0    && proeqs numeric(1,0)
+    this_nCdd_Tpbxsubns                = 0    && tpbxsubns numeric(1,0)
+    this_nCdd_Dcktpeso                 = 0    && dcktpeso numeric(1,0)
+    this_cCdd_Doctpeso                 = ""   && doctpeso char(12)
+    this_nCdd_Tpunits                  = 0    && tpunits numeric(1,0)
+    this_cCdd_Nomecfs                  = ""   && NOMECFS char(20)
+    this_nCdd_Tpgrades                 = 0    && TpGrades numeric(1,0)
+    this_nCdd_Pafecfs                  = 0    && pafecfs numeric(1,0)
+    this_nCdd_Dcklinha                 = 0    && dcklinha numeric(1,0)
+    this_cCdd_Doclinha                 = ""   && doclinha char(12)
+    this_nCdd_Chkcambio                = 0    && chkcambio numeric(1,0)
+    this_nCdd_Chkvarias                = 0    && chkvarias numeric(1,0)
+    this_nCdd_Dcktpfats                = 0    && dcktpfats numeric(1,0)
+    this_nCdd_Divvars                  = 0    && divvars numeric(1,0)
+    this_cCdd_Doctpfats                = ""   && doctpfats char(12)
+    this_nCdd_Stacancs                 = 0    && stacancs numeric(1,0)
+    this_nCdd_Starepros                = 0    && starepros numeric(1,0)
+    this_nCdd_Carsubcoms               = 0    && carsubcoms numeric(1,0)
+    this_nCdd_Chkobs                   = 0    && chkobs numeric(1,0)
+    this_nCdd_Chkreservs               = 0    && chkreservs numeric(1,0)
+    this_cCdd_Stsfixs                  = ""   && stsfixs char(1)
+    this_cCdd_Stsgrvs                  = ""   && stsgrvs char(3)
+    this_cCdd_Stssubs                  = ""   && stssubs char(10)
+    this_nCdd_Nreporis                 = 0    && nreporis numeric(1,0)
+    this_nCdd_Divtot                   = 0    && divtot numeric(1,0)
+    this_nCdd_Impdfobsnf               = 0    && impdfobsnf numeric(1,0)
+    this_nCdd_Chkrests                 = 0    && chkrests numeric(1,0)
+    this_nCdd_Dckcomps                 = 0    && dckcomps numeric(1,0)
+    this_nCdd_Dckdivcot                = 0    && dckdivcot numeric(1,0)
+    this_nCdd_Carpubls                 = 0    && carpubls numeric(1,0)
+    this_nCdd_Lanfinmats               = 0    && lanfinmats numeric(1,0)
+    this_nCdd_Dcktgv                   = 0    && dcktgv numeric(1,0)
+    this_cCdd_Doctgv                   = ""   && doctgv char(12)
+    this_cCdd_Configgers               = ""   && configgers char(250)
+    this_nCdd_Empsubnas                = 0    && empsubnas numeric(1,0)
+    this_cCdd_Dopecsts                 = ""   && dopecsts char(20)
+    this_nCdd_Alertapeso               = 0    && alertapeso numeric(1,0)
+    this_nCdd_Chkrescomp               = 0    && chkrescomp numeric(1,0)
+    this_nCdd_Cotacaos                 = 0    && cotacaos numeric(1,0)
+    this_nCdd_Cotreqger                = 0    && cotreqger numeric(1,0)
+    this_nCdd_Dckobsmov                = 0    && dckobsmov numeric(1,0)
+    this_nCdd_Dcksaldo                 = 0    && dcksaldo numeric(1,0)
+    this_nCdd_Dcktotbrt                = 0    && dcktotbrt numeric(1,0)
+    this_nCdd_Dckviaresu               = 0    && dckviaresu numeric(1,0)
+    this_cCdd_Docsaldo                 = ""   && docsaldo char(12)
+    this_nCdd_Empdessubn               = 0    && empdessubn numeric(1,0)
+    this_nCdd_Vlrdivqtds               = 0    && vlrdivqtds numeric(1,0)
+    this_nCdd_Lactoconsi               = 0    && lactoconsi numeric(1,0)
+    this_nCdd_Cardocum                 = 0    && cardocum numeric(1,0)
+    this_nCdd_Acrvalperc               = 0    && acrvalperc numeric(1,0)
+    this_nCdd_Dckttitm                 = 0    && dckttitm numeric(1,0)
+    this_nCdd_Dckfxvobs                = 0    && dckfxvobs numeric(1,0)
+    this_nCdd_Dckfxvimg                = 0    && dckfxvimg numeric(1,0)
+    this_nCdd_Dckfxvlin                = 0    && dckfxvlin numeric(1,0)
+    this_nCdd_Pervalfix                = 0    && pervalfix numeric(5,2)
+    this_nCdd_Variafix                 = 0    && variafix numeric(1,0)
+    this_nCdd_Fatitem                  = 0    && fatitem numeric(1,0)
+    this_nCdd_Pesoxqtde                = 0    && pesoxqtde numeric(1,0)
+    this_nCdd_Positemgrd               = 0    && positemgrd numeric(1,0)
+    this_nCdd_Carvarfix                = 0    && carvarfix numeric(1,0)
+    this_nCdd_Chkcardesm               = 0    && chkcardesm numeric(1,0)
+    this_nCdd_Chkinslin                = 0    && chkinslin numeric(1,0)
+    this_nCdd_Dcktotas                 = 0    && dcktotas numeric(1,0)
+    this_cCdd_Doctotas                 = ""   && doctotas char(12)
+    this_nCdd_Visuabaest               = 0    && visuabaest numeric(1,0)
+    this_nCdd_Dckimprod                = 0    && dckimprod numeric(1,0)
+    this_nCdd_Tplocals                 = 0    && tplocals numeric(1,0)
+    this_nCdd_Dckimpcab                = 0    && dckImpCab numeric(1,0)
+    this_nCdd_Jurdia                   = 0    && jurdia numeric(4,3)
+    this_nCdd_Qtditepes                = 0    && qtditepes numeric(1,0)
+    this_nCdd_Altpesot                 = 0    && altpesot numeric(1,0)
+    this_nCdd_Ntipos                   = 0    && ntipos numeric(3,0)
+    this_nCdd_Statusmov                = 0    && statusmov numeric(1,0)
+    this_nCdd_Situamov                 = 0    && situamov numeric(1,0)
+    this_nCdd_Encerramov               = 0    && encerramov numeric(1,0)
+    this_nCdd_Ultopers                 = 0    && ultopers numeric(1,0)
+    this_nCdd_Dckagruni                = 0    && dckagruni numeric(1,0)
+    this_nCdd_Mescolecao               = 0    && mescolecao numeric(1,0)
+    this_nCdd_Cartpesos                = 0    && cartpesos numeric(1,0)
+    this_nCdd_Eminfmov                 = 0    && eminfmov numeric(1,0)
+    this_nCdd_Exibeobs                 = 0    && exibeobs numeric(1,0)
+    this_nCdd_Npgtoauto                = 0    && npgtoauto numeric(1,0)
+    this_nCdd_Visestemp                = 0    && VisEstEmp numeric(1,0)
+    this_nCdd_Acmvlrcheq               = 0    && acmvlrcheq numeric(1,0)
+    this_nCdd_Agrcompo                 = 0    && agrcompo numeric(1,0)
+    this_nCdd_Agrpreffs                = 0    && agrpreffs numeric(1,0)
+    this_nCdd_Alertitem                = 0    && alertitem numeric(1,0)
+    this_nCdd_Altvalpes                = 0    && altvalpes numeric(1,0)
+    this_nCdd_Aplicaimp                = 0    && aplicaimp numeric(1,0)
+    this_nCdd_Atucompet                = 0    && atucompet numeric(1,0)
+    this_nCdd_Bxqtdmvaut               = 0    && bxqtdmvaut numeric(1,0)
+    this_nCdd_Bxtotped                 = 0    && bxtotped numeric(1,0)
+    this_nCdd_Carccusto                = 0    && carccusto numeric(1,0)
+    this_cCdd_Cfgpesqtd                = ""   && cfgpesqtd char(50)
+    this_nCdd_Chkbarauto               = 0    && chkbarauto numeric(1,0)
+    this_nCdd_Chkiforxml               = 0    && chkiforxml numeric(1,0)
+    this_nCdd_Chkmacro                 = 0    && chkmacro numeric(1,0)
+    this_nCdd_Chkvarcarg               = 0    && chkvarcarg numeric(1,0)
+    this_nCdd_Chqdevol                 = 0    && chqdevol numeric(1,0)
+    this_nCdd_Consertopc               = 0    && consertopc numeric(1,0)
+    this_cCdd_Contascc                 = ""   && contascc char(10)
+    this_cCdd_Contasemt                = ""   && contasemt char(10)
+    this_nCdd_Ctaestemp                = 0    && ctaestemp numeric(1,0)
+    this_nCdd_Dckconv                  = 0    && dckconv numeric(1,0)
+    this_nCdd_Dckoutniv                = 0    && dckoutniv numeric(1,0)
+    this_nCdd_Dckpestot                = 0    && dckpestot numeric(1,0)
+    this_nCdd_Dckqtdtot                = 0    && dckqtdtot numeric(1,0)
+    this_nCdd_Dddelope                 = 0    && dddelope numeric(2,0)
+    this_nCdd_Descob2s                 = 0    && descob2s numeric(1,0)
+    this_nCdd_Distribui                = 0    && distribui numeric(1,0)
+    this_nCdd_Emitmen                  = 0    && emitmen numeric(1,0)
+    this_nCdd_Empdesmov                = 0    && empdesmov numeric(1,0)
+    this_nCdd_Etigar                   = 0    && etigar numeric(1,0)
+    this_nCdd_Eventos                  = 0    && eventos numeric(1,0)
+    this_cCdd_Gruposcc                 = ""   && gruposcc char(10)
+    this_cCdd_Gruposemt                = ""   && gruposemt char(10)
+    this_nCdd_Carobrvlrs               = 0    && carobrvlrs numeric(1,0)
+    this_nCdd_Confere                  = 0    && confere numeric(1,0)
+    this_nCdd_Chkimgconserto           = 0    && chkimgconserto numeric(1,0)
+
+    *-- ===== Tabela SigOpCdc (254 colunas) =====
+    this_nCdc_Dckgrv                   = 0    && dckgrv numeric(1,0)
+    this_cCdc_Docgrv                   = ""   && docgrv char(12)
+    this_cCdc_Dopes                    = ""   && dopes char(20)
+    this_nCdc_Dcktit                   = 0    && dcktit numeric(1,0)
+    this_cCdc_Doctit                   = ""   && doctit char(20)
+    this_nCdc_Dckbarra                 = 0    && dckbarra numeric(1,0)
+    this_nCdc_Qtddocs                  = 0    && qtddocs numeric(2,0)
+    this_nCdc_Dcksubn                  = 0    && dcksubn numeric(1,0)
+    this_cCdc_Docsubn                  = ""   && docsubn char(12)
+    this_nCdc_Dckcabec                 = 0    && dckcabec numeric(1,0)
+    this_nCdc_Dckdig                   = 0    && dckdig numeric(1,0)
+    this_cCdc_Docdig                   = ""   && docdig char(12)
+    this_nCdc_Dckvend                  = 0    && dckvend numeric(1,0)
+    this_cCdc_Docvend                  = ""   && docvend char(12)
+    this_nCdc_Dcknvend                 = 0    && dcknvend numeric(1,0)
+    this_nCdc_Dckori                   = 0    && dckori numeric(1,0)
+    this_cCdc_Docorig                  = ""   && docorig char(12)
+    this_nCdc_Dcknori                  = 0    && dcknori numeric(1,0)
+    this_nCdc_Dckfori                  = 0    && dckfori numeric(1,0)
+    this_nCdc_Dckdest                  = 0    && dckdest numeric(1,0)
+    this_cCdc_Docdest                  = ""   && docdest char(12)
+    this_nCdc_Dckndest                 = 0    && dckndest numeric(1,0)
+    this_nCdc_Dckfdest                 = 0    && dckfdest numeric(1,0)
+    this_nCdc_Dckdata                  = 0    && dckdata numeric(1,0)
+    this_cCdc_Docdata                  = ""   && docdata char(12)
+    this_nCdc_Opcdata                  = 0    && opcdata numeric(1,0)
+    this_nCdc_Dckhora                  = 0    && dckhora numeric(1,0)
+    this_cCdc_Dochora                  = ""   && dochora char(12)
+    this_nCdc_Dckempds                 = 0    && dckempds numeric(1,0)
+    this_cCdc_Docempds                 = ""   && docempds char(12)
+    this_nCdc_Dcklpre                  = 0    && dcklpre numeric(1,0)
+    this_cCdc_Doclpre                  = ""   && doclpre char(12)
+    this_nCdc_Dcktdesc                 = 0    && dcktdesc numeric(1,0)
+    this_cCdc_Doctdesc                 = ""   && doctdesc char(12)
+    this_nCdc_Dckobs                   = 0    && dckobs numeric(1,0)
+    this_cCdc_Docobs                   = ""   && docobs char(12)
+    this_cCdc_Obscab                   = ""   && obscab text
+    this_nCdc_Dckitens                 = 0    && dckitens numeric(1,0)
+    this_nCdc_Dckitem                  = 0    && dckitem numeric(1,0)
+    this_cCdc_Docitem                  = ""   && docitem char(12)
+    this_nCdc_Dckcbar                  = 0    && dckcbar numeric(1,0)
+    this_cCdc_Docbarra                 = ""   && docbarra char(12)
+    this_nCdc_Dckqtd                   = 0    && dckqtd numeric(1,0)
+    this_cCdc_Docqtd                   = ""   && docqtd char(12)
+    this_nCdc_Dckpeso                  = 0    && dckpeso numeric(1,0)
+    this_cCdc_Docpeso                  = ""   && docpeso char(12)
+    this_nCdc_Dckcod                   = 0    && dckcod numeric(1,0)
+    this_cCdc_Doccod                   = ""   && doccod char(12)
+    this_nCdc_Dckdescr                 = 0    && dckdescr numeric(1,0)
+    this_cCdc_Docdescr                 = ""   && docdescr char(12)
+    this_nCdc_Dckfiscal                = 0    && dckfiscal numeric(1,0)
+    this_nCdc_Dckcoef                  = 0    && dckcoef numeric(1,0)
+    this_cCdc_Doccoef                  = ""   && doccoef char(12)
+    this_nCdc_Dckunit                  = 0    && dckunit numeric(1,0)
+    this_cCdc_Docunit                  = ""   && docunit char(12)
+    this_nCdc_Dckbase                  = 0    && dckbase numeric(1,0)
+    this_cCdc_Docbase                  = ""   && docbase char(12)
+    this_nCdc_Dcktoti                  = 0    && dcktoti numeric(1,0)
+    this_cCdc_Doctoti                  = ""   && doctoti char(12)
+    this_nCdc_Dckobsi                  = 0    && dckobsi numeric(1,0)
+    this_cCdc_Docobsi                  = ""   && docobsi char(12)
+    this_nCdc_Dcklinad                 = 0    && dcklinad numeric(1,0)
+    this_nCdc_Dcktacor                 = 0    && dcktacor numeric(1,0)
+    this_cCdc_Doctacor                 = ""   && doctacor char(12)
+    this_nCdc_Dckpaga                  = 0    && dckpaga numeric(1,0)
+    this_nCdc_Dckpag                   = 0    && dckpag numeric(1,0)
+    this_cCdc_Docpag                   = ""   && docpag char(12)
+    this_nCdc_Dckresu                  = 0    && dckresu numeric(1,0)
+    this_nCdc_Dcksubt                  = 0    && dcksubt numeric(1,0)
+    this_cCdc_Docsubt                  = ""   && docsubt char(12)
+    this_nCdc_Dckdevo                  = 0    && dckdevo numeric(1,0)
+    this_cCdc_Docdevo                  = ""   && docdevo char(12)
+    this_nCdc_Dckenca                  = 0    && dckenca numeric(1,0)
+    this_cCdc_Docenca                  = ""   && docenca char(12)
+    this_nCdc_Dckdesco                 = 0    && dckdesco numeric(1,0)
+    this_cCdc_Docdesco                 = ""   && docdesco char(12)
+    this_nCdc_Dckacres                 = 0    && dckacres numeric(1,0)
+    this_cCdc_Docacres                 = ""   && docacres char(12)
+    this_nCdc_Dcktota                  = 0    && dcktota numeric(1,0)
+    this_cCdc_Doctota                  = ""   && doctota char(12)
+    this_nCdc_Dcknite                  = 0    && dcknite numeric(1,0)
+    this_cCdc_Docnite                  = ""   && docnite char(12)
+    this_nCdc_Dckprze                  = 0    && dckprze numeric(1,0)
+    this_cCdc_Docprze                  = ""   && docprze char(12)
+    this_nCdc_Dckobsg                  = 0    && dckobsg numeric(1,0)
+    this_cCdc_Docobsg                  = ""   && docobsg char(12)
+    this_cCdc_Obsresu                  = ""   && obsresu text
+    this_nCdc_Dckimpite                = 0    && dckimpite numeric(1,0)
+    this_nCdc_Dckimppar                = 0    && dckimppar numeric(1,0)
+    this_nCdc_Dckgvend                 = 0    && dckgvend numeric(1,0)
+    this_nCdc_Dckgori                  = 0    && dckgori numeric(1,0)
+    this_nCdc_Dckgdest                 = 0    && dckgdest numeric(1,0)
+    this_cCdc_Docimpite                = ""   && docimpite char(12)
+    this_cCdc_Docimppar                = ""   && docimppar char(12)
+    this_nCdc_Dckreffs                 = 0    && dckreffs numeric(1,0)
+    this_cCdc_Docreffs                 = ""   && docreffs char(12)
+    this_nCdc_Dcknota                  = 0    && dcknota numeric(1,0)
+    this_cCdc_Docnota                  = ""   && docnota char(12)
+    this_nCdc_Dckobsc                  = 0    && dckobsc numeric(1,0)
+    this_nCdc_Dcknf                    = 0    && dcknf numeric(1,0)
+    this_nCdc_Dckrite                  = 0    && dckrite numeric(1,0)
+    this_nCdc_Dckritei                 = 0    && dckritei numeric(1,0)
+    this_nCdc_Dckven                   = 0    && dckven numeric(1,0)
+    this_cCdc_Docnf                    = ""   && docnf char(12)
+    this_cCdc_Docven                   = ""   && docven char(12)
+    this_nCdc_Dcktvend                 = 0    && dcktvend numeric(1,0)
+    this_nCdc_Bolites                  = 0    && bolites numeric(2,0)
+    this_nCdc_Dckbarpro                = 0    && dckbarpro numeric(1,0)
+    this_nCdc_Dckfretes                = 0    && dckfretes numeric(1,0)
+    this_nCdc_Dckicmipi                = 0    && dckicmipi numeric(1,0)
+    this_cCdc_Docfretes                = ""   && docfretes char(12)
+    this_nCdc_Impcabs                  = 0    && impcabs numeric(1,0)
+    this_nCdc_Impcpftels               = 0    && impcpftels numeric(1,0)
+    this_nCdc_Ordbols                  = 0    && ordbols numeric(1,0)
+    this_nCdc_Qtdbols                  = 0    && qtdbols numeric(2,0)
+    this_nCdc_Qvias                    = 0    && qvias numeric(6,0)
+    this_nCdc_Venbols                  = 0    && venbols numeric(1,0)
+    this_nCdc_Dckfeitios               = 0    && dckfeitios numeric(1,0)
+    this_cCdc_Docfeitios               = ""   && docfeitios char(12)
+    this_nCdc_Agdautos                 = 0    && agdautos numeric(1,0)
+    this_nCdc_Altetiqs                 = 0    && altetiqs numeric(1,0)
+    this_cCdc_Cfoincs                  = ""   && cfoincs char(10)
+    this_cCdc_Coletas                  = ""   && coletas char(4)
+    this_nCdc_Dckentregs               = 0    && dckentregs numeric(1,0)
+    this_nCdc_Dckgven2                 = 0    && dckgven2 numeric(1,0)
+    this_nCdc_Dcknven2                 = 0    && dcknven2 numeric(1,0)
+    this_nCdc_Dckpdesc                 = 0    && dckpdesc numeric(1,0)
+    this_nCdc_Dcktven2                 = 0    && dcktven2 numeric(1,0)
+    this_nCdc_Dckvend2                 = 0    && dckvend2 numeric(1,0)
+    this_cCdc_Docentregs               = ""   && docentregs char(12)
+    this_cCdc_Docvend2                 = ""   && docvend2 char(12)
+    this_nCdc_Etibols                  = 0    && etibols numeric(1,0)
+    this_nCdc_Fiscals                  = 0    && fiscals numeric(1,0)
+    this_nCdc_Ietiqs                   = 0    && ietiqs numeric(1,0)
+    this_nCdc_Impbols                  = 0    && impbols numeric(1,0)
+    this_nCdc_Impdups                  = 0    && impdups numeric(1,0)
+    this_nCdc_Impprecs                 = 0    && impprecs numeric(1,0)
+    this_nCdc_Imprecs                  = 0    && imprecs numeric(1,0)
+    this_nCdc_Inibepa                  = 0    && inibepa numeric(1,0)
+    this_nCdc_Maxitnfs                 = 0    && maxitnfs numeric(4,0)
+    this_nCdc_Ncarsubus                = 0    && ncarsubus numeric(1,0)
+    this_nCdc_Nminents                 = 0    && nminents numeric(3,0)
+    this_nCdc_Tpimpdocs                = 0    && tpimpdocs numeric(1,0)
+    this_nCdc_Verestrs                 = 0    && verestrs numeric(1,0)
+    this_nCdc_Verests                  = 0    && verests numeric(1,0)
+    this_nCdc_Bolopers                 = 0    && bolopers numeric(1,0)
+    this_nCdc_Carcompos                = 0    && carcompos numeric(1,0)
+    this_nCdc_Carites                  = 0    && carites numeric(1,0)
+    this_nCdc_Chkcomis                 = 0    && chkcomis numeric(1,0)
+    this_cCdc_Chkopers                 = ""   && chkopers char(1)
+    this_cCdc_Cunis                    = ""   && cunis char(3)
+    this_nCdc_Dckopers                 = 0    && dckopers numeric(1,0)
+    this_nCdc_Dckopes                  = 0    && dckopes numeric(1,0)
+    this_nCdc_Dcktabcv                 = 0    && dcktabcv numeric(1,0)
+    this_nCdc_Dcktermos                = 0    && dcktermos numeric(1,0)
+    this_nCdc_Dckuni                   = 0    && dckuni numeric(1,0)
+    this_cCdc_Docqtd1s                 = ""   && docqtd1s char(12)
+    this_cCdc_Docqtd2s                 = ""   && docqtd2s char(12)
+    this_cCdc_Docuni                   = ""   && docuni char(12)
+    this_nCdc_Editdecls                = 0    && editdecls numeric(1,0)
+    this_nCdc_Editprots                = 0    && editprots numeric(1,0)
+    this_nCdc_Emprelevs                = 0    && emprelevs numeric(1,0)
+    this_nCdc_Encpesms                 = 0    && encpesms numeric(1,0)
+    this_nCdc_Fretedefs                = 0    && fretedefs numeric(1,0)
+    this_nCdc_Geremphs                 = 0    && geremphs numeric(1,0)
+    this_cCdc_Imgtecs                  = ""   && imgtecs text
+    this_nCdc_Implprecs                = 0    && implprecs numeric(1,0)
+    this_nCdc_Motdscs                  = 0    && motdscs numeric(1,0)
+    this_nCdc_Movlocs                  = 0    && movlocs numeric(1,0)
+    this_nCdc_Ncarbars                 = 0    && ncarbars numeric(1,0)
+    this_nCdc_Ncarbxs                  = 0    && ncarbxs numeric(1,0)
+    this_nCdc_Ncardocs                 = 0    && ncardocs numeric(1,0)
+    this_nCdc_Ncartabds                = 0    && ncartabds numeric(1,0)
+    this_nCdc_Ngrasubs                 = 0    && ngrasubs numeric(1,0)
+    this_nCdc_Nitembxs                 = 0    && nitembxs numeric(1,0)
+    this_nCdc_Opvlunis                 = 0    && opvlunis numeric(1,0)
+    this_nCdc_Peps                     = 0    && peps numeric(1,0)
+    this_nCdc_Pesbals                  = 0    && pesbals numeric(1,0)
+    this_nCdc_Qtdbals                  = 0    && qtdbals numeric(1,0)
+    this_nCdc_Recbxtrs                 = 0    && recbxtrs numeric(1,0)
+    this_cCdc_Tittermgs                = ""   && tittermgs text
+    this_cCdc_Tittermos                = ""   && tittermos text
+    this_cCdc_Tpvars                   = ""   && tpvars char(1)
+    this_cCdc_Txttermgs                = ""   && txttermgs text
+    this_cCdc_Txttermos                = ""   && txttermos text
+    this_nCdc_Varcppqs                 = 0    && varcppqs numeric(4,2)
+    this_nCdc_Viatermos                = 0    && viatermos numeric(2,0)
+    this_nCdc_Bxpagos                  = 0    && bxpagos numeric(1,0)
+    this_nCdc_Dckdsccps                = 0    && dckdsccps numeric(1,0)
+    this_cCdc_Docdsccps                = ""   && docdsccps char(12)
+    this_nCdc_Inibmvends               = 0    && inibmvends numeric(1,0)
+    this_nCdc_Chkempds                 = 0    && chkempds numeric(1,0)
+    this_nCdc_Opeinatvs                = 0    && opeinatvs numeric(1,0)
+    this_nCdc_Seriados                 = 0    && seriados numeric(1,0)
+    this_nCdc_Blqparcs                 = 0    && blqparcs numeric(1,0)
+    this_cCdc_Ctits                    = ""   && ctits char(20)
+    this_nCdc_Dckftecs                 = 0    && dckftecs numeric(1,0)
+    this_cCdc_Docftecs                 = ""   && docftecs char(12)
+    this_cCdc_Txttermbs                = ""   && txttermbs text
+    this_nCdc_Chkprzents               = 0    && chkprzents numeric(1,0)
+    this_cCdc_Txtprzents               = ""   && txtprzents text
+    this_nCdc_Deprecias                = 0    && deprecias numeric(1,0)
+    this_nCdc_Hablprecs                = 0    && hablprecs numeric(1,0)
+    this_nCdc_Habpends                 = 0    && habpends numeric(1,0)
+    this_nCdc_Habservs                 = 0    && habservs numeric(1,0)
+    this_nCdc_Impnfobs                 = 0    && impnfobs numeric(1,0)
+    this_nCdc_Bloqueios                = 0    && bloqueios numeric(1,0)
+    this_cCdc_Empopcrs                 = ""   && empopcrs char(3)
+    this_nCdc_Chkcpsns                 = 0    && chkcpsns numeric(1,0)
+    this_nCdc_Carctents                = 0    && carctents numeric(1,0)
+    this_nCdc_Caresubns                = 0    && caresubns numeric(2,0)
+    this_nCdc_Dckvultcs                = 0    && dckvultcs numeric(1,0)
+    this_nCdc_Ddnfs                    = 0    && ddnfs numeric(1,0)
+    this_nCdc_Maxsubns                 = 0    && maxsubns numeric(4,0)
+    this_nCdc_Ctacess                  = 0    && ctacess numeric(1,0)
+    this_nCdc_Mercseps                 = 0    && mercseps numeric(1,0)
+    this_nCdc_Senhaes                  = 0    && senhaes numeric(1,0)
+    this_nCdc_Marcutils                = 0    && marcutils numeric(1,0)
+    this_nCdc_Nmaxents                 = 0    && nmaxents numeric(3,0)
+    this_nCdc_Dcklocals                = 0    && dcklocals numeric(1,0)
+    this_cCdc_Doclocals                = ""   && doclocals char(15)
+    this_nCdc_Ordlocals                = 0    && ordlocals numeric(1,0)
+    this_nCdc_Dckvlprom                = 0    && dckvlprom numeric(1,0)
+    this_cCdc_Docvlprom                = ""   && docvlprom char(12)
+    this_nCdc_Fixcadds                 = 0    && fixcadds numeric(1,0)
+    this_nCdc_Fixcados                 = 0    && fixcados numeric(1,0)
+    this_cCdc_Mascpedcls               = ""   && mascpedcls char(10)
+    this_nCdc_Vincemins                = 0    && vincemins numeric(1,0)
+    this_nCdc_Docfxsemvl               = 0    && docfxsemvl numeric(1,0)
+    this_cCdc_Dopenfs                  = ""   && dopenfs char(20)
+    this_nCdc_Altintfs                 = 0    && altintfs numeric(1,0)
+    this_nCdc_Docfxvencs               = 0    && docfxvencs numeric(1,0)
+    this_cCdc_Docvultcs                = ""   && docvultcs char(12)
+    this_nCdc_Geropes                  = 0    && geropes numeric(1,0)
+    this_nCdc_Autoipens                = 0    && autoipens numeric(1,0)
+    this_nCdc_Chctentrs                = 0    && chctentrs numeric(1,0)
+    this_nCdc_Chdtesns                 = 0    && chdtesns numeric(1,0)
+    this_nCdc_Chkimpdoc                = 0    && chkimpdoc numeric(1,0)
+    this_nCdc_Dckmrk                   = 0    && dckmrk numeric(1,0)
+    this_nCdc_Dcktpfats                = 0    && dcktpfats numeric(1,0)
+    this_cCdc_Docmrk                   = ""   && docmrk char(12)
+    this_nCdc_Nchkcers                 = 0    && nchkcers numeric(1,0)
+    this_nCdc_Nddvals                  = 0    && nddvals numeric(3,0)
+    this_cCdc_Tpfatps                  = ""   && tpfatps char(3)
+    this_nCdc_Valmipis                 = 0    && valmipis numeric(1,0)
+    this_cCdc_Cncaixas                 = ""   && cncaixas char(3)
+    this_nCdc_Confmascs                = 0    && confmascs numeric(1,0)
+    this_nCdc_Nchkvsts                 = 0    && nchkvsts numeric(1,0)
+    this_nCdc_Selmoes                  = 0    && selmoes numeric(1,0)
+    this_nCdc_Mlogs                    = 0    && mlogs numeric(1,0)
+    this_cCdc_Newfld                   = ""   && newfld char(10)
+    this_nCdc_Dcktotbase               = 0    && dcktotbase numeric(1,0)
+    this_cCdc_Doctotbase               = ""   && doctotbase char(12)
+    this_nCdc_Varpads                  = 0    && varpads numeric(4,2)
+
+    *-- ===== Tabela SigOpCdi (146 colunas) =====
+    this_nCdi_Chkcabs                  = 0    && chkcabs numeric(1,0)
+    this_nCdi_Chkdests                 = 0    && chkdests numeric(1,0)
+    this_nCdi_Chkemis                  = 0    && chkemis numeric(1,0)
+    this_nCdi_Chkemps                  = 0    && chkemps numeric(1,0)
+    this_nCdi_Chkendds                 = 0    && chkendds numeric(1,0)
+    this_nCdi_Chkendes                 = 0    && chkendes numeric(1,0)
+    this_nCdi_Chkendos                 = 0    && chkendos numeric(1,0)
+    this_nCdi_Chkesps                  = 0    && chkesps numeric(1,0)
+    this_nCdi_Chkinvs                  = 0    && chkinvs numeric(1,0)
+    this_nCdi_Chkitens                 = 0    && chkitens numeric(1,0)
+    this_nCdi_Chklists                 = 0    && chklists numeric(1,0)
+    this_nCdi_Chkorigs                 = 0    && chkorigs numeric(1,0)
+    this_nCdi_Chkpags                  = 0    && chkpags numeric(1,0)
+    this_nCdi_Chkpais                  = 0    && chkpais numeric(1,0)
+    this_nCdi_Chkpesobs                = 0    && chkpesobs numeric(1,0)
+    this_nCdi_Chkpesols                = 0    && chkpesols numeric(1,0)
+    this_nCdi_Chkqtds                  = 0    && chkqtds numeric(1,0)
+    this_nCdi_Chkrods                  = 0    && chkrods numeric(1,0)
+    this_nCdi_Chktits                  = 0    && chktits numeric(1,0)
+    this_nCdi_Chktots                  = 0    && chktots numeric(1,0)
+    this_nCdi_Chktrans                 = 0    && chktrans numeric(1,0)
+    this_nCdi_Chkvols                  = 0    && chkvols numeric(1,0)
+    this_cCdi_Dopes                    = ""   && dopes char(20)
+    this_cCdi_Lbldests                 = ""   && lbldests char(30)
+    this_cCdi_Lblemis                  = ""   && lblemis char(30)
+    this_cCdi_Lblemps                  = ""   && lblemps char(30)
+    this_cCdi_Lblendds                 = ""   && lblendds char(30)
+    this_cCdi_Lblendes                 = ""   && lblendes char(30)
+    this_cCdi_Lblendos                 = ""   && lblendos char(30)
+    this_cCdi_Lblespcs                 = ""   && lblespcs char(30)
+    this_cCdi_Lblesps                  = ""   && lblesps char(30)
+    this_cCdi_Lbllists                 = ""   && lbllists char(30)
+    this_cCdi_Lblorigs                 = ""   && lblorigs char(30)
+    this_cCdi_Lblpags                  = ""   && lblpags char(30)
+    this_cCdi_Lblpais                  = ""   && lblpais char(30)
+    this_cCdi_Lblpesobs                = ""   && lblpesobs char(30)
+    this_cCdi_Lblpesols                = ""   && lblpesols char(30)
+    this_cCdi_Lblqtdcs                 = ""   && lblqtdcs char(30)
+    this_cCdi_Lblqtds                  = ""   && lblqtds char(30)
+    this_cCdi_Lblrods                  = ""   && lblrods char(30)
+    this_cCdi_Lbltits                  = ""   && lbltits char(30)
+    this_cCdi_Lbltots                  = ""   && lbltots char(30)
+    this_cCdi_Lbltrans                 = ""   && lbltrans char(30)
+    this_cCdi_Lblvolcs                 = ""   && lblvolcs char(30)
+    this_cCdi_Lblvols                  = ""   && lblvols char(30)
+    this_nCdi_Maxitens                 = 0    && maxitens numeric(4,0)
+    this_cCdi_Obsrods                  = ""   && obsrods text
+    this_nCdi_Optemis                  = 0    && optemis numeric(1,0)
+    this_cCdi_Subgbris                 = ""   && subgbris char(6)
+    this_nCdi_Chktxids                 = 0    && chktxids numeric(1,0)
+    this_cCdi_Lbltxidcs                = ""   && lbltxidcs char(30)
+    this_cCdi_Lbltxids                 = ""   && lbltxids char(30)
+    this_nCdi_Chkdesclng               = 0    && chkdesclng numeric(1,0)
+    this_cCdi_Job_mv_blo               = ""   && job_mv_blo text
+    this_cCdi_Job_mv_cpo               = ""   && job_mv_cpo text
+    this_cCdi_Job_mv_obr               = ""   && job_mv_obr text
+    this_cCdi_Job_mv_tit               = ""   && job_mv_tit text
+    this_nCdi_Chkfrete                 = 0    && chkfrete numeric(1,0)
+    this_nCdi_Chkseguro                = 0    && chkseguro numeric(1,0)
+    this_cCdi_Lblfrete                 = ""   && lblfrete char(30)
+    this_cCdi_Lblseguro                = ""   && lblseguro char(30)
+    this_nCdi_Nbuscaref                = 0    && nbuscaref numeric(1,0)
+    this_nCdi_Inftpmovs                = 0    && inftpmovs numeric(1,0)
+    this_nCdi_Infempfats               = 0    && infempfats numeric(1,0)
+    this_nCdi_Dckempfats               = 0    && dckempfats numeric(1,0)
+    this_nCdi_Inftransp                = 0    && inftransp numeric(1,0)
+    this_nCdi_Dckoutniv                = 0    && dckoutniv numeric(1,0)
+    this_nCdi_Gdegrser                 = 0    && gdegrser numeric(1,0)
+    this_nCdi_Altpessub                = 0    && altpessub numeric(1,0)
+    this_nCdi_Fatautpro                = 0    && fatautpro numeric(1,0)
+    this_nCdi_Altmparpag               = 0    && altmparpag numeric(1,0)
+    this_nCdi_Vldgarprod               = 0    && vldgarprod numeric(1,0)
+    this_nCdi_Estoqpesos               = 0    && estoqpesos numeric(1,0)
+    this_nCdi_Infbarref                = 0    && infbarref numeric(1,0)
+    this_nCdi_Ckvendafis               = 0    && ckvendafis numeric(1,0)
+    this_nCdi_Infpedxml                = 0    && infpedxml numeric(1,0)
+    this_nCdi_Fatpesgrps               = 0    && fatpesgrps numeric(1,0)
+    this_nCdi_Dcktcunis                = 0    && dcktcunis numeric(1,0)
+    this_cCdi_Doctcunis                = ""   && doctcunis char(10)
+    this_nCdi_Grdimgprod               = 0    && grdimgprod numeric(1,0)
+    this_nCdi_Percdescli               = 0    && percdescli numeric(1,0)
+    this_nCdi_Dckcsvitn                = 0    && dckcsvitn numeric(1,0)
+    this_nCdi_Cardtrecp                = 0    && cardtrecp numeric(1,0)
+    this_nCdi_Cardtpromt               = 0    && cardtpromt numeric(1,0)
+    this_nCdi_Chkvldxml                = 0    && chkvldxml numeric(1,0)
+    this_nCdi_Relmenped                = 0    && relmenped numeric(1,0)
+    this_nCdi_Exicbsimp                = 0    && exicbsimp numeric(1,0)
+    this_nCdi_Mstdebcre                = 0    && mstdebcre numeric(1,0)
+    this_nCdi_Impdfrefnf               = 0    && impdfrefnf numeric(1,0)
+    this_nCdi_Impob2s                  = 0    && impob2s numeric(1,0)
+    this_nCdi_Infcodrast               = 0    && infcodrast numeric(1,0)
+    this_nCdi_Loclivre                 = 0    && loclivre numeric(1,0)
+    this_cCdi_Mascfin                  = ""   && mascfin char(10)
+    this_nCdi_Mascpgto                 = 0    && mascpgto numeric(1,0)
+    this_cCdi_Mensagem                 = ""   && mensagem text
+    this_nCdi_Mostruario               = 0    && mostruario numeric(1,0)
+    this_cCdi_Msgalertit               = ""   && msgalertit text
+    this_nCdi_Ncarbxpar                = 0    && ncarbxpar numeric(1,0)
+    this_nCdi_Ncarcrast                = 0    && ncarcrast numeric(1,0)
+    this_nCdi_Ncarvalrts               = 0    && ncarvalrts numeric(1,0)
+    this_cCdi_Opersbarra               = ""   && opersbarra char(1)
+    this_nCdi_Origdest                 = 0    && origdest numeric(1,0)
+    this_nCdi_Pedidoobs                = 0    && pedidoobs numeric(1,0)
+    this_nCdi_Pgtoinativ               = 0    && pgtoinativ numeric(1,0)
+    this_cCdi_Qtdssts                  = ""   && qtdssts char(10)
+    this_nCdi_Subcdprorf               = 0    && subcdprorf numeric(1,0)
+    this_nCdi_Valcortam                = 0    && valcortam numeric(1,0)
+    this_nCdi_Valqtdsup                = 0    && valqtdsup numeric(1,0)
+    this_nCdi_Valvarpeso               = 0    && valvarpeso numeric(1,0)
+    this_nCdi_Varsdesacr               = 0    && varsdesacr numeric(1,0)
+    this_nCdi_Verparmin                = 0    && verparmin numeric(1,0)
+    this_nCdi_Vldqtdabrv               = 0    && vldqtdabrv numeric(1,0)
+    this_nCdi_Presenteit               = 0    && presenteit numeric(1,0)
+    this_nCdi_Catalogo                 = 0    && catalogo numeric(1,0)
+    this_nCdi_Tabinativa               = 0    && tabinativa numeric(1,0)
+    this_nCdi_Dckinbdet                = 0    && dckInbDet numeric(1,0)
+    this_nCdi_Chkmsgestd               = 0    && chkmsgestd numeric(1,0)
+    this_nCdi_Totcomis                 = 0    && TotComis numeric(1,0)
+    this_nCdi_Termodeautorizacao       = 0    && TermoDeAutorizacao int
+    this_nCdi_Infempret                = 0    && infempret numeric(1,0)
+    this_nCdi_Chkgrava                 = 0    && chkgrava numeric(1,0)
+    this_nCdi_Valcodbar                = 0    && valcodbar numeric(1,0)
+    this_nCdi_Chkexibeotica            = 0    && chkexibeotica numeric(1,0)
+    this_nCdi_Dcklacre                 = 0    && dcklacre numeric(1,0)
+    this_cCdi_Doclacre                 = ""   && doclacre char(12)
+    this_nCdi_Chknuminv                = 0    && chkNumInv numeric(1,0)
+    this_nCdi_Chkdescomp               = 0    && chkDesComp numeric(1,0)
+    this_nCdi_Vldcondcre               = 0    && vldcondcre numeric(1,0)
+    this_nCdi_Vldsituas                = 0    && vldsituas numeric(1,0)
+    this_nCdi_Alteralaudo              = 0    && alteraLaudo numeric(1,0)
+    this_nCdi_Usointerno               = 0    && usoInterno numeric(1,0)
+    this_nCdi_Usoexterno               = 0    && usoExterno numeric(1,0)
+    this_nCdi_Imprimirproduzir         = 0    && imprimirProduzir numeric(1,0)
+    this_nCdi_Imprimirreservado        = 0    && imprimirReservado numeric(1,0)
+    this_nCdi_Imprimirinvoice          = 0    && imprimirInvoice numeric(1,0)
+    this_nCdi_Fildebcre                = 0    && fildebcre numeric(1,0)
+    this_nCdi_Valfators                = 0    && Valfators numeric(1,0)
+    this_nCdi_Tabatfator               = 0    && TabAtFator numeric(1,0)
+    this_nCdi_Impdoccons               = 0    && impdoccons numeric(1,0)
+    this_nCdi_Vldpesot                 = 0    && vldpesot numeric(1,0)
+    this_cCdi_Unipesot                 = ""   && unipesot char(3)
+    this_nCdi_Vlrpestot                = 0    && vlrpestot numeric(1,0)
+    this_nCdi_Transmetal               = 0    && TransMetal numeric(1,0)
+    this_nCdi_Vldvarpeso               = 0    && vldvarpeso numeric(1,0)
+    this_nCdi_Impdescrtv               = 0    && impdescrtv numeric(1,0)
+    this_nCdi_Subempeds                = 0    && Subempeds numeric(1,0)
+
+    *-- ===== Tabela SigCdPaf (9 colunas) =====
+    this_cPaf_Cmd5s                    = ""   && cmd5s char(32)
+    this_cPaf_Cncaixas                 = ""   && cncaixas char(3)
+    this_cPaf_Docs                     = ""   && docs char(1)
+    this_cPaf_Dopes                    = ""   && dopes char(20)
+    this_cPaf_Inativas                 = ""   && inativas char(1)
+    this_cPaf_Trnfis                   = ""   && trnfis char(2)
+    this_cPaf_Descrs                   = ""   && descrs char(30)
+    this_cPaf_Grupos                   = ""   && grupos char(10)
+    this_nPaf_Relprevs                 = 0    && relprevs numeric(1,0)
+
+    *-- ===== Tabela SigOpFin (31 colunas) =====
+    this_cFin_Cidchaves                = ""   && cidchaves char(20)
+    this_cFin_Codigos                  = ""   && codigos char(10)
+    this_cFin_Comandos                 = ""   && comandos text
+    this_cFin_Contaacs                 = ""   && contaacs char(11)
+    this_cFin_Contaads                 = ""   && contaads char(11)
+    this_cFin_Contaccs                 = ""   && contaccs char(11)
+    this_cFin_Contacds                 = ""   && contacds char(11)
+    this_cFin_Contaecs                 = ""   && contaecs char(11)
+    this_cFin_Contaeds                 = ""   && contaeds char(11)
+    this_cFin_Contapcs                 = ""   && contapcs char(11)
+    this_cFin_Contapds                 = ""   && contapds char(11)
+    this_dFin_Datalts                  = {}   && datalts datetime
+    this_dFin_Datincs                  = {}   && datincs datetime
+    this_cFin_Dopes                    = ""   && dopes char(20)
+    this_cFin_Grupoacs                 = ""   && grupoacs char(11)
+    this_cFin_Grupoads                 = ""   && grupoads char(11)
+    this_cFin_Grupoccs                 = ""   && grupoccs char(11)
+    this_cFin_Grupocds                 = ""   && grupocds char(11)
+    this_cFin_Grupoecs                 = ""   && grupoecs char(11)
+    this_cFin_Grupoeds                 = ""   && grupoeds char(11)
+    this_cFin_Grupopcs                 = ""   && grupopcs char(11)
+    this_cFin_Grupopds                 = ""   && grupopds char(11)
+    this_cFin_Moedas                   = ""   && moedas char(3)
+    this_cFin_Movtits                  = ""   && movtits char(20)
+    this_cFin_Notas                    = ""   && notas text
+    this_nFin_Ordem                    = 0    && ordem numeric(3,0)
+    this_cFin_Tipos                    = ""   && tipos char(1)
+    this_cFin_Titbans                  = ""   && titbans char(12)
+    this_cFin_Usualts                  = ""   && usualts char(10)
+    this_cFin_Usuincs                  = ""   && usuincs char(10)
+    this_nFin_Chkempds                 = 0    && chkempds numeric(1,0)
+
+    *-- ===== Tabela SigOpCsn (11 colunas) =====
+    this_cCsn_Cdopes                   = ""   && cdopes char(20)
+    this_cCsn_Cnivels                  = ""   && cnivels char(20)
+    this_cCsn_Cidchaves                = ""   && cidchaves char(20)
+    this_nCsn_Obrigs                   = 0    && obrigs numeric(1,0)
+    this_nCsn_Cbxpagos                 = 0    && cbxpagos numeric(1,0)
+    this_nCsn_Codobs                   = 0    && codobs numeric(3,0)
+    this_nCsn_Pgsubnns                 = 0    && pgsubnns numeric(1,0)
+    this_nCsn_Tstatus                  = 0    && tstatus numeric(1,0)
+    this_cCsn_Tpfats                   = ""   && tpfats char(3)
+    this_nCsn_Ckatcta                  = 0    && ckatcta numeric(1,0)
+    this_nCsn_Trfctadsor               = 0    && trfctadsor numeric(1,0)
+
+    *-- ===== Tabela SigCdPrg (6 colunas) =====
+    this_cPrg_Barraforms               = ""   && barraforms char(50)
+    this_cPrg_Barrapict                = ""   && barrapict char(60)
+    this_cPrg_Descricaos               = ""   && descricaos char(150)
+    this_cPrg_Parametros               = ""   && parametros char(10)
+    this_cPrg_Programas                = ""   && programas char(15)
+    this_cPrg_Pkchaves                 = ""   && pkchaves char(25)
+
+    *-- ===== Listas de trabalho do INSERT/UPDATE (ver AddCampo) =====
+    PROTECTED this_cLstCols, this_cLstVals, this_cLstSets
+    this_oColsCache                    = .NULL. && colunas por tabela (ColunasDaTabela)
+    this_cColsTab                      = ""   && |col|col| da tabela em gravacao (vazio = sem filtro)
+    this_cLstCols                      = ""
+    this_cLstVals                      = ""
+    this_cLstSets                      = ""
     *====================================================================
     * Init - Inicializa Business Object
     *====================================================================
     PROCEDURE Init()
-        IF !DODEFAULT()
-            RETURN .F.
-        ENDIF
-        THIS.this_cTabela     = "SigCdOpe"
-        THIS.this_cCampoChave = "dopes"
-        RETURN .T.
+        LOCAL loc_lSucesso
+        loc_lSucesso = .F.
+        TRY
+            DODEFAULT()
+            THIS.this_cTabela     = "SigCdOpe"
+            THIS.this_cCampoChave = "dopes"
+            loc_lSucesso = .T.
+        CATCH TO loException
+            MostrarErro(loException, "OPEBO.Init")
+        ENDTRY
+        RETURN loc_lSucesso
     ENDPROC
 
     *====================================================================
     * ObterChavePrimaria - Retorna chave primaria para auditoria
     *====================================================================
-    PROCEDURE ObterChavePrimaria()
+    FUNCTION ObterChavePrimaria()
         RETURN ALLTRIM(THIS.this_cDopes)
-    ENDPROC
+    ENDFUNC
 
     *====================================================================
-    * Buscar - Busca registros com filtro opcional
-    *====================================================================
-    PROCEDURE Buscar(par_cFiltro)
-        LOCAL loc_lResultado, loc_cSQL, loc_nResult
-        loc_lResultado = .F.
-        TRY
-            IF USED("cursor_4c_BuscaOPE")
-                USE IN SELECT("cursor_4c_BuscaOPE")
-            ENDIF
-            loc_cSQL = "SELECT a.dopes, a.titopes, a.tipoops, a.situas, a.opers " + ;
-                       "FROM SigCdOpe a"
-            IF !EMPTY(par_cFiltro)
-                loc_cSQL = loc_cSQL + " WHERE " + par_cFiltro
-            ENDIF
-            loc_cSQL = loc_cSQL + " ORDER BY a.dopes"
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_BuscaOPE")
-            IF loc_nResult < 0
-                MsgErro("Erro ao buscar opera" + CHR(231) + CHR(245) + "es.", "Erro em Buscar")
-            ELSE
-                loc_lResultado = .T.
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro em Buscar")
-        ENDTRY
-        RETURN loc_lResultado
-    ENDPROC
-
-    *====================================================================
-    * CarregarPorCodigo - Carrega registro pela chave primaria (dopes)
-    *====================================================================
-    PROCEDURE CarregarPorCodigo(par_cCodigo)
-        LOCAL loc_lResultado, loc_cSQL, loc_nResult
-        loc_lResultado = .F.
-        TRY
-            IF USED("cursor_4c_OPE_tmp")
-                USE IN SELECT("cursor_4c_OPE_tmp")
-            ENDIF
-            loc_cSQL = "SELECT * FROM SigCdOpe WHERE dopes = " + EscaparSQL(par_cCodigo)
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_OPE_tmp")
-            IF loc_nResult > 0 AND !EOF("cursor_4c_OPE_tmp")
-                THIS.CarregarDoCursor("cursor_4c_OPE_tmp")
-                THIS.this_lNovoRegistro = .F.
-                loc_lResultado = .T.
-            ENDIF
-            IF USED("cursor_4c_OPE_tmp")
-                USE IN SELECT("cursor_4c_OPE_tmp")
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro em CarregarPorCodigo")
-        ENDTRY
-        RETURN loc_lResultado
-    ENDPROC
-
-    *====================================================================
-    * CarregarDoCursor - Carrega propriedades do BO a partir de cursor
+    * CarregarDoCursor - Mapeia TODAS as colunas de SigCdOpe do registro corrente do cursor
     *====================================================================
     PROCEDURE CarregarDoCursor(par_cAliasCursor)
-        LOCAL loc_lResultado
+        LOCAL loc_lResultado, loc_oReg
         loc_lResultado = .F.
-        TRY
-            IF USED(par_cAliasCursor)
-                SELECT (par_cAliasCursor)
-                *-- PK
-                THIS.this_cDopes         = ALLTRIM(dopes)
-                *-- char
-                THIS.this_cTitopes       = ALLTRIM(titopes)
-                THIS.this_cAbrevs        = ALLTRIM(abrevs)
-                THIS.this_cCcentrals     = ALLTRIM(ccentrals)
-                THIS.this_cCmoes         = ALLTRIM(cmoes)
-                THIS.this_cCnopes        = ALLTRIM(cnopes)
-                THIS.this_cCondests      = ALLTRIM(condests)
-                THIS.this_cConorigs      = ALLTRIM(conorigs)
-                THIS.this_cContas        = ALLTRIM(contas)
-                THIS.this_cEmppads       = ALLTRIM(emppads)
-                THIS.this_cGrudests      = ALLTRIM(grudests)
-                THIS.this_cGruorigs      = ALLTRIM(gruorigs)
-                THIS.this_cGrupos        = ALLTRIM(grupos)
-                THIS.this_cGrvends       = ALLTRIM(grvends)
-                THIS.this_cMenus         = ALLTRIM(menus)
-                THIS.this_cNivels        = ALLTRIM(nivels)
-                THIS.this_cNopcrs        = ALLTRIM(nopcrs)
-                THIS.this_cTabdps        = ALLTRIM(tabdps)
-                THIS.this_cDopcs         = ALLTRIM(dopcs)
-                THIS.this_cEspecies      = ALLTRIM(especies)
-                THIS.this_cSeries        = ALLTRIM(series)
-                THIS.this_cHist2s        = ALLTRIM(hist2s)
-                THIS.this_cHists         = ALLTRIM(hists)
-                THIS.this_cSubmenus      = ALLTRIM(submenus)
-                THIS.this_cGrucados      = ALLTRIM(grucados)
-                THIS.this_cGrucadds      = ALLTRIM(grucadds)
-                THIS.this_cGrucadvs      = ALLTRIM(grucadvs)
-                THIS.this_cCfos          = ALLTRIM(cfos)
-                THIS.this_cRelfechgrs    = ALLTRIM(relfechgrs)
-                THIS.this_cDopeetrfs     = ALLTRIM(dopeetrfs)
-                THIS.this_cDopestrfs     = ALLTRIM(dopestrfs)
-                THIS.this_cOperchqes     = ALLTRIM(operchqes)
-                THIS.this_cOperchqss     = ALLTRIM(operchqss)
-                THIS.this_cGremiss       = ALLTRIM(gremiss)
-                THIS.this_cConemiss      = ALLTRIM(conemiss)
-                THIS.this_cOperfisics    = ALLTRIM(operfisics)
-                THIS.this_cCodpropads    = ALLTRIM(codpropads)
-                THIS.this_cFpagopcrs     = ALLTRIM(fpagopcrs)
-                THIS.this_cLprecopads    = ALLTRIM(lprecopads)
-                THIS.this_cMascvens      = ALLTRIM(mascvens)
-                THIS.this_cImpclis       = ALLTRIM(impclis)
-                THIS.this_cOpernf        = ALLTRIM(opernf)
-                THIS.this_cCodconpads    = ALLTRIM(codconpads)
-                THIS.this_cEmpbxs        = ALLTRIM(empbxs)
-                THIS.this_cEmplancs      = ALLTRIM(emplancs)
-                THIS.this_cOpepads       = ALLTRIM(opepads)
-                THIS.this_cProgramas     = ALLTRIM(programas)
-                THIS.this_cCtipomarms    = ALLTRIM(NVL(ctipomarms, ""))
-                THIS.this_cCarqicones    = ALLTRIM(NVL(carqicones, ""))
-                THIS.this_cDopcreds      = ALLTRIM(dopcreds)
-                THIS.this_cCfgfinancs    = ALLTRIM(cfgfinancs)
-                *-- numeric(1,0)
-                THIS.this_nPedclis       = pedclis
-                THIS.this_nZerqtds       = zerqtds
-                THIS.this_nValinotas     = valinotas
-                THIS.this_nValitems      = valitems
-                THIS.this_nExibsits      = exibsits
-                THIS.this_nChkqtds       = chkqtds
-                THIS.this_nDtcontab      = dtcontab
-                THIS.this_nAltdescs      = altdescs
-                THIS.this_nAntecs        = antecs
-                THIS.this_nAptpfats      = aptpfats
-                THIS.this_nArreds        = arreds
-                THIS.this_nBaixasns      = baixasns
-                THIS.this_nBxautos       = bxautos
-                THIS.this_nBxparcials    = bxparcials
-                THIS.this_nCadclis       = cadclis
-                THIS.this_nCaixas        = caixas
-                THIS.this_nCalcfecs      = calcfecs
-                THIS.this_nCarnes        = carnes
-                THIS.this_nCcomis        = ccomis
-                THIS.this_nCdesps        = cdesps
-                THIS.this_nChdtentrs     = chdtentrs
-                THIS.this_nCheqs         = cheqs
-                THIS.this_nCodbars       = codbars
-                THIS.this_nComcargs      = comcargs
-                THIS.this_nCondsubs      = condsubs
-                THIS.this_nConfes        = confes
-                THIS.this_nConosubs      = conosubs
-                THIS.this_nConsclis      = consclis
-                THIS.this_nConsers       = consers
-                THIS.this_nConsgs        = consgs
-                THIS.this_nCopers        = copers
-                THIS.this_nCrepls        = crepls
-                THIS.this_nCtipos        = ctipos
-                THIS.this_nCupfis        = cupfis
-                THIS.this_nDeacrs        = deacrs
-                THIS.this_nDesmembs      = desmembs
-                THIS.this_nDestinos      = destinos
-                THIS.this_nDfpags        = dfpags
-                THIS.this_nDigdoc        = digdoc
-                THIS.this_nDigitens      = digitens
-                THIS.this_nDigobs        = digobs
-                THIS.this_nDtentrs       = dtentrs
-                THIS.this_nEdcotas       = edcotas
-                THIS.this_nEdtpfats      = edtpfats
-                THIS.this_nEfators       = efators
-                THIS.this_nEpesos        = epesos
-                THIS.this_nEprecos       = eprecos
-                THIS.this_nEstdests      = estdests
-                THIS.this_nEstoqs        = estoqs
-                THIS.this_nEstorigs      = estorigs
-                THIS.this_nExpends       = expends
-                THIS.this_nFatauts       = fatauts
-                THIS.this_nGlobalizas    = globalizas
-                THIS.this_nImagems       = imagems
-                THIS.this_nItemalfas     = itemalfas
-                THIS.this_nItemzeros     = itemzeros
-                THIS.this_nLimcres       = limcres
-                THIS.this_nLimpauts      = limpauts
-                THIS.this_nLprecos       = lprecos
-                THIS.this_nMestoqs       = mestoqs
-                THIS.this_nNdebitos      = ndebitos
-                THIS.this_nNfiscals      = nfiscals
-                THIS.this_nNumeras       = numeras
-                THIS.this_nOpcrs         = opcrs
-                THIS.this_nOpers         = opers
-                THIS.this_nOrigems       = origems
-                THIS.this_nParautos      = parautos
-                THIS.this_nParcontas     = parcontas
-                THIS.this_nParcs         = parcs
-                THIS.this_nParrecals     = parrecals
-                THIS.this_nPesoauts      = pesoauts
-                THIS.this_nPesods        = pesods
-                THIS.this_nPesos         = pesos
-                THIS.this_nPesovts       = pesovts
-                THIS.this_nPrecoauts     = precoauts
-                THIS.this_nPrecods       = precods
-                THIS.this_nPrecovts      = precovts
-                THIS.this_nProduc        = produc
-                THIS.this_nQtdpesos      = qtdpesos
-                THIS.this_nQtdprecos     = qtdprecos
-                THIS.this_nQtdrelevs     = qtdrelevs
-                THIS.this_nRelfechas     = relfechas
-                THIS.this_nReservas      = reservas
-                THIS.this_nResults       = results
-                THIS.this_nSituas        = situas
-                THIS.this_nSubns         = subns
-                THIS.this_nTabdescs      = tabdescs
-                THIS.this_nTransons      = transons
-                THIS.this_nTransps       = transps
-                THIS.this_nTranss        = transs
-                THIS.this_nUnitpesos     = unitpesos
-                THIS.this_nValests       = valests
-                THIS.this_nValpends      = valpends
-                THIS.this_nValpres       = valpres
-                THIS.this_nVars          = vars
-                THIS.this_nVendas        = vendas
-                THIS.this_nVendes        = vendes
-                THIS.this_nSemetiqs      = semetiqs
-                THIS.this_nCasas         = casas
-                THIS.this_nAlttrans      = alttrans
-                THIS.this_nDadosnotas    = dadosnotas
-                THIS.this_nObsdests      = obsdests
-                THIS.this_nObsorigs      = obsorigs
-                THIS.this_nServicos      = servicos
-                THIS.this_nSubnobrigs    = subnobrigs
-                THIS.this_nTphist2s      = tphist2s
-                THIS.this_nTphists       = tphists
-                THIS.this_nBlqdatas      = blqdatas
-                THIS.this_nSenhads       = senhads
-                THIS.this_nSenhaos       = senhaos
-                THIS.this_nDemocreds     = democreds
-                THIS.this_nDigcpfs       = digcpfs
-                THIS.this_nCongvends     = congvends
-                THIS.this_nChkqtdss      = chkqtdss
-                THIS.this_nValitnegs     = valitnegs
-                THIS.this_nCalcmos       = calcmos
-                THIS.this_nChkdval       = chkdval
-                THIS.this_nTabdobrigs    = tabdobrigs
-                THIS.this_nDtemis        = dtemis
-                THIS.this_nConprecs      = conprecs
-                THIS.this_nTrocoauts     = trocoauts
-                THIS.this_nParczeros     = parczeros
-                THIS.this_nBxvlopcrs     = bxvlopcrs
-                THIS.this_nCadcliauts    = cadcliauts
-                THIS.this_nObsitems      = obsitems
-                THIS.this_nVaritems      = varitems
-                THIS.this_nItsituas      = itsituas
-                THIS.this_nHabsubits     = habsubits
-                THIS.this_nOppends       = oppends
-                THIS.this_nCadprods      = cadprods
-                THIS.this_nSubnautos     = subnautos
-                THIS.this_nSenhars       = senhars
-                THIS.this_nTotcompos     = totcompos
-                THIS.this_nChkedesc      = chkedesc
-                THIS.this_nNcpesos       = ncpesos
-                THIS.this_nEditdocs      = editdocs
-                THIS.this_nCempsubns     = cempsubns
-                THIS.this_nCarcbars      = carcbars
-                THIS.this_nCtrllotes     = ctrllotes
-                THIS.this_nOrilotes      = orilotes
-                THIS.this_nReffs         = reffs
-                THIS.this_nCcustos       = ccustos
-                THIS.this_nDcpns         = dcpns
-                THIS.this_nDtbars        = dtbars
-                THIS.this_nAciosens      = aciosens
-                THIS.this_nCliods        = cliods
-                THIS.this_nEdcomis       = edcomis
-                THIS.this_nInfoipis      = infoipis
-                THIS.this_nAgrupas       = agrupas
-                THIS.this_nDigenves      = digenves
-                THIS.this_nDigrecs       = digrecs
-                THIS.this_nEmpsubns      = empsubns
-                THIS.this_nFechmals      = fechmals
-                THIS.this_nHabservs      = habservs
-                THIS.this_nMarcasubns    = marcasubns
-                THIS.this_nTiponfs       = tiponfs
-                THIS.this_nChkacpro      = chkacpro
-                THIS.this_nEdunis        = edunis
-                THIS.this_nAnprodzs      = anprodzs
-                THIS.this_nAutenticas    = autenticas
-                THIS.this_nAutoins       = autoins
-                THIS.this_nBxpagos       = bxpagos
-                THIS.this_nCarvends      = carvends
-                THIS.this_nCbxsubns      = cbxsubns
-                THIS.this_nChecpagos     = checpagos
-                THIS.this_nChkagends     = chkagends
-                THIS.this_nInibcchqs     = inibcchqs
-                THIS.this_nInibmens      = inibmens
-                THIS.this_nInibmlcs      = inibmlcs
-                THIS.this_nNcarsubs      = ncarsubs
-                THIS.this_nObrigvd2s     = obrigvd2s
-                THIS.this_nObrigvds      = obrigvds
-                THIS.this_nTplprecs      = tplprecs
-                THIS.this_nFpubl         = fpubl
-                THIS.this_nNfcompls      = nfcompls
-                *-- numeric(2,0)
-                THIS.this_nDocus         = docus
-                THIS.this_nItautos       = itautos
-                THIS.this_nPrecops       = precops
-                THIS.this_nComisdivs     = comisdivs
-                THIS.this_nTipoops       = tipoops
-                THIS.this_nTrnfis        = trnfis
-                *-- numeric(3,0)
-                THIS.this_nObspads       = obspads
-                THIS.this_nObsfins       = obsfins
-                THIS.this_nObsinis       = obsinis
-                THIS.this_nCdopes        = cdopes
-                *-- numeric(4,0)
-                THIS.this_nNdopes        = ndopes
-                THIS.this_nOrdes         = ordes
-                THIS.this_nQtdites       = qtdites
-                *-- numeric(5,2)
-                THIS.this_nPorcs         = porcs
-                THIS.this_nVcompensas    = vcompensas
-                *-- bit (SQL Server bit -> VFP numeric 0/1 -> logical)
-                THIS.this_lFixcdests     = (fixcdests = 1)
-                THIS.this_lFixcnopes     = (fixcnopes = 1)
-                THIS.this_lFixcorigs     = (fixcorigs = 1)
-                THIS.this_lFixgdests     = (fixgdests = 1)
-                THIS.this_lFixgorigs     = (fixgorigs = 1)
-                THIS.this_lFixgropes     = (fixgropes = 1)
-                THIS.this_lFixgvends     = (fixgvends = 1)
-                THIS.this_lChkfunds      = (chkfunds = 1)
-                THIS.this_lFixgven2s     = (fixgven2s = 1)
-                *-- datetime
-                THIS.this_dDatatrans     = datatrans
-                *-- text/memo
-                THIS.this_mObsopes       = ALLTRIM(obsopes)
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_nPedclis = TratarNulo(THIS.CampoReg(loc_oReg, "pedclis"), 0)
+                THIS.this_nZerqtds = TratarNulo(THIS.CampoReg(loc_oReg, "zerqtds"), 0)
+                THIS.this_nValinotas = TratarNulo(THIS.CampoReg(loc_oReg, "valinotas"), 0)
+                THIS.this_cDopeetrfs = TratarNulo(THIS.CampoReg(loc_oReg, "dopeetrfs"), "")
+                THIS.this_nValitems = TratarNulo(THIS.CampoReg(loc_oReg, "valitems"), 0)
+                THIS.this_nExibsits = TratarNulo(THIS.CampoReg(loc_oReg, "exibsits"), 0)
+                THIS.this_nChkqtds = TratarNulo(THIS.CampoReg(loc_oReg, "chkqtds"), 0)
+                THIS.this_nDtcontab = TratarNulo(THIS.CampoReg(loc_oReg, "dtcontab"), 0)
+                THIS.this_cAbrevs = TratarNulo(THIS.CampoReg(loc_oReg, "abrevs"), "")
+                THIS.this_nAltdescs = TratarNulo(THIS.CampoReg(loc_oReg, "altdescs"), 0)
+                THIS.this_nAntecs = TratarNulo(THIS.CampoReg(loc_oReg, "antecs"), 0)
+                THIS.this_nAptpfats = TratarNulo(THIS.CampoReg(loc_oReg, "aptpfats"), 0)
+                THIS.this_nArreds = TratarNulo(THIS.CampoReg(loc_oReg, "arreds"), 0)
+                THIS.this_nBaixasns = TratarNulo(THIS.CampoReg(loc_oReg, "baixasns"), 0)
+                THIS.this_nBxautos = TratarNulo(THIS.CampoReg(loc_oReg, "bxautos"), 0)
+                THIS.this_nBxparcials = TratarNulo(THIS.CampoReg(loc_oReg, "bxparcials"), 0)
+                THIS.this_nCadclis = TratarNulo(THIS.CampoReg(loc_oReg, "cadclis"), 0)
+                THIS.this_nCaixas = TratarNulo(THIS.CampoReg(loc_oReg, "caixas"), 0)
+                THIS.this_nCalcfecs = TratarNulo(THIS.CampoReg(loc_oReg, "calcfecs"), 0)
+                THIS.this_nCarnes = TratarNulo(THIS.CampoReg(loc_oReg, "carnes"), 0)
+                THIS.this_cCcentrals = TratarNulo(THIS.CampoReg(loc_oReg, "ccentrals"), "")
+                THIS.this_nCcomis = TratarNulo(THIS.CampoReg(loc_oReg, "ccomis"), 0)
+                THIS.this_nCdesps = TratarNulo(THIS.CampoReg(loc_oReg, "cdesps"), 0)
+                THIS.this_nChdtentrs = TratarNulo(THIS.CampoReg(loc_oReg, "chdtentrs"), 0)
+                THIS.this_nCheqs = TratarNulo(THIS.CampoReg(loc_oReg, "cheqs"), 0)
+                THIS.this_cCmoes = TratarNulo(THIS.CampoReg(loc_oReg, "cmoes"), "")
+                THIS.this_cCnopes = TratarNulo(THIS.CampoReg(loc_oReg, "cnopes"), "")
+                THIS.this_nCodbars = TratarNulo(THIS.CampoReg(loc_oReg, "codbars"), 0)
+                THIS.this_nComcargs = TratarNulo(THIS.CampoReg(loc_oReg, "comcargs"), 0)
+                THIS.this_cCondests = TratarNulo(THIS.CampoReg(loc_oReg, "condests"), "")
+                THIS.this_nCondsubs = TratarNulo(THIS.CampoReg(loc_oReg, "condsubs"), 0)
+                THIS.this_nConfes = TratarNulo(THIS.CampoReg(loc_oReg, "confes"), 0)
+                THIS.this_cConorigs = TratarNulo(THIS.CampoReg(loc_oReg, "conorigs"), "")
+                THIS.this_nConosubs = TratarNulo(THIS.CampoReg(loc_oReg, "conosubs"), 0)
+                THIS.this_nConsclis = TratarNulo(THIS.CampoReg(loc_oReg, "consclis"), 0)
+                THIS.this_nConsers = TratarNulo(THIS.CampoReg(loc_oReg, "consers"), 0)
+                THIS.this_nConsgs = TratarNulo(THIS.CampoReg(loc_oReg, "consgs"), 0)
+                THIS.this_cContas = TratarNulo(THIS.CampoReg(loc_oReg, "contas"), "")
+                THIS.this_nCopers = TratarNulo(THIS.CampoReg(loc_oReg, "copers"), 0)
+                THIS.this_nCrepls = TratarNulo(THIS.CampoReg(loc_oReg, "crepls"), 0)
+                THIS.this_nCtipos = TratarNulo(THIS.CampoReg(loc_oReg, "ctipos"), 0)
+                THIS.this_nCupfis = TratarNulo(THIS.CampoReg(loc_oReg, "cupfis"), 0)
+                THIS.this_dDatatrans = TratarNulo(THIS.CampoReg(loc_oReg, "datatrans"), {})
+                THIS.this_nDeacrs = TratarNulo(THIS.CampoReg(loc_oReg, "deacrs"), 0)
+                THIS.this_nDesmembs = TratarNulo(THIS.CampoReg(loc_oReg, "desmembs"), 0)
+                THIS.this_nDestinos = TratarNulo(THIS.CampoReg(loc_oReg, "destinos"), 0)
+                THIS.this_nDfpags = TratarNulo(THIS.CampoReg(loc_oReg, "dfpags"), 0)
+                THIS.this_nDigdoc = TratarNulo(THIS.CampoReg(loc_oReg, "digdoc"), 0)
+                THIS.this_nDigitens = TratarNulo(THIS.CampoReg(loc_oReg, "digitens"), 0)
+                THIS.this_nDigobs = TratarNulo(THIS.CampoReg(loc_oReg, "digobs"), 0)
+                THIS.this_nDocus = TratarNulo(THIS.CampoReg(loc_oReg, "docus"), 0)
+                THIS.this_cDopes = TratarNulo(THIS.CampoReg(loc_oReg, "dopes"), "")
+                THIS.this_nDtentrs = TratarNulo(THIS.CampoReg(loc_oReg, "dtentrs"), 0)
+                THIS.this_nEdcotas = TratarNulo(THIS.CampoReg(loc_oReg, "edcotas"), 0)
+                THIS.this_nEdtpfats = TratarNulo(THIS.CampoReg(loc_oReg, "edtpfats"), 0)
+                THIS.this_nEfators = TratarNulo(THIS.CampoReg(loc_oReg, "efators"), 0)
+                THIS.this_cEmppads = TratarNulo(THIS.CampoReg(loc_oReg, "emppads"), "")
+                THIS.this_nEpesos = TratarNulo(THIS.CampoReg(loc_oReg, "epesos"), 0)
+                THIS.this_nEprecos = TratarNulo(THIS.CampoReg(loc_oReg, "eprecos"), 0)
+                THIS.this_nEstdests = TratarNulo(THIS.CampoReg(loc_oReg, "estdests"), 0)
+                THIS.this_nEstoqs = TratarNulo(THIS.CampoReg(loc_oReg, "estoqs"), 0)
+                THIS.this_nEstorigs = TratarNulo(THIS.CampoReg(loc_oReg, "estorigs"), 0)
+                THIS.this_nExpends = TratarNulo(THIS.CampoReg(loc_oReg, "expends"), 0)
+                THIS.this_nFatauts = TratarNulo(THIS.CampoReg(loc_oReg, "fatauts"), 0)
+                THIS.this_lFixcdests = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixcdests"))
+                THIS.this_lFixcnopes = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixcnopes"))
+                THIS.this_lFixcorigs = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixcorigs"))
+                THIS.this_lFixgdests = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixgdests"))
+                THIS.this_lFixgorigs = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixgorigs"))
+                THIS.this_lFixgropes = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixgropes"))
+                THIS.this_lFixgvends = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixgvends"))
+                THIS.this_nGlobalizas = TratarNulo(THIS.CampoReg(loc_oReg, "globalizas"), 0)
+                THIS.this_cGrudests = TratarNulo(THIS.CampoReg(loc_oReg, "grudests"), "")
+                THIS.this_cGruorigs = TratarNulo(THIS.CampoReg(loc_oReg, "gruorigs"), "")
+                THIS.this_cGrupos = TratarNulo(THIS.CampoReg(loc_oReg, "grupos"), "")
+                THIS.this_cGrvends = TratarNulo(THIS.CampoReg(loc_oReg, "grvends"), "")
+                THIS.this_nImagems = TratarNulo(THIS.CampoReg(loc_oReg, "imagems"), 0)
+                THIS.this_nItautos = TratarNulo(THIS.CampoReg(loc_oReg, "itautos"), 0)
+                THIS.this_nItemalfas = TratarNulo(THIS.CampoReg(loc_oReg, "itemalfas"), 0)
+                THIS.this_nItemzeros = TratarNulo(THIS.CampoReg(loc_oReg, "itemzeros"), 0)
+                THIS.this_nLimcres = TratarNulo(THIS.CampoReg(loc_oReg, "limcres"), 0)
+                THIS.this_nLimpauts = TratarNulo(THIS.CampoReg(loc_oReg, "limpauts"), 0)
+                THIS.this_nLprecos = TratarNulo(THIS.CampoReg(loc_oReg, "lprecos"), 0)
+                THIS.this_cMenus = TratarNulo(THIS.CampoReg(loc_oReg, "menus"), "")
+                THIS.this_nMestoqs = TratarNulo(THIS.CampoReg(loc_oReg, "mestoqs"), 0)
+                THIS.this_nNdebitos = TratarNulo(THIS.CampoReg(loc_oReg, "ndebitos"), 0)
+                THIS.this_nNdopes = TratarNulo(THIS.CampoReg(loc_oReg, "ndopes"), 0)
+                THIS.this_nNfiscals = TratarNulo(THIS.CampoReg(loc_oReg, "nfiscals"), 0)
+                THIS.this_cNivels = TratarNulo(THIS.CampoReg(loc_oReg, "nivels"), "")
+                THIS.this_cNopcrs = TratarNulo(THIS.CampoReg(loc_oReg, "nopcrs"), "")
+                THIS.this_nNumeras = TratarNulo(THIS.CampoReg(loc_oReg, "numeras"), 0)
+                THIS.this_nOpcrs = TratarNulo(THIS.CampoReg(loc_oReg, "opcrs"), 0)
+                THIS.this_nOpers = TratarNulo(THIS.CampoReg(loc_oReg, "opers"), 0)
+                THIS.this_nOrdes = TratarNulo(THIS.CampoReg(loc_oReg, "ordes"), 0)
+                THIS.this_nOrigems = TratarNulo(THIS.CampoReg(loc_oReg, "origems"), 0)
+                THIS.this_nParautos = TratarNulo(THIS.CampoReg(loc_oReg, "parautos"), 0)
+                THIS.this_nParcontas = TratarNulo(THIS.CampoReg(loc_oReg, "parcontas"), 0)
+                THIS.this_nParcs = TratarNulo(THIS.CampoReg(loc_oReg, "parcs"), 0)
+                THIS.this_nParrecals = TratarNulo(THIS.CampoReg(loc_oReg, "parrecals"), 0)
+                THIS.this_nPesoauts = TratarNulo(THIS.CampoReg(loc_oReg, "pesoauts"), 0)
+                THIS.this_nPesods = TratarNulo(THIS.CampoReg(loc_oReg, "pesods"), 0)
+                THIS.this_nPesos = TratarNulo(THIS.CampoReg(loc_oReg, "pesos"), 0)
+                THIS.this_nPesovts = TratarNulo(THIS.CampoReg(loc_oReg, "pesovts"), 0)
+                THIS.this_nPorcs = TratarNulo(THIS.CampoReg(loc_oReg, "porcs"), 0)
+                THIS.this_nPrecoauts = TratarNulo(THIS.CampoReg(loc_oReg, "precoauts"), 0)
+                THIS.this_nPrecods = TratarNulo(THIS.CampoReg(loc_oReg, "precods"), 0)
+                THIS.this_nPrecops = TratarNulo(THIS.CampoReg(loc_oReg, "precops"), 0)
+                THIS.this_nPrecovts = TratarNulo(THIS.CampoReg(loc_oReg, "precovts"), 0)
+                THIS.this_nProduc = TratarNulo(THIS.CampoReg(loc_oReg, "produc"), 0)
+                THIS.this_nQtdites = TratarNulo(THIS.CampoReg(loc_oReg, "qtdites"), 0)
+                THIS.this_nQtdpesos = TratarNulo(THIS.CampoReg(loc_oReg, "qtdpesos"), 0)
+                THIS.this_nQtdprecos = TratarNulo(THIS.CampoReg(loc_oReg, "qtdprecos"), 0)
+                THIS.this_nQtdrelevs = TratarNulo(THIS.CampoReg(loc_oReg, "qtdrelevs"), 0)
+                THIS.this_nRelfechas = TratarNulo(THIS.CampoReg(loc_oReg, "relfechas"), 0)
+                THIS.this_nReservas = TratarNulo(THIS.CampoReg(loc_oReg, "reservas"), 0)
+                THIS.this_nResults = TratarNulo(THIS.CampoReg(loc_oReg, "results"), 0)
+                THIS.this_nSituas = TratarNulo(THIS.CampoReg(loc_oReg, "situas"), 0)
+                THIS.this_nSubns = TratarNulo(THIS.CampoReg(loc_oReg, "subns"), 0)
+                THIS.this_nTabdescs = TratarNulo(THIS.CampoReg(loc_oReg, "tabdescs"), 0)
+                THIS.this_cTabdps = TratarNulo(THIS.CampoReg(loc_oReg, "tabdps"), "")
+                THIS.this_nTipoops = TratarNulo(THIS.CampoReg(loc_oReg, "tipoops"), 0)
+                THIS.this_nTransons = TratarNulo(THIS.CampoReg(loc_oReg, "transons"), 0)
+                THIS.this_nTransps = TratarNulo(THIS.CampoReg(loc_oReg, "transps"), 0)
+                THIS.this_nTranss = TratarNulo(THIS.CampoReg(loc_oReg, "transs"), 0)
+                THIS.this_nUnitpesos = TratarNulo(THIS.CampoReg(loc_oReg, "unitpesos"), 0)
+                THIS.this_nValests = TratarNulo(THIS.CampoReg(loc_oReg, "valests"), 0)
+                THIS.this_nValpends = TratarNulo(THIS.CampoReg(loc_oReg, "valpends"), 0)
+                THIS.this_nValpres = TratarNulo(THIS.CampoReg(loc_oReg, "valpres"), 0)
+                THIS.this_nVars = TratarNulo(THIS.CampoReg(loc_oReg, "vars"), 0)
+                THIS.this_nVendas = TratarNulo(THIS.CampoReg(loc_oReg, "vendas"), 0)
+                THIS.this_nVendes = TratarNulo(THIS.CampoReg(loc_oReg, "vendes"), 0)
+                THIS.this_cDopcs = TratarNulo(THIS.CampoReg(loc_oReg, "dopcs"), "")
+                THIS.this_cEspecies = TratarNulo(THIS.CampoReg(loc_oReg, "especies"), "")
+                THIS.this_nSemetiqs = TratarNulo(THIS.CampoReg(loc_oReg, "semetiqs"), 0)
+                THIS.this_cSeries = TratarNulo(THIS.CampoReg(loc_oReg, "series"), "")
+                THIS.this_nCasas = TratarNulo(THIS.CampoReg(loc_oReg, "casas"), 0)
+                THIS.this_nAlttrans = TratarNulo(THIS.CampoReg(loc_oReg, "alttrans"), 0)
+                THIS.this_nDadosnotas = TratarNulo(THIS.CampoReg(loc_oReg, "dadosnotas"), 0)
+                THIS.this_cHist2s = TratarNulo(THIS.CampoReg(loc_oReg, "hist2s"), "")
+                THIS.this_cHists = TratarNulo(THIS.CampoReg(loc_oReg, "hists"), "")
+                THIS.this_nObsdests = TratarNulo(THIS.CampoReg(loc_oReg, "obsdests"), 0)
+                THIS.this_nObsorigs = TratarNulo(THIS.CampoReg(loc_oReg, "obsorigs"), 0)
+                THIS.this_nServicos = TratarNulo(THIS.CampoReg(loc_oReg, "servicos"), 0)
+                THIS.this_nSubnobrigs = TratarNulo(THIS.CampoReg(loc_oReg, "subnobrigs"), 0)
+                THIS.this_nTphist2s = TratarNulo(THIS.CampoReg(loc_oReg, "tphist2s"), 0)
+                THIS.this_nTphists = TratarNulo(THIS.CampoReg(loc_oReg, "tphists"), 0)
+                THIS.this_nBlqdatas = TratarNulo(THIS.CampoReg(loc_oReg, "blqdatas"), 0)
+                THIS.this_nSenhads = TratarNulo(THIS.CampoReg(loc_oReg, "senhads"), 0)
+                THIS.this_nSenhaos = TratarNulo(THIS.CampoReg(loc_oReg, "senhaos"), 0)
+                THIS.this_nDemocreds = TratarNulo(THIS.CampoReg(loc_oReg, "democreds"), 0)
+                THIS.this_nDigcpfs = TratarNulo(THIS.CampoReg(loc_oReg, "digcpfs"), 0)
+                THIS.this_nCongvends = TratarNulo(THIS.CampoReg(loc_oReg, "congvends"), 0)
+                THIS.this_cSubmenus = TratarNulo(THIS.CampoReg(loc_oReg, "submenus"), "")
+                THIS.this_nChkqtdss = TratarNulo(THIS.CampoReg(loc_oReg, "chkqtdss"), 0)
+                THIS.this_nValitnegs = TratarNulo(THIS.CampoReg(loc_oReg, "valitnegs"), 0)
+                THIS.this_nObspads = TratarNulo(THIS.CampoReg(loc_oReg, "obspads"), 0)
+                THIS.this_cGrucados = TratarNulo(THIS.CampoReg(loc_oReg, "grucados"), "")
+                THIS.this_cGrucadds = TratarNulo(THIS.CampoReg(loc_oReg, "grucadds"), "")
+                THIS.this_cGrucadvs = TratarNulo(THIS.CampoReg(loc_oReg, "grucadvs"), "")
+                THIS.this_nCdopes = TratarNulo(THIS.CampoReg(loc_oReg, "cdopes"), 0)
+                THIS.this_nCalcmos = TratarNulo(THIS.CampoReg(loc_oReg, "calcmos"), 0)
+                THIS.this_cCfos = TratarNulo(THIS.CampoReg(loc_oReg, "cfos"), "")
+                THIS.this_nChkdval = TratarNulo(THIS.CampoReg(loc_oReg, "chkdval"), 0)
+                THIS.this_cObsopes = TratarNulo(THIS.CampoReg(loc_oReg, "obsopes"), "")
+                THIS.this_cRelfechgrs = TratarNulo(THIS.CampoReg(loc_oReg, "relfechgrs"), "")
+                THIS.this_cTitopes = TratarNulo(THIS.CampoReg(loc_oReg, "titopes"), "")
+                THIS.this_nTrnfis = TratarNulo(THIS.CampoReg(loc_oReg, "trnfis"), 0)
+                THIS.this_cDopestrfs = TratarNulo(THIS.CampoReg(loc_oReg, "dopestrfs"), "")
+                THIS.this_nTabdobrigs = TratarNulo(THIS.CampoReg(loc_oReg, "tabdobrigs"), 0)
+                THIS.this_nDtemis = TratarNulo(THIS.CampoReg(loc_oReg, "dtemis"), 0)
+                THIS.this_nConprecs = TratarNulo(THIS.CampoReg(loc_oReg, "conprecs"), 0)
+                THIS.this_cOperchqes = TratarNulo(THIS.CampoReg(loc_oReg, "operchqes"), "")
+                THIS.this_cOperchqss = TratarNulo(THIS.CampoReg(loc_oReg, "operchqss"), "")
+                THIS.this_nTrocoauts = TratarNulo(THIS.CampoReg(loc_oReg, "trocoauts"), 0)
+                THIS.this_cGremiss = TratarNulo(THIS.CampoReg(loc_oReg, "gremiss"), "")
+                THIS.this_cConemiss = TratarNulo(THIS.CampoReg(loc_oReg, "conemiss"), "")
+                THIS.this_nParczeros = TratarNulo(THIS.CampoReg(loc_oReg, "parczeros"), 0)
+                THIS.this_nBxvlopcrs = TratarNulo(THIS.CampoReg(loc_oReg, "bxvlopcrs"), 0)
+                THIS.this_cOperfisics = TratarNulo(THIS.CampoReg(loc_oReg, "operfisics"), "")
+                THIS.this_cCodpropads = TratarNulo(THIS.CampoReg(loc_oReg, "codpropads"), "")
+                THIS.this_nCadcliauts = TratarNulo(THIS.CampoReg(loc_oReg, "cadcliauts"), 0)
+                THIS.this_cFpagopcrs = TratarNulo(THIS.CampoReg(loc_oReg, "fpagopcrs"), "")
+                THIS.this_nObsitems = TratarNulo(THIS.CampoReg(loc_oReg, "obsitems"), 0)
+                THIS.this_nVaritems = TratarNulo(THIS.CampoReg(loc_oReg, "varitems"), 0)
+                THIS.this_nItsituas = TratarNulo(THIS.CampoReg(loc_oReg, "itsituas"), 0)
+                THIS.this_nHabsubits = TratarNulo(THIS.CampoReg(loc_oReg, "habsubits"), 0)
+                THIS.this_nOppends = TratarNulo(THIS.CampoReg(loc_oReg, "oppends"), 0)
+                THIS.this_nCadprods = TratarNulo(THIS.CampoReg(loc_oReg, "cadprods"), 0)
+                THIS.this_nSubnautos = TratarNulo(THIS.CampoReg(loc_oReg, "subnautos"), 0)
+                THIS.this_nSenhars = TratarNulo(THIS.CampoReg(loc_oReg, "senhars"), 0)
+                THIS.this_nTotcompos = TratarNulo(THIS.CampoReg(loc_oReg, "totcompos"), 0)
+                THIS.this_nChkedesc = TratarNulo(THIS.CampoReg(loc_oReg, "chkedesc"), 0)
+                THIS.this_nNcpesos = TratarNulo(THIS.CampoReg(loc_oReg, "ncpesos"), 0)
+                THIS.this_cLprecopads = TratarNulo(THIS.CampoReg(loc_oReg, "lprecopads"), "")
+                THIS.this_nEditdocs = TratarNulo(THIS.CampoReg(loc_oReg, "editdocs"), 0)
+                THIS.this_nCempsubns = TratarNulo(THIS.CampoReg(loc_oReg, "cempsubns"), 0)
+                THIS.this_nComisdivs = TratarNulo(THIS.CampoReg(loc_oReg, "comisdivs"), 0)
+                THIS.this_nCarcbars = TratarNulo(THIS.CampoReg(loc_oReg, "carcbars"), 0)
+                THIS.this_nCtrllotes = TratarNulo(THIS.CampoReg(loc_oReg, "ctrllotes"), 0)
+                THIS.this_cMascvens = TratarNulo(THIS.CampoReg(loc_oReg, "mascvens"), "")
+                THIS.this_nOrilotes = TratarNulo(THIS.CampoReg(loc_oReg, "orilotes"), 0)
+                THIS.this_nReffs = TratarNulo(THIS.CampoReg(loc_oReg, "reffs"), 0)
+                THIS.this_nCcustos = TratarNulo(THIS.CampoReg(loc_oReg, "ccustos"), 0)
+                THIS.this_nDcpns = TratarNulo(THIS.CampoReg(loc_oReg, "dcpns"), 0)
+                THIS.this_nDtbars = TratarNulo(THIS.CampoReg(loc_oReg, "dtbars"), 0)
+                THIS.this_nAciosens = TratarNulo(THIS.CampoReg(loc_oReg, "aciosens"), 0)
+                THIS.this_lChkfunds = ConverterParaLogico(THIS.CampoReg(loc_oReg, "chkfunds"))
+                THIS.this_nCliods = TratarNulo(THIS.CampoReg(loc_oReg, "cliods"), 0)
+                THIS.this_nEdcomis = TratarNulo(THIS.CampoReg(loc_oReg, "edcomis"), 0)
+                THIS.this_cImpclis = TratarNulo(THIS.CampoReg(loc_oReg, "impclis"), "")
+                THIS.this_cOpernf = TratarNulo(THIS.CampoReg(loc_oReg, "opernf"), "")
+                THIS.this_nInfoipis = TratarNulo(THIS.CampoReg(loc_oReg, "infoipis"), 0)
+                THIS.this_nAgrupas = TratarNulo(THIS.CampoReg(loc_oReg, "agrupas"), 0)
+                THIS.this_cCodconpads = TratarNulo(THIS.CampoReg(loc_oReg, "codconpads"), "")
+                THIS.this_nDigenves = TratarNulo(THIS.CampoReg(loc_oReg, "digenves"), 0)
+                THIS.this_nDigrecs = TratarNulo(THIS.CampoReg(loc_oReg, "digrecs"), 0)
+                THIS.this_cEmpbxs = TratarNulo(THIS.CampoReg(loc_oReg, "empbxs"), "")
+                THIS.this_cEmplancs = TratarNulo(THIS.CampoReg(loc_oReg, "emplancs"), "")
+                THIS.this_nEmpsubns = TratarNulo(THIS.CampoReg(loc_oReg, "empsubns"), 0)
+                THIS.this_nFechmals = TratarNulo(THIS.CampoReg(loc_oReg, "fechmals"), 0)
+                THIS.this_nHabservs = TratarNulo(THIS.CampoReg(loc_oReg, "habservs"), 0)
+                THIS.this_nMarcasubns = TratarNulo(THIS.CampoReg(loc_oReg, "marcasubns"), 0)
+                THIS.this_cOpepads = TratarNulo(THIS.CampoReg(loc_oReg, "opepads"), "")
+                THIS.this_cProgramas = TratarNulo(THIS.CampoReg(loc_oReg, "programas"), "")
+                THIS.this_nTiponfs = TratarNulo(THIS.CampoReg(loc_oReg, "tiponfs"), 0)
+                THIS.this_nChkacpro = TratarNulo(THIS.CampoReg(loc_oReg, "chkacpro"), 0)
+                THIS.this_nEdunis = TratarNulo(THIS.CampoReg(loc_oReg, "edunis"), 0)
+                THIS.this_cCtipomarms = TratarNulo(THIS.CampoReg(loc_oReg, "ctipomarms"), "")
+                THIS.this_nAnprodzs = TratarNulo(THIS.CampoReg(loc_oReg, "anprodzs"), 0)
+                THIS.this_nObsfins = TratarNulo(THIS.CampoReg(loc_oReg, "obsfins"), 0)
+                THIS.this_nObsinis = TratarNulo(THIS.CampoReg(loc_oReg, "obsinis"), 0)
+                THIS.this_nAutenticas = TratarNulo(THIS.CampoReg(loc_oReg, "autenticas"), 0)
+                THIS.this_nAutoins = TratarNulo(THIS.CampoReg(loc_oReg, "autoins"), 0)
+                THIS.this_nBxpagos = TratarNulo(THIS.CampoReg(loc_oReg, "bxpagos"), 0)
+                THIS.this_cCarqicones = TratarNulo(THIS.CampoReg(loc_oReg, "carqicones"), "")
+                THIS.this_nCarvends = TratarNulo(THIS.CampoReg(loc_oReg, "carvends"), 0)
+                THIS.this_nCbxsubns = TratarNulo(THIS.CampoReg(loc_oReg, "cbxsubns"), 0)
+                THIS.this_nChecpagos = TratarNulo(THIS.CampoReg(loc_oReg, "checpagos"), 0)
+                THIS.this_nChkagends = TratarNulo(THIS.CampoReg(loc_oReg, "chkagends"), 0)
+                THIS.this_cDopcreds = TratarNulo(THIS.CampoReg(loc_oReg, "dopcreds"), "")
+                THIS.this_lFixgven2s = ConverterParaLogico(THIS.CampoReg(loc_oReg, "fixgven2s"))
+                THIS.this_nInibcchqs = TratarNulo(THIS.CampoReg(loc_oReg, "inibcchqs"), 0)
+                THIS.this_nInibmens = TratarNulo(THIS.CampoReg(loc_oReg, "inibmens"), 0)
+                THIS.this_nInibmlcs = TratarNulo(THIS.CampoReg(loc_oReg, "inibmlcs"), 0)
+                THIS.this_nNcarsubs = TratarNulo(THIS.CampoReg(loc_oReg, "ncarsubs"), 0)
+                THIS.this_nObrigvd2s = TratarNulo(THIS.CampoReg(loc_oReg, "obrigvd2s"), 0)
+                THIS.this_nObrigvds = TratarNulo(THIS.CampoReg(loc_oReg, "obrigvds"), 0)
+                THIS.this_nTplprecs = TratarNulo(THIS.CampoReg(loc_oReg, "tplprecs"), 0)
+                THIS.this_nVcompensas = TratarNulo(THIS.CampoReg(loc_oReg, "vcompensas"), 0)
+                THIS.this_nFpubl = TratarNulo(THIS.CampoReg(loc_oReg, "fpubl"), 0)
+                THIS.this_nNfcompls = TratarNulo(THIS.CampoReg(loc_oReg, "nfcompls"), 0)
+                THIS.this_cCfgfinancs = TratarNulo(THIS.CampoReg(loc_oReg, "cfgfinancs"), "")
                 loc_lResultado = .T.
             ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro em CarregarDoCursor")
-        ENDTRY
+        ENDIF
         RETURN loc_lResultado
     ENDPROC
 
     *====================================================================
-    * Inserir - Insere novo registro na tabela SigCdOpe
+    * CarregarFilhaCdd - Mapeia TODAS as colunas de SigOpCdd do registro corrente do cursor
+    *====================================================================
+    PROCEDURE CarregarFilhaCdd(par_cAliasCursor)
+        LOCAL loc_lResultado, loc_oReg
+        loc_lResultado = .F.
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_nCdd_Altvd2s = TratarNulo(THIS.CampoReg(loc_oReg, "altvd2s"), 0)
+                THIS.this_nCdd_Carpms = TratarNulo(THIS.CampoReg(loc_oReg, "carpms"), 0)
+                THIS.this_nCdd_Cbxpagos = TratarNulo(THIS.CampoReg(loc_oReg, "cbxpagos"), 0)
+                THIS.this_nCdd_Dcklogos = TratarNulo(THIS.CampoReg(loc_oReg, "dcklogos"), 0)
+                THIS.this_nCdd_Diaspends = TratarNulo(THIS.CampoReg(loc_oReg, "diaspends"), 0)
+                THIS.this_cCdd_Dopes = TratarNulo(THIS.CampoReg(loc_oReg, "dopes"), "")
+                THIS.this_nCdd_Ncardims = TratarNulo(THIS.CampoReg(loc_oReg, "ncardims"), 0)
+                THIS.this_nCdd_Ncarfrts = TratarNulo(THIS.CampoReg(loc_oReg, "ncarfrts"), 0)
+                THIS.this_nCdd_Pgsubnns = TratarNulo(THIS.CampoReg(loc_oReg, "pgsubnns"), 0)
+                THIS.this_nCdd_Pnompads = TratarNulo(THIS.CampoReg(loc_oReg, "pnompads"), 0)
+                THIS.this_nCdd_Casqtds = TratarNulo(THIS.CampoReg(loc_oReg, "casqtds"), 0)
+                THIS.this_nCdd_Chkimpdp = TratarNulo(THIS.CampoReg(loc_oReg, "chkimpdp"), 0)
+                THIS.this_nCdd_Chklimops = TratarNulo(THIS.CampoReg(loc_oReg, "chklimops"), 0)
+                THIS.this_nCdd_Dckacess = TratarNulo(THIS.CampoReg(loc_oReg, "dckacess"), 0)
+                THIS.this_nCdd_Dckimppd = TratarNulo(THIS.CampoReg(loc_oReg, "dckimppd"), 0)
+                THIS.this_nCdd_Ddblqs = TratarNulo(THIS.CampoReg(loc_oReg, "ddblqs"), 0)
+                THIS.this_cCdd_Docacess = TratarNulo(THIS.CampoReg(loc_oReg, "docacess"), "")
+                THIS.this_nCdd_Locentobs = TratarNulo(THIS.CampoReg(loc_oReg, "locentobs"), 0)
+                THIS.this_nCdd_Mtcubs = TratarNulo(THIS.CampoReg(loc_oReg, "mtcubs"), 0)
+                THIS.this_nCdd_Ncardesps = TratarNulo(THIS.CampoReg(loc_oReg, "ncardesps"), 0)
+                THIS.this_nCdd_Nzerdcs = TratarNulo(THIS.CampoReg(loc_oReg, "nzerdcs"), 0)
+                THIS.this_nCdd_Subntimers = TratarNulo(THIS.CampoReg(loc_oReg, "subntimers"), 0)
+                THIS.this_nCdd_Tpfatos = TratarNulo(THIS.CampoReg(loc_oReg, "tpfatos"), 0)
+                THIS.this_nCdd_Tptletiqs = TratarNulo(THIS.CampoReg(loc_oReg, "tptletiqs"), 0)
+                THIS.this_nCdd_Chkuteis = TratarNulo(THIS.CampoReg(loc_oReg, "chkuteis"), 0)
+                THIS.this_nCdd_Editagends = TratarNulo(THIS.CampoReg(loc_oReg, "editagends"), 0)
+                THIS.this_cCdd_Agemasks = TratarNulo(THIS.CampoReg(loc_oReg, "agemasks"), "")
+                THIS.this_cCdd_Agepads = TratarNulo(THIS.CampoReg(loc_oReg, "agepads"), "")
+                THIS.this_nCdd_Calcvols = TratarNulo(THIS.CampoReg(loc_oReg, "calcvols"), 0)
+                THIS.this_nCdd_Carloclzs = TratarNulo(THIS.CampoReg(loc_oReg, "carloclzs"), 0)
+                THIS.this_nCdd_Chkdupls = TratarNulo(THIS.CampoReg(loc_oReg, "chkdupls"), 0)
+                THIS.this_nCdd_Chkifors = TratarNulo(THIS.CampoReg(loc_oReg, "chkifors"), 0)
+                THIS.this_nCdd_Chkimpmon = TratarNulo(THIS.CampoReg(loc_oReg, "chkimpmon"), 0)
+                THIS.this_nCdd_Chkimprot = TratarNulo(THIS.CampoReg(loc_oReg, "chkimprot"), 0)
+                THIS.this_nCdd_Chkvdocp = TratarNulo(THIS.CampoReg(loc_oReg, "chkvdocp"), 0)
+                THIS.this_nCdd_Contades = TratarNulo(THIS.CampoReg(loc_oReg, "contades"), 0)
+                THIS.this_cCdd_Docprzljs = TratarNulo(THIS.CampoReg(loc_oReg, "docprzljs"), "")
+                THIS.this_cCdd_Empprcs = TratarNulo(THIS.CampoReg(loc_oReg, "empprcs"), "")
+                THIS.this_nCdd_Grvautos = TratarNulo(THIS.CampoReg(loc_oReg, "grvautos"), 0)
+                THIS.this_nCdd_Itclfs = TratarNulo(THIS.CampoReg(loc_oReg, "itclfs"), 0)
+                THIS.this_nCdd_Itunifs = TratarNulo(THIS.CampoReg(loc_oReg, "itunifs"), 0)
+                THIS.this_nCdd_Libcsens = TratarNulo(THIS.CampoReg(loc_oReg, "libcsens"), 0)
+                THIS.this_nCdd_Ncardscs = TratarNulo(THIS.CampoReg(loc_oReg, "ncardscs"), 0)
+                THIS.this_cCdd_Origmercs = TratarNulo(THIS.CampoReg(loc_oReg, "origmercs"), "")
+                THIS.this_nCdd_Palmests = TratarNulo(THIS.CampoReg(loc_oReg, "palmests"), 0)
+                THIS.this_nCdd_Przljs = TratarNulo(THIS.CampoReg(loc_oReg, "przljs"), 0)
+                THIS.this_nCdd_Subfretes = TratarNulo(THIS.CampoReg(loc_oReg, "subfretes"), 0)
+                THIS.this_nCdd_Varps = TratarNulo(THIS.CampoReg(loc_oReg, "varps"), 0)
+                THIS.this_cCdd_Contaods = TratarNulo(THIS.CampoReg(loc_oReg, "contaods"), "")
+                THIS.this_nCdd_Dckdpro3s = TratarNulo(THIS.CampoReg(loc_oReg, "dckdpro3s"), 0)
+                THIS.this_nCdd_Dmcppqs = TratarNulo(THIS.CampoReg(loc_oReg, "dmcppqs"), 0)
+                THIS.this_nCdd_Identpro = TratarNulo(THIS.CampoReg(loc_oReg, "identpro"), 0)
+                THIS.this_nCdd_Optcts = TratarNulo(THIS.CampoReg(loc_oReg, "optcts"), 0)
+                THIS.this_nCdd_Unicrefs = TratarNulo(THIS.CampoReg(loc_oReg, "unicrefs"), 0)
+                THIS.this_nCdd_Consigs = TratarNulo(THIS.CampoReg(loc_oReg, "consigs"), 0)
+                THIS.this_nCdd_Acaos = TratarNulo(THIS.CampoReg(loc_oReg, "acaos"), 0)
+                THIS.this_nCdd_Chkqtminv = TratarNulo(THIS.CampoReg(loc_oReg, "chkqtminv"), 0)
+                THIS.this_cCdd_Status = TratarNulo(THIS.CampoReg(loc_oReg, "status"), "")
+                THIS.this_nCdd_Unidopes = TratarNulo(THIS.CampoReg(loc_oReg, "unidopes"), 0)
+                THIS.this_nCdd_Atuapesos = TratarNulo(THIS.CampoReg(loc_oReg, "atuapesos"), 0)
+                THIS.this_nCdd_Atucotas = TratarNulo(THIS.CampoReg(loc_oReg, "atucotas"), 0)
+                THIS.this_nCdd_Bcsts = TratarNulo(THIS.CampoReg(loc_oReg, "bcsts"), 0)
+                THIS.this_nCdd_Cancnfs = TratarNulo(THIS.CampoReg(loc_oReg, "cancnfs"), 0)
+                THIS.this_nCdd_Cardnfs = TratarNulo(THIS.CampoReg(loc_oReg, "cardnfs"), 0)
+                THIS.this_nCdd_Carouvlrs = TratarNulo(THIS.CampoReg(loc_oReg, "carouvlrs"), 0)
+                THIS.this_nCdd_Carvliqos = TratarNulo(THIS.CampoReg(loc_oReg, "carvliqos"), 0)
+                THIS.this_nCdd_Carvlliqs = TratarNulo(THIS.CampoReg(loc_oReg, "carvlliqs"), 0)
+                THIS.this_nCdd_Chkcfop = TratarNulo(THIS.CampoReg(loc_oReg, "chkcfop"), 0)
+                THIS.this_nCdd_Chkconta = TratarNulo(THIS.CampoReg(loc_oReg, "chkconta"), 0)
+                THIS.this_nCdd_Chklmpss = TratarNulo(THIS.CampoReg(loc_oReg, "chklmpss"), 0)
+                THIS.this_cCdd_Codbcrts = TratarNulo(THIS.CampoReg(loc_oReg, "codbcrts"), "")
+                THIS.this_cCdd_Codstss = TratarNulo(THIS.CampoReg(loc_oReg, "codstss"), "")
+                THIS.this_cCdd_Codtgops = TratarNulo(THIS.CampoReg(loc_oReg, "codtgops"), "")
+                THIS.this_nCdd_Confics = TratarNulo(THIS.CampoReg(loc_oReg, "confics"), 0)
+                THIS.this_nCdd_Consubnvs = TratarNulo(THIS.CampoReg(loc_oReg, "consubnvs"), 0)
+                THIS.this_nCdd_Ctacusus = TratarNulo(THIS.CampoReg(loc_oReg, "ctacusus"), 0)
+                THIS.this_nCdd_Ctipiicms = TratarNulo(THIS.CampoReg(loc_oReg, "ctipiicms"), 0)
+                THIS.this_nCdd_Dckeqs = TratarNulo(THIS.CampoReg(loc_oReg, "dckeqs"), 0)
+                THIS.this_nCdd_Dckidenti = TratarNulo(THIS.CampoReg(loc_oReg, "dckidenti"), 0)
+                THIS.this_nCdd_Dckimpcd = TratarNulo(THIS.CampoReg(loc_oReg, "dckimpcd"), 0)
+                THIS.this_nCdd_Dckimpiss = TratarNulo(THIS.CampoReg(loc_oReg, "dckimpiss"), 0)
+                THIS.this_nCdd_Ddintopes = TratarNulo(THIS.CampoReg(loc_oReg, "ddintopes"), 0)
+                THIS.this_nCdd_Distribs = TratarNulo(THIS.CampoReg(loc_oReg, "distribs"), 0)
+                THIS.this_cCdd_Doceqs = TratarNulo(THIS.CampoReg(loc_oReg, "doceqs"), "")
+                THIS.this_cCdd_Docidenti = TratarNulo(THIS.CampoReg(loc_oReg, "docidenti"), "")
+                THIS.this_cCdd_Dociss = TratarNulo(THIS.CampoReg(loc_oReg, "dociss"), "")
+                THIS.this_nCdd_Dstkipis = TratarNulo(THIS.CampoReg(loc_oReg, "dstkipis"), 0)
+                THIS.this_nCdd_Dtvcpars = TratarNulo(THIS.CampoReg(loc_oReg, "dtvcpars"), 0)
+                THIS.this_nCdd_Etqsaids = TratarNulo(THIS.CampoReg(loc_oReg, "etqsaids"), 0)
+                THIS.this_cCdd_Finpads = TratarNulo(THIS.CampoReg(loc_oReg, "finpads"), "")
+                THIS.this_nCdd_Fisaltdes = TratarNulo(THIS.CampoReg(loc_oReg, "fisaltdes"), 0)
+                THIS.this_nCdd_Gernetiqs = TratarNulo(THIS.CampoReg(loc_oReg, "gernetiqs"), 0)
+                THIS.this_nCdd_Impcdpronf = TratarNulo(THIS.CampoReg(loc_oReg, "impcdpronf"), 0)
+                THIS.this_nCdd_Impdfpronf = TratarNulo(THIS.CampoReg(loc_oReg, "impdfpronf"), 0)
+                THIS.this_nCdd_Impfxsers = TratarNulo(THIS.CampoReg(loc_oReg, "impfxsers"), 0)
+                THIS.this_nCdd_Impvres = TratarNulo(THIS.CampoReg(loc_oReg, "impvres"), 0)
+                THIS.this_nCdd_Inibcasas = TratarNulo(THIS.CampoReg(loc_oReg, "inibcasas"), 0)
+                THIS.this_cCdd_Mercs = TratarNulo(THIS.CampoReg(loc_oReg, "mercs"), "")
+                THIS.this_nCdd_Mindesps = TratarNulo(THIS.CampoReg(loc_oReg, "mindesps"), 0)
+                THIS.this_nCdd_Minfretes = TratarNulo(THIS.CampoReg(loc_oReg, "minfretes"), 0)
+                THIS.this_nCdd_Minseguros = TratarNulo(THIS.CampoReg(loc_oReg, "minseguros"), 0)
+                THIS.this_nCdd_Nchkgrps = TratarNulo(THIS.CampoReg(loc_oReg, "nchkgrps"), 0)
+                THIS.this_nCdd_Nidentfixa = TratarNulo(THIS.CampoReg(loc_oReg, "nidentfixa"), 0)
+                THIS.this_nCdd_Nlimpafoto = TratarNulo(THIS.CampoReg(loc_oReg, "nlimpafoto"), 0)
+                THIS.this_nCdd_Nnfobrigs = TratarNulo(THIS.CampoReg(loc_oReg, "nnfobrigs"), 0)
+                THIS.this_nCdd_Nrecfins = TratarNulo(THIS.CampoReg(loc_oReg, "nrecfins"), 0)
+                THIS.this_nCdd_Nseriapads = TratarNulo(THIS.CampoReg(loc_oReg, "nseriapads"), 0)
+                THIS.this_nCdd_Opcsnas = TratarNulo(THIS.CampoReg(loc_oReg, "opcsnas"), 0)
+                THIS.this_cCdd_Opegops = TratarNulo(THIS.CampoReg(loc_oReg, "opegops"), "")
+                THIS.this_cCdd_Opepadcs = TratarNulo(THIS.CampoReg(loc_oReg, "opepadcs"), "")
+                THIS.this_nCdd_Otica = TratarNulo(THIS.CampoReg(loc_oReg, "otica"), 0)
+                THIS.this_nCdd_Pendsvs = TratarNulo(THIS.CampoReg(loc_oReg, "pendsvs"), 0)
+                THIS.this_nCdd_Pscomis = TratarNulo(THIS.CampoReg(loc_oReg, "pscomis"), 0)
+                THIS.this_nCdd_Qtdias = TratarNulo(THIS.CampoReg(loc_oReg, "qtdias"), 0)
+                THIS.this_nCdd_Rcfinas = TratarNulo(THIS.CampoReg(loc_oReg, "rcfinas"), 0)
+                THIS.this_nCdd_Recvsubs = TratarNulo(THIS.CampoReg(loc_oReg, "recvsubs"), 0)
+                THIS.this_cCdd_Rpss = TratarNulo(THIS.CampoReg(loc_oReg, "rpss"), "")
+                THIS.this_nCdd_Servzs = TratarNulo(THIS.CampoReg(loc_oReg, "servzs"), 0)
+                THIS.this_nCdd_Subnitbxs = TratarNulo(THIS.CampoReg(loc_oReg, "subnitbxs"), 0)
+                THIS.this_nCdd_Trfservs = TratarNulo(THIS.CampoReg(loc_oReg, "trfservs"), 0)
+                THIS.this_nCdd_Abrerefs = TratarNulo(THIS.CampoReg(loc_oReg, "abrerefs"), 0)
+                THIS.this_nCdd_Blqvars = TratarNulo(THIS.CampoReg(loc_oReg, "blqvars"), 0)
+                THIS.this_cCdd_Cargv1s = TratarNulo(THIS.CampoReg(loc_oReg, "cargv1s"), "")
+                THIS.this_cCdd_Cargv2s = TratarNulo(THIS.CampoReg(loc_oReg, "cargv2s"), "")
+                THIS.this_cCdd_Ccors = TratarNulo(THIS.CampoReg(loc_oReg, "ccors"), "")
+                THIS.this_nCdd_Dckfators = TratarNulo(THIS.CampoReg(loc_oReg, "dckfators"), 0)
+                THIS.this_nCdd_Desutils = TratarNulo(THIS.CampoReg(loc_oReg, "desutils"), 0)
+                THIS.this_cCdd_Docfators = TratarNulo(THIS.CampoReg(loc_oReg, "docfators"), "")
+                THIS.this_nCdd_Impfps = TratarNulo(THIS.CampoReg(loc_oReg, "impfps"), 0)
+                THIS.this_cCdd_Msgvars = TratarNulo(THIS.CampoReg(loc_oReg, "msgvars"), "")
+                THIS.this_nCdd_Proeqs = TratarNulo(THIS.CampoReg(loc_oReg, "proeqs"), 0)
+                THIS.this_nCdd_Tpbxsubns = TratarNulo(THIS.CampoReg(loc_oReg, "tpbxsubns"), 0)
+                THIS.this_nCdd_Dcktpeso = TratarNulo(THIS.CampoReg(loc_oReg, "dcktpeso"), 0)
+                THIS.this_cCdd_Doctpeso = TratarNulo(THIS.CampoReg(loc_oReg, "doctpeso"), "")
+                THIS.this_nCdd_Tpunits = TratarNulo(THIS.CampoReg(loc_oReg, "tpunits"), 0)
+                THIS.this_cCdd_Nomecfs = TratarNulo(THIS.CampoReg(loc_oReg, "nomecfs"), "")
+                THIS.this_nCdd_Tpgrades = TratarNulo(THIS.CampoReg(loc_oReg, "tpgrades"), 0)
+                THIS.this_nCdd_Pafecfs = TratarNulo(THIS.CampoReg(loc_oReg, "pafecfs"), 0)
+                THIS.this_nCdd_Dcklinha = TratarNulo(THIS.CampoReg(loc_oReg, "dcklinha"), 0)
+                THIS.this_cCdd_Doclinha = TratarNulo(THIS.CampoReg(loc_oReg, "doclinha"), "")
+                THIS.this_nCdd_Chkcambio = TratarNulo(THIS.CampoReg(loc_oReg, "chkcambio"), 0)
+                THIS.this_nCdd_Chkvarias = TratarNulo(THIS.CampoReg(loc_oReg, "chkvarias"), 0)
+                THIS.this_nCdd_Dcktpfats = TratarNulo(THIS.CampoReg(loc_oReg, "dcktpfats"), 0)
+                THIS.this_nCdd_Divvars = TratarNulo(THIS.CampoReg(loc_oReg, "divvars"), 0)
+                THIS.this_cCdd_Doctpfats = TratarNulo(THIS.CampoReg(loc_oReg, "doctpfats"), "")
+                THIS.this_nCdd_Stacancs = TratarNulo(THIS.CampoReg(loc_oReg, "stacancs"), 0)
+                THIS.this_nCdd_Starepros = TratarNulo(THIS.CampoReg(loc_oReg, "starepros"), 0)
+                THIS.this_nCdd_Carsubcoms = TratarNulo(THIS.CampoReg(loc_oReg, "carsubcoms"), 0)
+                THIS.this_nCdd_Chkobs = TratarNulo(THIS.CampoReg(loc_oReg, "chkobs"), 0)
+                THIS.this_nCdd_Chkreservs = TratarNulo(THIS.CampoReg(loc_oReg, "chkreservs"), 0)
+                THIS.this_cCdd_Stsfixs = TratarNulo(THIS.CampoReg(loc_oReg, "stsfixs"), "")
+                THIS.this_cCdd_Stsgrvs = TratarNulo(THIS.CampoReg(loc_oReg, "stsgrvs"), "")
+                THIS.this_cCdd_Stssubs = TratarNulo(THIS.CampoReg(loc_oReg, "stssubs"), "")
+                THIS.this_nCdd_Nreporis = TratarNulo(THIS.CampoReg(loc_oReg, "nreporis"), 0)
+                THIS.this_nCdd_Divtot = TratarNulo(THIS.CampoReg(loc_oReg, "divtot"), 0)
+                THIS.this_nCdd_Impdfobsnf = TratarNulo(THIS.CampoReg(loc_oReg, "impdfobsnf"), 0)
+                THIS.this_nCdd_Chkrests = TratarNulo(THIS.CampoReg(loc_oReg, "chkrests"), 0)
+                THIS.this_nCdd_Dckcomps = TratarNulo(THIS.CampoReg(loc_oReg, "dckcomps"), 0)
+                THIS.this_nCdd_Dckdivcot = TratarNulo(THIS.CampoReg(loc_oReg, "dckdivcot"), 0)
+                THIS.this_nCdd_Carpubls = TratarNulo(THIS.CampoReg(loc_oReg, "carpubls"), 0)
+                THIS.this_nCdd_Lanfinmats = TratarNulo(THIS.CampoReg(loc_oReg, "lanfinmats"), 0)
+                THIS.this_nCdd_Dcktgv = TratarNulo(THIS.CampoReg(loc_oReg, "dcktgv"), 0)
+                THIS.this_cCdd_Doctgv = TratarNulo(THIS.CampoReg(loc_oReg, "doctgv"), "")
+                THIS.this_cCdd_Configgers = TratarNulo(THIS.CampoReg(loc_oReg, "configgers"), "")
+                THIS.this_nCdd_Empsubnas = TratarNulo(THIS.CampoReg(loc_oReg, "empsubnas"), 0)
+                THIS.this_cCdd_Dopecsts = TratarNulo(THIS.CampoReg(loc_oReg, "dopecsts"), "")
+                THIS.this_nCdd_Alertapeso = TratarNulo(THIS.CampoReg(loc_oReg, "alertapeso"), 0)
+                THIS.this_nCdd_Chkrescomp = TratarNulo(THIS.CampoReg(loc_oReg, "chkrescomp"), 0)
+                THIS.this_nCdd_Cotacaos = TratarNulo(THIS.CampoReg(loc_oReg, "cotacaos"), 0)
+                THIS.this_nCdd_Cotreqger = TratarNulo(THIS.CampoReg(loc_oReg, "cotreqger"), 0)
+                THIS.this_nCdd_Dckobsmov = TratarNulo(THIS.CampoReg(loc_oReg, "dckobsmov"), 0)
+                THIS.this_nCdd_Dcksaldo = TratarNulo(THIS.CampoReg(loc_oReg, "dcksaldo"), 0)
+                THIS.this_nCdd_Dcktotbrt = TratarNulo(THIS.CampoReg(loc_oReg, "dcktotbrt"), 0)
+                THIS.this_nCdd_Dckviaresu = TratarNulo(THIS.CampoReg(loc_oReg, "dckviaresu"), 0)
+                THIS.this_cCdd_Docsaldo = TratarNulo(THIS.CampoReg(loc_oReg, "docsaldo"), "")
+                THIS.this_nCdd_Empdessubn = TratarNulo(THIS.CampoReg(loc_oReg, "empdessubn"), 0)
+                THIS.this_nCdd_Vlrdivqtds = TratarNulo(THIS.CampoReg(loc_oReg, "vlrdivqtds"), 0)
+                THIS.this_nCdd_Lactoconsi = TratarNulo(THIS.CampoReg(loc_oReg, "lactoconsi"), 0)
+                THIS.this_nCdd_Cardocum = TratarNulo(THIS.CampoReg(loc_oReg, "cardocum"), 0)
+                THIS.this_nCdd_Acrvalperc = TratarNulo(THIS.CampoReg(loc_oReg, "acrvalperc"), 0)
+                THIS.this_nCdd_Dckttitm = TratarNulo(THIS.CampoReg(loc_oReg, "dckttitm"), 0)
+                THIS.this_nCdd_Dckfxvobs = TratarNulo(THIS.CampoReg(loc_oReg, "dckfxvobs"), 0)
+                THIS.this_nCdd_Dckfxvimg = TratarNulo(THIS.CampoReg(loc_oReg, "dckfxvimg"), 0)
+                THIS.this_nCdd_Dckfxvlin = TratarNulo(THIS.CampoReg(loc_oReg, "dckfxvlin"), 0)
+                THIS.this_nCdd_Pervalfix = TratarNulo(THIS.CampoReg(loc_oReg, "pervalfix"), 0)
+                THIS.this_nCdd_Variafix = TratarNulo(THIS.CampoReg(loc_oReg, "variafix"), 0)
+                THIS.this_nCdd_Fatitem = TratarNulo(THIS.CampoReg(loc_oReg, "fatitem"), 0)
+                THIS.this_nCdd_Pesoxqtde = TratarNulo(THIS.CampoReg(loc_oReg, "pesoxqtde"), 0)
+                THIS.this_nCdd_Positemgrd = TratarNulo(THIS.CampoReg(loc_oReg, "positemgrd"), 0)
+                THIS.this_nCdd_Carvarfix = TratarNulo(THIS.CampoReg(loc_oReg, "carvarfix"), 0)
+                THIS.this_nCdd_Chkcardesm = TratarNulo(THIS.CampoReg(loc_oReg, "chkcardesm"), 0)
+                THIS.this_nCdd_Chkinslin = TratarNulo(THIS.CampoReg(loc_oReg, "chkinslin"), 0)
+                THIS.this_nCdd_Dcktotas = TratarNulo(THIS.CampoReg(loc_oReg, "dcktotas"), 0)
+                THIS.this_cCdd_Doctotas = TratarNulo(THIS.CampoReg(loc_oReg, "doctotas"), "")
+                THIS.this_nCdd_Visuabaest = TratarNulo(THIS.CampoReg(loc_oReg, "visuabaest"), 0)
+                THIS.this_nCdd_Dckimprod = TratarNulo(THIS.CampoReg(loc_oReg, "dckimprod"), 0)
+                THIS.this_nCdd_Tplocals = TratarNulo(THIS.CampoReg(loc_oReg, "tplocals"), 0)
+                THIS.this_nCdd_Dckimpcab = TratarNulo(THIS.CampoReg(loc_oReg, "dckimpcab"), 0)
+                THIS.this_nCdd_Jurdia = TratarNulo(THIS.CampoReg(loc_oReg, "jurdia"), 0)
+                THIS.this_nCdd_Qtditepes = TratarNulo(THIS.CampoReg(loc_oReg, "qtditepes"), 0)
+                THIS.this_nCdd_Altpesot = TratarNulo(THIS.CampoReg(loc_oReg, "altpesot"), 0)
+                THIS.this_nCdd_Ntipos = TratarNulo(THIS.CampoReg(loc_oReg, "ntipos"), 0)
+                THIS.this_nCdd_Statusmov = TratarNulo(THIS.CampoReg(loc_oReg, "statusmov"), 0)
+                THIS.this_nCdd_Situamov = TratarNulo(THIS.CampoReg(loc_oReg, "situamov"), 0)
+                THIS.this_nCdd_Encerramov = TratarNulo(THIS.CampoReg(loc_oReg, "encerramov"), 0)
+                THIS.this_nCdd_Ultopers = TratarNulo(THIS.CampoReg(loc_oReg, "ultopers"), 0)
+                THIS.this_nCdd_Dckagruni = TratarNulo(THIS.CampoReg(loc_oReg, "dckagruni"), 0)
+                THIS.this_nCdd_Mescolecao = TratarNulo(THIS.CampoReg(loc_oReg, "mescolecao"), 0)
+                THIS.this_nCdd_Cartpesos = TratarNulo(THIS.CampoReg(loc_oReg, "cartpesos"), 0)
+                THIS.this_nCdd_Eminfmov = TratarNulo(THIS.CampoReg(loc_oReg, "eminfmov"), 0)
+                THIS.this_nCdd_Exibeobs = TratarNulo(THIS.CampoReg(loc_oReg, "exibeobs"), 0)
+                THIS.this_nCdd_Npgtoauto = TratarNulo(THIS.CampoReg(loc_oReg, "npgtoauto"), 0)
+                THIS.this_nCdd_Visestemp = TratarNulo(THIS.CampoReg(loc_oReg, "visestemp"), 0)
+                THIS.this_nCdd_Acmvlrcheq = TratarNulo(THIS.CampoReg(loc_oReg, "acmvlrcheq"), 0)
+                THIS.this_nCdd_Agrcompo = TratarNulo(THIS.CampoReg(loc_oReg, "agrcompo"), 0)
+                THIS.this_nCdd_Agrpreffs = TratarNulo(THIS.CampoReg(loc_oReg, "agrpreffs"), 0)
+                THIS.this_nCdd_Alertitem = TratarNulo(THIS.CampoReg(loc_oReg, "alertitem"), 0)
+                THIS.this_nCdd_Altvalpes = TratarNulo(THIS.CampoReg(loc_oReg, "altvalpes"), 0)
+                THIS.this_nCdd_Aplicaimp = TratarNulo(THIS.CampoReg(loc_oReg, "aplicaimp"), 0)
+                THIS.this_nCdd_Atucompet = TratarNulo(THIS.CampoReg(loc_oReg, "atucompet"), 0)
+                THIS.this_nCdd_Bxqtdmvaut = TratarNulo(THIS.CampoReg(loc_oReg, "bxqtdmvaut"), 0)
+                THIS.this_nCdd_Bxtotped = TratarNulo(THIS.CampoReg(loc_oReg, "bxtotped"), 0)
+                THIS.this_nCdd_Carccusto = TratarNulo(THIS.CampoReg(loc_oReg, "carccusto"), 0)
+                THIS.this_cCdd_Cfgpesqtd = TratarNulo(THIS.CampoReg(loc_oReg, "cfgpesqtd"), "")
+                THIS.this_nCdd_Chkbarauto = TratarNulo(THIS.CampoReg(loc_oReg, "chkbarauto"), 0)
+                THIS.this_nCdd_Chkiforxml = TratarNulo(THIS.CampoReg(loc_oReg, "chkiforxml"), 0)
+                THIS.this_nCdd_Chkmacro = TratarNulo(THIS.CampoReg(loc_oReg, "chkmacro"), 0)
+                THIS.this_nCdd_Chkvarcarg = TratarNulo(THIS.CampoReg(loc_oReg, "chkvarcarg"), 0)
+                THIS.this_nCdd_Chqdevol = TratarNulo(THIS.CampoReg(loc_oReg, "chqdevol"), 0)
+                THIS.this_nCdd_Consertopc = TratarNulo(THIS.CampoReg(loc_oReg, "consertopc"), 0)
+                THIS.this_cCdd_Contascc = TratarNulo(THIS.CampoReg(loc_oReg, "contascc"), "")
+                THIS.this_cCdd_Contasemt = TratarNulo(THIS.CampoReg(loc_oReg, "contasemt"), "")
+                THIS.this_nCdd_Ctaestemp = TratarNulo(THIS.CampoReg(loc_oReg, "ctaestemp"), 0)
+                THIS.this_nCdd_Dckconv = TratarNulo(THIS.CampoReg(loc_oReg, "dckconv"), 0)
+                THIS.this_nCdd_Dckoutniv = TratarNulo(THIS.CampoReg(loc_oReg, "dckoutniv"), 0)
+                THIS.this_nCdd_Dckpestot = TratarNulo(THIS.CampoReg(loc_oReg, "dckpestot"), 0)
+                THIS.this_nCdd_Dckqtdtot = TratarNulo(THIS.CampoReg(loc_oReg, "dckqtdtot"), 0)
+                THIS.this_nCdd_Dddelope = TratarNulo(THIS.CampoReg(loc_oReg, "dddelope"), 0)
+                THIS.this_nCdd_Descob2s = TratarNulo(THIS.CampoReg(loc_oReg, "descob2s"), 0)
+                THIS.this_nCdd_Distribui = TratarNulo(THIS.CampoReg(loc_oReg, "distribui"), 0)
+                THIS.this_nCdd_Emitmen = TratarNulo(THIS.CampoReg(loc_oReg, "emitmen"), 0)
+                THIS.this_nCdd_Empdesmov = TratarNulo(THIS.CampoReg(loc_oReg, "empdesmov"), 0)
+                THIS.this_nCdd_Etigar = TratarNulo(THIS.CampoReg(loc_oReg, "etigar"), 0)
+                THIS.this_nCdd_Eventos = TratarNulo(THIS.CampoReg(loc_oReg, "eventos"), 0)
+                THIS.this_cCdd_Gruposcc = TratarNulo(THIS.CampoReg(loc_oReg, "gruposcc"), "")
+                THIS.this_cCdd_Gruposemt = TratarNulo(THIS.CampoReg(loc_oReg, "gruposemt"), "")
+                THIS.this_nCdd_Carobrvlrs = TratarNulo(THIS.CampoReg(loc_oReg, "carobrvlrs"), 0)
+                THIS.this_nCdd_Confere = TratarNulo(THIS.CampoReg(loc_oReg, "confere"), 0)
+                THIS.this_nCdd_Chkimgconserto = TratarNulo(THIS.CampoReg(loc_oReg, "chkimgconserto"), 0)
+                loc_lResultado = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lResultado
+    ENDPROC
+
+    *====================================================================
+    * CarregarFilhaCdc - Mapeia TODAS as colunas de SigOpCdc do registro corrente do cursor
+    *====================================================================
+    PROCEDURE CarregarFilhaCdc(par_cAliasCursor)
+        LOCAL loc_lResultado, loc_oReg
+        loc_lResultado = .F.
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_nCdc_Dckgrv = TratarNulo(THIS.CampoReg(loc_oReg, "dckgrv"), 0)
+                THIS.this_cCdc_Docgrv = TratarNulo(THIS.CampoReg(loc_oReg, "docgrv"), "")
+                THIS.this_cCdc_Dopes = TratarNulo(THIS.CampoReg(loc_oReg, "dopes"), "")
+                THIS.this_nCdc_Dcktit = TratarNulo(THIS.CampoReg(loc_oReg, "dcktit"), 0)
+                THIS.this_cCdc_Doctit = TratarNulo(THIS.CampoReg(loc_oReg, "doctit"), "")
+                THIS.this_nCdc_Dckbarra = TratarNulo(THIS.CampoReg(loc_oReg, "dckbarra"), 0)
+                THIS.this_nCdc_Qtddocs = TratarNulo(THIS.CampoReg(loc_oReg, "qtddocs"), 0)
+                THIS.this_nCdc_Dcksubn = TratarNulo(THIS.CampoReg(loc_oReg, "dcksubn"), 0)
+                THIS.this_cCdc_Docsubn = TratarNulo(THIS.CampoReg(loc_oReg, "docsubn"), "")
+                THIS.this_nCdc_Dckcabec = TratarNulo(THIS.CampoReg(loc_oReg, "dckcabec"), 0)
+                THIS.this_nCdc_Dckdig = TratarNulo(THIS.CampoReg(loc_oReg, "dckdig"), 0)
+                THIS.this_cCdc_Docdig = TratarNulo(THIS.CampoReg(loc_oReg, "docdig"), "")
+                THIS.this_nCdc_Dckvend = TratarNulo(THIS.CampoReg(loc_oReg, "dckvend"), 0)
+                THIS.this_cCdc_Docvend = TratarNulo(THIS.CampoReg(loc_oReg, "docvend"), "")
+                THIS.this_nCdc_Dcknvend = TratarNulo(THIS.CampoReg(loc_oReg, "dcknvend"), 0)
+                THIS.this_nCdc_Dckori = TratarNulo(THIS.CampoReg(loc_oReg, "dckori"), 0)
+                THIS.this_cCdc_Docorig = TratarNulo(THIS.CampoReg(loc_oReg, "docorig"), "")
+                THIS.this_nCdc_Dcknori = TratarNulo(THIS.CampoReg(loc_oReg, "dcknori"), 0)
+                THIS.this_nCdc_Dckfori = TratarNulo(THIS.CampoReg(loc_oReg, "dckfori"), 0)
+                THIS.this_nCdc_Dckdest = TratarNulo(THIS.CampoReg(loc_oReg, "dckdest"), 0)
+                THIS.this_cCdc_Docdest = TratarNulo(THIS.CampoReg(loc_oReg, "docdest"), "")
+                THIS.this_nCdc_Dckndest = TratarNulo(THIS.CampoReg(loc_oReg, "dckndest"), 0)
+                THIS.this_nCdc_Dckfdest = TratarNulo(THIS.CampoReg(loc_oReg, "dckfdest"), 0)
+                THIS.this_nCdc_Dckdata = TratarNulo(THIS.CampoReg(loc_oReg, "dckdata"), 0)
+                THIS.this_cCdc_Docdata = TratarNulo(THIS.CampoReg(loc_oReg, "docdata"), "")
+                THIS.this_nCdc_Opcdata = TratarNulo(THIS.CampoReg(loc_oReg, "opcdata"), 0)
+                THIS.this_nCdc_Dckhora = TratarNulo(THIS.CampoReg(loc_oReg, "dckhora"), 0)
+                THIS.this_cCdc_Dochora = TratarNulo(THIS.CampoReg(loc_oReg, "dochora"), "")
+                THIS.this_nCdc_Dckempds = TratarNulo(THIS.CampoReg(loc_oReg, "dckempds"), 0)
+                THIS.this_cCdc_Docempds = TratarNulo(THIS.CampoReg(loc_oReg, "docempds"), "")
+                THIS.this_nCdc_Dcklpre = TratarNulo(THIS.CampoReg(loc_oReg, "dcklpre"), 0)
+                THIS.this_cCdc_Doclpre = TratarNulo(THIS.CampoReg(loc_oReg, "doclpre"), "")
+                THIS.this_nCdc_Dcktdesc = TratarNulo(THIS.CampoReg(loc_oReg, "dcktdesc"), 0)
+                THIS.this_cCdc_Doctdesc = TratarNulo(THIS.CampoReg(loc_oReg, "doctdesc"), "")
+                THIS.this_nCdc_Dckobs = TratarNulo(THIS.CampoReg(loc_oReg, "dckobs"), 0)
+                THIS.this_cCdc_Docobs = TratarNulo(THIS.CampoReg(loc_oReg, "docobs"), "")
+                THIS.this_cCdc_Obscab = TratarNulo(THIS.CampoReg(loc_oReg, "obscab"), "")
+                THIS.this_nCdc_Dckitens = TratarNulo(THIS.CampoReg(loc_oReg, "dckitens"), 0)
+                THIS.this_nCdc_Dckitem = TratarNulo(THIS.CampoReg(loc_oReg, "dckitem"), 0)
+                THIS.this_cCdc_Docitem = TratarNulo(THIS.CampoReg(loc_oReg, "docitem"), "")
+                THIS.this_nCdc_Dckcbar = TratarNulo(THIS.CampoReg(loc_oReg, "dckcbar"), 0)
+                THIS.this_cCdc_Docbarra = TratarNulo(THIS.CampoReg(loc_oReg, "docbarra"), "")
+                THIS.this_nCdc_Dckqtd = TratarNulo(THIS.CampoReg(loc_oReg, "dckqtd"), 0)
+                THIS.this_cCdc_Docqtd = TratarNulo(THIS.CampoReg(loc_oReg, "docqtd"), "")
+                THIS.this_nCdc_Dckpeso = TratarNulo(THIS.CampoReg(loc_oReg, "dckpeso"), 0)
+                THIS.this_cCdc_Docpeso = TratarNulo(THIS.CampoReg(loc_oReg, "docpeso"), "")
+                THIS.this_nCdc_Dckcod = TratarNulo(THIS.CampoReg(loc_oReg, "dckcod"), 0)
+                THIS.this_cCdc_Doccod = TratarNulo(THIS.CampoReg(loc_oReg, "doccod"), "")
+                THIS.this_nCdc_Dckdescr = TratarNulo(THIS.CampoReg(loc_oReg, "dckdescr"), 0)
+                THIS.this_cCdc_Docdescr = TratarNulo(THIS.CampoReg(loc_oReg, "docdescr"), "")
+                THIS.this_nCdc_Dckfiscal = TratarNulo(THIS.CampoReg(loc_oReg, "dckfiscal"), 0)
+                THIS.this_nCdc_Dckcoef = TratarNulo(THIS.CampoReg(loc_oReg, "dckcoef"), 0)
+                THIS.this_cCdc_Doccoef = TratarNulo(THIS.CampoReg(loc_oReg, "doccoef"), "")
+                THIS.this_nCdc_Dckunit = TratarNulo(THIS.CampoReg(loc_oReg, "dckunit"), 0)
+                THIS.this_cCdc_Docunit = TratarNulo(THIS.CampoReg(loc_oReg, "docunit"), "")
+                THIS.this_nCdc_Dckbase = TratarNulo(THIS.CampoReg(loc_oReg, "dckbase"), 0)
+                THIS.this_cCdc_Docbase = TratarNulo(THIS.CampoReg(loc_oReg, "docbase"), "")
+                THIS.this_nCdc_Dcktoti = TratarNulo(THIS.CampoReg(loc_oReg, "dcktoti"), 0)
+                THIS.this_cCdc_Doctoti = TratarNulo(THIS.CampoReg(loc_oReg, "doctoti"), "")
+                THIS.this_nCdc_Dckobsi = TratarNulo(THIS.CampoReg(loc_oReg, "dckobsi"), 0)
+                THIS.this_cCdc_Docobsi = TratarNulo(THIS.CampoReg(loc_oReg, "docobsi"), "")
+                THIS.this_nCdc_Dcklinad = TratarNulo(THIS.CampoReg(loc_oReg, "dcklinad"), 0)
+                THIS.this_nCdc_Dcktacor = TratarNulo(THIS.CampoReg(loc_oReg, "dcktacor"), 0)
+                THIS.this_cCdc_Doctacor = TratarNulo(THIS.CampoReg(loc_oReg, "doctacor"), "")
+                THIS.this_nCdc_Dckpaga = TratarNulo(THIS.CampoReg(loc_oReg, "dckpaga"), 0)
+                THIS.this_nCdc_Dckpag = TratarNulo(THIS.CampoReg(loc_oReg, "dckpag"), 0)
+                THIS.this_cCdc_Docpag = TratarNulo(THIS.CampoReg(loc_oReg, "docpag"), "")
+                THIS.this_nCdc_Dckresu = TratarNulo(THIS.CampoReg(loc_oReg, "dckresu"), 0)
+                THIS.this_nCdc_Dcksubt = TratarNulo(THIS.CampoReg(loc_oReg, "dcksubt"), 0)
+                THIS.this_cCdc_Docsubt = TratarNulo(THIS.CampoReg(loc_oReg, "docsubt"), "")
+                THIS.this_nCdc_Dckdevo = TratarNulo(THIS.CampoReg(loc_oReg, "dckdevo"), 0)
+                THIS.this_cCdc_Docdevo = TratarNulo(THIS.CampoReg(loc_oReg, "docdevo"), "")
+                THIS.this_nCdc_Dckenca = TratarNulo(THIS.CampoReg(loc_oReg, "dckenca"), 0)
+                THIS.this_cCdc_Docenca = TratarNulo(THIS.CampoReg(loc_oReg, "docenca"), "")
+                THIS.this_nCdc_Dckdesco = TratarNulo(THIS.CampoReg(loc_oReg, "dckdesco"), 0)
+                THIS.this_cCdc_Docdesco = TratarNulo(THIS.CampoReg(loc_oReg, "docdesco"), "")
+                THIS.this_nCdc_Dckacres = TratarNulo(THIS.CampoReg(loc_oReg, "dckacres"), 0)
+                THIS.this_cCdc_Docacres = TratarNulo(THIS.CampoReg(loc_oReg, "docacres"), "")
+                THIS.this_nCdc_Dcktota = TratarNulo(THIS.CampoReg(loc_oReg, "dcktota"), 0)
+                THIS.this_cCdc_Doctota = TratarNulo(THIS.CampoReg(loc_oReg, "doctota"), "")
+                THIS.this_nCdc_Dcknite = TratarNulo(THIS.CampoReg(loc_oReg, "dcknite"), 0)
+                THIS.this_cCdc_Docnite = TratarNulo(THIS.CampoReg(loc_oReg, "docnite"), "")
+                THIS.this_nCdc_Dckprze = TratarNulo(THIS.CampoReg(loc_oReg, "dckprze"), 0)
+                THIS.this_cCdc_Docprze = TratarNulo(THIS.CampoReg(loc_oReg, "docprze"), "")
+                THIS.this_nCdc_Dckobsg = TratarNulo(THIS.CampoReg(loc_oReg, "dckobsg"), 0)
+                THIS.this_cCdc_Docobsg = TratarNulo(THIS.CampoReg(loc_oReg, "docobsg"), "")
+                THIS.this_cCdc_Obsresu = TratarNulo(THIS.CampoReg(loc_oReg, "obsresu"), "")
+                THIS.this_nCdc_Dckimpite = TratarNulo(THIS.CampoReg(loc_oReg, "dckimpite"), 0)
+                THIS.this_nCdc_Dckimppar = TratarNulo(THIS.CampoReg(loc_oReg, "dckimppar"), 0)
+                THIS.this_nCdc_Dckgvend = TratarNulo(THIS.CampoReg(loc_oReg, "dckgvend"), 0)
+                THIS.this_nCdc_Dckgori = TratarNulo(THIS.CampoReg(loc_oReg, "dckgori"), 0)
+                THIS.this_nCdc_Dckgdest = TratarNulo(THIS.CampoReg(loc_oReg, "dckgdest"), 0)
+                THIS.this_cCdc_Docimpite = TratarNulo(THIS.CampoReg(loc_oReg, "docimpite"), "")
+                THIS.this_cCdc_Docimppar = TratarNulo(THIS.CampoReg(loc_oReg, "docimppar"), "")
+                THIS.this_nCdc_Dckreffs = TratarNulo(THIS.CampoReg(loc_oReg, "dckreffs"), 0)
+                THIS.this_cCdc_Docreffs = TratarNulo(THIS.CampoReg(loc_oReg, "docreffs"), "")
+                THIS.this_nCdc_Dcknota = TratarNulo(THIS.CampoReg(loc_oReg, "dcknota"), 0)
+                THIS.this_cCdc_Docnota = TratarNulo(THIS.CampoReg(loc_oReg, "docnota"), "")
+                THIS.this_nCdc_Dckobsc = TratarNulo(THIS.CampoReg(loc_oReg, "dckobsc"), 0)
+                THIS.this_nCdc_Dcknf = TratarNulo(THIS.CampoReg(loc_oReg, "dcknf"), 0)
+                THIS.this_nCdc_Dckrite = TratarNulo(THIS.CampoReg(loc_oReg, "dckrite"), 0)
+                THIS.this_nCdc_Dckritei = TratarNulo(THIS.CampoReg(loc_oReg, "dckritei"), 0)
+                THIS.this_nCdc_Dckven = TratarNulo(THIS.CampoReg(loc_oReg, "dckven"), 0)
+                THIS.this_cCdc_Docnf = TratarNulo(THIS.CampoReg(loc_oReg, "docnf"), "")
+                THIS.this_cCdc_Docven = TratarNulo(THIS.CampoReg(loc_oReg, "docven"), "")
+                THIS.this_nCdc_Dcktvend = TratarNulo(THIS.CampoReg(loc_oReg, "dcktvend"), 0)
+                THIS.this_nCdc_Bolites = TratarNulo(THIS.CampoReg(loc_oReg, "bolites"), 0)
+                THIS.this_nCdc_Dckbarpro = TratarNulo(THIS.CampoReg(loc_oReg, "dckbarpro"), 0)
+                THIS.this_nCdc_Dckfretes = TratarNulo(THIS.CampoReg(loc_oReg, "dckfretes"), 0)
+                THIS.this_nCdc_Dckicmipi = TratarNulo(THIS.CampoReg(loc_oReg, "dckicmipi"), 0)
+                THIS.this_cCdc_Docfretes = TratarNulo(THIS.CampoReg(loc_oReg, "docfretes"), "")
+                THIS.this_nCdc_Impcabs = TratarNulo(THIS.CampoReg(loc_oReg, "impcabs"), 0)
+                THIS.this_nCdc_Impcpftels = TratarNulo(THIS.CampoReg(loc_oReg, "impcpftels"), 0)
+                THIS.this_nCdc_Ordbols = TratarNulo(THIS.CampoReg(loc_oReg, "ordbols"), 0)
+                THIS.this_nCdc_Qtdbols = TratarNulo(THIS.CampoReg(loc_oReg, "qtdbols"), 0)
+                THIS.this_nCdc_Qvias = TratarNulo(THIS.CampoReg(loc_oReg, "qvias"), 0)
+                THIS.this_nCdc_Venbols = TratarNulo(THIS.CampoReg(loc_oReg, "venbols"), 0)
+                THIS.this_nCdc_Dckfeitios = TratarNulo(THIS.CampoReg(loc_oReg, "dckfeitios"), 0)
+                THIS.this_cCdc_Docfeitios = TratarNulo(THIS.CampoReg(loc_oReg, "docfeitios"), "")
+                THIS.this_nCdc_Agdautos = TratarNulo(THIS.CampoReg(loc_oReg, "agdautos"), 0)
+                THIS.this_nCdc_Altetiqs = TratarNulo(THIS.CampoReg(loc_oReg, "altetiqs"), 0)
+                THIS.this_cCdc_Cfoincs = TratarNulo(THIS.CampoReg(loc_oReg, "cfoincs"), "")
+                THIS.this_cCdc_Coletas = TratarNulo(THIS.CampoReg(loc_oReg, "coletas"), "")
+                THIS.this_nCdc_Dckentregs = TratarNulo(THIS.CampoReg(loc_oReg, "dckentregs"), 0)
+                THIS.this_nCdc_Dckgven2 = TratarNulo(THIS.CampoReg(loc_oReg, "dckgven2"), 0)
+                THIS.this_nCdc_Dcknven2 = TratarNulo(THIS.CampoReg(loc_oReg, "dcknven2"), 0)
+                THIS.this_nCdc_Dckpdesc = TratarNulo(THIS.CampoReg(loc_oReg, "dckpdesc"), 0)
+                THIS.this_nCdc_Dcktven2 = TratarNulo(THIS.CampoReg(loc_oReg, "dcktven2"), 0)
+                THIS.this_nCdc_Dckvend2 = TratarNulo(THIS.CampoReg(loc_oReg, "dckvend2"), 0)
+                THIS.this_cCdc_Docentregs = TratarNulo(THIS.CampoReg(loc_oReg, "docentregs"), "")
+                THIS.this_cCdc_Docvend2 = TratarNulo(THIS.CampoReg(loc_oReg, "docvend2"), "")
+                THIS.this_nCdc_Etibols = TratarNulo(THIS.CampoReg(loc_oReg, "etibols"), 0)
+                THIS.this_nCdc_Fiscals = TratarNulo(THIS.CampoReg(loc_oReg, "fiscals"), 0)
+                THIS.this_nCdc_Ietiqs = TratarNulo(THIS.CampoReg(loc_oReg, "ietiqs"), 0)
+                THIS.this_nCdc_Impbols = TratarNulo(THIS.CampoReg(loc_oReg, "impbols"), 0)
+                THIS.this_nCdc_Impdups = TratarNulo(THIS.CampoReg(loc_oReg, "impdups"), 0)
+                THIS.this_nCdc_Impprecs = TratarNulo(THIS.CampoReg(loc_oReg, "impprecs"), 0)
+                THIS.this_nCdc_Imprecs = TratarNulo(THIS.CampoReg(loc_oReg, "imprecs"), 0)
+                THIS.this_nCdc_Inibepa = TratarNulo(THIS.CampoReg(loc_oReg, "inibepa"), 0)
+                THIS.this_nCdc_Maxitnfs = TratarNulo(THIS.CampoReg(loc_oReg, "maxitnfs"), 0)
+                THIS.this_nCdc_Ncarsubus = TratarNulo(THIS.CampoReg(loc_oReg, "ncarsubus"), 0)
+                THIS.this_nCdc_Nminents = TratarNulo(THIS.CampoReg(loc_oReg, "nminents"), 0)
+                THIS.this_nCdc_Tpimpdocs = TratarNulo(THIS.CampoReg(loc_oReg, "tpimpdocs"), 0)
+                THIS.this_nCdc_Verestrs = TratarNulo(THIS.CampoReg(loc_oReg, "verestrs"), 0)
+                THIS.this_nCdc_Verests = TratarNulo(THIS.CampoReg(loc_oReg, "verests"), 0)
+                THIS.this_nCdc_Bolopers = TratarNulo(THIS.CampoReg(loc_oReg, "bolopers"), 0)
+                THIS.this_nCdc_Carcompos = TratarNulo(THIS.CampoReg(loc_oReg, "carcompos"), 0)
+                THIS.this_nCdc_Carites = TratarNulo(THIS.CampoReg(loc_oReg, "carites"), 0)
+                THIS.this_nCdc_Chkcomis = TratarNulo(THIS.CampoReg(loc_oReg, "chkcomis"), 0)
+                THIS.this_cCdc_Chkopers = TratarNulo(THIS.CampoReg(loc_oReg, "chkopers"), "")
+                THIS.this_cCdc_Cunis = TratarNulo(THIS.CampoReg(loc_oReg, "cunis"), "")
+                THIS.this_nCdc_Dckopers = TratarNulo(THIS.CampoReg(loc_oReg, "dckopers"), 0)
+                THIS.this_nCdc_Dckopes = TratarNulo(THIS.CampoReg(loc_oReg, "dckopes"), 0)
+                THIS.this_nCdc_Dcktabcv = TratarNulo(THIS.CampoReg(loc_oReg, "dcktabcv"), 0)
+                THIS.this_nCdc_Dcktermos = TratarNulo(THIS.CampoReg(loc_oReg, "dcktermos"), 0)
+                THIS.this_nCdc_Dckuni = TratarNulo(THIS.CampoReg(loc_oReg, "dckuni"), 0)
+                THIS.this_cCdc_Docqtd1s = TratarNulo(THIS.CampoReg(loc_oReg, "docqtd1s"), "")
+                THIS.this_cCdc_Docqtd2s = TratarNulo(THIS.CampoReg(loc_oReg, "docqtd2s"), "")
+                THIS.this_cCdc_Docuni = TratarNulo(THIS.CampoReg(loc_oReg, "docuni"), "")
+                THIS.this_nCdc_Editdecls = TratarNulo(THIS.CampoReg(loc_oReg, "editdecls"), 0)
+                THIS.this_nCdc_Editprots = TratarNulo(THIS.CampoReg(loc_oReg, "editprots"), 0)
+                THIS.this_nCdc_Emprelevs = TratarNulo(THIS.CampoReg(loc_oReg, "emprelevs"), 0)
+                THIS.this_nCdc_Encpesms = TratarNulo(THIS.CampoReg(loc_oReg, "encpesms"), 0)
+                THIS.this_nCdc_Fretedefs = TratarNulo(THIS.CampoReg(loc_oReg, "fretedefs"), 0)
+                THIS.this_nCdc_Geremphs = TratarNulo(THIS.CampoReg(loc_oReg, "geremphs"), 0)
+                THIS.this_cCdc_Imgtecs = TratarNulo(THIS.CampoReg(loc_oReg, "imgtecs"), "")
+                THIS.this_nCdc_Implprecs = TratarNulo(THIS.CampoReg(loc_oReg, "implprecs"), 0)
+                THIS.this_nCdc_Motdscs = TratarNulo(THIS.CampoReg(loc_oReg, "motdscs"), 0)
+                THIS.this_nCdc_Movlocs = TratarNulo(THIS.CampoReg(loc_oReg, "movlocs"), 0)
+                THIS.this_nCdc_Ncarbars = TratarNulo(THIS.CampoReg(loc_oReg, "ncarbars"), 0)
+                THIS.this_nCdc_Ncarbxs = TratarNulo(THIS.CampoReg(loc_oReg, "ncarbxs"), 0)
+                THIS.this_nCdc_Ncardocs = TratarNulo(THIS.CampoReg(loc_oReg, "ncardocs"), 0)
+                THIS.this_nCdc_Ncartabds = TratarNulo(THIS.CampoReg(loc_oReg, "ncartabds"), 0)
+                THIS.this_nCdc_Ngrasubs = TratarNulo(THIS.CampoReg(loc_oReg, "ngrasubs"), 0)
+                THIS.this_nCdc_Nitembxs = TratarNulo(THIS.CampoReg(loc_oReg, "nitembxs"), 0)
+                THIS.this_nCdc_Opvlunis = TratarNulo(THIS.CampoReg(loc_oReg, "opvlunis"), 0)
+                THIS.this_nCdc_Peps = TratarNulo(THIS.CampoReg(loc_oReg, "peps"), 0)
+                THIS.this_nCdc_Pesbals = TratarNulo(THIS.CampoReg(loc_oReg, "pesbals"), 0)
+                THIS.this_nCdc_Qtdbals = TratarNulo(THIS.CampoReg(loc_oReg, "qtdbals"), 0)
+                THIS.this_nCdc_Recbxtrs = TratarNulo(THIS.CampoReg(loc_oReg, "recbxtrs"), 0)
+                THIS.this_cCdc_Tittermgs = TratarNulo(THIS.CampoReg(loc_oReg, "tittermgs"), "")
+                THIS.this_cCdc_Tittermos = TratarNulo(THIS.CampoReg(loc_oReg, "tittermos"), "")
+                THIS.this_cCdc_Tpvars = TratarNulo(THIS.CampoReg(loc_oReg, "tpvars"), "")
+                THIS.this_cCdc_Txttermgs = TratarNulo(THIS.CampoReg(loc_oReg, "txttermgs"), "")
+                THIS.this_cCdc_Txttermos = TratarNulo(THIS.CampoReg(loc_oReg, "txttermos"), "")
+                THIS.this_nCdc_Varcppqs = TratarNulo(THIS.CampoReg(loc_oReg, "varcppqs"), 0)
+                THIS.this_nCdc_Viatermos = TratarNulo(THIS.CampoReg(loc_oReg, "viatermos"), 0)
+                THIS.this_nCdc_Bxpagos = TratarNulo(THIS.CampoReg(loc_oReg, "bxpagos"), 0)
+                THIS.this_nCdc_Dckdsccps = TratarNulo(THIS.CampoReg(loc_oReg, "dckdsccps"), 0)
+                THIS.this_cCdc_Docdsccps = TratarNulo(THIS.CampoReg(loc_oReg, "docdsccps"), "")
+                THIS.this_nCdc_Inibmvends = TratarNulo(THIS.CampoReg(loc_oReg, "inibmvends"), 0)
+                THIS.this_nCdc_Chkempds = TratarNulo(THIS.CampoReg(loc_oReg, "chkempds"), 0)
+                THIS.this_nCdc_Opeinatvs = TratarNulo(THIS.CampoReg(loc_oReg, "opeinatvs"), 0)
+                THIS.this_nCdc_Seriados = TratarNulo(THIS.CampoReg(loc_oReg, "seriados"), 0)
+                THIS.this_nCdc_Blqparcs = TratarNulo(THIS.CampoReg(loc_oReg, "blqparcs"), 0)
+                THIS.this_cCdc_Ctits = TratarNulo(THIS.CampoReg(loc_oReg, "ctits"), "")
+                THIS.this_nCdc_Dckftecs = TratarNulo(THIS.CampoReg(loc_oReg, "dckftecs"), 0)
+                THIS.this_cCdc_Docftecs = TratarNulo(THIS.CampoReg(loc_oReg, "docftecs"), "")
+                THIS.this_cCdc_Txttermbs = TratarNulo(THIS.CampoReg(loc_oReg, "txttermbs"), "")
+                THIS.this_nCdc_Chkprzents = TratarNulo(THIS.CampoReg(loc_oReg, "chkprzents"), 0)
+                THIS.this_cCdc_Txtprzents = TratarNulo(THIS.CampoReg(loc_oReg, "txtprzents"), "")
+                THIS.this_nCdc_Deprecias = TratarNulo(THIS.CampoReg(loc_oReg, "deprecias"), 0)
+                THIS.this_nCdc_Hablprecs = TratarNulo(THIS.CampoReg(loc_oReg, "hablprecs"), 0)
+                THIS.this_nCdc_Habpends = TratarNulo(THIS.CampoReg(loc_oReg, "habpends"), 0)
+                THIS.this_nCdc_Habservs = TratarNulo(THIS.CampoReg(loc_oReg, "habservs"), 0)
+                THIS.this_nCdc_Impnfobs = TratarNulo(THIS.CampoReg(loc_oReg, "impnfobs"), 0)
+                THIS.this_nCdc_Bloqueios = TratarNulo(THIS.CampoReg(loc_oReg, "bloqueios"), 0)
+                THIS.this_cCdc_Empopcrs = TratarNulo(THIS.CampoReg(loc_oReg, "empopcrs"), "")
+                THIS.this_nCdc_Chkcpsns = TratarNulo(THIS.CampoReg(loc_oReg, "chkcpsns"), 0)
+                THIS.this_nCdc_Carctents = TratarNulo(THIS.CampoReg(loc_oReg, "carctents"), 0)
+                THIS.this_nCdc_Caresubns = TratarNulo(THIS.CampoReg(loc_oReg, "caresubns"), 0)
+                THIS.this_nCdc_Dckvultcs = TratarNulo(THIS.CampoReg(loc_oReg, "dckvultcs"), 0)
+                THIS.this_nCdc_Ddnfs = TratarNulo(THIS.CampoReg(loc_oReg, "ddnfs"), 0)
+                THIS.this_nCdc_Maxsubns = TratarNulo(THIS.CampoReg(loc_oReg, "maxsubns"), 0)
+                THIS.this_nCdc_Ctacess = TratarNulo(THIS.CampoReg(loc_oReg, "ctacess"), 0)
+                THIS.this_nCdc_Mercseps = TratarNulo(THIS.CampoReg(loc_oReg, "mercseps"), 0)
+                THIS.this_nCdc_Senhaes = TratarNulo(THIS.CampoReg(loc_oReg, "senhaes"), 0)
+                THIS.this_nCdc_Marcutils = TratarNulo(THIS.CampoReg(loc_oReg, "marcutils"), 0)
+                THIS.this_nCdc_Nmaxents = TratarNulo(THIS.CampoReg(loc_oReg, "nmaxents"), 0)
+                THIS.this_nCdc_Dcklocals = TratarNulo(THIS.CampoReg(loc_oReg, "dcklocals"), 0)
+                THIS.this_cCdc_Doclocals = TratarNulo(THIS.CampoReg(loc_oReg, "doclocals"), "")
+                THIS.this_nCdc_Ordlocals = TratarNulo(THIS.CampoReg(loc_oReg, "ordlocals"), 0)
+                THIS.this_nCdc_Dckvlprom = TratarNulo(THIS.CampoReg(loc_oReg, "dckvlprom"), 0)
+                THIS.this_cCdc_Docvlprom = TratarNulo(THIS.CampoReg(loc_oReg, "docvlprom"), "")
+                THIS.this_nCdc_Fixcadds = TratarNulo(THIS.CampoReg(loc_oReg, "fixcadds"), 0)
+                THIS.this_nCdc_Fixcados = TratarNulo(THIS.CampoReg(loc_oReg, "fixcados"), 0)
+                THIS.this_cCdc_Mascpedcls = TratarNulo(THIS.CampoReg(loc_oReg, "mascpedcls"), "")
+                THIS.this_nCdc_Vincemins = TratarNulo(THIS.CampoReg(loc_oReg, "vincemins"), 0)
+                THIS.this_nCdc_Docfxsemvl = TratarNulo(THIS.CampoReg(loc_oReg, "docfxsemvl"), 0)
+                THIS.this_cCdc_Dopenfs = TratarNulo(THIS.CampoReg(loc_oReg, "dopenfs"), "")
+                THIS.this_nCdc_Altintfs = TratarNulo(THIS.CampoReg(loc_oReg, "altintfs"), 0)
+                THIS.this_nCdc_Docfxvencs = TratarNulo(THIS.CampoReg(loc_oReg, "docfxvencs"), 0)
+                THIS.this_cCdc_Docvultcs = TratarNulo(THIS.CampoReg(loc_oReg, "docvultcs"), "")
+                THIS.this_nCdc_Geropes = TratarNulo(THIS.CampoReg(loc_oReg, "geropes"), 0)
+                THIS.this_nCdc_Autoipens = TratarNulo(THIS.CampoReg(loc_oReg, "autoipens"), 0)
+                THIS.this_nCdc_Chctentrs = TratarNulo(THIS.CampoReg(loc_oReg, "chctentrs"), 0)
+                THIS.this_nCdc_Chdtesns = TratarNulo(THIS.CampoReg(loc_oReg, "chdtesns"), 0)
+                THIS.this_nCdc_Chkimpdoc = TratarNulo(THIS.CampoReg(loc_oReg, "chkimpdoc"), 0)
+                THIS.this_nCdc_Dckmrk = TratarNulo(THIS.CampoReg(loc_oReg, "dckmrk"), 0)
+                THIS.this_nCdc_Dcktpfats = TratarNulo(THIS.CampoReg(loc_oReg, "dcktpfats"), 0)
+                THIS.this_cCdc_Docmrk = TratarNulo(THIS.CampoReg(loc_oReg, "docmrk"), "")
+                THIS.this_nCdc_Nchkcers = TratarNulo(THIS.CampoReg(loc_oReg, "nchkcers"), 0)
+                THIS.this_nCdc_Nddvals = TratarNulo(THIS.CampoReg(loc_oReg, "nddvals"), 0)
+                THIS.this_cCdc_Tpfatps = TratarNulo(THIS.CampoReg(loc_oReg, "tpfatps"), "")
+                THIS.this_nCdc_Valmipis = TratarNulo(THIS.CampoReg(loc_oReg, "valmipis"), 0)
+                THIS.this_cCdc_Cncaixas = TratarNulo(THIS.CampoReg(loc_oReg, "cncaixas"), "")
+                THIS.this_nCdc_Confmascs = TratarNulo(THIS.CampoReg(loc_oReg, "confmascs"), 0)
+                THIS.this_nCdc_Nchkvsts = TratarNulo(THIS.CampoReg(loc_oReg, "nchkvsts"), 0)
+                THIS.this_nCdc_Selmoes = TratarNulo(THIS.CampoReg(loc_oReg, "selmoes"), 0)
+                THIS.this_nCdc_Mlogs = TratarNulo(THIS.CampoReg(loc_oReg, "mlogs"), 0)
+                THIS.this_cCdc_Newfld = TratarNulo(THIS.CampoReg(loc_oReg, "newfld"), "")
+                THIS.this_nCdc_Dcktotbase = TratarNulo(THIS.CampoReg(loc_oReg, "dcktotbase"), 0)
+                THIS.this_cCdc_Doctotbase = TratarNulo(THIS.CampoReg(loc_oReg, "doctotbase"), "")
+                THIS.this_nCdc_Varpads = TratarNulo(THIS.CampoReg(loc_oReg, "varpads"), 0)
+                loc_lResultado = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lResultado
+    ENDPROC
+
+    *====================================================================
+    * CarregarFilhaCdi - Mapeia TODAS as colunas de SigOpCdi do registro corrente do cursor
+    *====================================================================
+    PROCEDURE CarregarFilhaCdi(par_cAliasCursor)
+        LOCAL loc_lResultado, loc_oReg
+        loc_lResultado = .F.
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_nCdi_Chkcabs = TratarNulo(THIS.CampoReg(loc_oReg, "chkcabs"), 0)
+                THIS.this_nCdi_Chkdests = TratarNulo(THIS.CampoReg(loc_oReg, "chkdests"), 0)
+                THIS.this_nCdi_Chkemis = TratarNulo(THIS.CampoReg(loc_oReg, "chkemis"), 0)
+                THIS.this_nCdi_Chkemps = TratarNulo(THIS.CampoReg(loc_oReg, "chkemps"), 0)
+                THIS.this_nCdi_Chkendds = TratarNulo(THIS.CampoReg(loc_oReg, "chkendds"), 0)
+                THIS.this_nCdi_Chkendes = TratarNulo(THIS.CampoReg(loc_oReg, "chkendes"), 0)
+                THIS.this_nCdi_Chkendos = TratarNulo(THIS.CampoReg(loc_oReg, "chkendos"), 0)
+                THIS.this_nCdi_Chkesps = TratarNulo(THIS.CampoReg(loc_oReg, "chkesps"), 0)
+                THIS.this_nCdi_Chkinvs = TratarNulo(THIS.CampoReg(loc_oReg, "chkinvs"), 0)
+                THIS.this_nCdi_Chkitens = TratarNulo(THIS.CampoReg(loc_oReg, "chkitens"), 0)
+                THIS.this_nCdi_Chklists = TratarNulo(THIS.CampoReg(loc_oReg, "chklists"), 0)
+                THIS.this_nCdi_Chkorigs = TratarNulo(THIS.CampoReg(loc_oReg, "chkorigs"), 0)
+                THIS.this_nCdi_Chkpags = TratarNulo(THIS.CampoReg(loc_oReg, "chkpags"), 0)
+                THIS.this_nCdi_Chkpais = TratarNulo(THIS.CampoReg(loc_oReg, "chkpais"), 0)
+                THIS.this_nCdi_Chkpesobs = TratarNulo(THIS.CampoReg(loc_oReg, "chkpesobs"), 0)
+                THIS.this_nCdi_Chkpesols = TratarNulo(THIS.CampoReg(loc_oReg, "chkpesols"), 0)
+                THIS.this_nCdi_Chkqtds = TratarNulo(THIS.CampoReg(loc_oReg, "chkqtds"), 0)
+                THIS.this_nCdi_Chkrods = TratarNulo(THIS.CampoReg(loc_oReg, "chkrods"), 0)
+                THIS.this_nCdi_Chktits = TratarNulo(THIS.CampoReg(loc_oReg, "chktits"), 0)
+                THIS.this_nCdi_Chktots = TratarNulo(THIS.CampoReg(loc_oReg, "chktots"), 0)
+                THIS.this_nCdi_Chktrans = TratarNulo(THIS.CampoReg(loc_oReg, "chktrans"), 0)
+                THIS.this_nCdi_Chkvols = TratarNulo(THIS.CampoReg(loc_oReg, "chkvols"), 0)
+                THIS.this_cCdi_Dopes = TratarNulo(THIS.CampoReg(loc_oReg, "dopes"), "")
+                THIS.this_cCdi_Lbldests = TratarNulo(THIS.CampoReg(loc_oReg, "lbldests"), "")
+                THIS.this_cCdi_Lblemis = TratarNulo(THIS.CampoReg(loc_oReg, "lblemis"), "")
+                THIS.this_cCdi_Lblemps = TratarNulo(THIS.CampoReg(loc_oReg, "lblemps"), "")
+                THIS.this_cCdi_Lblendds = TratarNulo(THIS.CampoReg(loc_oReg, "lblendds"), "")
+                THIS.this_cCdi_Lblendes = TratarNulo(THIS.CampoReg(loc_oReg, "lblendes"), "")
+                THIS.this_cCdi_Lblendos = TratarNulo(THIS.CampoReg(loc_oReg, "lblendos"), "")
+                THIS.this_cCdi_Lblespcs = TratarNulo(THIS.CampoReg(loc_oReg, "lblespcs"), "")
+                THIS.this_cCdi_Lblesps = TratarNulo(THIS.CampoReg(loc_oReg, "lblesps"), "")
+                THIS.this_cCdi_Lbllists = TratarNulo(THIS.CampoReg(loc_oReg, "lbllists"), "")
+                THIS.this_cCdi_Lblorigs = TratarNulo(THIS.CampoReg(loc_oReg, "lblorigs"), "")
+                THIS.this_cCdi_Lblpags = TratarNulo(THIS.CampoReg(loc_oReg, "lblpags"), "")
+                THIS.this_cCdi_Lblpais = TratarNulo(THIS.CampoReg(loc_oReg, "lblpais"), "")
+                THIS.this_cCdi_Lblpesobs = TratarNulo(THIS.CampoReg(loc_oReg, "lblpesobs"), "")
+                THIS.this_cCdi_Lblpesols = TratarNulo(THIS.CampoReg(loc_oReg, "lblpesols"), "")
+                THIS.this_cCdi_Lblqtdcs = TratarNulo(THIS.CampoReg(loc_oReg, "lblqtdcs"), "")
+                THIS.this_cCdi_Lblqtds = TratarNulo(THIS.CampoReg(loc_oReg, "lblqtds"), "")
+                THIS.this_cCdi_Lblrods = TratarNulo(THIS.CampoReg(loc_oReg, "lblrods"), "")
+                THIS.this_cCdi_Lbltits = TratarNulo(THIS.CampoReg(loc_oReg, "lbltits"), "")
+                THIS.this_cCdi_Lbltots = TratarNulo(THIS.CampoReg(loc_oReg, "lbltots"), "")
+                THIS.this_cCdi_Lbltrans = TratarNulo(THIS.CampoReg(loc_oReg, "lbltrans"), "")
+                THIS.this_cCdi_Lblvolcs = TratarNulo(THIS.CampoReg(loc_oReg, "lblvolcs"), "")
+                THIS.this_cCdi_Lblvols = TratarNulo(THIS.CampoReg(loc_oReg, "lblvols"), "")
+                THIS.this_nCdi_Maxitens = TratarNulo(THIS.CampoReg(loc_oReg, "maxitens"), 0)
+                THIS.this_cCdi_Obsrods = TratarNulo(THIS.CampoReg(loc_oReg, "obsrods"), "")
+                THIS.this_nCdi_Optemis = TratarNulo(THIS.CampoReg(loc_oReg, "optemis"), 0)
+                THIS.this_cCdi_Subgbris = TratarNulo(THIS.CampoReg(loc_oReg, "subgbris"), "")
+                THIS.this_nCdi_Chktxids = TratarNulo(THIS.CampoReg(loc_oReg, "chktxids"), 0)
+                THIS.this_cCdi_Lbltxidcs = TratarNulo(THIS.CampoReg(loc_oReg, "lbltxidcs"), "")
+                THIS.this_cCdi_Lbltxids = TratarNulo(THIS.CampoReg(loc_oReg, "lbltxids"), "")
+                THIS.this_nCdi_Chkdesclng = TratarNulo(THIS.CampoReg(loc_oReg, "chkdesclng"), 0)
+                THIS.this_cCdi_Job_mv_blo = TratarNulo(THIS.CampoReg(loc_oReg, "job_mv_blo"), "")
+                THIS.this_cCdi_Job_mv_cpo = TratarNulo(THIS.CampoReg(loc_oReg, "job_mv_cpo"), "")
+                THIS.this_cCdi_Job_mv_obr = TratarNulo(THIS.CampoReg(loc_oReg, "job_mv_obr"), "")
+                THIS.this_cCdi_Job_mv_tit = TratarNulo(THIS.CampoReg(loc_oReg, "job_mv_tit"), "")
+                THIS.this_nCdi_Chkfrete = TratarNulo(THIS.CampoReg(loc_oReg, "chkfrete"), 0)
+                THIS.this_nCdi_Chkseguro = TratarNulo(THIS.CampoReg(loc_oReg, "chkseguro"), 0)
+                THIS.this_cCdi_Lblfrete = TratarNulo(THIS.CampoReg(loc_oReg, "lblfrete"), "")
+                THIS.this_cCdi_Lblseguro = TratarNulo(THIS.CampoReg(loc_oReg, "lblseguro"), "")
+                THIS.this_nCdi_Nbuscaref = TratarNulo(THIS.CampoReg(loc_oReg, "nbuscaref"), 0)
+                THIS.this_nCdi_Inftpmovs = TratarNulo(THIS.CampoReg(loc_oReg, "inftpmovs"), 0)
+                THIS.this_nCdi_Infempfats = TratarNulo(THIS.CampoReg(loc_oReg, "infempfats"), 0)
+                THIS.this_nCdi_Dckempfats = TratarNulo(THIS.CampoReg(loc_oReg, "dckempfats"), 0)
+                THIS.this_nCdi_Inftransp = TratarNulo(THIS.CampoReg(loc_oReg, "inftransp"), 0)
+                THIS.this_nCdi_Dckoutniv = TratarNulo(THIS.CampoReg(loc_oReg, "dckoutniv"), 0)
+                THIS.this_nCdi_Gdegrser = TratarNulo(THIS.CampoReg(loc_oReg, "gdegrser"), 0)
+                THIS.this_nCdi_Altpessub = TratarNulo(THIS.CampoReg(loc_oReg, "altpessub"), 0)
+                THIS.this_nCdi_Fatautpro = TratarNulo(THIS.CampoReg(loc_oReg, "fatautpro"), 0)
+                THIS.this_nCdi_Altmparpag = TratarNulo(THIS.CampoReg(loc_oReg, "altmparpag"), 0)
+                THIS.this_nCdi_Vldgarprod = TratarNulo(THIS.CampoReg(loc_oReg, "vldgarprod"), 0)
+                THIS.this_nCdi_Estoqpesos = TratarNulo(THIS.CampoReg(loc_oReg, "estoqpesos"), 0)
+                THIS.this_nCdi_Infbarref = TratarNulo(THIS.CampoReg(loc_oReg, "infbarref"), 0)
+                THIS.this_nCdi_Ckvendafis = TratarNulo(THIS.CampoReg(loc_oReg, "ckvendafis"), 0)
+                THIS.this_nCdi_Infpedxml = TratarNulo(THIS.CampoReg(loc_oReg, "infpedxml"), 0)
+                THIS.this_nCdi_Fatpesgrps = TratarNulo(THIS.CampoReg(loc_oReg, "fatpesgrps"), 0)
+                THIS.this_nCdi_Dcktcunis = TratarNulo(THIS.CampoReg(loc_oReg, "dcktcunis"), 0)
+                THIS.this_cCdi_Doctcunis = TratarNulo(THIS.CampoReg(loc_oReg, "doctcunis"), "")
+                THIS.this_nCdi_Grdimgprod = TratarNulo(THIS.CampoReg(loc_oReg, "grdimgprod"), 0)
+                THIS.this_nCdi_Percdescli = TratarNulo(THIS.CampoReg(loc_oReg, "percdescli"), 0)
+                THIS.this_nCdi_Dckcsvitn = TratarNulo(THIS.CampoReg(loc_oReg, "dckcsvitn"), 0)
+                THIS.this_nCdi_Cardtrecp = TratarNulo(THIS.CampoReg(loc_oReg, "cardtrecp"), 0)
+                THIS.this_nCdi_Cardtpromt = TratarNulo(THIS.CampoReg(loc_oReg, "cardtpromt"), 0)
+                THIS.this_nCdi_Chkvldxml = TratarNulo(THIS.CampoReg(loc_oReg, "chkvldxml"), 0)
+                THIS.this_nCdi_Relmenped = TratarNulo(THIS.CampoReg(loc_oReg, "relmenped"), 0)
+                THIS.this_nCdi_Exicbsimp = TratarNulo(THIS.CampoReg(loc_oReg, "exicbsimp"), 0)
+                THIS.this_nCdi_Mstdebcre = TratarNulo(THIS.CampoReg(loc_oReg, "mstdebcre"), 0)
+                THIS.this_nCdi_Impdfrefnf = TratarNulo(THIS.CampoReg(loc_oReg, "impdfrefnf"), 0)
+                THIS.this_nCdi_Impob2s = TratarNulo(THIS.CampoReg(loc_oReg, "impob2s"), 0)
+                THIS.this_nCdi_Infcodrast = TratarNulo(THIS.CampoReg(loc_oReg, "infcodrast"), 0)
+                THIS.this_nCdi_Loclivre = TratarNulo(THIS.CampoReg(loc_oReg, "loclivre"), 0)
+                THIS.this_cCdi_Mascfin = TratarNulo(THIS.CampoReg(loc_oReg, "mascfin"), "")
+                THIS.this_nCdi_Mascpgto = TratarNulo(THIS.CampoReg(loc_oReg, "mascpgto"), 0)
+                THIS.this_cCdi_Mensagem = TratarNulo(THIS.CampoReg(loc_oReg, "mensagem"), "")
+                THIS.this_nCdi_Mostruario = TratarNulo(THIS.CampoReg(loc_oReg, "mostruario"), 0)
+                THIS.this_cCdi_Msgalertit = TratarNulo(THIS.CampoReg(loc_oReg, "msgalertit"), "")
+                THIS.this_nCdi_Ncarbxpar = TratarNulo(THIS.CampoReg(loc_oReg, "ncarbxpar"), 0)
+                THIS.this_nCdi_Ncarcrast = TratarNulo(THIS.CampoReg(loc_oReg, "ncarcrast"), 0)
+                THIS.this_nCdi_Ncarvalrts = TratarNulo(THIS.CampoReg(loc_oReg, "ncarvalrts"), 0)
+                THIS.this_cCdi_Opersbarra = TratarNulo(THIS.CampoReg(loc_oReg, "opersbarra"), "")
+                THIS.this_nCdi_Origdest = TratarNulo(THIS.CampoReg(loc_oReg, "origdest"), 0)
+                THIS.this_nCdi_Pedidoobs = TratarNulo(THIS.CampoReg(loc_oReg, "pedidoobs"), 0)
+                THIS.this_nCdi_Pgtoinativ = TratarNulo(THIS.CampoReg(loc_oReg, "pgtoinativ"), 0)
+                THIS.this_cCdi_Qtdssts = TratarNulo(THIS.CampoReg(loc_oReg, "qtdssts"), "")
+                THIS.this_nCdi_Subcdprorf = TratarNulo(THIS.CampoReg(loc_oReg, "subcdprorf"), 0)
+                THIS.this_nCdi_Valcortam = TratarNulo(THIS.CampoReg(loc_oReg, "valcortam"), 0)
+                THIS.this_nCdi_Valqtdsup = TratarNulo(THIS.CampoReg(loc_oReg, "valqtdsup"), 0)
+                THIS.this_nCdi_Valvarpeso = TratarNulo(THIS.CampoReg(loc_oReg, "valvarpeso"), 0)
+                THIS.this_nCdi_Varsdesacr = TratarNulo(THIS.CampoReg(loc_oReg, "varsdesacr"), 0)
+                THIS.this_nCdi_Verparmin = TratarNulo(THIS.CampoReg(loc_oReg, "verparmin"), 0)
+                THIS.this_nCdi_Vldqtdabrv = TratarNulo(THIS.CampoReg(loc_oReg, "vldqtdabrv"), 0)
+                THIS.this_nCdi_Presenteit = TratarNulo(THIS.CampoReg(loc_oReg, "presenteit"), 0)
+                THIS.this_nCdi_Catalogo = TratarNulo(THIS.CampoReg(loc_oReg, "catalogo"), 0)
+                THIS.this_nCdi_Tabinativa = TratarNulo(THIS.CampoReg(loc_oReg, "tabinativa"), 0)
+                THIS.this_nCdi_Dckinbdet = TratarNulo(THIS.CampoReg(loc_oReg, "dckinbdet"), 0)
+                THIS.this_nCdi_Chkmsgestd = TratarNulo(THIS.CampoReg(loc_oReg, "chkmsgestd"), 0)
+                THIS.this_nCdi_Totcomis = TratarNulo(THIS.CampoReg(loc_oReg, "totcomis"), 0)
+                THIS.this_nCdi_Termodeautorizacao = TratarNulo(THIS.CampoReg(loc_oReg, "termodeautorizacao"), 0)
+                THIS.this_nCdi_Infempret = TratarNulo(THIS.CampoReg(loc_oReg, "infempret"), 0)
+                THIS.this_nCdi_Chkgrava = TratarNulo(THIS.CampoReg(loc_oReg, "chkgrava"), 0)
+                THIS.this_nCdi_Valcodbar = TratarNulo(THIS.CampoReg(loc_oReg, "valcodbar"), 0)
+                THIS.this_nCdi_Chkexibeotica = TratarNulo(THIS.CampoReg(loc_oReg, "chkexibeotica"), 0)
+                THIS.this_nCdi_Dcklacre = TratarNulo(THIS.CampoReg(loc_oReg, "dcklacre"), 0)
+                THIS.this_cCdi_Doclacre = TratarNulo(THIS.CampoReg(loc_oReg, "doclacre"), "")
+                THIS.this_nCdi_Chknuminv = TratarNulo(THIS.CampoReg(loc_oReg, "chknuminv"), 0)
+                THIS.this_nCdi_Chkdescomp = TratarNulo(THIS.CampoReg(loc_oReg, "chkdescomp"), 0)
+                THIS.this_nCdi_Vldcondcre = TratarNulo(THIS.CampoReg(loc_oReg, "vldcondcre"), 0)
+                THIS.this_nCdi_Vldsituas = TratarNulo(THIS.CampoReg(loc_oReg, "vldsituas"), 0)
+                THIS.this_nCdi_Alteralaudo = TratarNulo(THIS.CampoReg(loc_oReg, "alteralaudo"), 0)
+                THIS.this_nCdi_Usointerno = TratarNulo(THIS.CampoReg(loc_oReg, "usointerno"), 0)
+                THIS.this_nCdi_Usoexterno = TratarNulo(THIS.CampoReg(loc_oReg, "usoexterno"), 0)
+                THIS.this_nCdi_Imprimirproduzir = TratarNulo(THIS.CampoReg(loc_oReg, "imprimirproduzir"), 0)
+                THIS.this_nCdi_Imprimirreservado = TratarNulo(THIS.CampoReg(loc_oReg, "imprimirreservado"), 0)
+                THIS.this_nCdi_Imprimirinvoice = TratarNulo(THIS.CampoReg(loc_oReg, "imprimirinvoice"), 0)
+                THIS.this_nCdi_Fildebcre = TratarNulo(THIS.CampoReg(loc_oReg, "fildebcre"), 0)
+                THIS.this_nCdi_Valfators = TratarNulo(THIS.CampoReg(loc_oReg, "valfators"), 0)
+                THIS.this_nCdi_Tabatfator = TratarNulo(THIS.CampoReg(loc_oReg, "tabatfator"), 0)
+                THIS.this_nCdi_Impdoccons = TratarNulo(THIS.CampoReg(loc_oReg, "impdoccons"), 0)
+                THIS.this_nCdi_Vldpesot = TratarNulo(THIS.CampoReg(loc_oReg, "vldpesot"), 0)
+                THIS.this_cCdi_Unipesot = TratarNulo(THIS.CampoReg(loc_oReg, "unipesot"), "")
+                THIS.this_nCdi_Vlrpestot = TratarNulo(THIS.CampoReg(loc_oReg, "vlrpestot"), 0)
+                THIS.this_nCdi_Transmetal = TratarNulo(THIS.CampoReg(loc_oReg, "transmetal"), 0)
+                THIS.this_nCdi_Vldvarpeso = TratarNulo(THIS.CampoReg(loc_oReg, "vldvarpeso"), 0)
+                THIS.this_nCdi_Impdescrtv = TratarNulo(THIS.CampoReg(loc_oReg, "impdescrtv"), 0)
+                THIS.this_nCdi_Subempeds = TratarNulo(THIS.CampoReg(loc_oReg, "subempeds"), 0)
+                loc_lResultado = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lResultado
+    ENDPROC
+
+    *====================================================================
+    * CarregarFilhaPaf - Mapeia TODAS as colunas de SigCdPaf do registro corrente do cursor
+    *====================================================================
+    PROCEDURE CarregarFilhaPaf(par_cAliasCursor)
+        LOCAL loc_lResultado, loc_oReg
+        loc_lResultado = .F.
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_cPaf_Cmd5s = TratarNulo(THIS.CampoReg(loc_oReg, "cmd5s"), "")
+                THIS.this_cPaf_Cncaixas = TratarNulo(THIS.CampoReg(loc_oReg, "cncaixas"), "")
+                THIS.this_cPaf_Docs = TratarNulo(THIS.CampoReg(loc_oReg, "docs"), "")
+                THIS.this_cPaf_Dopes = TratarNulo(THIS.CampoReg(loc_oReg, "dopes"), "")
+                THIS.this_cPaf_Inativas = TratarNulo(THIS.CampoReg(loc_oReg, "inativas"), "")
+                THIS.this_cPaf_Trnfis = TratarNulo(THIS.CampoReg(loc_oReg, "trnfis"), "")
+                THIS.this_cPaf_Descrs = TratarNulo(THIS.CampoReg(loc_oReg, "descrs"), "")
+                THIS.this_cPaf_Grupos = TratarNulo(THIS.CampoReg(loc_oReg, "grupos"), "")
+                THIS.this_nPaf_Relprevs = TratarNulo(THIS.CampoReg(loc_oReg, "relprevs"), 0)
+                loc_lResultado = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lResultado
+    ENDPROC
+
+    *====================================================================
+    * CarregarFilhaFin - Mapeia TODAS as colunas de SigOpFin do registro corrente do cursor
+    *====================================================================
+    PROCEDURE CarregarFilhaFin(par_cAliasCursor)
+        LOCAL loc_lResultado, loc_oReg
+        loc_lResultado = .F.
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_cFin_Cidchaves = TratarNulo(THIS.CampoReg(loc_oReg, "cidchaves"), "")
+                THIS.this_cFin_Codigos = TratarNulo(THIS.CampoReg(loc_oReg, "codigos"), "")
+                THIS.this_cFin_Comandos = TratarNulo(THIS.CampoReg(loc_oReg, "comandos"), "")
+                THIS.this_cFin_Contaacs = TratarNulo(THIS.CampoReg(loc_oReg, "contaacs"), "")
+                THIS.this_cFin_Contaads = TratarNulo(THIS.CampoReg(loc_oReg, "contaads"), "")
+                THIS.this_cFin_Contaccs = TratarNulo(THIS.CampoReg(loc_oReg, "contaccs"), "")
+                THIS.this_cFin_Contacds = TratarNulo(THIS.CampoReg(loc_oReg, "contacds"), "")
+                THIS.this_cFin_Contaecs = TratarNulo(THIS.CampoReg(loc_oReg, "contaecs"), "")
+                THIS.this_cFin_Contaeds = TratarNulo(THIS.CampoReg(loc_oReg, "contaeds"), "")
+                THIS.this_cFin_Contapcs = TratarNulo(THIS.CampoReg(loc_oReg, "contapcs"), "")
+                THIS.this_cFin_Contapds = TratarNulo(THIS.CampoReg(loc_oReg, "contapds"), "")
+                THIS.this_dFin_Datalts = TratarNulo(THIS.CampoReg(loc_oReg, "datalts"), {})
+                THIS.this_dFin_Datincs = TratarNulo(THIS.CampoReg(loc_oReg, "datincs"), {})
+                THIS.this_cFin_Dopes = TratarNulo(THIS.CampoReg(loc_oReg, "dopes"), "")
+                THIS.this_cFin_Grupoacs = TratarNulo(THIS.CampoReg(loc_oReg, "grupoacs"), "")
+                THIS.this_cFin_Grupoads = TratarNulo(THIS.CampoReg(loc_oReg, "grupoads"), "")
+                THIS.this_cFin_Grupoccs = TratarNulo(THIS.CampoReg(loc_oReg, "grupoccs"), "")
+                THIS.this_cFin_Grupocds = TratarNulo(THIS.CampoReg(loc_oReg, "grupocds"), "")
+                THIS.this_cFin_Grupoecs = TratarNulo(THIS.CampoReg(loc_oReg, "grupoecs"), "")
+                THIS.this_cFin_Grupoeds = TratarNulo(THIS.CampoReg(loc_oReg, "grupoeds"), "")
+                THIS.this_cFin_Grupopcs = TratarNulo(THIS.CampoReg(loc_oReg, "grupopcs"), "")
+                THIS.this_cFin_Grupopds = TratarNulo(THIS.CampoReg(loc_oReg, "grupopds"), "")
+                THIS.this_cFin_Moedas = TratarNulo(THIS.CampoReg(loc_oReg, "moedas"), "")
+                THIS.this_cFin_Movtits = TratarNulo(THIS.CampoReg(loc_oReg, "movtits"), "")
+                THIS.this_cFin_Notas = TratarNulo(THIS.CampoReg(loc_oReg, "notas"), "")
+                THIS.this_nFin_Ordem = TratarNulo(THIS.CampoReg(loc_oReg, "ordem"), 0)
+                THIS.this_cFin_Tipos = TratarNulo(THIS.CampoReg(loc_oReg, "tipos"), "")
+                THIS.this_cFin_Titbans = TratarNulo(THIS.CampoReg(loc_oReg, "titbans"), "")
+                THIS.this_cFin_Usualts = TratarNulo(THIS.CampoReg(loc_oReg, "usualts"), "")
+                THIS.this_cFin_Usuincs = TratarNulo(THIS.CampoReg(loc_oReg, "usuincs"), "")
+                THIS.this_nFin_Chkempds = TratarNulo(THIS.CampoReg(loc_oReg, "chkempds"), 0)
+                loc_lResultado = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lResultado
+    ENDPROC
+
+    *====================================================================
+    * CarregarFilhaCsn - Mapeia TODAS as colunas de SigOpCsn do registro corrente do cursor
+    *====================================================================
+    PROCEDURE CarregarFilhaCsn(par_cAliasCursor)
+        LOCAL loc_lResultado, loc_oReg
+        loc_lResultado = .F.
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_cCsn_Cdopes = TratarNulo(THIS.CampoReg(loc_oReg, "cdopes"), "")
+                THIS.this_cCsn_Cnivels = TratarNulo(THIS.CampoReg(loc_oReg, "cnivels"), "")
+                THIS.this_cCsn_Cidchaves = TratarNulo(THIS.CampoReg(loc_oReg, "cidchaves"), "")
+                THIS.this_nCsn_Obrigs = TratarNulo(THIS.CampoReg(loc_oReg, "obrigs"), 0)
+                THIS.this_nCsn_Cbxpagos = TratarNulo(THIS.CampoReg(loc_oReg, "cbxpagos"), 0)
+                THIS.this_nCsn_Codobs = TratarNulo(THIS.CampoReg(loc_oReg, "codobs"), 0)
+                THIS.this_nCsn_Pgsubnns = TratarNulo(THIS.CampoReg(loc_oReg, "pgsubnns"), 0)
+                THIS.this_nCsn_Tstatus = TratarNulo(THIS.CampoReg(loc_oReg, "tstatus"), 0)
+                THIS.this_cCsn_Tpfats = TratarNulo(THIS.CampoReg(loc_oReg, "tpfats"), "")
+                THIS.this_nCsn_Ckatcta = TratarNulo(THIS.CampoReg(loc_oReg, "ckatcta"), 0)
+                THIS.this_nCsn_Trfctadsor = TratarNulo(THIS.CampoReg(loc_oReg, "trfctadsor"), 0)
+                loc_lResultado = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lResultado
+    ENDPROC
+
+    *====================================================================
+    * CarregarFilhaPrg - Mapeia TODAS as colunas de SigCdPrg do registro corrente do cursor
+    *====================================================================
+    PROCEDURE CarregarFilhaPrg(par_cAliasCursor)
+        LOCAL loc_lResultado, loc_oReg
+        loc_lResultado = .F.
+        IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor)
+            SELECT (par_cAliasCursor)
+            IF !EOF()
+                SCATTER NAME loc_oReg MEMO
+                THIS.this_cPrg_Barraforms = TratarNulo(THIS.CampoReg(loc_oReg, "barraforms"), "")
+                THIS.this_cPrg_Barrapict = TratarNulo(THIS.CampoReg(loc_oReg, "barrapict"), "")
+                THIS.this_cPrg_Descricaos = TratarNulo(THIS.CampoReg(loc_oReg, "descricaos"), "")
+                THIS.this_cPrg_Parametros = TratarNulo(THIS.CampoReg(loc_oReg, "parametros"), "")
+                THIS.this_cPrg_Programas = TratarNulo(THIS.CampoReg(loc_oReg, "programas"), "")
+                THIS.this_cPrg_Pkchaves = TratarNulo(THIS.CampoReg(loc_oReg, "pkchaves"), "")
+                loc_lResultado = .T.
+            ENDIF
+        ENDIF
+        RETURN loc_lResultado
+    ENDPROC
+
+    *====================================================================
+    * ColetarOpe - Monta lista de colunas/valores/sets de SigCdOpe a partir das propriedades
+    *====================================================================
+    PROTECTED PROCEDURE ColetarOpe()
+        THIS.this_cLstCols = ""
+        THIS.this_cLstVals = ""
+        THIS.this_cLstSets = ""
+        THIS.AddCampo("pedclis", FormatarNumeroSQL(THIS.this_nPedclis, 0))
+        THIS.AddCampo("zerqtds", FormatarNumeroSQL(THIS.this_nZerqtds, 0))
+        THIS.AddCampo("valinotas", FormatarNumeroSQL(THIS.this_nValinotas, 0))
+        THIS.AddCampo("dopeetrfs", EscaparSQL(LEFT(THIS.this_cDopeetrfs, 20)))
+        THIS.AddCampo("valitems", FormatarNumeroSQL(THIS.this_nValitems, 0))
+        THIS.AddCampo("exibsits", FormatarNumeroSQL(THIS.this_nExibsits, 0))
+        THIS.AddCampo("chkqtds", FormatarNumeroSQL(THIS.this_nChkqtds, 0))
+        THIS.AddCampo("dtcontab", FormatarNumeroSQL(THIS.this_nDtcontab, 0))
+        THIS.AddCampo("abrevs", EscaparSQL(LEFT(THIS.this_cAbrevs, 3)))
+        THIS.AddCampo("altdescs", FormatarNumeroSQL(THIS.this_nAltdescs, 0))
+        THIS.AddCampo("antecs", FormatarNumeroSQL(THIS.this_nAntecs, 0))
+        THIS.AddCampo("aptpfats", FormatarNumeroSQL(THIS.this_nAptpfats, 0))
+        THIS.AddCampo("arreds", FormatarNumeroSQL(THIS.this_nArreds, 0))
+        THIS.AddCampo("baixasns", FormatarNumeroSQL(THIS.this_nBaixasns, 0))
+        THIS.AddCampo("bxautos", FormatarNumeroSQL(THIS.this_nBxautos, 0))
+        THIS.AddCampo("bxparcials", FormatarNumeroSQL(THIS.this_nBxparcials, 0))
+        THIS.AddCampo("cadclis", FormatarNumeroSQL(THIS.this_nCadclis, 0))
+        THIS.AddCampo("caixas", FormatarNumeroSQL(THIS.this_nCaixas, 0))
+        THIS.AddCampo("calcfecs", FormatarNumeroSQL(THIS.this_nCalcfecs, 0))
+        THIS.AddCampo("carnes", FormatarNumeroSQL(THIS.this_nCarnes, 0))
+        THIS.AddCampo("ccentrals", EscaparSQL(LEFT(THIS.this_cCcentrals, 2)))
+        THIS.AddCampo("ccomis", FormatarNumeroSQL(THIS.this_nCcomis, 0))
+        THIS.AddCampo("cdesps", FormatarNumeroSQL(THIS.this_nCdesps, 0))
+        THIS.AddCampo("chdtentrs", FormatarNumeroSQL(THIS.this_nChdtentrs, 0))
+        THIS.AddCampo("cheqs", FormatarNumeroSQL(THIS.this_nCheqs, 0))
+        THIS.AddCampo("cmoes", EscaparSQL(LEFT(THIS.this_cCmoes, 3)))
+        THIS.AddCampo("cnopes", EscaparSQL(LEFT(THIS.this_cCnopes, 10)))
+        THIS.AddCampo("codbars", FormatarNumeroSQL(THIS.this_nCodbars, 0))
+        THIS.AddCampo("comcargs", FormatarNumeroSQL(THIS.this_nComcargs, 0))
+        THIS.AddCampo("condests", EscaparSQL(LEFT(THIS.this_cCondests, 10)))
+        THIS.AddCampo("condsubs", FormatarNumeroSQL(THIS.this_nCondsubs, 0))
+        THIS.AddCampo("confes", FormatarNumeroSQL(THIS.this_nConfes, 0))
+        THIS.AddCampo("conorigs", EscaparSQL(LEFT(THIS.this_cConorigs, 10)))
+        THIS.AddCampo("conosubs", FormatarNumeroSQL(THIS.this_nConosubs, 0))
+        THIS.AddCampo("consclis", FormatarNumeroSQL(THIS.this_nConsclis, 0))
+        THIS.AddCampo("consers", FormatarNumeroSQL(THIS.this_nConsers, 0))
+        THIS.AddCampo("consgs", FormatarNumeroSQL(THIS.this_nConsgs, 0))
+        THIS.AddCampo("contas", EscaparSQL(LEFT(THIS.this_cContas, 10)))
+        THIS.AddCampo("copers", FormatarNumeroSQL(THIS.this_nCopers, 0))
+        THIS.AddCampo("crepls", FormatarNumeroSQL(THIS.this_nCrepls, 0))
+        THIS.AddCampo("ctipos", FormatarNumeroSQL(THIS.this_nCtipos, 0))
+        THIS.AddCampo("cupfis", FormatarNumeroSQL(THIS.this_nCupfis, 0))
+        THIS.AddCampo("datatrans", THIS.DataSQL(THIS.this_dDatatrans, .F.))
+        THIS.AddCampo("deacrs", FormatarNumeroSQL(THIS.this_nDeacrs, 0))
+        THIS.AddCampo("desmembs", FormatarNumeroSQL(THIS.this_nDesmembs, 0))
+        THIS.AddCampo("destinos", FormatarNumeroSQL(THIS.this_nDestinos, 0))
+        THIS.AddCampo("dfpags", FormatarNumeroSQL(THIS.this_nDfpags, 0))
+        THIS.AddCampo("digdoc", FormatarNumeroSQL(THIS.this_nDigdoc, 0))
+        THIS.AddCampo("digitens", FormatarNumeroSQL(THIS.this_nDigitens, 0))
+        THIS.AddCampo("digobs", FormatarNumeroSQL(THIS.this_nDigobs, 0))
+        THIS.AddCampo("docus", FormatarNumeroSQL(THIS.this_nDocus, 0))
+        THIS.AddCampo("dopes", EscaparSQL(LEFT(THIS.this_cDopes, 20)), .T.)
+        THIS.AddCampo("dtentrs", FormatarNumeroSQL(THIS.this_nDtentrs, 0))
+        THIS.AddCampo("edcotas", FormatarNumeroSQL(THIS.this_nEdcotas, 0))
+        THIS.AddCampo("edtpfats", FormatarNumeroSQL(THIS.this_nEdtpfats, 0))
+        THIS.AddCampo("efators", FormatarNumeroSQL(THIS.this_nEfators, 0))
+        THIS.AddCampo("emppads", EscaparSQL(LEFT(THIS.this_cEmppads, 3)))
+        THIS.AddCampo("epesos", FormatarNumeroSQL(THIS.this_nEpesos, 0))
+        THIS.AddCampo("eprecos", FormatarNumeroSQL(THIS.this_nEprecos, 0))
+        THIS.AddCampo("estdests", FormatarNumeroSQL(THIS.this_nEstdests, 0))
+        THIS.AddCampo("estoqs", FormatarNumeroSQL(THIS.this_nEstoqs, 0))
+        THIS.AddCampo("estorigs", FormatarNumeroSQL(THIS.this_nEstorigs, 0))
+        THIS.AddCampo("expends", FormatarNumeroSQL(THIS.this_nExpends, 0))
+        THIS.AddCampo("fatauts", FormatarNumeroSQL(THIS.this_nFatauts, 0))
+        THIS.AddCampo("fixcdests", IIF(THIS.this_lFixcdests, "1", "0"))
+        THIS.AddCampo("fixcnopes", IIF(THIS.this_lFixcnopes, "1", "0"))
+        THIS.AddCampo("fixcorigs", IIF(THIS.this_lFixcorigs, "1", "0"))
+        THIS.AddCampo("fixgdests", IIF(THIS.this_lFixgdests, "1", "0"))
+        THIS.AddCampo("fixgorigs", IIF(THIS.this_lFixgorigs, "1", "0"))
+        THIS.AddCampo("fixgropes", IIF(THIS.this_lFixgropes, "1", "0"))
+        THIS.AddCampo("fixgvends", IIF(THIS.this_lFixgvends, "1", "0"))
+        THIS.AddCampo("globalizas", FormatarNumeroSQL(THIS.this_nGlobalizas, 0))
+        THIS.AddCampo("grudests", EscaparSQL(LEFT(THIS.this_cGrudests, 10)))
+        THIS.AddCampo("gruorigs", EscaparSQL(LEFT(THIS.this_cGruorigs, 10)))
+        THIS.AddCampo("grupos", EscaparSQL(LEFT(THIS.this_cGrupos, 10)))
+        THIS.AddCampo("grvends", EscaparSQL(LEFT(THIS.this_cGrvends, 20)))
+        THIS.AddCampo("imagems", FormatarNumeroSQL(THIS.this_nImagems, 0))
+        THIS.AddCampo("itautos", FormatarNumeroSQL(THIS.this_nItautos, 0))
+        THIS.AddCampo("itemalfas", FormatarNumeroSQL(THIS.this_nItemalfas, 0))
+        THIS.AddCampo("itemzeros", FormatarNumeroSQL(THIS.this_nItemzeros, 0))
+        THIS.AddCampo("limcres", FormatarNumeroSQL(THIS.this_nLimcres, 0))
+        THIS.AddCampo("limpauts", FormatarNumeroSQL(THIS.this_nLimpauts, 0))
+        THIS.AddCampo("lprecos", FormatarNumeroSQL(THIS.this_nLprecos, 0))
+        THIS.AddCampo("menus", EscaparSQL(LEFT(THIS.this_cMenus, 10)))
+        THIS.AddCampo("mestoqs", FormatarNumeroSQL(THIS.this_nMestoqs, 0))
+        THIS.AddCampo("ndebitos", FormatarNumeroSQL(THIS.this_nNdebitos, 0))
+        THIS.AddCampo("ndopes", FormatarNumeroSQL(THIS.this_nNdopes, 0))
+        THIS.AddCampo("nfiscals", FormatarNumeroSQL(THIS.this_nNfiscals, 0))
+        THIS.AddCampo("nivels", EscaparSQL(LEFT(THIS.this_cNivels, 20)))
+        THIS.AddCampo("nopcrs", EscaparSQL(LEFT(THIS.this_cNopcrs, 20)))
+        THIS.AddCampo("numeras", FormatarNumeroSQL(THIS.this_nNumeras, 0))
+        THIS.AddCampo("opcrs", FormatarNumeroSQL(THIS.this_nOpcrs, 0))
+        THIS.AddCampo("opers", FormatarNumeroSQL(THIS.this_nOpers, 0))
+        THIS.AddCampo("ordes", FormatarNumeroSQL(THIS.this_nOrdes, 0))
+        THIS.AddCampo("origems", FormatarNumeroSQL(THIS.this_nOrigems, 0))
+        THIS.AddCampo("parautos", FormatarNumeroSQL(THIS.this_nParautos, 0))
+        THIS.AddCampo("parcontas", FormatarNumeroSQL(THIS.this_nParcontas, 0))
+        THIS.AddCampo("parcs", FormatarNumeroSQL(THIS.this_nParcs, 0))
+        THIS.AddCampo("parrecals", FormatarNumeroSQL(THIS.this_nParrecals, 0))
+        THIS.AddCampo("pesoauts", FormatarNumeroSQL(THIS.this_nPesoauts, 0))
+        THIS.AddCampo("pesods", FormatarNumeroSQL(THIS.this_nPesods, 0))
+        THIS.AddCampo("pesos", FormatarNumeroSQL(THIS.this_nPesos, 0))
+        THIS.AddCampo("pesovts", FormatarNumeroSQL(THIS.this_nPesovts, 0))
+        THIS.AddCampo("porcs", FormatarNumeroSQL(THIS.this_nPorcs, 2))
+        THIS.AddCampo("precoauts", FormatarNumeroSQL(THIS.this_nPrecoauts, 0))
+        THIS.AddCampo("precods", FormatarNumeroSQL(THIS.this_nPrecods, 0))
+        THIS.AddCampo("precops", FormatarNumeroSQL(THIS.this_nPrecops, 0))
+        THIS.AddCampo("precovts", FormatarNumeroSQL(THIS.this_nPrecovts, 0))
+        THIS.AddCampo("produc", FormatarNumeroSQL(THIS.this_nProduc, 0))
+        THIS.AddCampo("qtdites", FormatarNumeroSQL(THIS.this_nQtdites, 0))
+        THIS.AddCampo("qtdpesos", FormatarNumeroSQL(THIS.this_nQtdpesos, 0))
+        THIS.AddCampo("qtdprecos", FormatarNumeroSQL(THIS.this_nQtdprecos, 0))
+        THIS.AddCampo("qtdrelevs", FormatarNumeroSQL(THIS.this_nQtdrelevs, 0))
+        THIS.AddCampo("relfechas", FormatarNumeroSQL(THIS.this_nRelfechas, 0))
+        THIS.AddCampo("reservas", FormatarNumeroSQL(THIS.this_nReservas, 0))
+        THIS.AddCampo("results", FormatarNumeroSQL(THIS.this_nResults, 0))
+        THIS.AddCampo("situas", FormatarNumeroSQL(THIS.this_nSituas, 0))
+        THIS.AddCampo("subns", FormatarNumeroSQL(THIS.this_nSubns, 0))
+        THIS.AddCampo("tabdescs", FormatarNumeroSQL(THIS.this_nTabdescs, 0))
+        THIS.AddCampo("tabdps", EscaparSQL(LEFT(THIS.this_cTabdps, 10)))
+        THIS.AddCampo("tipoops", FormatarNumeroSQL(THIS.this_nTipoops, 0))
+        THIS.AddCampo("transons", FormatarNumeroSQL(THIS.this_nTransons, 0))
+        THIS.AddCampo("transps", FormatarNumeroSQL(THIS.this_nTransps, 0))
+        THIS.AddCampo("transs", FormatarNumeroSQL(THIS.this_nTranss, 0))
+        THIS.AddCampo("unitpesos", FormatarNumeroSQL(THIS.this_nUnitpesos, 0))
+        THIS.AddCampo("valests", FormatarNumeroSQL(THIS.this_nValests, 0))
+        THIS.AddCampo("valpends", FormatarNumeroSQL(THIS.this_nValpends, 0))
+        THIS.AddCampo("valpres", FormatarNumeroSQL(THIS.this_nValpres, 0))
+        THIS.AddCampo("vars", FormatarNumeroSQL(THIS.this_nVars, 0))
+        THIS.AddCampo("vendas", FormatarNumeroSQL(THIS.this_nVendas, 0))
+        THIS.AddCampo("vendes", FormatarNumeroSQL(THIS.this_nVendes, 0))
+        THIS.AddCampo("dopcs", EscaparSQL(LEFT(THIS.this_cDopcs, 20)))
+        THIS.AddCampo("especies", EscaparSQL(LEFT(THIS.this_cEspecies, 6)))
+        THIS.AddCampo("semetiqs", FormatarNumeroSQL(THIS.this_nSemetiqs, 0))
+        THIS.AddCampo("series", EscaparSQL(LEFT(THIS.this_cSeries, 3)))
+        THIS.AddCampo("casas", FormatarNumeroSQL(THIS.this_nCasas, 0))
+        THIS.AddCampo("alttrans", FormatarNumeroSQL(THIS.this_nAlttrans, 0))
+        THIS.AddCampo("dadosnotas", FormatarNumeroSQL(THIS.this_nDadosnotas, 0))
+        THIS.AddCampo("hist2s", EscaparSQL(LEFT(THIS.this_cHist2s, 30)))
+        THIS.AddCampo("hists", EscaparSQL(LEFT(THIS.this_cHists, 30)))
+        THIS.AddCampo("obsdests", FormatarNumeroSQL(THIS.this_nObsdests, 0))
+        THIS.AddCampo("obsorigs", FormatarNumeroSQL(THIS.this_nObsorigs, 0))
+        THIS.AddCampo("servicos", FormatarNumeroSQL(THIS.this_nServicos, 0))
+        THIS.AddCampo("subnobrigs", FormatarNumeroSQL(THIS.this_nSubnobrigs, 0))
+        THIS.AddCampo("tphist2s", FormatarNumeroSQL(THIS.this_nTphist2s, 0))
+        THIS.AddCampo("tphists", FormatarNumeroSQL(THIS.this_nTphists, 0))
+        THIS.AddCampo("blqdatas", FormatarNumeroSQL(THIS.this_nBlqdatas, 0))
+        THIS.AddCampo("senhads", FormatarNumeroSQL(THIS.this_nSenhads, 0))
+        THIS.AddCampo("senhaos", FormatarNumeroSQL(THIS.this_nSenhaos, 0))
+        THIS.AddCampo("democreds", FormatarNumeroSQL(THIS.this_nDemocreds, 0))
+        THIS.AddCampo("digcpfs", FormatarNumeroSQL(THIS.this_nDigcpfs, 0))
+        THIS.AddCampo("congvends", FormatarNumeroSQL(THIS.this_nCongvends, 0))
+        THIS.AddCampo("submenus", EscaparSQL(LEFT(THIS.this_cSubmenus, 15)))
+        THIS.AddCampo("chkqtdss", FormatarNumeroSQL(THIS.this_nChkqtdss, 0))
+        THIS.AddCampo("valitnegs", FormatarNumeroSQL(THIS.this_nValitnegs, 0))
+        THIS.AddCampo("obspads", FormatarNumeroSQL(THIS.this_nObspads, 0))
+        THIS.AddCampo("grucados", EscaparSQL(LEFT(THIS.this_cGrucados, 10)))
+        THIS.AddCampo("grucadds", EscaparSQL(LEFT(THIS.this_cGrucadds, 10)))
+        THIS.AddCampo("grucadvs", EscaparSQL(LEFT(THIS.this_cGrucadvs, 20)))
+        THIS.AddCampo("cdopes", FormatarNumeroSQL(THIS.this_nCdopes, 0))
+        THIS.AddCampo("calcmos", FormatarNumeroSQL(THIS.this_nCalcmos, 0))
+        THIS.AddCampo("cfos", EscaparSQL(LEFT(THIS.this_cCfos, 10)))
+        THIS.AddCampo("chkdval", FormatarNumeroSQL(THIS.this_nChkdval, 0))
+        THIS.AddCampo("obsopes", EscaparSQL(THIS.this_cObsopes))
+        THIS.AddCampo("relfechgrs", EscaparSQL(LEFT(THIS.this_cRelfechgrs, 2)))
+        THIS.AddCampo("titopes", EscaparSQL(LEFT(THIS.this_cTitopes, 30)))
+        THIS.AddCampo("trnfis", FormatarNumeroSQL(THIS.this_nTrnfis, 0))
+        THIS.AddCampo("dopestrfs", EscaparSQL(LEFT(THIS.this_cDopestrfs, 20)))
+        THIS.AddCampo("tabdobrigs", FormatarNumeroSQL(THIS.this_nTabdobrigs, 0))
+        THIS.AddCampo("dtemis", FormatarNumeroSQL(THIS.this_nDtemis, 0))
+        THIS.AddCampo("conprecs", FormatarNumeroSQL(THIS.this_nConprecs, 0))
+        THIS.AddCampo("operchqes", EscaparSQL(LEFT(THIS.this_cOperchqes, 15)))
+        THIS.AddCampo("operchqss", EscaparSQL(LEFT(THIS.this_cOperchqss, 15)))
+        THIS.AddCampo("trocoauts", FormatarNumeroSQL(THIS.this_nTrocoauts, 0))
+        THIS.AddCampo("gremiss", EscaparSQL(LEFT(THIS.this_cGremiss, 10)))
+        THIS.AddCampo("conemiss", EscaparSQL(LEFT(THIS.this_cConemiss, 10)))
+        THIS.AddCampo("parczeros", FormatarNumeroSQL(THIS.this_nParczeros, 0))
+        THIS.AddCampo("bxvlopcrs", FormatarNumeroSQL(THIS.this_nBxvlopcrs, 0))
+        THIS.AddCampo("operfisics", EscaparSQL(LEFT(THIS.this_cOperfisics, 2)))
+        THIS.AddCampo("codpropads", EscaparSQL(LEFT(THIS.this_cCodpropads, 14)))
+        THIS.AddCampo("cadcliauts", FormatarNumeroSQL(THIS.this_nCadcliauts, 0))
+        THIS.AddCampo("fpagopcrs", EscaparSQL(LEFT(THIS.this_cFpagopcrs, 12)))
+        THIS.AddCampo("obsitems", FormatarNumeroSQL(THIS.this_nObsitems, 0))
+        THIS.AddCampo("varitems", FormatarNumeroSQL(THIS.this_nVaritems, 0))
+        THIS.AddCampo("itsituas", FormatarNumeroSQL(THIS.this_nItsituas, 0))
+        THIS.AddCampo("habsubits", FormatarNumeroSQL(THIS.this_nHabsubits, 0))
+        THIS.AddCampo("oppends", FormatarNumeroSQL(THIS.this_nOppends, 0))
+        THIS.AddCampo("cadprods", FormatarNumeroSQL(THIS.this_nCadprods, 0))
+        THIS.AddCampo("subnautos", FormatarNumeroSQL(THIS.this_nSubnautos, 0))
+        THIS.AddCampo("senhars", FormatarNumeroSQL(THIS.this_nSenhars, 0))
+        THIS.AddCampo("totcompos", FormatarNumeroSQL(THIS.this_nTotcompos, 0))
+        THIS.AddCampo("chkedesc", FormatarNumeroSQL(THIS.this_nChkedesc, 0))
+        THIS.AddCampo("ncpesos", FormatarNumeroSQL(THIS.this_nNcpesos, 0))
+        THIS.AddCampo("lprecopads", EscaparSQL(LEFT(THIS.this_cLprecopads, 30)))
+        THIS.AddCampo("editdocs", FormatarNumeroSQL(THIS.this_nEditdocs, 0))
+        THIS.AddCampo("cempsubns", FormatarNumeroSQL(THIS.this_nCempsubns, 0))
+        THIS.AddCampo("comisdivs", FormatarNumeroSQL(THIS.this_nComisdivs, 0))
+        THIS.AddCampo("carcbars", FormatarNumeroSQL(THIS.this_nCarcbars, 0))
+        THIS.AddCampo("ctrllotes", FormatarNumeroSQL(THIS.this_nCtrllotes, 0))
+        THIS.AddCampo("mascvens", EscaparSQL(LEFT(THIS.this_cMascvens, 20)))
+        THIS.AddCampo("orilotes", FormatarNumeroSQL(THIS.this_nOrilotes, 0))
+        THIS.AddCampo("reffs", FormatarNumeroSQL(THIS.this_nReffs, 0))
+        THIS.AddCampo("ccustos", FormatarNumeroSQL(THIS.this_nCcustos, 0))
+        THIS.AddCampo("dcpns", FormatarNumeroSQL(THIS.this_nDcpns, 0))
+        THIS.AddCampo("dtbars", FormatarNumeroSQL(THIS.this_nDtbars, 0))
+        THIS.AddCampo("aciosens", FormatarNumeroSQL(THIS.this_nAciosens, 0))
+        THIS.AddCampo("chkfunds", IIF(THIS.this_lChkfunds, "1", "0"))
+        THIS.AddCampo("cliods", FormatarNumeroSQL(THIS.this_nCliods, 0))
+        THIS.AddCampo("edcomis", FormatarNumeroSQL(THIS.this_nEdcomis, 0))
+        THIS.AddCampo("impclis", EscaparSQL(LEFT(THIS.this_cImpclis, 1)))
+        THIS.AddCampo("opernf", EscaparSQL(LEFT(THIS.this_cOpernf, 2)))
+        THIS.AddCampo("infoipis", FormatarNumeroSQL(THIS.this_nInfoipis, 0))
+        THIS.AddCampo("agrupas", FormatarNumeroSQL(THIS.this_nAgrupas, 0))
+        THIS.AddCampo("codconpads", EscaparSQL(LEFT(THIS.this_cCodconpads, 10)))
+        THIS.AddCampo("digenves", FormatarNumeroSQL(THIS.this_nDigenves, 0))
+        THIS.AddCampo("digrecs", FormatarNumeroSQL(THIS.this_nDigrecs, 0))
+        THIS.AddCampo("empbxs", EscaparSQL(LEFT(THIS.this_cEmpbxs, 3)))
+        THIS.AddCampo("emplancs", EscaparSQL(LEFT(THIS.this_cEmplancs, 3)))
+        THIS.AddCampo("empsubns", FormatarNumeroSQL(THIS.this_nEmpsubns, 0))
+        THIS.AddCampo("fechmals", FormatarNumeroSQL(THIS.this_nFechmals, 0))
+        THIS.AddCampo("habservs", FormatarNumeroSQL(THIS.this_nHabservs, 0))
+        THIS.AddCampo("marcasubns", FormatarNumeroSQL(THIS.this_nMarcasubns, 0))
+        THIS.AddCampo("opepads", EscaparSQL(LEFT(THIS.this_cOpepads, 1)))
+        THIS.AddCampo("programas", EscaparSQL(LEFT(THIS.this_cProgramas, 15)))
+        THIS.AddCampo("tiponfs", FormatarNumeroSQL(THIS.this_nTiponfs, 0))
+        THIS.AddCampo("chkacpro", FormatarNumeroSQL(THIS.this_nChkacpro, 0))
+        THIS.AddCampo("edunis", FormatarNumeroSQL(THIS.this_nEdunis, 0))
+        THIS.AddCampo("ctipomarms", EscaparSQL(LEFT(THIS.this_cCtipomarms, 1)))
+        THIS.AddCampo("anprodzs", FormatarNumeroSQL(THIS.this_nAnprodzs, 0))
+        THIS.AddCampo("obsfins", FormatarNumeroSQL(THIS.this_nObsfins, 0))
+        THIS.AddCampo("obsinis", FormatarNumeroSQL(THIS.this_nObsinis, 0))
+        THIS.AddCampo("autenticas", FormatarNumeroSQL(THIS.this_nAutenticas, 0))
+        THIS.AddCampo("autoins", FormatarNumeroSQL(THIS.this_nAutoins, 0))
+        THIS.AddCampo("bxpagos", FormatarNumeroSQL(THIS.this_nBxpagos, 0))
+        THIS.AddCampo("carqicones", EscaparSQL(LEFT(THIS.this_cCarqicones, 64)))
+        THIS.AddCampo("carvends", FormatarNumeroSQL(THIS.this_nCarvends, 0))
+        THIS.AddCampo("cbxsubns", FormatarNumeroSQL(THIS.this_nCbxsubns, 0))
+        THIS.AddCampo("checpagos", FormatarNumeroSQL(THIS.this_nChecpagos, 0))
+        THIS.AddCampo("chkagends", FormatarNumeroSQL(THIS.this_nChkagends, 0))
+        THIS.AddCampo("dopcreds", EscaparSQL(LEFT(THIS.this_cDopcreds, 20)))
+        THIS.AddCampo("fixgven2s", IIF(THIS.this_lFixgven2s, "1", "0"))
+        THIS.AddCampo("inibcchqs", FormatarNumeroSQL(THIS.this_nInibcchqs, 0))
+        THIS.AddCampo("inibmens", FormatarNumeroSQL(THIS.this_nInibmens, 0))
+        THIS.AddCampo("inibmlcs", FormatarNumeroSQL(THIS.this_nInibmlcs, 0))
+        THIS.AddCampo("ncarsubs", FormatarNumeroSQL(THIS.this_nNcarsubs, 0))
+        THIS.AddCampo("obrigvd2s", FormatarNumeroSQL(THIS.this_nObrigvd2s, 0))
+        THIS.AddCampo("obrigvds", FormatarNumeroSQL(THIS.this_nObrigvds, 0))
+        THIS.AddCampo("tplprecs", FormatarNumeroSQL(THIS.this_nTplprecs, 0))
+        THIS.AddCampo("vcompensas", FormatarNumeroSQL(THIS.this_nVcompensas, 2))
+        THIS.AddCampo("fpubl", FormatarNumeroSQL(THIS.this_nFpubl, 0))
+        THIS.AddCampo("nfcompls", FormatarNumeroSQL(THIS.this_nNfcompls, 0))
+        THIS.AddCampo("cfgfinancs", EscaparSQL(LEFT(THIS.this_cCfgfinancs, 20)))
+    ENDPROC
+
+    *====================================================================
+    * ColetarCdd - Monta lista de colunas/valores/sets de SigOpCdd a partir das propriedades
+    *====================================================================
+    PROTECTED PROCEDURE ColetarCdd()
+        THIS.this_cLstCols = ""
+        THIS.this_cLstVals = ""
+        THIS.this_cLstSets = ""
+        THIS.AddCampo("altvd2s", FormatarNumeroSQL(THIS.this_nCdd_Altvd2s, 0))
+        THIS.AddCampo("carpms", FormatarNumeroSQL(THIS.this_nCdd_Carpms, 0))
+        THIS.AddCampo("cbxpagos", FormatarNumeroSQL(THIS.this_nCdd_Cbxpagos, 0))
+        THIS.AddCampo("dcklogos", FormatarNumeroSQL(THIS.this_nCdd_Dcklogos, 0))
+        THIS.AddCampo("diaspends", FormatarNumeroSQL(THIS.this_nCdd_Diaspends, 0))
+        THIS.AddCampo("dopes", EscaparSQL(LEFT(THIS.this_cDopes, 20)), .T.)
+        THIS.AddCampo("ncardims", FormatarNumeroSQL(THIS.this_nCdd_Ncardims, 0))
+        THIS.AddCampo("ncarfrts", FormatarNumeroSQL(THIS.this_nCdd_Ncarfrts, 0))
+        THIS.AddCampo("pgsubnns", FormatarNumeroSQL(THIS.this_nCdd_Pgsubnns, 0))
+        THIS.AddCampo("pnompads", FormatarNumeroSQL(THIS.this_nCdd_Pnompads, 0))
+        THIS.AddCampo("casqtds", FormatarNumeroSQL(THIS.this_nCdd_Casqtds, 0))
+        THIS.AddCampo("chkimpdp", FormatarNumeroSQL(THIS.this_nCdd_Chkimpdp, 0))
+        THIS.AddCampo("chklimops", FormatarNumeroSQL(THIS.this_nCdd_Chklimops, 0))
+        THIS.AddCampo("dckacess", FormatarNumeroSQL(THIS.this_nCdd_Dckacess, 0))
+        THIS.AddCampo("dckimppd", FormatarNumeroSQL(THIS.this_nCdd_Dckimppd, 0))
+        THIS.AddCampo("ddblqs", FormatarNumeroSQL(THIS.this_nCdd_Ddblqs, 0))
+        THIS.AddCampo("docacess", EscaparSQL(LEFT(THIS.this_cCdd_Docacess, 12)))
+        THIS.AddCampo("locentobs", FormatarNumeroSQL(THIS.this_nCdd_Locentobs, 0))
+        THIS.AddCampo("mtcubs", FormatarNumeroSQL(THIS.this_nCdd_Mtcubs, 0))
+        THIS.AddCampo("ncardesps", FormatarNumeroSQL(THIS.this_nCdd_Ncardesps, 0))
+        THIS.AddCampo("nzerdcs", FormatarNumeroSQL(THIS.this_nCdd_Nzerdcs, 0))
+        THIS.AddCampo("subntimers", FormatarNumeroSQL(THIS.this_nCdd_Subntimers, 0))
+        THIS.AddCampo("tpfatos", FormatarNumeroSQL(THIS.this_nCdd_Tpfatos, 0))
+        THIS.AddCampo("tptletiqs", FormatarNumeroSQL(THIS.this_nCdd_Tptletiqs, 0))
+        THIS.AddCampo("chkuteis", FormatarNumeroSQL(THIS.this_nCdd_Chkuteis, 0))
+        THIS.AddCampo("editagends", FormatarNumeroSQL(THIS.this_nCdd_Editagends, 0))
+        THIS.AddCampo("agemasks", EscaparSQL(LEFT(THIS.this_cCdd_Agemasks, 6)))
+        THIS.AddCampo("agepads", EscaparSQL(LEFT(THIS.this_cCdd_Agepads, 10)))
+        THIS.AddCampo("calcvols", FormatarNumeroSQL(THIS.this_nCdd_Calcvols, 0))
+        THIS.AddCampo("carloclzs", FormatarNumeroSQL(THIS.this_nCdd_Carloclzs, 0))
+        THIS.AddCampo("chkdupls", FormatarNumeroSQL(THIS.this_nCdd_Chkdupls, 0))
+        THIS.AddCampo("chkifors", FormatarNumeroSQL(THIS.this_nCdd_Chkifors, 0))
+        THIS.AddCampo("chkimpmon", FormatarNumeroSQL(THIS.this_nCdd_Chkimpmon, 0))
+        THIS.AddCampo("chkimprot", FormatarNumeroSQL(THIS.this_nCdd_Chkimprot, 0))
+        THIS.AddCampo("chkvdocp", FormatarNumeroSQL(THIS.this_nCdd_Chkvdocp, 0))
+        THIS.AddCampo("contades", FormatarNumeroSQL(THIS.this_nCdd_Contades, 0))
+        THIS.AddCampo("docprzljs", EscaparSQL(LEFT(THIS.this_cCdd_Docprzljs, 12)))
+        THIS.AddCampo("empprcs", EscaparSQL(LEFT(THIS.this_cCdd_Empprcs, 3)))
+        THIS.AddCampo("grvautos", FormatarNumeroSQL(THIS.this_nCdd_Grvautos, 0))
+        THIS.AddCampo("itclfs", FormatarNumeroSQL(THIS.this_nCdd_Itclfs, 0))
+        THIS.AddCampo("itunifs", FormatarNumeroSQL(THIS.this_nCdd_Itunifs, 0))
+        THIS.AddCampo("libcsens", FormatarNumeroSQL(THIS.this_nCdd_Libcsens, 0))
+        THIS.AddCampo("ncardscs", FormatarNumeroSQL(THIS.this_nCdd_Ncardscs, 0))
+        THIS.AddCampo("origmercs", EscaparSQL(LEFT(THIS.this_cCdd_Origmercs, 1)))
+        THIS.AddCampo("palmests", FormatarNumeroSQL(THIS.this_nCdd_Palmests, 0))
+        THIS.AddCampo("przljs", FormatarNumeroSQL(THIS.this_nCdd_Przljs, 0))
+        THIS.AddCampo("subfretes", FormatarNumeroSQL(THIS.this_nCdd_Subfretes, 0))
+        THIS.AddCampo("varps", FormatarNumeroSQL(THIS.this_nCdd_Varps, 0))
+        THIS.AddCampo("contaods", EscaparSQL(LEFT(THIS.this_cCdd_Contaods, 10)))
+        THIS.AddCampo("dckdpro3s", FormatarNumeroSQL(THIS.this_nCdd_Dckdpro3s, 0))
+        THIS.AddCampo("dmcppqs", FormatarNumeroSQL(THIS.this_nCdd_Dmcppqs, 0))
+        THIS.AddCampo("identpro", FormatarNumeroSQL(THIS.this_nCdd_Identpro, 0))
+        THIS.AddCampo("optcts", FormatarNumeroSQL(THIS.this_nCdd_Optcts, 0))
+        THIS.AddCampo("unicrefs", FormatarNumeroSQL(THIS.this_nCdd_Unicrefs, 0))
+        THIS.AddCampo("consigs", FormatarNumeroSQL(THIS.this_nCdd_Consigs, 0))
+        THIS.AddCampo("acaos", FormatarNumeroSQL(THIS.this_nCdd_Acaos, 0))
+        THIS.AddCampo("chkqtminv", FormatarNumeroSQL(THIS.this_nCdd_Chkqtminv, 0))
+        THIS.AddCampo("status", EscaparSQL(LEFT(THIS.this_cCdd_Status, 3)))
+        THIS.AddCampo("unidopes", FormatarNumeroSQL(THIS.this_nCdd_Unidopes, 0))
+        THIS.AddCampo("atuapesos", FormatarNumeroSQL(THIS.this_nCdd_Atuapesos, 0))
+        THIS.AddCampo("atucotas", FormatarNumeroSQL(THIS.this_nCdd_Atucotas, 0))
+        THIS.AddCampo("bcsts", FormatarNumeroSQL(THIS.this_nCdd_Bcsts, 0))
+        THIS.AddCampo("cancnfs", FormatarNumeroSQL(THIS.this_nCdd_Cancnfs, 0))
+        THIS.AddCampo("cardnfs", FormatarNumeroSQL(THIS.this_nCdd_Cardnfs, 0))
+        THIS.AddCampo("carouvlrs", FormatarNumeroSQL(THIS.this_nCdd_Carouvlrs, 0))
+        THIS.AddCampo("carvliqos", FormatarNumeroSQL(THIS.this_nCdd_Carvliqos, 0))
+        THIS.AddCampo("carvlliqs", FormatarNumeroSQL(THIS.this_nCdd_Carvlliqs, 0))
+        THIS.AddCampo("chkcfop", FormatarNumeroSQL(THIS.this_nCdd_Chkcfop, 0))
+        THIS.AddCampo("chkconta", FormatarNumeroSQL(THIS.this_nCdd_Chkconta, 0))
+        THIS.AddCampo("chklmpss", FormatarNumeroSQL(THIS.this_nCdd_Chklmpss, 0))
+        THIS.AddCampo("codbcrts", EscaparSQL(LEFT(THIS.this_cCdd_Codbcrts, 5)))
+        THIS.AddCampo("codstss", EscaparSQL(LEFT(THIS.this_cCdd_Codstss, 3)))
+        THIS.AddCampo("codtgops", EscaparSQL(LEFT(THIS.this_cCdd_Codtgops, 10)))
+        THIS.AddCampo("confics", FormatarNumeroSQL(THIS.this_nCdd_Confics, 0))
+        THIS.AddCampo("consubnvs", FormatarNumeroSQL(THIS.this_nCdd_Consubnvs, 0))
+        THIS.AddCampo("ctacusus", FormatarNumeroSQL(THIS.this_nCdd_Ctacusus, 0))
+        THIS.AddCampo("ctipiicms", FormatarNumeroSQL(THIS.this_nCdd_Ctipiicms, 0))
+        THIS.AddCampo("dckeqs", FormatarNumeroSQL(THIS.this_nCdd_Dckeqs, 0))
+        THIS.AddCampo("dckidenti", FormatarNumeroSQL(THIS.this_nCdd_Dckidenti, 0))
+        THIS.AddCampo("dckimpcd", FormatarNumeroSQL(THIS.this_nCdd_Dckimpcd, 0))
+        THIS.AddCampo("dckimpiss", FormatarNumeroSQL(THIS.this_nCdd_Dckimpiss, 0))
+        THIS.AddCampo("ddintopes", FormatarNumeroSQL(THIS.this_nCdd_Ddintopes, 0))
+        THIS.AddCampo("distribs", FormatarNumeroSQL(THIS.this_nCdd_Distribs, 0))
+        THIS.AddCampo("doceqs", EscaparSQL(LEFT(THIS.this_cCdd_Doceqs, 20)))
+        THIS.AddCampo("docidenti", EscaparSQL(LEFT(THIS.this_cCdd_Docidenti, 12)))
+        THIS.AddCampo("dociss", EscaparSQL(LEFT(THIS.this_cCdd_Dociss, 12)))
+        THIS.AddCampo("dstkipis", FormatarNumeroSQL(THIS.this_nCdd_Dstkipis, 0))
+        THIS.AddCampo("dtvcpars", FormatarNumeroSQL(THIS.this_nCdd_Dtvcpars, 0))
+        THIS.AddCampo("etqsaids", FormatarNumeroSQL(THIS.this_nCdd_Etqsaids, 0))
+        THIS.AddCampo("finpads", EscaparSQL(LEFT(THIS.this_cCdd_Finpads, 3)))
+        THIS.AddCampo("fisaltdes", FormatarNumeroSQL(THIS.this_nCdd_Fisaltdes, 0))
+        THIS.AddCampo("gernetiqs", FormatarNumeroSQL(THIS.this_nCdd_Gernetiqs, 0))
+        THIS.AddCampo("impcdpronf", FormatarNumeroSQL(THIS.this_nCdd_Impcdpronf, 0))
+        THIS.AddCampo("impdfpronf", FormatarNumeroSQL(THIS.this_nCdd_Impdfpronf, 0))
+        THIS.AddCampo("impfxsers", FormatarNumeroSQL(THIS.this_nCdd_Impfxsers, 0))
+        THIS.AddCampo("impvres", FormatarNumeroSQL(THIS.this_nCdd_Impvres, 0))
+        THIS.AddCampo("inibcasas", FormatarNumeroSQL(THIS.this_nCdd_Inibcasas, 0))
+        THIS.AddCampo("mercs", EscaparSQL(LEFT(THIS.this_cCdd_Mercs, 3)))
+        THIS.AddCampo("mindesps", FormatarNumeroSQL(THIS.this_nCdd_Mindesps, 2))
+        THIS.AddCampo("minfretes", FormatarNumeroSQL(THIS.this_nCdd_Minfretes, 2))
+        THIS.AddCampo("minseguros", FormatarNumeroSQL(THIS.this_nCdd_Minseguros, 2))
+        THIS.AddCampo("nchkgrps", FormatarNumeroSQL(THIS.this_nCdd_Nchkgrps, 0))
+        THIS.AddCampo("nidentfixa", FormatarNumeroSQL(THIS.this_nCdd_Nidentfixa, 0))
+        THIS.AddCampo("nlimpafoto", FormatarNumeroSQL(THIS.this_nCdd_Nlimpafoto, 0))
+        THIS.AddCampo("nnfobrigs", FormatarNumeroSQL(THIS.this_nCdd_Nnfobrigs, 0))
+        THIS.AddCampo("nrecfins", FormatarNumeroSQL(THIS.this_nCdd_Nrecfins, 0))
+        THIS.AddCampo("nseriapads", FormatarNumeroSQL(THIS.this_nCdd_Nseriapads, 0))
+        THIS.AddCampo("opcsnas", FormatarNumeroSQL(THIS.this_nCdd_Opcsnas, 0))
+        THIS.AddCampo("opegops", EscaparSQL(LEFT(THIS.this_cCdd_Opegops, 1)))
+        THIS.AddCampo("opepadcs", EscaparSQL(LEFT(THIS.this_cCdd_Opepadcs, 1)))
+        THIS.AddCampo("otica", FormatarNumeroSQL(THIS.this_nCdd_Otica, 0))
+        THIS.AddCampo("pendsvs", FormatarNumeroSQL(THIS.this_nCdd_Pendsvs, 0))
+        THIS.AddCampo("pscomis", FormatarNumeroSQL(THIS.this_nCdd_Pscomis, 0))
+        THIS.AddCampo("qtdias", FormatarNumeroSQL(THIS.this_nCdd_Qtdias, 0))
+        THIS.AddCampo("rcfinas", FormatarNumeroSQL(THIS.this_nCdd_Rcfinas, 0))
+        THIS.AddCampo("recvsubs", FormatarNumeroSQL(THIS.this_nCdd_Recvsubs, 0))
+        THIS.AddCampo("rpss", EscaparSQL(LEFT(THIS.this_cCdd_Rpss, 10)))
+        THIS.AddCampo("servzs", FormatarNumeroSQL(THIS.this_nCdd_Servzs, 0))
+        THIS.AddCampo("subnitbxs", FormatarNumeroSQL(THIS.this_nCdd_Subnitbxs, 0))
+        THIS.AddCampo("trfservs", FormatarNumeroSQL(THIS.this_nCdd_Trfservs, 0))
+        THIS.AddCampo("abrerefs", FormatarNumeroSQL(THIS.this_nCdd_Abrerefs, 0))
+        THIS.AddCampo("blqvars", FormatarNumeroSQL(THIS.this_nCdd_Blqvars, 0))
+        THIS.AddCampo("cargv1s", EscaparSQL(LEFT(THIS.this_cCdd_Cargv1s, 10)))
+        THIS.AddCampo("cargv2s", EscaparSQL(LEFT(THIS.this_cCdd_Cargv2s, 10)))
+        THIS.AddCampo("ccors", EscaparSQL(LEFT(THIS.this_cCdd_Ccors, 4)))
+        THIS.AddCampo("dckfators", FormatarNumeroSQL(THIS.this_nCdd_Dckfators, 0))
+        THIS.AddCampo("desutils", FormatarNumeroSQL(THIS.this_nCdd_Desutils, 0))
+        THIS.AddCampo("docfators", EscaparSQL(LEFT(THIS.this_cCdd_Docfators, 12)))
+        THIS.AddCampo("impfps", FormatarNumeroSQL(THIS.this_nCdd_Impfps, 0))
+        THIS.AddCampo("msgvars", EscaparSQL(LEFT(THIS.this_cCdd_Msgvars, 60)))
+        THIS.AddCampo("proeqs", FormatarNumeroSQL(THIS.this_nCdd_Proeqs, 0))
+        THIS.AddCampo("tpbxsubns", FormatarNumeroSQL(THIS.this_nCdd_Tpbxsubns, 0))
+        THIS.AddCampo("dcktpeso", FormatarNumeroSQL(THIS.this_nCdd_Dcktpeso, 0))
+        THIS.AddCampo("doctpeso", EscaparSQL(LEFT(THIS.this_cCdd_Doctpeso, 12)))
+        THIS.AddCampo("tpunits", FormatarNumeroSQL(THIS.this_nCdd_Tpunits, 0))
+        THIS.AddCampo("nomecfs", EscaparSQL(LEFT(THIS.this_cCdd_Nomecfs, 20)))
+        THIS.AddCampo("tpgrades", FormatarNumeroSQL(THIS.this_nCdd_Tpgrades, 0))
+        THIS.AddCampo("pafecfs", FormatarNumeroSQL(THIS.this_nCdd_Pafecfs, 0))
+        THIS.AddCampo("dcklinha", FormatarNumeroSQL(THIS.this_nCdd_Dcklinha, 0))
+        THIS.AddCampo("doclinha", EscaparSQL(LEFT(THIS.this_cCdd_Doclinha, 12)))
+        THIS.AddCampo("chkcambio", FormatarNumeroSQL(THIS.this_nCdd_Chkcambio, 0))
+        THIS.AddCampo("chkvarias", FormatarNumeroSQL(THIS.this_nCdd_Chkvarias, 0))
+        THIS.AddCampo("dcktpfats", FormatarNumeroSQL(THIS.this_nCdd_Dcktpfats, 0))
+        THIS.AddCampo("divvars", FormatarNumeroSQL(THIS.this_nCdd_Divvars, 0))
+        THIS.AddCampo("doctpfats", EscaparSQL(LEFT(THIS.this_cCdd_Doctpfats, 12)))
+        THIS.AddCampo("stacancs", FormatarNumeroSQL(THIS.this_nCdd_Stacancs, 0))
+        THIS.AddCampo("starepros", FormatarNumeroSQL(THIS.this_nCdd_Starepros, 0))
+        THIS.AddCampo("carsubcoms", FormatarNumeroSQL(THIS.this_nCdd_Carsubcoms, 0))
+        THIS.AddCampo("chkobs", FormatarNumeroSQL(THIS.this_nCdd_Chkobs, 0))
+        THIS.AddCampo("chkreservs", FormatarNumeroSQL(THIS.this_nCdd_Chkreservs, 0))
+        THIS.AddCampo("stsfixs", EscaparSQL(LEFT(THIS.this_cCdd_Stsfixs, 1)))
+        THIS.AddCampo("stsgrvs", EscaparSQL(LEFT(THIS.this_cCdd_Stsgrvs, 3)))
+        THIS.AddCampo("stssubs", EscaparSQL(LEFT(THIS.this_cCdd_Stssubs, 10)))
+        THIS.AddCampo("nreporis", FormatarNumeroSQL(THIS.this_nCdd_Nreporis, 0))
+        THIS.AddCampo("divtot", FormatarNumeroSQL(THIS.this_nCdd_Divtot, 0))
+        THIS.AddCampo("impdfobsnf", FormatarNumeroSQL(THIS.this_nCdd_Impdfobsnf, 0))
+        THIS.AddCampo("chkrests", FormatarNumeroSQL(THIS.this_nCdd_Chkrests, 0))
+        THIS.AddCampo("dckcomps", FormatarNumeroSQL(THIS.this_nCdd_Dckcomps, 0))
+        THIS.AddCampo("dckdivcot", FormatarNumeroSQL(THIS.this_nCdd_Dckdivcot, 0))
+        THIS.AddCampo("carpubls", FormatarNumeroSQL(THIS.this_nCdd_Carpubls, 0))
+        THIS.AddCampo("lanfinmats", FormatarNumeroSQL(THIS.this_nCdd_Lanfinmats, 0))
+        THIS.AddCampo("dcktgv", FormatarNumeroSQL(THIS.this_nCdd_Dcktgv, 0))
+        THIS.AddCampo("doctgv", EscaparSQL(LEFT(THIS.this_cCdd_Doctgv, 12)))
+        THIS.AddCampo("configgers", EscaparSQL(LEFT(THIS.this_cCdd_Configgers, 250)))
+        THIS.AddCampo("empsubnas", FormatarNumeroSQL(THIS.this_nCdd_Empsubnas, 0))
+        THIS.AddCampo("dopecsts", EscaparSQL(LEFT(THIS.this_cCdd_Dopecsts, 20)))
+        THIS.AddCampo("alertapeso", FormatarNumeroSQL(THIS.this_nCdd_Alertapeso, 0))
+        THIS.AddCampo("chkrescomp", FormatarNumeroSQL(THIS.this_nCdd_Chkrescomp, 0))
+        THIS.AddCampo("cotacaos", FormatarNumeroSQL(THIS.this_nCdd_Cotacaos, 0))
+        THIS.AddCampo("cotreqger", FormatarNumeroSQL(THIS.this_nCdd_Cotreqger, 0))
+        THIS.AddCampo("dckobsmov", FormatarNumeroSQL(THIS.this_nCdd_Dckobsmov, 0))
+        THIS.AddCampo("dcksaldo", FormatarNumeroSQL(THIS.this_nCdd_Dcksaldo, 0))
+        THIS.AddCampo("dcktotbrt", FormatarNumeroSQL(THIS.this_nCdd_Dcktotbrt, 0))
+        THIS.AddCampo("dckviaresu", FormatarNumeroSQL(THIS.this_nCdd_Dckviaresu, 0))
+        THIS.AddCampo("docsaldo", EscaparSQL(LEFT(THIS.this_cCdd_Docsaldo, 12)))
+        THIS.AddCampo("empdessubn", FormatarNumeroSQL(THIS.this_nCdd_Empdessubn, 0))
+        THIS.AddCampo("vlrdivqtds", FormatarNumeroSQL(THIS.this_nCdd_Vlrdivqtds, 0))
+        THIS.AddCampo("lactoconsi", FormatarNumeroSQL(THIS.this_nCdd_Lactoconsi, 0))
+        THIS.AddCampo("cardocum", FormatarNumeroSQL(THIS.this_nCdd_Cardocum, 0))
+        THIS.AddCampo("acrvalperc", FormatarNumeroSQL(THIS.this_nCdd_Acrvalperc, 0))
+        THIS.AddCampo("dckttitm", FormatarNumeroSQL(THIS.this_nCdd_Dckttitm, 0))
+        THIS.AddCampo("dckfxvobs", FormatarNumeroSQL(THIS.this_nCdd_Dckfxvobs, 0))
+        THIS.AddCampo("dckfxvimg", FormatarNumeroSQL(THIS.this_nCdd_Dckfxvimg, 0))
+        THIS.AddCampo("dckfxvlin", FormatarNumeroSQL(THIS.this_nCdd_Dckfxvlin, 0))
+        THIS.AddCampo("pervalfix", FormatarNumeroSQL(THIS.this_nCdd_Pervalfix, 2))
+        THIS.AddCampo("variafix", FormatarNumeroSQL(THIS.this_nCdd_Variafix, 0))
+        THIS.AddCampo("fatitem", FormatarNumeroSQL(THIS.this_nCdd_Fatitem, 0))
+        THIS.AddCampo("pesoxqtde", FormatarNumeroSQL(THIS.this_nCdd_Pesoxqtde, 0))
+        THIS.AddCampo("positemgrd", FormatarNumeroSQL(THIS.this_nCdd_Positemgrd, 0))
+        THIS.AddCampo("carvarfix", FormatarNumeroSQL(THIS.this_nCdd_Carvarfix, 0))
+        THIS.AddCampo("chkcardesm", FormatarNumeroSQL(THIS.this_nCdd_Chkcardesm, 0))
+        THIS.AddCampo("chkinslin", FormatarNumeroSQL(THIS.this_nCdd_Chkinslin, 0))
+        THIS.AddCampo("dcktotas", FormatarNumeroSQL(THIS.this_nCdd_Dcktotas, 0))
+        THIS.AddCampo("doctotas", EscaparSQL(LEFT(THIS.this_cCdd_Doctotas, 12)))
+        THIS.AddCampo("visuabaest", FormatarNumeroSQL(THIS.this_nCdd_Visuabaest, 0))
+        THIS.AddCampo("dckimprod", FormatarNumeroSQL(THIS.this_nCdd_Dckimprod, 0))
+        THIS.AddCampo("tplocals", FormatarNumeroSQL(THIS.this_nCdd_Tplocals, 0))
+        THIS.AddCampo("dckimpcab", FormatarNumeroSQL(THIS.this_nCdd_Dckimpcab, 0))
+        THIS.AddCampo("jurdia", FormatarNumeroSQL(THIS.this_nCdd_Jurdia, 3))
+        THIS.AddCampo("qtditepes", FormatarNumeroSQL(THIS.this_nCdd_Qtditepes, 0))
+        THIS.AddCampo("altpesot", FormatarNumeroSQL(THIS.this_nCdd_Altpesot, 0))
+        THIS.AddCampo("ntipos", FormatarNumeroSQL(THIS.this_nCdd_Ntipos, 0))
+        THIS.AddCampo("statusmov", FormatarNumeroSQL(THIS.this_nCdd_Statusmov, 0))
+        THIS.AddCampo("situamov", FormatarNumeroSQL(THIS.this_nCdd_Situamov, 0))
+        THIS.AddCampo("encerramov", FormatarNumeroSQL(THIS.this_nCdd_Encerramov, 0))
+        THIS.AddCampo("ultopers", FormatarNumeroSQL(THIS.this_nCdd_Ultopers, 0))
+        THIS.AddCampo("dckagruni", FormatarNumeroSQL(THIS.this_nCdd_Dckagruni, 0))
+        THIS.AddCampo("mescolecao", FormatarNumeroSQL(THIS.this_nCdd_Mescolecao, 0))
+        THIS.AddCampo("cartpesos", FormatarNumeroSQL(THIS.this_nCdd_Cartpesos, 0))
+        THIS.AddCampo("eminfmov", FormatarNumeroSQL(THIS.this_nCdd_Eminfmov, 0))
+        THIS.AddCampo("exibeobs", FormatarNumeroSQL(THIS.this_nCdd_Exibeobs, 0))
+        THIS.AddCampo("npgtoauto", FormatarNumeroSQL(THIS.this_nCdd_Npgtoauto, 0))
+        THIS.AddCampo("visestemp", FormatarNumeroSQL(THIS.this_nCdd_Visestemp, 0))
+        THIS.AddCampo("acmvlrcheq", FormatarNumeroSQL(THIS.this_nCdd_Acmvlrcheq, 0))
+        THIS.AddCampo("agrcompo", FormatarNumeroSQL(THIS.this_nCdd_Agrcompo, 0))
+        THIS.AddCampo("agrpreffs", FormatarNumeroSQL(THIS.this_nCdd_Agrpreffs, 0))
+        THIS.AddCampo("alertitem", FormatarNumeroSQL(THIS.this_nCdd_Alertitem, 0))
+        THIS.AddCampo("altvalpes", FormatarNumeroSQL(THIS.this_nCdd_Altvalpes, 0))
+        THIS.AddCampo("aplicaimp", FormatarNumeroSQL(THIS.this_nCdd_Aplicaimp, 0))
+        THIS.AddCampo("atucompet", FormatarNumeroSQL(THIS.this_nCdd_Atucompet, 0))
+        THIS.AddCampo("bxqtdmvaut", FormatarNumeroSQL(THIS.this_nCdd_Bxqtdmvaut, 0))
+        THIS.AddCampo("bxtotped", FormatarNumeroSQL(THIS.this_nCdd_Bxtotped, 0))
+        THIS.AddCampo("carccusto", FormatarNumeroSQL(THIS.this_nCdd_Carccusto, 0))
+        THIS.AddCampo("cfgpesqtd", EscaparSQL(LEFT(THIS.this_cCdd_Cfgpesqtd, 50)))
+        THIS.AddCampo("chkbarauto", FormatarNumeroSQL(THIS.this_nCdd_Chkbarauto, 0))
+        THIS.AddCampo("chkiforxml", FormatarNumeroSQL(THIS.this_nCdd_Chkiforxml, 0))
+        THIS.AddCampo("chkmacro", FormatarNumeroSQL(THIS.this_nCdd_Chkmacro, 0))
+        THIS.AddCampo("chkvarcarg", FormatarNumeroSQL(THIS.this_nCdd_Chkvarcarg, 0))
+        THIS.AddCampo("chqdevol", FormatarNumeroSQL(THIS.this_nCdd_Chqdevol, 0))
+        THIS.AddCampo("consertopc", FormatarNumeroSQL(THIS.this_nCdd_Consertopc, 0))
+        THIS.AddCampo("contascc", EscaparSQL(LEFT(THIS.this_cCdd_Contascc, 10)))
+        THIS.AddCampo("contasemt", EscaparSQL(LEFT(THIS.this_cCdd_Contasemt, 10)))
+        THIS.AddCampo("ctaestemp", FormatarNumeroSQL(THIS.this_nCdd_Ctaestemp, 0))
+        THIS.AddCampo("dckconv", FormatarNumeroSQL(THIS.this_nCdd_Dckconv, 0))
+        THIS.AddCampo("dckoutniv", FormatarNumeroSQL(THIS.this_nCdd_Dckoutniv, 0))
+        THIS.AddCampo("dckpestot", FormatarNumeroSQL(THIS.this_nCdd_Dckpestot, 0))
+        THIS.AddCampo("dckqtdtot", FormatarNumeroSQL(THIS.this_nCdd_Dckqtdtot, 0))
+        THIS.AddCampo("dddelope", FormatarNumeroSQL(THIS.this_nCdd_Dddelope, 0))
+        THIS.AddCampo("descob2s", FormatarNumeroSQL(THIS.this_nCdd_Descob2s, 0))
+        THIS.AddCampo("distribui", FormatarNumeroSQL(THIS.this_nCdd_Distribui, 0))
+        THIS.AddCampo("emitmen", FormatarNumeroSQL(THIS.this_nCdd_Emitmen, 0))
+        THIS.AddCampo("empdesmov", FormatarNumeroSQL(THIS.this_nCdd_Empdesmov, 0))
+        THIS.AddCampo("etigar", FormatarNumeroSQL(THIS.this_nCdd_Etigar, 0))
+        THIS.AddCampo("eventos", FormatarNumeroSQL(THIS.this_nCdd_Eventos, 0))
+        THIS.AddCampo("gruposcc", EscaparSQL(LEFT(THIS.this_cCdd_Gruposcc, 10)))
+        THIS.AddCampo("gruposemt", EscaparSQL(LEFT(THIS.this_cCdd_Gruposemt, 10)))
+        THIS.AddCampo("carobrvlrs", FormatarNumeroSQL(THIS.this_nCdd_Carobrvlrs, 0))
+        THIS.AddCampo("confere", FormatarNumeroSQL(THIS.this_nCdd_Confere, 0))
+        THIS.AddCampo("chkimgconserto", FormatarNumeroSQL(THIS.this_nCdd_Chkimgconserto, 0))
+    ENDPROC
+
+    *====================================================================
+    * ColetarCdc - Monta lista de colunas/valores/sets de SigOpCdc a partir das propriedades
+    *====================================================================
+    PROTECTED PROCEDURE ColetarCdc()
+        THIS.this_cLstCols = ""
+        THIS.this_cLstVals = ""
+        THIS.this_cLstSets = ""
+        THIS.AddCampo("dckgrv", FormatarNumeroSQL(THIS.this_nCdc_Dckgrv, 0))
+        THIS.AddCampo("docgrv", EscaparSQL(LEFT(THIS.this_cCdc_Docgrv, 12)))
+        THIS.AddCampo("dopes", EscaparSQL(LEFT(THIS.this_cDopes, 20)), .T.)
+        THIS.AddCampo("dcktit", FormatarNumeroSQL(THIS.this_nCdc_Dcktit, 0))
+        THIS.AddCampo("doctit", EscaparSQL(LEFT(THIS.this_cCdc_Doctit, 20)))
+        THIS.AddCampo("dckbarra", FormatarNumeroSQL(THIS.this_nCdc_Dckbarra, 0))
+        THIS.AddCampo("qtddocs", FormatarNumeroSQL(THIS.this_nCdc_Qtddocs, 0))
+        THIS.AddCampo("dcksubn", FormatarNumeroSQL(THIS.this_nCdc_Dcksubn, 0))
+        THIS.AddCampo("docsubn", EscaparSQL(LEFT(THIS.this_cCdc_Docsubn, 12)))
+        THIS.AddCampo("dckcabec", FormatarNumeroSQL(THIS.this_nCdc_Dckcabec, 0))
+        THIS.AddCampo("dckdig", FormatarNumeroSQL(THIS.this_nCdc_Dckdig, 0))
+        THIS.AddCampo("docdig", EscaparSQL(LEFT(THIS.this_cCdc_Docdig, 12)))
+        THIS.AddCampo("dckvend", FormatarNumeroSQL(THIS.this_nCdc_Dckvend, 0))
+        THIS.AddCampo("docvend", EscaparSQL(LEFT(THIS.this_cCdc_Docvend, 12)))
+        THIS.AddCampo("dcknvend", FormatarNumeroSQL(THIS.this_nCdc_Dcknvend, 0))
+        THIS.AddCampo("dckori", FormatarNumeroSQL(THIS.this_nCdc_Dckori, 0))
+        THIS.AddCampo("docorig", EscaparSQL(LEFT(THIS.this_cCdc_Docorig, 12)))
+        THIS.AddCampo("dcknori", FormatarNumeroSQL(THIS.this_nCdc_Dcknori, 0))
+        THIS.AddCampo("dckfori", FormatarNumeroSQL(THIS.this_nCdc_Dckfori, 0))
+        THIS.AddCampo("dckdest", FormatarNumeroSQL(THIS.this_nCdc_Dckdest, 0))
+        THIS.AddCampo("docdest", EscaparSQL(LEFT(THIS.this_cCdc_Docdest, 12)))
+        THIS.AddCampo("dckndest", FormatarNumeroSQL(THIS.this_nCdc_Dckndest, 0))
+        THIS.AddCampo("dckfdest", FormatarNumeroSQL(THIS.this_nCdc_Dckfdest, 0))
+        THIS.AddCampo("dckdata", FormatarNumeroSQL(THIS.this_nCdc_Dckdata, 0))
+        THIS.AddCampo("docdata", EscaparSQL(LEFT(THIS.this_cCdc_Docdata, 12)))
+        THIS.AddCampo("opcdata", FormatarNumeroSQL(THIS.this_nCdc_Opcdata, 0))
+        THIS.AddCampo("dckhora", FormatarNumeroSQL(THIS.this_nCdc_Dckhora, 0))
+        THIS.AddCampo("dochora", EscaparSQL(LEFT(THIS.this_cCdc_Dochora, 12)))
+        THIS.AddCampo("dckempds", FormatarNumeroSQL(THIS.this_nCdc_Dckempds, 0))
+        THIS.AddCampo("docempds", EscaparSQL(LEFT(THIS.this_cCdc_Docempds, 12)))
+        THIS.AddCampo("dcklpre", FormatarNumeroSQL(THIS.this_nCdc_Dcklpre, 0))
+        THIS.AddCampo("doclpre", EscaparSQL(LEFT(THIS.this_cCdc_Doclpre, 12)))
+        THIS.AddCampo("dcktdesc", FormatarNumeroSQL(THIS.this_nCdc_Dcktdesc, 0))
+        THIS.AddCampo("doctdesc", EscaparSQL(LEFT(THIS.this_cCdc_Doctdesc, 12)))
+        THIS.AddCampo("dckobs", FormatarNumeroSQL(THIS.this_nCdc_Dckobs, 0))
+        THIS.AddCampo("docobs", EscaparSQL(LEFT(THIS.this_cCdc_Docobs, 12)))
+        THIS.AddCampo("obscab", EscaparSQL(THIS.this_cCdc_Obscab))
+        THIS.AddCampo("dckitens", FormatarNumeroSQL(THIS.this_nCdc_Dckitens, 0))
+        THIS.AddCampo("dckitem", FormatarNumeroSQL(THIS.this_nCdc_Dckitem, 0))
+        THIS.AddCampo("docitem", EscaparSQL(LEFT(THIS.this_cCdc_Docitem, 12)))
+        THIS.AddCampo("dckcbar", FormatarNumeroSQL(THIS.this_nCdc_Dckcbar, 0))
+        THIS.AddCampo("docbarra", EscaparSQL(LEFT(THIS.this_cCdc_Docbarra, 12)))
+        THIS.AddCampo("dckqtd", FormatarNumeroSQL(THIS.this_nCdc_Dckqtd, 0))
+        THIS.AddCampo("docqtd", EscaparSQL(LEFT(THIS.this_cCdc_Docqtd, 12)))
+        THIS.AddCampo("dckpeso", FormatarNumeroSQL(THIS.this_nCdc_Dckpeso, 0))
+        THIS.AddCampo("docpeso", EscaparSQL(LEFT(THIS.this_cCdc_Docpeso, 12)))
+        THIS.AddCampo("dckcod", FormatarNumeroSQL(THIS.this_nCdc_Dckcod, 0))
+        THIS.AddCampo("doccod", EscaparSQL(LEFT(THIS.this_cCdc_Doccod, 12)))
+        THIS.AddCampo("dckdescr", FormatarNumeroSQL(THIS.this_nCdc_Dckdescr, 0))
+        THIS.AddCampo("docdescr", EscaparSQL(LEFT(THIS.this_cCdc_Docdescr, 12)))
+        THIS.AddCampo("dckfiscal", FormatarNumeroSQL(THIS.this_nCdc_Dckfiscal, 0))
+        THIS.AddCampo("dckcoef", FormatarNumeroSQL(THIS.this_nCdc_Dckcoef, 0))
+        THIS.AddCampo("doccoef", EscaparSQL(LEFT(THIS.this_cCdc_Doccoef, 12)))
+        THIS.AddCampo("dckunit", FormatarNumeroSQL(THIS.this_nCdc_Dckunit, 0))
+        THIS.AddCampo("docunit", EscaparSQL(LEFT(THIS.this_cCdc_Docunit, 12)))
+        THIS.AddCampo("dckbase", FormatarNumeroSQL(THIS.this_nCdc_Dckbase, 0))
+        THIS.AddCampo("docbase", EscaparSQL(LEFT(THIS.this_cCdc_Docbase, 12)))
+        THIS.AddCampo("dcktoti", FormatarNumeroSQL(THIS.this_nCdc_Dcktoti, 0))
+        THIS.AddCampo("doctoti", EscaparSQL(LEFT(THIS.this_cCdc_Doctoti, 12)))
+        THIS.AddCampo("dckobsi", FormatarNumeroSQL(THIS.this_nCdc_Dckobsi, 0))
+        THIS.AddCampo("docobsi", EscaparSQL(LEFT(THIS.this_cCdc_Docobsi, 12)))
+        THIS.AddCampo("dcklinad", FormatarNumeroSQL(THIS.this_nCdc_Dcklinad, 0))
+        THIS.AddCampo("dcktacor", FormatarNumeroSQL(THIS.this_nCdc_Dcktacor, 0))
+        THIS.AddCampo("doctacor", EscaparSQL(LEFT(THIS.this_cCdc_Doctacor, 12)))
+        THIS.AddCampo("dckpaga", FormatarNumeroSQL(THIS.this_nCdc_Dckpaga, 0))
+        THIS.AddCampo("dckpag", FormatarNumeroSQL(THIS.this_nCdc_Dckpag, 0))
+        THIS.AddCampo("docpag", EscaparSQL(LEFT(THIS.this_cCdc_Docpag, 12)))
+        THIS.AddCampo("dckresu", FormatarNumeroSQL(THIS.this_nCdc_Dckresu, 0))
+        THIS.AddCampo("dcksubt", FormatarNumeroSQL(THIS.this_nCdc_Dcksubt, 0))
+        THIS.AddCampo("docsubt", EscaparSQL(LEFT(THIS.this_cCdc_Docsubt, 12)))
+        THIS.AddCampo("dckdevo", FormatarNumeroSQL(THIS.this_nCdc_Dckdevo, 0))
+        THIS.AddCampo("docdevo", EscaparSQL(LEFT(THIS.this_cCdc_Docdevo, 12)))
+        THIS.AddCampo("dckenca", FormatarNumeroSQL(THIS.this_nCdc_Dckenca, 0))
+        THIS.AddCampo("docenca", EscaparSQL(LEFT(THIS.this_cCdc_Docenca, 12)))
+        THIS.AddCampo("dckdesco", FormatarNumeroSQL(THIS.this_nCdc_Dckdesco, 0))
+        THIS.AddCampo("docdesco", EscaparSQL(LEFT(THIS.this_cCdc_Docdesco, 12)))
+        THIS.AddCampo("dckacres", FormatarNumeroSQL(THIS.this_nCdc_Dckacres, 0))
+        THIS.AddCampo("docacres", EscaparSQL(LEFT(THIS.this_cCdc_Docacres, 12)))
+        THIS.AddCampo("dcktota", FormatarNumeroSQL(THIS.this_nCdc_Dcktota, 0))
+        THIS.AddCampo("doctota", EscaparSQL(LEFT(THIS.this_cCdc_Doctota, 12)))
+        THIS.AddCampo("dcknite", FormatarNumeroSQL(THIS.this_nCdc_Dcknite, 0))
+        THIS.AddCampo("docnite", EscaparSQL(LEFT(THIS.this_cCdc_Docnite, 12)))
+        THIS.AddCampo("dckprze", FormatarNumeroSQL(THIS.this_nCdc_Dckprze, 0))
+        THIS.AddCampo("docprze", EscaparSQL(LEFT(THIS.this_cCdc_Docprze, 12)))
+        THIS.AddCampo("dckobsg", FormatarNumeroSQL(THIS.this_nCdc_Dckobsg, 0))
+        THIS.AddCampo("docobsg", EscaparSQL(LEFT(THIS.this_cCdc_Docobsg, 12)))
+        THIS.AddCampo("obsresu", EscaparSQL(THIS.this_cCdc_Obsresu))
+        THIS.AddCampo("dckimpite", FormatarNumeroSQL(THIS.this_nCdc_Dckimpite, 0))
+        THIS.AddCampo("dckimppar", FormatarNumeroSQL(THIS.this_nCdc_Dckimppar, 0))
+        THIS.AddCampo("dckgvend", FormatarNumeroSQL(THIS.this_nCdc_Dckgvend, 0))
+        THIS.AddCampo("dckgori", FormatarNumeroSQL(THIS.this_nCdc_Dckgori, 0))
+        THIS.AddCampo("dckgdest", FormatarNumeroSQL(THIS.this_nCdc_Dckgdest, 0))
+        THIS.AddCampo("docimpite", EscaparSQL(LEFT(THIS.this_cCdc_Docimpite, 12)))
+        THIS.AddCampo("docimppar", EscaparSQL(LEFT(THIS.this_cCdc_Docimppar, 12)))
+        THIS.AddCampo("dckreffs", FormatarNumeroSQL(THIS.this_nCdc_Dckreffs, 0))
+        THIS.AddCampo("docreffs", EscaparSQL(LEFT(THIS.this_cCdc_Docreffs, 12)))
+        THIS.AddCampo("dcknota", FormatarNumeroSQL(THIS.this_nCdc_Dcknota, 0))
+        THIS.AddCampo("docnota", EscaparSQL(LEFT(THIS.this_cCdc_Docnota, 12)))
+        THIS.AddCampo("dckobsc", FormatarNumeroSQL(THIS.this_nCdc_Dckobsc, 0))
+        THIS.AddCampo("dcknf", FormatarNumeroSQL(THIS.this_nCdc_Dcknf, 0))
+        THIS.AddCampo("dckrite", FormatarNumeroSQL(THIS.this_nCdc_Dckrite, 0))
+        THIS.AddCampo("dckritei", FormatarNumeroSQL(THIS.this_nCdc_Dckritei, 0))
+        THIS.AddCampo("dckven", FormatarNumeroSQL(THIS.this_nCdc_Dckven, 0))
+        THIS.AddCampo("docnf", EscaparSQL(LEFT(THIS.this_cCdc_Docnf, 12)))
+        THIS.AddCampo("docven", EscaparSQL(LEFT(THIS.this_cCdc_Docven, 12)))
+        THIS.AddCampo("dcktvend", FormatarNumeroSQL(THIS.this_nCdc_Dcktvend, 0))
+        THIS.AddCampo("bolites", FormatarNumeroSQL(THIS.this_nCdc_Bolites, 0))
+        THIS.AddCampo("dckbarpro", FormatarNumeroSQL(THIS.this_nCdc_Dckbarpro, 0))
+        THIS.AddCampo("dckfretes", FormatarNumeroSQL(THIS.this_nCdc_Dckfretes, 0))
+        THIS.AddCampo("dckicmipi", FormatarNumeroSQL(THIS.this_nCdc_Dckicmipi, 0))
+        THIS.AddCampo("docfretes", EscaparSQL(LEFT(THIS.this_cCdc_Docfretes, 12)))
+        THIS.AddCampo("impcabs", FormatarNumeroSQL(THIS.this_nCdc_Impcabs, 0))
+        THIS.AddCampo("impcpftels", FormatarNumeroSQL(THIS.this_nCdc_Impcpftels, 0))
+        THIS.AddCampo("ordbols", FormatarNumeroSQL(THIS.this_nCdc_Ordbols, 0))
+        THIS.AddCampo("qtdbols", FormatarNumeroSQL(THIS.this_nCdc_Qtdbols, 0))
+        THIS.AddCampo("qvias", FormatarNumeroSQL(THIS.this_nCdc_Qvias, 0))
+        THIS.AddCampo("venbols", FormatarNumeroSQL(THIS.this_nCdc_Venbols, 0))
+        THIS.AddCampo("dckfeitios", FormatarNumeroSQL(THIS.this_nCdc_Dckfeitios, 0))
+        THIS.AddCampo("docfeitios", EscaparSQL(LEFT(THIS.this_cCdc_Docfeitios, 12)))
+        THIS.AddCampo("agdautos", FormatarNumeroSQL(THIS.this_nCdc_Agdautos, 0))
+        THIS.AddCampo("altetiqs", FormatarNumeroSQL(THIS.this_nCdc_Altetiqs, 0))
+        THIS.AddCampo("cfoincs", EscaparSQL(LEFT(THIS.this_cCdc_Cfoincs, 10)))
+        THIS.AddCampo("coletas", EscaparSQL(LEFT(THIS.this_cCdc_Coletas, 4)))
+        THIS.AddCampo("dckentregs", FormatarNumeroSQL(THIS.this_nCdc_Dckentregs, 0))
+        THIS.AddCampo("dckgven2", FormatarNumeroSQL(THIS.this_nCdc_Dckgven2, 0))
+        THIS.AddCampo("dcknven2", FormatarNumeroSQL(THIS.this_nCdc_Dcknven2, 0))
+        THIS.AddCampo("dckpdesc", FormatarNumeroSQL(THIS.this_nCdc_Dckpdesc, 0))
+        THIS.AddCampo("dcktven2", FormatarNumeroSQL(THIS.this_nCdc_Dcktven2, 0))
+        THIS.AddCampo("dckvend2", FormatarNumeroSQL(THIS.this_nCdc_Dckvend2, 0))
+        THIS.AddCampo("docentregs", EscaparSQL(LEFT(THIS.this_cCdc_Docentregs, 12)))
+        THIS.AddCampo("docvend2", EscaparSQL(LEFT(THIS.this_cCdc_Docvend2, 12)))
+        THIS.AddCampo("etibols", FormatarNumeroSQL(THIS.this_nCdc_Etibols, 0))
+        THIS.AddCampo("fiscals", FormatarNumeroSQL(THIS.this_nCdc_Fiscals, 0))
+        THIS.AddCampo("ietiqs", FormatarNumeroSQL(THIS.this_nCdc_Ietiqs, 0))
+        THIS.AddCampo("impbols", FormatarNumeroSQL(THIS.this_nCdc_Impbols, 0))
+        THIS.AddCampo("impdups", FormatarNumeroSQL(THIS.this_nCdc_Impdups, 0))
+        THIS.AddCampo("impprecs", FormatarNumeroSQL(THIS.this_nCdc_Impprecs, 0))
+        THIS.AddCampo("imprecs", FormatarNumeroSQL(THIS.this_nCdc_Imprecs, 0))
+        THIS.AddCampo("inibepa", FormatarNumeroSQL(THIS.this_nCdc_Inibepa, 0))
+        THIS.AddCampo("maxitnfs", FormatarNumeroSQL(THIS.this_nCdc_Maxitnfs, 0))
+        THIS.AddCampo("ncarsubus", FormatarNumeroSQL(THIS.this_nCdc_Ncarsubus, 0))
+        THIS.AddCampo("nminents", FormatarNumeroSQL(THIS.this_nCdc_Nminents, 0))
+        THIS.AddCampo("tpimpdocs", FormatarNumeroSQL(THIS.this_nCdc_Tpimpdocs, 0))
+        THIS.AddCampo("verestrs", FormatarNumeroSQL(THIS.this_nCdc_Verestrs, 0))
+        THIS.AddCampo("verests", FormatarNumeroSQL(THIS.this_nCdc_Verests, 0))
+        THIS.AddCampo("bolopers", FormatarNumeroSQL(THIS.this_nCdc_Bolopers, 0))
+        THIS.AddCampo("carcompos", FormatarNumeroSQL(THIS.this_nCdc_Carcompos, 0))
+        THIS.AddCampo("carites", FormatarNumeroSQL(THIS.this_nCdc_Carites, 0))
+        THIS.AddCampo("chkcomis", FormatarNumeroSQL(THIS.this_nCdc_Chkcomis, 0))
+        THIS.AddCampo("chkopers", EscaparSQL(LEFT(THIS.this_cCdc_Chkopers, 1)))
+        THIS.AddCampo("cunis", EscaparSQL(LEFT(THIS.this_cCdc_Cunis, 3)))
+        THIS.AddCampo("dckopers", FormatarNumeroSQL(THIS.this_nCdc_Dckopers, 0))
+        THIS.AddCampo("dckopes", FormatarNumeroSQL(THIS.this_nCdc_Dckopes, 0))
+        THIS.AddCampo("dcktabcv", FormatarNumeroSQL(THIS.this_nCdc_Dcktabcv, 0))
+        THIS.AddCampo("dcktermos", FormatarNumeroSQL(THIS.this_nCdc_Dcktermos, 0))
+        THIS.AddCampo("dckuni", FormatarNumeroSQL(THIS.this_nCdc_Dckuni, 0))
+        THIS.AddCampo("docqtd1s", EscaparSQL(LEFT(THIS.this_cCdc_Docqtd1s, 12)))
+        THIS.AddCampo("docqtd2s", EscaparSQL(LEFT(THIS.this_cCdc_Docqtd2s, 12)))
+        THIS.AddCampo("docuni", EscaparSQL(LEFT(THIS.this_cCdc_Docuni, 12)))
+        THIS.AddCampo("editdecls", FormatarNumeroSQL(THIS.this_nCdc_Editdecls, 0))
+        THIS.AddCampo("editprots", FormatarNumeroSQL(THIS.this_nCdc_Editprots, 0))
+        THIS.AddCampo("emprelevs", FormatarNumeroSQL(THIS.this_nCdc_Emprelevs, 0))
+        THIS.AddCampo("encpesms", FormatarNumeroSQL(THIS.this_nCdc_Encpesms, 0))
+        THIS.AddCampo("fretedefs", FormatarNumeroSQL(THIS.this_nCdc_Fretedefs, 0))
+        THIS.AddCampo("geremphs", FormatarNumeroSQL(THIS.this_nCdc_Geremphs, 0))
+        THIS.AddCampo("imgtecs", EscaparSQL(THIS.this_cCdc_Imgtecs))
+        THIS.AddCampo("implprecs", FormatarNumeroSQL(THIS.this_nCdc_Implprecs, 0))
+        THIS.AddCampo("motdscs", FormatarNumeroSQL(THIS.this_nCdc_Motdscs, 0))
+        THIS.AddCampo("movlocs", FormatarNumeroSQL(THIS.this_nCdc_Movlocs, 0))
+        THIS.AddCampo("ncarbars", FormatarNumeroSQL(THIS.this_nCdc_Ncarbars, 0))
+        THIS.AddCampo("ncarbxs", FormatarNumeroSQL(THIS.this_nCdc_Ncarbxs, 0))
+        THIS.AddCampo("ncardocs", FormatarNumeroSQL(THIS.this_nCdc_Ncardocs, 0))
+        THIS.AddCampo("ncartabds", FormatarNumeroSQL(THIS.this_nCdc_Ncartabds, 0))
+        THIS.AddCampo("ngrasubs", FormatarNumeroSQL(THIS.this_nCdc_Ngrasubs, 0))
+        THIS.AddCampo("nitembxs", FormatarNumeroSQL(THIS.this_nCdc_Nitembxs, 0))
+        THIS.AddCampo("opvlunis", FormatarNumeroSQL(THIS.this_nCdc_Opvlunis, 0))
+        THIS.AddCampo("peps", FormatarNumeroSQL(THIS.this_nCdc_Peps, 0))
+        THIS.AddCampo("pesbals", FormatarNumeroSQL(THIS.this_nCdc_Pesbals, 0))
+        THIS.AddCampo("qtdbals", FormatarNumeroSQL(THIS.this_nCdc_Qtdbals, 0))
+        THIS.AddCampo("recbxtrs", FormatarNumeroSQL(THIS.this_nCdc_Recbxtrs, 0))
+        THIS.AddCampo("tittermgs", EscaparSQL(THIS.this_cCdc_Tittermgs))
+        THIS.AddCampo("tittermos", EscaparSQL(THIS.this_cCdc_Tittermos))
+        THIS.AddCampo("tpvars", EscaparSQL(LEFT(THIS.this_cCdc_Tpvars, 1)))
+        THIS.AddCampo("txttermgs", EscaparSQL(THIS.this_cCdc_Txttermgs))
+        THIS.AddCampo("txttermos", EscaparSQL(THIS.this_cCdc_Txttermos))
+        THIS.AddCampo("varcppqs", FormatarNumeroSQL(THIS.this_nCdc_Varcppqs, 2))
+        THIS.AddCampo("viatermos", FormatarNumeroSQL(THIS.this_nCdc_Viatermos, 0))
+        THIS.AddCampo("bxpagos", FormatarNumeroSQL(THIS.this_nCdc_Bxpagos, 0))
+        THIS.AddCampo("dckdsccps", FormatarNumeroSQL(THIS.this_nCdc_Dckdsccps, 0))
+        THIS.AddCampo("docdsccps", EscaparSQL(LEFT(THIS.this_cCdc_Docdsccps, 12)))
+        THIS.AddCampo("inibmvends", FormatarNumeroSQL(THIS.this_nCdc_Inibmvends, 0))
+        THIS.AddCampo("chkempds", FormatarNumeroSQL(THIS.this_nCdc_Chkempds, 0))
+        THIS.AddCampo("opeinatvs", FormatarNumeroSQL(THIS.this_nCdc_Opeinatvs, 0))
+        THIS.AddCampo("seriados", FormatarNumeroSQL(THIS.this_nCdc_Seriados, 0))
+        THIS.AddCampo("blqparcs", FormatarNumeroSQL(THIS.this_nCdc_Blqparcs, 0))
+        THIS.AddCampo("ctits", EscaparSQL(LEFT(THIS.this_cCdc_Ctits, 20)))
+        THIS.AddCampo("dckftecs", FormatarNumeroSQL(THIS.this_nCdc_Dckftecs, 0))
+        THIS.AddCampo("docftecs", EscaparSQL(LEFT(THIS.this_cCdc_Docftecs, 12)))
+        THIS.AddCampo("txttermbs", EscaparSQL(THIS.this_cCdc_Txttermbs))
+        THIS.AddCampo("chkprzents", FormatarNumeroSQL(THIS.this_nCdc_Chkprzents, 0))
+        THIS.AddCampo("txtprzents", EscaparSQL(THIS.this_cCdc_Txtprzents))
+        THIS.AddCampo("deprecias", FormatarNumeroSQL(THIS.this_nCdc_Deprecias, 0))
+        THIS.AddCampo("hablprecs", FormatarNumeroSQL(THIS.this_nCdc_Hablprecs, 0))
+        THIS.AddCampo("habpends", FormatarNumeroSQL(THIS.this_nCdc_Habpends, 0))
+        THIS.AddCampo("habservs", FormatarNumeroSQL(THIS.this_nCdc_Habservs, 0))
+        THIS.AddCampo("impnfobs", FormatarNumeroSQL(THIS.this_nCdc_Impnfobs, 0))
+        THIS.AddCampo("bloqueios", FormatarNumeroSQL(THIS.this_nCdc_Bloqueios, 0))
+        THIS.AddCampo("empopcrs", EscaparSQL(LEFT(THIS.this_cCdc_Empopcrs, 3)))
+        THIS.AddCampo("chkcpsns", FormatarNumeroSQL(THIS.this_nCdc_Chkcpsns, 0))
+        THIS.AddCampo("carctents", FormatarNumeroSQL(THIS.this_nCdc_Carctents, 0))
+        THIS.AddCampo("caresubns", FormatarNumeroSQL(THIS.this_nCdc_Caresubns, 0))
+        THIS.AddCampo("dckvultcs", FormatarNumeroSQL(THIS.this_nCdc_Dckvultcs, 0))
+        THIS.AddCampo("ddnfs", FormatarNumeroSQL(THIS.this_nCdc_Ddnfs, 0))
+        THIS.AddCampo("maxsubns", FormatarNumeroSQL(THIS.this_nCdc_Maxsubns, 0))
+        THIS.AddCampo("ctacess", FormatarNumeroSQL(THIS.this_nCdc_Ctacess, 0))
+        THIS.AddCampo("mercseps", FormatarNumeroSQL(THIS.this_nCdc_Mercseps, 0))
+        THIS.AddCampo("senhaes", FormatarNumeroSQL(THIS.this_nCdc_Senhaes, 0))
+        THIS.AddCampo("marcutils", FormatarNumeroSQL(THIS.this_nCdc_Marcutils, 0))
+        THIS.AddCampo("nmaxents", FormatarNumeroSQL(THIS.this_nCdc_Nmaxents, 0))
+        THIS.AddCampo("dcklocals", FormatarNumeroSQL(THIS.this_nCdc_Dcklocals, 0))
+        THIS.AddCampo("doclocals", EscaparSQL(LEFT(THIS.this_cCdc_Doclocals, 15)))
+        THIS.AddCampo("ordlocals", FormatarNumeroSQL(THIS.this_nCdc_Ordlocals, 0))
+        THIS.AddCampo("dckvlprom", FormatarNumeroSQL(THIS.this_nCdc_Dckvlprom, 0))
+        THIS.AddCampo("docvlprom", EscaparSQL(LEFT(THIS.this_cCdc_Docvlprom, 12)))
+        THIS.AddCampo("fixcadds", FormatarNumeroSQL(THIS.this_nCdc_Fixcadds, 0))
+        THIS.AddCampo("fixcados", FormatarNumeroSQL(THIS.this_nCdc_Fixcados, 0))
+        THIS.AddCampo("mascpedcls", EscaparSQL(LEFT(THIS.this_cCdc_Mascpedcls, 10)))
+        THIS.AddCampo("vincemins", FormatarNumeroSQL(THIS.this_nCdc_Vincemins, 0))
+        THIS.AddCampo("docfxsemvl", FormatarNumeroSQL(THIS.this_nCdc_Docfxsemvl, 0))
+        THIS.AddCampo("dopenfs", EscaparSQL(LEFT(THIS.this_cCdc_Dopenfs, 20)))
+        THIS.AddCampo("altintfs", FormatarNumeroSQL(THIS.this_nCdc_Altintfs, 0))
+        THIS.AddCampo("docfxvencs", FormatarNumeroSQL(THIS.this_nCdc_Docfxvencs, 0))
+        THIS.AddCampo("docvultcs", EscaparSQL(LEFT(THIS.this_cCdc_Docvultcs, 12)))
+        THIS.AddCampo("geropes", FormatarNumeroSQL(THIS.this_nCdc_Geropes, 0))
+        THIS.AddCampo("autoipens", FormatarNumeroSQL(THIS.this_nCdc_Autoipens, 0))
+        THIS.AddCampo("chctentrs", FormatarNumeroSQL(THIS.this_nCdc_Chctentrs, 0))
+        THIS.AddCampo("chdtesns", FormatarNumeroSQL(THIS.this_nCdc_Chdtesns, 0))
+        THIS.AddCampo("chkimpdoc", FormatarNumeroSQL(THIS.this_nCdc_Chkimpdoc, 0))
+        THIS.AddCampo("dckmrk", FormatarNumeroSQL(THIS.this_nCdc_Dckmrk, 0))
+        THIS.AddCampo("dcktpfats", FormatarNumeroSQL(THIS.this_nCdc_Dcktpfats, 0))
+        THIS.AddCampo("docmrk", EscaparSQL(LEFT(THIS.this_cCdc_Docmrk, 12)))
+        THIS.AddCampo("nchkcers", FormatarNumeroSQL(THIS.this_nCdc_Nchkcers, 0))
+        THIS.AddCampo("nddvals", FormatarNumeroSQL(THIS.this_nCdc_Nddvals, 0))
+        THIS.AddCampo("tpfatps", EscaparSQL(LEFT(THIS.this_cCdc_Tpfatps, 3)))
+        THIS.AddCampo("valmipis", FormatarNumeroSQL(THIS.this_nCdc_Valmipis, 0))
+        THIS.AddCampo("cncaixas", EscaparSQL(LEFT(THIS.this_cCdc_Cncaixas, 3)))
+        THIS.AddCampo("confmascs", FormatarNumeroSQL(THIS.this_nCdc_Confmascs, 0))
+        THIS.AddCampo("nchkvsts", FormatarNumeroSQL(THIS.this_nCdc_Nchkvsts, 0))
+        THIS.AddCampo("selmoes", FormatarNumeroSQL(THIS.this_nCdc_Selmoes, 0))
+        THIS.AddCampo("mlogs", FormatarNumeroSQL(THIS.this_nCdc_Mlogs, 0))
+        THIS.AddCampo("newfld", EscaparSQL(LEFT(THIS.this_cCdc_Newfld, 10)))
+        THIS.AddCampo("dcktotbase", FormatarNumeroSQL(THIS.this_nCdc_Dcktotbase, 0))
+        THIS.AddCampo("doctotbase", EscaparSQL(LEFT(THIS.this_cCdc_Doctotbase, 12)))
+        THIS.AddCampo("varpads", FormatarNumeroSQL(THIS.this_nCdc_Varpads, 2))
+    ENDPROC
+
+    *====================================================================
+    * ColetarCdi - Monta lista de colunas/valores/sets de SigOpCdi a partir das propriedades
+    *====================================================================
+    PROTECTED PROCEDURE ColetarCdi()
+        THIS.this_cLstCols = ""
+        THIS.this_cLstVals = ""
+        THIS.this_cLstSets = ""
+        THIS.AddCampo("chkcabs", FormatarNumeroSQL(THIS.this_nCdi_Chkcabs, 0))
+        THIS.AddCampo("chkdests", FormatarNumeroSQL(THIS.this_nCdi_Chkdests, 0))
+        THIS.AddCampo("chkemis", FormatarNumeroSQL(THIS.this_nCdi_Chkemis, 0))
+        THIS.AddCampo("chkemps", FormatarNumeroSQL(THIS.this_nCdi_Chkemps, 0))
+        THIS.AddCampo("chkendds", FormatarNumeroSQL(THIS.this_nCdi_Chkendds, 0))
+        THIS.AddCampo("chkendes", FormatarNumeroSQL(THIS.this_nCdi_Chkendes, 0))
+        THIS.AddCampo("chkendos", FormatarNumeroSQL(THIS.this_nCdi_Chkendos, 0))
+        THIS.AddCampo("chkesps", FormatarNumeroSQL(THIS.this_nCdi_Chkesps, 0))
+        THIS.AddCampo("chkinvs", FormatarNumeroSQL(THIS.this_nCdi_Chkinvs, 0))
+        THIS.AddCampo("chkitens", FormatarNumeroSQL(THIS.this_nCdi_Chkitens, 0))
+        THIS.AddCampo("chklists", FormatarNumeroSQL(THIS.this_nCdi_Chklists, 0))
+        THIS.AddCampo("chkorigs", FormatarNumeroSQL(THIS.this_nCdi_Chkorigs, 0))
+        THIS.AddCampo("chkpags", FormatarNumeroSQL(THIS.this_nCdi_Chkpags, 0))
+        THIS.AddCampo("chkpais", FormatarNumeroSQL(THIS.this_nCdi_Chkpais, 0))
+        THIS.AddCampo("chkpesobs", FormatarNumeroSQL(THIS.this_nCdi_Chkpesobs, 0))
+        THIS.AddCampo("chkpesols", FormatarNumeroSQL(THIS.this_nCdi_Chkpesols, 0))
+        THIS.AddCampo("chkqtds", FormatarNumeroSQL(THIS.this_nCdi_Chkqtds, 0))
+        THIS.AddCampo("chkrods", FormatarNumeroSQL(THIS.this_nCdi_Chkrods, 0))
+        THIS.AddCampo("chktits", FormatarNumeroSQL(THIS.this_nCdi_Chktits, 0))
+        THIS.AddCampo("chktots", FormatarNumeroSQL(THIS.this_nCdi_Chktots, 0))
+        THIS.AddCampo("chktrans", FormatarNumeroSQL(THIS.this_nCdi_Chktrans, 0))
+        THIS.AddCampo("chkvols", FormatarNumeroSQL(THIS.this_nCdi_Chkvols, 0))
+        THIS.AddCampo("dopes", EscaparSQL(LEFT(THIS.this_cDopes, 20)), .T.)
+        THIS.AddCampo("lbldests", EscaparSQL(LEFT(THIS.this_cCdi_Lbldests, 30)))
+        THIS.AddCampo("lblemis", EscaparSQL(LEFT(THIS.this_cCdi_Lblemis, 30)))
+        THIS.AddCampo("lblemps", EscaparSQL(LEFT(THIS.this_cCdi_Lblemps, 30)))
+        THIS.AddCampo("lblendds", EscaparSQL(LEFT(THIS.this_cCdi_Lblendds, 30)))
+        THIS.AddCampo("lblendes", EscaparSQL(LEFT(THIS.this_cCdi_Lblendes, 30)))
+        THIS.AddCampo("lblendos", EscaparSQL(LEFT(THIS.this_cCdi_Lblendos, 30)))
+        THIS.AddCampo("lblespcs", EscaparSQL(LEFT(THIS.this_cCdi_Lblespcs, 30)))
+        THIS.AddCampo("lblesps", EscaparSQL(LEFT(THIS.this_cCdi_Lblesps, 30)))
+        THIS.AddCampo("lbllists", EscaparSQL(LEFT(THIS.this_cCdi_Lbllists, 30)))
+        THIS.AddCampo("lblorigs", EscaparSQL(LEFT(THIS.this_cCdi_Lblorigs, 30)))
+        THIS.AddCampo("lblpags", EscaparSQL(LEFT(THIS.this_cCdi_Lblpags, 30)))
+        THIS.AddCampo("lblpais", EscaparSQL(LEFT(THIS.this_cCdi_Lblpais, 30)))
+        THIS.AddCampo("lblpesobs", EscaparSQL(LEFT(THIS.this_cCdi_Lblpesobs, 30)))
+        THIS.AddCampo("lblpesols", EscaparSQL(LEFT(THIS.this_cCdi_Lblpesols, 30)))
+        THIS.AddCampo("lblqtdcs", EscaparSQL(LEFT(THIS.this_cCdi_Lblqtdcs, 30)))
+        THIS.AddCampo("lblqtds", EscaparSQL(LEFT(THIS.this_cCdi_Lblqtds, 30)))
+        THIS.AddCampo("lblrods", EscaparSQL(LEFT(THIS.this_cCdi_Lblrods, 30)))
+        THIS.AddCampo("lbltits", EscaparSQL(LEFT(THIS.this_cCdi_Lbltits, 30)))
+        THIS.AddCampo("lbltots", EscaparSQL(LEFT(THIS.this_cCdi_Lbltots, 30)))
+        THIS.AddCampo("lbltrans", EscaparSQL(LEFT(THIS.this_cCdi_Lbltrans, 30)))
+        THIS.AddCampo("lblvolcs", EscaparSQL(LEFT(THIS.this_cCdi_Lblvolcs, 30)))
+        THIS.AddCampo("lblvols", EscaparSQL(LEFT(THIS.this_cCdi_Lblvols, 30)))
+        THIS.AddCampo("maxitens", FormatarNumeroSQL(THIS.this_nCdi_Maxitens, 0))
+        THIS.AddCampo("obsrods", EscaparSQL(THIS.this_cCdi_Obsrods))
+        THIS.AddCampo("optemis", FormatarNumeroSQL(THIS.this_nCdi_Optemis, 0))
+        THIS.AddCampo("subgbris", EscaparSQL(LEFT(THIS.this_cCdi_Subgbris, 6)))
+        THIS.AddCampo("chktxids", FormatarNumeroSQL(THIS.this_nCdi_Chktxids, 0))
+        THIS.AddCampo("lbltxidcs", EscaparSQL(LEFT(THIS.this_cCdi_Lbltxidcs, 30)))
+        THIS.AddCampo("lbltxids", EscaparSQL(LEFT(THIS.this_cCdi_Lbltxids, 30)))
+        THIS.AddCampo("chkdesclng", FormatarNumeroSQL(THIS.this_nCdi_Chkdesclng, 0))
+        THIS.AddCampo("job_mv_blo", EscaparSQL(THIS.this_cCdi_Job_mv_blo))
+        THIS.AddCampo("job_mv_cpo", EscaparSQL(THIS.this_cCdi_Job_mv_cpo))
+        THIS.AddCampo("job_mv_obr", EscaparSQL(THIS.this_cCdi_Job_mv_obr))
+        THIS.AddCampo("job_mv_tit", EscaparSQL(THIS.this_cCdi_Job_mv_tit))
+        THIS.AddCampo("chkfrete", FormatarNumeroSQL(THIS.this_nCdi_Chkfrete, 0))
+        THIS.AddCampo("chkseguro", FormatarNumeroSQL(THIS.this_nCdi_Chkseguro, 0))
+        THIS.AddCampo("lblfrete", EscaparSQL(LEFT(THIS.this_cCdi_Lblfrete, 30)))
+        THIS.AddCampo("lblseguro", EscaparSQL(LEFT(THIS.this_cCdi_Lblseguro, 30)))
+        THIS.AddCampo("nbuscaref", FormatarNumeroSQL(THIS.this_nCdi_Nbuscaref, 0))
+        THIS.AddCampo("inftpmovs", FormatarNumeroSQL(THIS.this_nCdi_Inftpmovs, 0))
+        THIS.AddCampo("infempfats", FormatarNumeroSQL(THIS.this_nCdi_Infempfats, 0))
+        THIS.AddCampo("dckempfats", FormatarNumeroSQL(THIS.this_nCdi_Dckempfats, 0))
+        THIS.AddCampo("inftransp", FormatarNumeroSQL(THIS.this_nCdi_Inftransp, 0))
+        THIS.AddCampo("dckoutniv", FormatarNumeroSQL(THIS.this_nCdi_Dckoutniv, 0))
+        THIS.AddCampo("gdegrser", FormatarNumeroSQL(THIS.this_nCdi_Gdegrser, 0))
+        THIS.AddCampo("altpessub", FormatarNumeroSQL(THIS.this_nCdi_Altpessub, 0))
+        THIS.AddCampo("fatautpro", FormatarNumeroSQL(THIS.this_nCdi_Fatautpro, 0))
+        THIS.AddCampo("altmparpag", FormatarNumeroSQL(THIS.this_nCdi_Altmparpag, 0))
+        THIS.AddCampo("vldgarprod", FormatarNumeroSQL(THIS.this_nCdi_Vldgarprod, 0))
+        THIS.AddCampo("estoqpesos", FormatarNumeroSQL(THIS.this_nCdi_Estoqpesos, 0))
+        THIS.AddCampo("infbarref", FormatarNumeroSQL(THIS.this_nCdi_Infbarref, 0))
+        THIS.AddCampo("ckvendafis", FormatarNumeroSQL(THIS.this_nCdi_Ckvendafis, 0))
+        THIS.AddCampo("infpedxml", FormatarNumeroSQL(THIS.this_nCdi_Infpedxml, 0))
+        THIS.AddCampo("fatpesgrps", FormatarNumeroSQL(THIS.this_nCdi_Fatpesgrps, 0))
+        THIS.AddCampo("dcktcunis", FormatarNumeroSQL(THIS.this_nCdi_Dcktcunis, 0))
+        THIS.AddCampo("doctcunis", EscaparSQL(LEFT(THIS.this_cCdi_Doctcunis, 10)))
+        THIS.AddCampo("grdimgprod", FormatarNumeroSQL(THIS.this_nCdi_Grdimgprod, 0))
+        THIS.AddCampo("percdescli", FormatarNumeroSQL(THIS.this_nCdi_Percdescli, 0))
+        THIS.AddCampo("dckcsvitn", FormatarNumeroSQL(THIS.this_nCdi_Dckcsvitn, 0))
+        THIS.AddCampo("cardtrecp", FormatarNumeroSQL(THIS.this_nCdi_Cardtrecp, 0))
+        THIS.AddCampo("cardtpromt", FormatarNumeroSQL(THIS.this_nCdi_Cardtpromt, 0))
+        THIS.AddCampo("chkvldxml", FormatarNumeroSQL(THIS.this_nCdi_Chkvldxml, 0))
+        THIS.AddCampo("relmenped", FormatarNumeroSQL(THIS.this_nCdi_Relmenped, 0))
+        THIS.AddCampo("exicbsimp", FormatarNumeroSQL(THIS.this_nCdi_Exicbsimp, 0))
+        THIS.AddCampo("mstdebcre", FormatarNumeroSQL(THIS.this_nCdi_Mstdebcre, 0))
+        THIS.AddCampo("impdfrefnf", FormatarNumeroSQL(THIS.this_nCdi_Impdfrefnf, 0))
+        THIS.AddCampo("impob2s", FormatarNumeroSQL(THIS.this_nCdi_Impob2s, 0))
+        THIS.AddCampo("infcodrast", FormatarNumeroSQL(THIS.this_nCdi_Infcodrast, 0))
+        THIS.AddCampo("loclivre", FormatarNumeroSQL(THIS.this_nCdi_Loclivre, 0))
+        THIS.AddCampo("mascfin", EscaparSQL(LEFT(THIS.this_cCdi_Mascfin, 10)))
+        THIS.AddCampo("mascpgto", FormatarNumeroSQL(THIS.this_nCdi_Mascpgto, 0))
+        THIS.AddCampo("mensagem", EscaparSQL(THIS.this_cCdi_Mensagem))
+        THIS.AddCampo("mostruario", FormatarNumeroSQL(THIS.this_nCdi_Mostruario, 0))
+        THIS.AddCampo("msgalertit", EscaparSQL(THIS.this_cCdi_Msgalertit))
+        THIS.AddCampo("ncarbxpar", FormatarNumeroSQL(THIS.this_nCdi_Ncarbxpar, 0))
+        THIS.AddCampo("ncarcrast", FormatarNumeroSQL(THIS.this_nCdi_Ncarcrast, 0))
+        THIS.AddCampo("ncarvalrts", FormatarNumeroSQL(THIS.this_nCdi_Ncarvalrts, 0))
+        THIS.AddCampo("opersbarra", EscaparSQL(LEFT(THIS.this_cCdi_Opersbarra, 1)))
+        THIS.AddCampo("origdest", FormatarNumeroSQL(THIS.this_nCdi_Origdest, 0))
+        THIS.AddCampo("pedidoobs", FormatarNumeroSQL(THIS.this_nCdi_Pedidoobs, 0))
+        THIS.AddCampo("pgtoinativ", FormatarNumeroSQL(THIS.this_nCdi_Pgtoinativ, 0))
+        THIS.AddCampo("qtdssts", EscaparSQL(LEFT(THIS.this_cCdi_Qtdssts, 10)))
+        THIS.AddCampo("subcdprorf", FormatarNumeroSQL(THIS.this_nCdi_Subcdprorf, 0))
+        THIS.AddCampo("valcortam", FormatarNumeroSQL(THIS.this_nCdi_Valcortam, 0))
+        THIS.AddCampo("valqtdsup", FormatarNumeroSQL(THIS.this_nCdi_Valqtdsup, 0))
+        THIS.AddCampo("valvarpeso", FormatarNumeroSQL(THIS.this_nCdi_Valvarpeso, 0))
+        THIS.AddCampo("varsdesacr", FormatarNumeroSQL(THIS.this_nCdi_Varsdesacr, 0))
+        THIS.AddCampo("verparmin", FormatarNumeroSQL(THIS.this_nCdi_Verparmin, 0))
+        THIS.AddCampo("vldqtdabrv", FormatarNumeroSQL(THIS.this_nCdi_Vldqtdabrv, 0))
+        THIS.AddCampo("presenteit", FormatarNumeroSQL(THIS.this_nCdi_Presenteit, 0))
+        THIS.AddCampo("catalogo", FormatarNumeroSQL(THIS.this_nCdi_Catalogo, 0))
+        THIS.AddCampo("tabinativa", FormatarNumeroSQL(THIS.this_nCdi_Tabinativa, 0))
+        THIS.AddCampo("dckinbdet", FormatarNumeroSQL(THIS.this_nCdi_Dckinbdet, 0))
+        THIS.AddCampo("chkmsgestd", FormatarNumeroSQL(THIS.this_nCdi_Chkmsgestd, 0))
+        THIS.AddCampo("totcomis", FormatarNumeroSQL(THIS.this_nCdi_Totcomis, 0))
+        THIS.AddCampo("termodeautorizacao", FormatarNumeroSQL(THIS.this_nCdi_Termodeautorizacao, 0))
+        THIS.AddCampo("infempret", FormatarNumeroSQL(THIS.this_nCdi_Infempret, 0))
+        THIS.AddCampo("chkgrava", FormatarNumeroSQL(THIS.this_nCdi_Chkgrava, 0))
+        THIS.AddCampo("valcodbar", FormatarNumeroSQL(THIS.this_nCdi_Valcodbar, 0))
+        THIS.AddCampo("chkexibeotica", FormatarNumeroSQL(THIS.this_nCdi_Chkexibeotica, 0))
+        THIS.AddCampo("dcklacre", FormatarNumeroSQL(THIS.this_nCdi_Dcklacre, 0))
+        THIS.AddCampo("doclacre", EscaparSQL(LEFT(THIS.this_cCdi_Doclacre, 12)))
+        THIS.AddCampo("chknuminv", FormatarNumeroSQL(THIS.this_nCdi_Chknuminv, 0))
+        THIS.AddCampo("chkdescomp", FormatarNumeroSQL(THIS.this_nCdi_Chkdescomp, 0))
+        THIS.AddCampo("vldcondcre", FormatarNumeroSQL(THIS.this_nCdi_Vldcondcre, 0))
+        THIS.AddCampo("vldsituas", FormatarNumeroSQL(THIS.this_nCdi_Vldsituas, 0))
+        THIS.AddCampo("alteralaudo", FormatarNumeroSQL(THIS.this_nCdi_Alteralaudo, 0))
+        THIS.AddCampo("usointerno", FormatarNumeroSQL(THIS.this_nCdi_Usointerno, 0))
+        THIS.AddCampo("usoexterno", FormatarNumeroSQL(THIS.this_nCdi_Usoexterno, 0))
+        THIS.AddCampo("imprimirproduzir", FormatarNumeroSQL(THIS.this_nCdi_Imprimirproduzir, 0))
+        THIS.AddCampo("imprimirreservado", FormatarNumeroSQL(THIS.this_nCdi_Imprimirreservado, 0))
+        THIS.AddCampo("imprimirinvoice", FormatarNumeroSQL(THIS.this_nCdi_Imprimirinvoice, 0))
+        THIS.AddCampo("fildebcre", FormatarNumeroSQL(THIS.this_nCdi_Fildebcre, 0))
+        THIS.AddCampo("valfators", FormatarNumeroSQL(THIS.this_nCdi_Valfators, 0))
+        THIS.AddCampo("tabatfator", FormatarNumeroSQL(THIS.this_nCdi_Tabatfator, 0))
+        THIS.AddCampo("impdoccons", FormatarNumeroSQL(THIS.this_nCdi_Impdoccons, 0))
+        THIS.AddCampo("vldpesot", FormatarNumeroSQL(THIS.this_nCdi_Vldpesot, 0))
+        THIS.AddCampo("unipesot", EscaparSQL(LEFT(THIS.this_cCdi_Unipesot, 3)))
+        THIS.AddCampo("vlrpestot", FormatarNumeroSQL(THIS.this_nCdi_Vlrpestot, 0))
+        THIS.AddCampo("transmetal", FormatarNumeroSQL(THIS.this_nCdi_Transmetal, 0))
+        THIS.AddCampo("vldvarpeso", FormatarNumeroSQL(THIS.this_nCdi_Vldvarpeso, 0))
+        THIS.AddCampo("impdescrtv", FormatarNumeroSQL(THIS.this_nCdi_Impdescrtv, 0))
+        THIS.AddCampo("subempeds", FormatarNumeroSQL(THIS.this_nCdi_Subempeds, 0))
+    ENDPROC
+
+    *====================================================================
+    * ColetarPaf - Monta lista de colunas/valores/sets de SigCdPaf a partir das propriedades
+    *====================================================================
+    PROTECTED PROCEDURE ColetarPaf()
+        THIS.this_cLstCols = ""
+        THIS.this_cLstVals = ""
+        THIS.this_cLstSets = ""
+        THIS.AddCampo("cmd5s", EscaparSQL(LEFT(THIS.this_cPaf_Cmd5s, 32)))
+        THIS.AddCampo("cncaixas", EscaparSQL(LEFT(THIS.this_cPaf_Cncaixas, 3)))
+        THIS.AddCampo("docs", EscaparSQL(LEFT(THIS.this_cPaf_Docs, 1)))
+        THIS.AddCampo("dopes", EscaparSQL(LEFT(THIS.this_cDopes, 20)), .T.)
+        THIS.AddCampo("inativas", EscaparSQL(LEFT(THIS.this_cPaf_Inativas, 1)))
+        THIS.AddCampo("trnfis", EscaparSQL(LEFT(THIS.this_cPaf_Trnfis, 2)))
+        THIS.AddCampo("descrs", EscaparSQL(LEFT(THIS.this_cPaf_Descrs, 30)))
+        THIS.AddCampo("grupos", EscaparSQL(LEFT(THIS.this_cPaf_Grupos, 10)))
+        THIS.AddCampo("relprevs", FormatarNumeroSQL(THIS.this_nPaf_Relprevs, 0))
+    ENDPROC
+
+    *====================================================================
+    * AddCampo - Acumula coluna/valor nas listas de INSERT e UPDATE
+    * par_lChave = .T. exclui a coluna do SET do UPDATE (chave da tabela)
+    *====================================================================
+    *====================================================================
+    * CampoReg - le uma coluna do registro (SCATTER NAME); coluna que esta
+    * base nao tem (schema diferente entre bases) devolve .NULL., e o
+    * TratarNulo/ConverterParaLogico em volta aplica o valor padrao.
+    *====================================================================
+    PROCEDURE CampoReg(par_oReg, par_cCol)
+        LOCAL loc_uVal
+        loc_uVal = .NULL.
+        IF PEMSTATUS(par_oReg, par_cCol, 5)
+            loc_uVal = EVALUATE("par_oReg." + par_cCol)
+        ENDIF
+        RETURN loc_uVal
+    ENDPROC
+
+    *====================================================================
+    * ColunasDaTabela - "|col|col|" das colunas reais da tabela nesta base
+    * (vazio se a consulta falhar: AddCampo entao nao filtra)
+    *====================================================================
+    PROCEDURE ColunasDaTabela(par_cTabela)
+        LOCAL loc_cLista, loc_cChave
+        loc_cLista = ""
+        loc_cChave = UPPER(ALLTRIM(par_cTabela))
+        *-- estrutura nao muda durante a sessao: consulta uma vez por tabela
+        IF VARTYPE(THIS.this_oColsCache) != "O"
+            THIS.this_oColsCache = CREATEOBJECT("Collection")
+        ENDIF
+        IF THIS.this_oColsCache.GetKey(loc_cChave) > 0
+            RETURN THIS.this_oColsCache.Item(loc_cChave)
+        ENDIF
+        IF SQLEXEC(gnConnHandle, "SELECT LOWER(name) AS col FROM sys.columns WHERE object_id = OBJECT_ID(" + ;
+                EscaparSQL(par_cTabela) + ")", "cursor_4c_ColsTab") > 0
+            SELECT cursor_4c_ColsTab
+            SCAN
+                loc_cLista = loc_cLista + "|" + ALLTRIM(cursor_4c_ColsTab.col)
+            ENDSCAN
+            IF !EMPTY(loc_cLista)
+                loc_cLista = loc_cLista + "|"
+            ENDIF
+        ENDIF
+        IF USED("cursor_4c_ColsTab")
+            USE IN cursor_4c_ColsTab
+        ENDIF
+        IF !EMPTY(loc_cLista)
+            THIS.this_oColsCache.Add(loc_cLista, loc_cChave)
+        ENDIF
+        RETURN loc_cLista
+    ENDPROC
+    PROTECTED PROCEDURE AddCampo(par_cCol, par_cVal, par_lChave)
+        *-- coluna que nao existe na tabela DESTA base fica fora do INSERT/UPDATE
+        IF !EMPTY(THIS.this_cColsTab) AND !("|" + LOWER(par_cCol) + "|" $ THIS.this_cColsTab)
+            RETURN
+        ENDIF
+        IF !EMPTY(THIS.this_cLstCols)
+            THIS.this_cLstCols = THIS.this_cLstCols + ","
+            THIS.this_cLstVals = THIS.this_cLstVals + ","
+        ENDIF
+        THIS.this_cLstCols = THIS.this_cLstCols + par_cCol
+        THIS.this_cLstVals = THIS.this_cLstVals + par_cVal
+        IF !par_lChave
+            IF !EMPTY(THIS.this_cLstSets)
+                THIS.this_cLstSets = THIS.this_cLstSets + ","
+            ENDIF
+            THIS.this_cLstSets = THIS.this_cLstSets + par_cCol + "=" + par_cVal
+        ENDIF
+    ENDPROC
+
+    *====================================================================
+    * DataSQL - Data/hora para SQL; vazia vira NULL ou sentinela 1900-01-01
+    * quando a coluna eh NOT NULL
+    *====================================================================
+    PROTECTED PROCEDURE DataSQL(par_dData, par_lObrigatorio)
+        LOCAL loc_cRet
+        loc_cRet = FormatarDataSQL(par_dData)
+        IF loc_cRet == "NULL" AND par_lObrigatorio
+            loc_cRet = "'19000101'"
+        ENDIF
+        RETURN loc_cRet
+    ENDPROC
+
+    *====================================================================
+    * ExecutarSQL - SQLEXEC com mensagem de erro (devolve .T./.F.)
+    *====================================================================
+    PROTECTED PROCEDURE ExecutarSQL(par_cSQL)
+        LOCAL loc_nResultado, loc_lOk
+        loc_lOk = .T.
+        loc_nResultado = SQLEXEC(gnConnHandle, par_cSQL)
+        IF loc_nResultado < 0
+            loc_lOk = .F.
+            MsgErro("Erro ao gravar Movimenta" + CHR(231) + CHR(227) + "o:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+        ENDIF
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * ChaveProgramas - Chave de SigCdPrg (legado: Padr(Padl(NDopes,8,'0'),15))
+    *====================================================================
+    PROTECTED PROCEDURE ChaveProgramas()
+        LOCAL loc_cChave
+        loc_cChave = THIS.this_cProgramas
+        IF EMPTY(loc_cChave)
+            loc_cChave = PADR(PADL(INT(THIS.this_nNdopes), 8, "0"), 15)
+        ENDIF
+        RETURN loc_cChave
+    ENDPROC
+
+    *====================================================================
+    * PrepararCursorFilha - Cria cursor vazio com a estrutura EXATA da tabela
+    * (SigOpFin -> cursor_4c_Fin, SigOpCsn -> cursor_4c_Csn,
+    *  SigCdPrg -> cursor_4c_Prg). O Form preenche e Salvar() grava.
+    *====================================================================
+    PROCEDURE PrepararCursorFilha(par_cTabela, par_cAlias)
+        LOCAL loc_lOk, loc_nResultado
+        loc_lOk = .F.
+        IF USED(par_cAlias)
+            USE IN (par_cAlias)
+        ENDIF
+        loc_nResultado = SQLEXEC(gnConnHandle, "SELECT * FROM " + par_cTabela + " WHERE 1 = 0", par_cAlias)
+        IF loc_nResultado >= 0
+            loc_lOk = .T.
+        ELSE
+            MsgErro("Erro ao preparar " + par_cTabela + ":" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+        ENDIF
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * GravarScalar - INSERT (par_cModo = "I") ou UPDATE com upsert ("U")
+    * de uma tabela de 1 linha por Dopes
+    *====================================================================
+    PROTECTED PROCEDURE GravarScalar(par_cTabela, par_cModo)
+        LOCAL loc_cSQL, loc_cWhere, loc_cInsert
+        THIS.this_cColsTab = THIS.ColunasDaTabela(par_cTabela)
+        DO CASE
+            CASE par_cTabela == "SigCdOpe"
+                THIS.ColetarOpe()
+            CASE par_cTabela == "SigOpCdd"
+                THIS.ColetarCdd()
+            CASE par_cTabela == "SigOpCdc"
+                THIS.ColetarCdc()
+            CASE par_cTabela == "SigOpCdi"
+                THIS.ColetarCdi()
+            OTHERWISE
+                THIS.ColetarPaf()
+        ENDCASE
+
+        THIS.this_cColsTab = ""
+        loc_cWhere  = " WHERE dopes = " + EscaparSQL(THIS.this_cDopes)
+        loc_cInsert = "INSERT INTO " + par_cTabela + " (" + THIS.this_cLstCols + ")" + ;
+                      " VALUES (" + THIS.this_cLstVals + ")"
+        IF par_cModo == "I"
+            loc_cSQL = loc_cInsert
+        ELSE
+            loc_cSQL = "UPDATE " + par_cTabela + " SET " + THIS.this_cLstSets + loc_cWhere
+            IF !(par_cTabela == "SigCdOpe")
+                *-- filha ausente em registro antigo: grava a linha (upsert)
+                loc_cSQL = loc_cSQL + "; IF @@ROWCOUNT = 0 " + loc_cInsert
+            ENDIF
+        ENDIF
+        RETURN THIS.ExecutarSQL(loc_cSQL)
+    ENDPROC
+
+    *====================================================================
+    * GravarFilhaCursor - Apaga as linhas do dono e regrava as do cursor
+    * par_cColDono = coluna que referencia o dono; par_cValDono = valor
+    * Cursor ausente = tabela intocada
+    *====================================================================
+    PROTECTED PROCEDURE GravarFilhaCursor(par_cTabela, par_cAlias, par_cColDono, par_cValDono)
+        LOCAL loc_lOk, loc_aCampos[1], loc_nCampos, loc_nI, loc_cNome, loc_cTipo, loc_uVal
+        LOCAL loc_cCols, loc_cVals, loc_cV, loc_nLen, loc_nDec, loc_lAceitaNulo
+        loc_lOk = .T.
+        IF !USED(par_cAlias)
+            RETURN loc_lOk
+        ENDIF
+
+        loc_lOk = THIS.ExecutarSQL("DELETE FROM " + par_cTabela + " WHERE " + par_cColDono + " = " + EscaparSQL(par_cValDono))
+
+        IF loc_lOk
+            SELECT (par_cAlias)
+            loc_nCampos = AFIELDS(loc_aCampos)
+            SCAN
+                IF DELETED()
+                    LOOP
+                ENDIF
+                loc_cCols = ""
+                loc_cVals = ""
+                FOR loc_nI = 1 TO loc_nCampos
+                    loc_cNome       = LOWER(loc_aCampos[loc_nI, 1])
+                    loc_cTipo       = loc_aCampos[loc_nI, 2]
+                    loc_nLen        = loc_aCampos[loc_nI, 3]
+                    loc_nDec        = loc_aCampos[loc_nI, 4]
+                    loc_lAceitaNulo = loc_aCampos[loc_nI, 5]
+                    loc_uVal        = EVALUATE(par_cAlias + "." + loc_cNome)
+                    DO CASE
+                        CASE loc_cNome == par_cColDono
+                            loc_cV = EscaparSQL(LEFT(par_cValDono, loc_nLen))
+                        CASE INLIST(loc_cNome, "cidchaves", "pkchaves") AND EMPTY(NVL(loc_uVal, ""))
+                            loc_cV = EscaparSQL(LEFT(fUniqueIds(), loc_nLen))
+                        CASE INLIST(loc_cNome, "usuincs", "usualts")
+                            loc_cV = EscaparSQL(LEFT(IIF(TYPE("gc_4c_UsuarioLogado") = "C", gc_4c_UsuarioLogado, "SISTEMA"), loc_nLen))
+                        CASE INLIST(loc_cNome, "datincs", "datalts")
+                            loc_cV = "GETDATE()"
+                        CASE ISNULL(loc_uVal) AND loc_lAceitaNulo
+                            loc_cV = "NULL"
+                        CASE INLIST(loc_cTipo, "C", "M")
+                            loc_cV = EscaparSQL(IIF(loc_cTipo == "C", LEFT(NVL(loc_uVal, ""), loc_nLen), NVL(loc_uVal, "")))
+                        CASE INLIST(loc_cTipo, "N", "F", "I", "B", "Y")
+                            loc_cV = FormatarNumeroSQL(NVL(loc_uVal, 0), loc_nDec)
+                        CASE loc_cTipo == "L"
+                            loc_cV = IIF(NVL(loc_uVal, .F.), "1", "0")
+                        CASE INLIST(loc_cTipo, "D", "T")
+                            loc_cV = THIS.DataSQL(NVL(loc_uVal, {}), !loc_lAceitaNulo)
+                        OTHERWISE
+                            loc_cV = "NULL"
+                    ENDCASE
+                    loc_cCols = loc_cCols + IIF(EMPTY(loc_cCols), "", ",") + loc_cNome
+                    loc_cVals = loc_cVals + IIF(EMPTY(loc_cVals), "", ",") + loc_cV
+                ENDFOR
+                loc_lOk = THIS.ExecutarSQL("INSERT INTO " + par_cTabela + " (" + loc_cCols + ") VALUES (" + loc_cVals + ")")
+                IF !loc_lOk
+                    EXIT
+                ENDIF
+            ENDSCAN
+        ENDIF
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * GravarTudo - Grava SigCdOpe + filhas dentro de UMA transacao
+    * par_cModo = "I" (INSERT) ou "U" (UPDATE)
+    *====================================================================
+    PROTECTED PROCEDURE GravarTudo(par_cModo)
+        LOCAL loc_lOk, loc_lTransacao
+        loc_lOk = .T.
+        loc_lTransacao = .F.
+
+        IF TYPE("gnConnHandle") != "N" OR gnConnHandle <= 0
+            MsgErro("Sem conex" + CHR(227) + "o com o banco de dados.", "Erro SQL")
+            loc_lOk = .F.
+        ENDIF
+
+        IF loc_lOk
+            loc_lOk = (SQLEXEC(gnConnHandle, "BEGIN TRANSACTION") >= 0)
+            loc_lTransacao = loc_lOk
+            IF !loc_lOk
+                MsgErro("N" + CHR(227) + "o foi poss" + CHR(237) + "vel iniciar a transa" + CHR(231) + CHR(227) + "o:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+            ENDIF
+        ENDIF
+
+        IF loc_lOk
+            loc_lOk = THIS.GravarScalar("SigCdOpe", par_cModo)
+        ENDIF
+        IF loc_lOk
+            loc_lOk = THIS.GravarScalar("SigOpCdd", par_cModo)
+        ENDIF
+        IF loc_lOk
+            loc_lOk = THIS.GravarScalar("SigOpCdc", par_cModo)
+        ENDIF
+        IF loc_lOk
+            loc_lOk = THIS.GravarScalar("SigOpCdi", par_cModo)
+        ENDIF
+        IF loc_lOk
+            IF THIS.this_nCdd_Pafecfs = 2
+                *-- legado (Confirm.Click, PafEcfs = 2): nao ha linha de PAF - apaga a existente
+                *-- (a chave do legado eh o Dopes "codificado"; apaga tambem a chave em claro)
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigCdPaf WHERE dopes IN (" + ;
+                    EscaparSQL(THIS.this_cDopes) + ", " + EscaparSQL(fDecriptografar(THIS.this_cDopes)) + ")")
+            ELSE
+                loc_lOk = THIS.GravarScalar("SigCdPaf", par_cModo)
+            ENDIF
+        ENDIF
+        IF loc_lOk
+            loc_lOk = THIS.GravarFilhaCursor("SigOpFin", "cursor_4c_Fin", "dopes", THIS.this_cDopes)
+        ENDIF
+        IF loc_lOk
+            loc_lOk = THIS.GravarFilhaCursor("SigOpCsn", "cursor_4c_Csn", "cdopes", THIS.this_cDopes)
+        ENDIF
+        IF loc_lOk
+            loc_lOk = THIS.GravarFilhaCursor("SigCdPrg", "cursor_4c_Prg", "programas", THIS.ChaveProgramas())
+        ENDIF
+
+        IF loc_lTransacao
+            IF loc_lOk
+                SQLEXEC(gnConnHandle, "COMMIT TRANSACTION")
+            ELSE
+                SQLEXEC(gnConnHandle, "ROLLBACK TRANSACTION")
+            ENDIF
+        ENDIF
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * Inserir - INSERT de SigCdOpe e filhas (transacao unica)
     *====================================================================
     PROCEDURE Inserir()
-        LOCAL loc_lResultado, loc_cSQL, loc_cCols, loc_cVals, loc_nResult
-        LOCAL loc_cDatatrans
-        loc_lResultado = .F.
+        LOCAL loc_lOk
+        loc_lOk = .F.
         TRY
-            THIS.RegistrarAuditoria("I")
-            IF EMPTY(THIS.this_dDatatrans)
-                loc_cDatatrans = "NULL"
+            IF EMPTY(THIS.this_cDopes)
+                MsgErro("Opera" + CHR(231) + CHR(227) + "o Inv" + CHR(225) + "lida", "Inserir")
             ELSE
-                loc_cDatatrans = FormatarDataSQL(THIS.this_dDatatrans)
-            ENDIF
-            loc_cCols = "dopes, titopes, tipoops, situas, opers, pedclis, zerqtds, valinotas, " + ;
-                        "valitems, exibsits, chkqtds, dtcontab, altdescs, antecs, aptpfats, arreds, " + ;
-                        "baixasns, bxautos, bxparcials, cadclis, caixas, calcfecs, carnes, ccomis, " + ;
-                        "cdesps, chdtentrs, cheqs, codbars, comcargs, condsubs, confes, conosubs, " + ;
-                        "consclis, consers, consgs, copers, crepls, ctipos, cupfis, deacrs, " + ;
-                        "desmembs, destinos, dfpags, digdoc, digitens, digobs, dtentrs, edcotas, " + ;
-                        "edtpfats, efators, epesos, eprecos, estdests, estoqs, estorigs, expends, " + ;
-                        "fatauts, globalizas, imagems, itemalfas, itemzeros, limcres, limpauts, " + ;
-                        "lprecos, mestoqs, ndebitos, nfiscals, numeras, opcrs, origems, parautos, " + ;
-                        "parcontas, parcs, parrecals, pesoauts, pesods, pesos, pesovts, precoauts, " + ;
-                        "precods, precovts, produc, qtdpesos, qtdprecos, qtdrelevs, relfechas, " + ;
-                        "reservas, results, subns, tabdescs, transons, transps, transs, unitpesos, " + ;
-                        "valests, valpends, valpres, vars, vendas, vendes, semetiqs, casas, " + ;
-                        "alttrans, dadosnotas, obsdests, obsorigs, servicos, subnobrigs, tphist2s, " + ;
-                        "tphists, blqdatas, senhads, senhaos, democreds, digcpfs, congvends, " + ;
-                        "chkqtdss, valitnegs, calcmos, chkdval, tabdobrigs, dtemis, conprecs, " + ;
-                        "trocoauts, parczeros, bxvlopcrs, cadcliauts, obsitems, varitems, itsituas, " + ;
-                        "habsubits, oppends, cadprods, subnautos, senhars, totcompos, chkedesc, " + ;
-                        "ncpesos, editdocs, cempsubns, carcbars, ctrllotes, orilotes, reffs, " + ;
-                        "ccustos, dcpns, dtbars, aciosens, cliods, edcomis, infoipis, agrupas, " + ;
-                        "digenves, digrecs, empsubns, fechmals, habservs, marcasubns, tiponfs, " + ;
-                        "chkacpro, edunis, anprodzs, autenticas, autoins, bxpagos, carvends, " + ;
-                        "cbxsubns, checpagos, chkagends, inibcchqs, inibmens, inibmlcs, ncarsubs, " + ;
-                        "obrigvd2s, obrigvds, tplprecs, fpubl, nfcompls, " + ;
-                        "docus, itautos, precops, comisdivs, trnfis, " + ;
-                        "obspads, obsfins, obsinis, cdopes, " + ;
-                        "ndopes, ordes, qtdites, " + ;
-                        "porcs, vcompensas, " + ;
-                        "fixcdests, fixcnopes, fixcorigs, fixgdests, fixgorigs, fixgropes, fixgvends, " + ;
-                        "chkfunds, fixgven2s, datatrans, " + ;
-                        "dopeetrfs, abrevs, ccentrals, cmoes, cnopes, condests, conorigs, contas, " + ;
-                        "emppads, grudests, gruorigs, grupos, grvends, menus, nivels, nopcrs, " + ;
-                        "tabdps, dopcs, especies, series, hist2s, hists, submenus, grucados, " + ;
-                        "grucadds, grucadvs, cfos, relfechgrs, dopestrfs, operchqes, operchqss, " + ;
-                        "gremiss, conemiss, operfisics, codpropads, fpagopcrs, lprecopads, " + ;
-                        "mascvens, impclis, opernf, codconpads, empbxs, emplancs, opepads, " + ;
-                        "programas, ctipomarms, carqicones, dopcreds, cfgfinancs, obsopes"
-            loc_cVals = EscaparSQL(THIS.this_cDopes) + ", " + ;
-                        EscaparSQL(THIS.this_cTitopes) + ", " + ;
-                        TRANSFORM(THIS.this_nTipoops) + ", " + ;
-                        TRANSFORM(THIS.this_nSituas) + ", " + ;
-                        TRANSFORM(THIS.this_nOpers) + ", " + ;
-                        TRANSFORM(THIS.this_nPedclis) + ", " + ;
-                        TRANSFORM(THIS.this_nZerqtds) + ", " + ;
-                        TRANSFORM(THIS.this_nValinotas) + ", " + ;
-                        TRANSFORM(THIS.this_nValitems) + ", " + ;
-                        TRANSFORM(THIS.this_nExibsits) + ", " + ;
-                        TRANSFORM(THIS.this_nChkqtds) + ", " + ;
-                        TRANSFORM(THIS.this_nDtcontab) + ", " + ;
-                        TRANSFORM(THIS.this_nAltdescs) + ", " + ;
-                        TRANSFORM(THIS.this_nAntecs) + ", " + ;
-                        TRANSFORM(THIS.this_nAptpfats) + ", " + ;
-                        TRANSFORM(THIS.this_nArreds) + ", " + ;
-                        TRANSFORM(THIS.this_nBaixasns) + ", " + ;
-                        TRANSFORM(THIS.this_nBxautos) + ", " + ;
-                        TRANSFORM(THIS.this_nBxparcials) + ", " + ;
-                        TRANSFORM(THIS.this_nCadclis) + ", " + ;
-                        TRANSFORM(THIS.this_nCaixas) + ", " + ;
-                        TRANSFORM(THIS.this_nCalcfecs) + ", " + ;
-                        TRANSFORM(THIS.this_nCarnes) + ", " + ;
-                        TRANSFORM(THIS.this_nCcomis) + ", " + ;
-                        TRANSFORM(THIS.this_nCdesps) + ", " + ;
-                        TRANSFORM(THIS.this_nChdtentrs) + ", " + ;
-                        TRANSFORM(THIS.this_nCheqs) + ", " + ;
-                        TRANSFORM(THIS.this_nCodbars) + ", " + ;
-                        TRANSFORM(THIS.this_nComcargs) + ", " + ;
-                        TRANSFORM(THIS.this_nCondsubs) + ", " + ;
-                        TRANSFORM(THIS.this_nConfes) + ", " + ;
-                        TRANSFORM(THIS.this_nConosubs) + ", " + ;
-                        TRANSFORM(THIS.this_nConsclis) + ", " + ;
-                        TRANSFORM(THIS.this_nConsers) + ", " + ;
-                        TRANSFORM(THIS.this_nConsgs) + ", " + ;
-                        TRANSFORM(THIS.this_nCopers) + ", " + ;
-                        TRANSFORM(THIS.this_nCrepls) + ", " + ;
-                        TRANSFORM(THIS.this_nCtipos) + ", " + ;
-                        TRANSFORM(THIS.this_nCupfis) + ", " + ;
-                        TRANSFORM(THIS.this_nDeacrs) + ", "
-            loc_cVals = loc_cVals + ;
-                        TRANSFORM(THIS.this_nDesmembs) + ", " + ;
-                        TRANSFORM(THIS.this_nDestinos) + ", " + ;
-                        TRANSFORM(THIS.this_nDfpags) + ", " + ;
-                        TRANSFORM(THIS.this_nDigdoc) + ", " + ;
-                        TRANSFORM(THIS.this_nDigitens) + ", " + ;
-                        TRANSFORM(THIS.this_nDigobs) + ", " + ;
-                        TRANSFORM(THIS.this_nDtentrs) + ", " + ;
-                        TRANSFORM(THIS.this_nEdcotas) + ", " + ;
-                        TRANSFORM(THIS.this_nEdtpfats) + ", " + ;
-                        TRANSFORM(THIS.this_nEfators) + ", " + ;
-                        TRANSFORM(THIS.this_nEpesos) + ", " + ;
-                        TRANSFORM(THIS.this_nEprecos) + ", " + ;
-                        TRANSFORM(THIS.this_nEstdests) + ", " + ;
-                        TRANSFORM(THIS.this_nEstoqs) + ", " + ;
-                        TRANSFORM(THIS.this_nEstorigs) + ", " + ;
-                        TRANSFORM(THIS.this_nExpends) + ", " + ;
-                        TRANSFORM(THIS.this_nFatauts) + ", " + ;
-                        TRANSFORM(THIS.this_nGlobalizas) + ", " + ;
-                        TRANSFORM(THIS.this_nImagems) + ", " + ;
-                        TRANSFORM(THIS.this_nItemalfas) + ", " + ;
-                        TRANSFORM(THIS.this_nItemzeros) + ", " + ;
-                        TRANSFORM(THIS.this_nLimcres) + ", " + ;
-                        TRANSFORM(THIS.this_nLimpauts) + ", " + ;
-                        TRANSFORM(THIS.this_nLprecos) + ", " + ;
-                        TRANSFORM(THIS.this_nMestoqs) + ", " + ;
-                        TRANSFORM(THIS.this_nNdebitos) + ", " + ;
-                        TRANSFORM(THIS.this_nNfiscals) + ", " + ;
-                        TRANSFORM(THIS.this_nNumeras) + ", " + ;
-                        TRANSFORM(THIS.this_nOpcrs) + ", " + ;
-                        TRANSFORM(THIS.this_nOrigems) + ", " + ;
-                        TRANSFORM(THIS.this_nParautos) + ", " + ;
-                        TRANSFORM(THIS.this_nParcontas) + ", " + ;
-                        TRANSFORM(THIS.this_nParcs) + ", " + ;
-                        TRANSFORM(THIS.this_nParrecals) + ", " + ;
-                        TRANSFORM(THIS.this_nPesoauts) + ", " + ;
-                        TRANSFORM(THIS.this_nPesods) + ", " + ;
-                        TRANSFORM(THIS.this_nPesos) + ", " + ;
-                        TRANSFORM(THIS.this_nPesovts) + ", " + ;
-                        TRANSFORM(THIS.this_nPrecoauts) + ", "
-            loc_cVals = loc_cVals + ;
-                        TRANSFORM(THIS.this_nPrecods) + ", " + ;
-                        TRANSFORM(THIS.this_nPrecovts) + ", " + ;
-                        TRANSFORM(THIS.this_nProduc) + ", " + ;
-                        TRANSFORM(THIS.this_nQtdpesos) + ", " + ;
-                        TRANSFORM(THIS.this_nQtdprecos) + ", " + ;
-                        TRANSFORM(THIS.this_nQtdrelevs) + ", " + ;
-                        TRANSFORM(THIS.this_nRelfechas) + ", " + ;
-                        TRANSFORM(THIS.this_nReservas) + ", " + ;
-                        TRANSFORM(THIS.this_nResults) + ", " + ;
-                        TRANSFORM(THIS.this_nSubns) + ", " + ;
-                        TRANSFORM(THIS.this_nTabdescs) + ", " + ;
-                        TRANSFORM(THIS.this_nTransons) + ", " + ;
-                        TRANSFORM(THIS.this_nTransps) + ", " + ;
-                        TRANSFORM(THIS.this_nTranss) + ", " + ;
-                        TRANSFORM(THIS.this_nUnitpesos) + ", " + ;
-                        TRANSFORM(THIS.this_nValests) + ", " + ;
-                        TRANSFORM(THIS.this_nValpends) + ", " + ;
-                        TRANSFORM(THIS.this_nValpres) + ", " + ;
-                        TRANSFORM(THIS.this_nVars) + ", " + ;
-                        TRANSFORM(THIS.this_nVendas) + ", " + ;
-                        TRANSFORM(THIS.this_nVendes) + ", " + ;
-                        TRANSFORM(THIS.this_nSemetiqs) + ", " + ;
-                        TRANSFORM(THIS.this_nCasas) + ", " + ;
-                        TRANSFORM(THIS.this_nAlttrans) + ", " + ;
-                        TRANSFORM(THIS.this_nDadosnotas) + ", " + ;
-                        TRANSFORM(THIS.this_nObsdests) + ", " + ;
-                        TRANSFORM(THIS.this_nObsorigs) + ", " + ;
-                        TRANSFORM(THIS.this_nServicos) + ", " + ;
-                        TRANSFORM(THIS.this_nSubnobrigs) + ", " + ;
-                        TRANSFORM(THIS.this_nTphist2s) + ", " + ;
-                        TRANSFORM(THIS.this_nTphists) + ", " + ;
-                        TRANSFORM(THIS.this_nBlqdatas) + ", " + ;
-                        TRANSFORM(THIS.this_nSenhads) + ", " + ;
-                        TRANSFORM(THIS.this_nSenhaos) + ", " + ;
-                        TRANSFORM(THIS.this_nDemocreds) + ", " + ;
-                        TRANSFORM(THIS.this_nDigcpfs) + ", " + ;
-                        TRANSFORM(THIS.this_nCongvends) + ", " + ;
-                        TRANSFORM(THIS.this_nChkqtdss) + ", " + ;
-                        TRANSFORM(THIS.this_nValitnegs) + ", " + ;
-                        TRANSFORM(THIS.this_nCalcmos) + ", "
-            loc_cVals = loc_cVals + ;
-                        TRANSFORM(THIS.this_nChkdval) + ", " + ;
-                        TRANSFORM(THIS.this_nTabdobrigs) + ", " + ;
-                        TRANSFORM(THIS.this_nDtemis) + ", " + ;
-                        TRANSFORM(THIS.this_nConprecs) + ", " + ;
-                        TRANSFORM(THIS.this_nTrocoauts) + ", " + ;
-                        TRANSFORM(THIS.this_nParczeros) + ", " + ;
-                        TRANSFORM(THIS.this_nBxvlopcrs) + ", " + ;
-                        TRANSFORM(THIS.this_nCadcliauts) + ", " + ;
-                        TRANSFORM(THIS.this_nObsitems) + ", " + ;
-                        TRANSFORM(THIS.this_nVaritems) + ", " + ;
-                        TRANSFORM(THIS.this_nItsituas) + ", " + ;
-                        TRANSFORM(THIS.this_nHabsubits) + ", " + ;
-                        TRANSFORM(THIS.this_nOppends) + ", " + ;
-                        TRANSFORM(THIS.this_nCadprods) + ", " + ;
-                        TRANSFORM(THIS.this_nSubnautos) + ", " + ;
-                        TRANSFORM(THIS.this_nSenhars) + ", " + ;
-                        TRANSFORM(THIS.this_nTotcompos) + ", " + ;
-                        TRANSFORM(THIS.this_nChkedesc) + ", " + ;
-                        TRANSFORM(THIS.this_nNcpesos) + ", " + ;
-                        TRANSFORM(THIS.this_nEditdocs) + ", " + ;
-                        TRANSFORM(THIS.this_nCempsubns) + ", " + ;
-                        TRANSFORM(THIS.this_nCarcbars) + ", " + ;
-                        TRANSFORM(THIS.this_nCtrllotes) + ", " + ;
-                        TRANSFORM(THIS.this_nOrilotes) + ", " + ;
-                        TRANSFORM(THIS.this_nReffs) + ", " + ;
-                        TRANSFORM(THIS.this_nCcustos) + ", " + ;
-                        TRANSFORM(THIS.this_nDcpns) + ", " + ;
-                        TRANSFORM(THIS.this_nDtbars) + ", " + ;
-                        TRANSFORM(THIS.this_nAciosens) + ", " + ;
-                        TRANSFORM(THIS.this_nCliods) + ", " + ;
-                        TRANSFORM(THIS.this_nEdcomis) + ", " + ;
-                        TRANSFORM(THIS.this_nInfoipis) + ", " + ;
-                        TRANSFORM(THIS.this_nAgrupas) + ", " + ;
-                        TRANSFORM(THIS.this_nDigenves) + ", " + ;
-                        TRANSFORM(THIS.this_nDigrecs) + ", " + ;
-                        TRANSFORM(THIS.this_nEmpsubns) + ", " + ;
-                        TRANSFORM(THIS.this_nFechmals) + ", " + ;
-                        TRANSFORM(THIS.this_nHabservs) + ", " + ;
-                        TRANSFORM(THIS.this_nMarcasubns) + ", "
-            loc_cVals = loc_cVals + ;
-                        TRANSFORM(THIS.this_nTiponfs) + ", " + ;
-                        TRANSFORM(THIS.this_nChkacpro) + ", " + ;
-                        TRANSFORM(THIS.this_nEdunis) + ", " + ;
-                        TRANSFORM(THIS.this_nAnprodzs) + ", " + ;
-                        TRANSFORM(THIS.this_nAutenticas) + ", " + ;
-                        TRANSFORM(THIS.this_nAutoins) + ", " + ;
-                        TRANSFORM(THIS.this_nBxpagos) + ", " + ;
-                        TRANSFORM(THIS.this_nCarvends) + ", " + ;
-                        TRANSFORM(THIS.this_nCbxsubns) + ", " + ;
-                        TRANSFORM(THIS.this_nChecpagos) + ", " + ;
-                        TRANSFORM(THIS.this_nChkagends) + ", " + ;
-                        TRANSFORM(THIS.this_nInibcchqs) + ", " + ;
-                        TRANSFORM(THIS.this_nInibmens) + ", " + ;
-                        TRANSFORM(THIS.this_nInibmlcs) + ", " + ;
-                        TRANSFORM(THIS.this_nNcarsubs) + ", " + ;
-                        TRANSFORM(THIS.this_nObrigvd2s) + ", " + ;
-                        TRANSFORM(THIS.this_nObrigvds) + ", " + ;
-                        TRANSFORM(THIS.this_nTplprecs) + ", " + ;
-                        TRANSFORM(THIS.this_nFpubl) + ", " + ;
-                        TRANSFORM(THIS.this_nNfcompls) + ", " + ;
-                        TRANSFORM(THIS.this_nDocus) + ", " + ;
-                        TRANSFORM(THIS.this_nItautos) + ", " + ;
-                        TRANSFORM(THIS.this_nPrecops) + ", " + ;
-                        TRANSFORM(THIS.this_nComisdivs) + ", " + ;
-                        TRANSFORM(THIS.this_nTrnfis) + ", " + ;
-                        TRANSFORM(THIS.this_nObspads) + ", " + ;
-                        TRANSFORM(THIS.this_nObsfins) + ", " + ;
-                        TRANSFORM(THIS.this_nObsinis) + ", " + ;
-                        TRANSFORM(THIS.this_nCdopes) + ", " + ;
-                        TRANSFORM(THIS.this_nNdopes) + ", " + ;
-                        TRANSFORM(THIS.this_nOrdes) + ", " + ;
-                        TRANSFORM(THIS.this_nQtdites) + ", " + ;
-                        FormatarNumeroSQL(THIS.this_nPorcs) + ", " + ;
-                        FormatarNumeroSQL(THIS.this_nVcompensas) + ", " + ;
-                        IIF(THIS.this_lFixcdests, "1", "0") + ", " + ;
-                        IIF(THIS.this_lFixcnopes, "1", "0") + ", " + ;
-                        IIF(THIS.this_lFixcorigs, "1", "0") + ", " + ;
-                        IIF(THIS.this_lFixgdests, "1", "0") + ", " + ;
-                        IIF(THIS.this_lFixgorigs, "1", "0") + ", " + ;
-                        IIF(THIS.this_lFixgropes, "1", "0") + ", " + ;
-                        IIF(THIS.this_lFixgvends, "1", "0") + ", " + ;
-                        IIF(THIS.this_lChkfunds,  "1", "0") + ", " + ;
-                        IIF(THIS.this_lFixgven2s, "1", "0") + ", " + ;
-                        loc_cDatatrans + ", "
-            loc_cVals = loc_cVals + ;
-                        EscaparSQL(THIS.this_cDopeetrfs) + ", " + ;
-                        EscaparSQL(THIS.this_cAbrevs) + ", " + ;
-                        EscaparSQL(THIS.this_cCcentrals) + ", " + ;
-                        EscaparSQL(THIS.this_cCmoes) + ", " + ;
-                        EscaparSQL(THIS.this_cCnopes) + ", " + ;
-                        EscaparSQL(THIS.this_cCondests) + ", " + ;
-                        EscaparSQL(THIS.this_cConorigs) + ", " + ;
-                        EscaparSQL(THIS.this_cContas) + ", " + ;
-                        EscaparSQL(THIS.this_cEmppads) + ", " + ;
-                        EscaparSQL(THIS.this_cGrudests) + ", " + ;
-                        EscaparSQL(THIS.this_cGruorigs) + ", " + ;
-                        EscaparSQL(THIS.this_cGrupos) + ", " + ;
-                        EscaparSQL(THIS.this_cGrvends) + ", " + ;
-                        EscaparSQL(THIS.this_cMenus) + ", " + ;
-                        EscaparSQL(THIS.this_cNivels) + ", " + ;
-                        EscaparSQL(THIS.this_cNopcrs) + ", " + ;
-                        EscaparSQL(THIS.this_cTabdps) + ", " + ;
-                        EscaparSQL(THIS.this_cDopcs) + ", " + ;
-                        EscaparSQL(THIS.this_cEspecies) + ", " + ;
-                        EscaparSQL(THIS.this_cSeries) + ", " + ;
-                        EscaparSQL(THIS.this_cHist2s) + ", " + ;
-                        EscaparSQL(THIS.this_cHists) + ", " + ;
-                        EscaparSQL(THIS.this_cSubmenus) + ", " + ;
-                        EscaparSQL(THIS.this_cGrucados) + ", " + ;
-                        EscaparSQL(THIS.this_cGrucadds) + ", " + ;
-                        EscaparSQL(THIS.this_cGrucadvs) + ", " + ;
-                        EscaparSQL(THIS.this_cCfos) + ", " + ;
-                        EscaparSQL(THIS.this_cRelfechgrs) + ", " + ;
-                        EscaparSQL(THIS.this_cDopestrfs) + ", " + ;
-                        EscaparSQL(THIS.this_cOperchqes) + ", " + ;
-                        EscaparSQL(THIS.this_cOperchqss) + ", " + ;
-                        EscaparSQL(THIS.this_cGremiss) + ", " + ;
-                        EscaparSQL(THIS.this_cConemiss) + ", " + ;
-                        EscaparSQL(THIS.this_cOperfisics) + ", " + ;
-                        EscaparSQL(THIS.this_cCodpropads) + ", " + ;
-                        EscaparSQL(THIS.this_cFpagopcrs) + ", " + ;
-                        EscaparSQL(THIS.this_cLprecopads) + ", " + ;
-                        EscaparSQL(THIS.this_cMascvens) + ", " + ;
-                        EscaparSQL(THIS.this_cImpclis) + ", " + ;
-                        EscaparSQL(THIS.this_cOpernf) + ", " + ;
-                        EscaparSQL(THIS.this_cCodconpads) + ", " + ;
-                        EscaparSQL(THIS.this_cEmpbxs) + ", " + ;
-                        EscaparSQL(THIS.this_cEmplancs) + ", " + ;
-                        EscaparSQL(THIS.this_cOpepads) + ", " + ;
-                        EscaparSQL(THIS.this_cProgramas) + ", " + ;
-                        IIF(EMPTY(THIS.this_cCtipomarms), "NULL", EscaparSQL(THIS.this_cCtipomarms)) + ", " + ;
-                        IIF(EMPTY(THIS.this_cCarqicones), "NULL", EscaparSQL(THIS.this_cCarqicones)) + ", " + ;
-                        EscaparSQL(THIS.this_cDopcreds) + ", " + ;
-                        EscaparSQL(THIS.this_cCfgfinancs) + ", " + ;
-                        EscaparSQL(THIS.this_mObsopes)
-            loc_cSQL = "INSERT INTO SigCdOpe (" + loc_cCols + ") VALUES (" + loc_cVals + ")"
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL)
-            IF loc_nResult < 0
-                MsgErro("Erro ao inserir opera" + CHR(231) + CHR(227) + "o.", "Erro em Inserir")
-            ELSE
-                loc_lResultado = .T.
+                IF EMPTY(THIS.this_nAgrupas)
+                    THIS.this_nAgrupas = 1
+                ENDIF
+                loc_lOk = THIS.GravarTudo("I")
+                IF loc_lOk
+                    THIS.RegistrarAuditoria("INSERT")
+                ENDIF
             ENDIF
         CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro em Inserir")
+            MsgErro("Erro ao inserir: " + loc_oErro.Message, "Erro")
+            loc_lOk = .F.
         ENDTRY
-        RETURN loc_lResultado
+        RETURN loc_lOk
     ENDPROC
 
     *====================================================================
-    * Atualizar - Atualiza registro existente na tabela SigCdOpe
+    * Atualizar - UPDATE de SigCdOpe e filhas (transacao unica)
     *====================================================================
     PROCEDURE Atualizar()
-        LOCAL loc_lResultado, loc_cSQL, loc_cSet, loc_nResult, loc_cDatatrans
-        loc_lResultado = .F.
+        LOCAL loc_lOk
+        loc_lOk = .F.
         TRY
-            THIS.RegistrarAuditoria("A")
-            IF EMPTY(THIS.this_dDatatrans)
-                loc_cDatatrans = "NULL"
+            IF EMPTY(THIS.this_cDopes)
+                MsgErro("Opera" + CHR(231) + CHR(227) + "o Inv" + CHR(225) + "lida", "Atualizar")
             ELSE
-                loc_cDatatrans = FormatarDataSQL(THIS.this_dDatatrans)
-            ENDIF
-            loc_cSet = "titopes = "     + EscaparSQL(THIS.this_cTitopes)   + ", " + ;
-                       "tipoops = "     + TRANSFORM(THIS.this_nTipoops)    + ", " + ;
-                       "situas = "      + TRANSFORM(THIS.this_nSituas)     + ", " + ;
-                       "opers = "       + TRANSFORM(THIS.this_nOpers)      + ", " + ;
-                       "pedclis = "     + TRANSFORM(THIS.this_nPedclis)    + ", " + ;
-                       "zerqtds = "     + TRANSFORM(THIS.this_nZerqtds)    + ", " + ;
-                       "valinotas = "   + TRANSFORM(THIS.this_nValinotas)  + ", " + ;
-                       "valitems = "    + TRANSFORM(THIS.this_nValitems)   + ", " + ;
-                       "exibsits = "    + TRANSFORM(THIS.this_nExibsits)   + ", " + ;
-                       "chkqtds = "     + TRANSFORM(THIS.this_nChkqtds)    + ", " + ;
-                       "dtcontab = "    + TRANSFORM(THIS.this_nDtcontab)   + ", " + ;
-                       "altdescs = "    + TRANSFORM(THIS.this_nAltdescs)   + ", " + ;
-                       "antecs = "      + TRANSFORM(THIS.this_nAntecs)     + ", " + ;
-                       "aptpfats = "    + TRANSFORM(THIS.this_nAptpfats)   + ", " + ;
-                       "arreds = "      + TRANSFORM(THIS.this_nArreds)     + ", " + ;
-                       "baixasns = "    + TRANSFORM(THIS.this_nBaixasns)   + ", " + ;
-                       "bxautos = "     + TRANSFORM(THIS.this_nBxautos)    + ", " + ;
-                       "bxparcials = "  + TRANSFORM(THIS.this_nBxparcials) + ", " + ;
-                       "cadclis = "     + TRANSFORM(THIS.this_nCadclis)    + ", " + ;
-                       "caixas = "      + TRANSFORM(THIS.this_nCaixas)     + ", "
-            loc_cSet = loc_cSet + ;
-                       "calcfecs = "    + TRANSFORM(THIS.this_nCalcfecs)   + ", " + ;
-                       "carnes = "      + TRANSFORM(THIS.this_nCarnes)     + ", " + ;
-                       "ccomis = "      + TRANSFORM(THIS.this_nCcomis)     + ", " + ;
-                       "cdesps = "      + TRANSFORM(THIS.this_nCdesps)     + ", " + ;
-                       "chdtentrs = "   + TRANSFORM(THIS.this_nChdtentrs)  + ", " + ;
-                       "cheqs = "       + TRANSFORM(THIS.this_nCheqs)      + ", " + ;
-                       "codbars = "     + TRANSFORM(THIS.this_nCodbars)    + ", " + ;
-                       "comcargs = "    + TRANSFORM(THIS.this_nComcargs)   + ", " + ;
-                       "condsubs = "    + TRANSFORM(THIS.this_nCondsubs)   + ", " + ;
-                       "confes = "      + TRANSFORM(THIS.this_nConfes)     + ", " + ;
-                       "conosubs = "    + TRANSFORM(THIS.this_nConosubs)   + ", " + ;
-                       "consclis = "    + TRANSFORM(THIS.this_nConsclis)   + ", " + ;
-                       "consers = "     + TRANSFORM(THIS.this_nConsers)    + ", " + ;
-                       "consgs = "      + TRANSFORM(THIS.this_nConsgs)     + ", " + ;
-                       "copers = "      + TRANSFORM(THIS.this_nCopers)     + ", " + ;
-                       "crepls = "      + TRANSFORM(THIS.this_nCrepls)     + ", " + ;
-                       "ctipos = "      + TRANSFORM(THIS.this_nCtipos)     + ", " + ;
-                       "cupfis = "      + TRANSFORM(THIS.this_nCupfis)     + ", " + ;
-                       "deacrs = "      + TRANSFORM(THIS.this_nDeacrs)     + ", " + ;
-                       "desmembs = "    + TRANSFORM(THIS.this_nDesmembs)   + ", "
-            loc_cSet = loc_cSet + ;
-                       "destinos = "    + TRANSFORM(THIS.this_nDestinos)   + ", " + ;
-                       "dfpags = "      + TRANSFORM(THIS.this_nDfpags)     + ", " + ;
-                       "digdoc = "      + TRANSFORM(THIS.this_nDigdoc)     + ", " + ;
-                       "digitens = "    + TRANSFORM(THIS.this_nDigitens)   + ", " + ;
-                       "digobs = "      + TRANSFORM(THIS.this_nDigobs)     + ", " + ;
-                       "dtentrs = "     + TRANSFORM(THIS.this_nDtentrs)    + ", " + ;
-                       "edcotas = "     + TRANSFORM(THIS.this_nEdcotas)    + ", " + ;
-                       "edtpfats = "    + TRANSFORM(THIS.this_nEdtpfats)   + ", " + ;
-                       "efators = "     + TRANSFORM(THIS.this_nEfators)    + ", " + ;
-                       "epesos = "      + TRANSFORM(THIS.this_nEpesos)     + ", " + ;
-                       "eprecos = "     + TRANSFORM(THIS.this_nEprecos)    + ", " + ;
-                       "estdests = "    + TRANSFORM(THIS.this_nEstdests)   + ", " + ;
-                       "estoqs = "      + TRANSFORM(THIS.this_nEstoqs)     + ", " + ;
-                       "estorigs = "    + TRANSFORM(THIS.this_nEstorigs)   + ", " + ;
-                       "expends = "     + TRANSFORM(THIS.this_nExpends)    + ", " + ;
-                       "fatauts = "     + TRANSFORM(THIS.this_nFatauts)    + ", " + ;
-                       "globalizas = "  + TRANSFORM(THIS.this_nGlobalizas) + ", " + ;
-                       "imagems = "     + TRANSFORM(THIS.this_nImagems)    + ", " + ;
-                       "itemalfas = "   + TRANSFORM(THIS.this_nItemalfas)  + ", " + ;
-                       "itemzeros = "   + TRANSFORM(THIS.this_nItemzeros)  + ", "
-            loc_cSet = loc_cSet + ;
-                       "limcres = "     + TRANSFORM(THIS.this_nLimcres)    + ", " + ;
-                       "limpauts = "    + TRANSFORM(THIS.this_nLimpauts)   + ", " + ;
-                       "lprecos = "     + TRANSFORM(THIS.this_nLprecos)    + ", " + ;
-                       "mestoqs = "     + TRANSFORM(THIS.this_nMestoqs)    + ", " + ;
-                       "ndebitos = "    + TRANSFORM(THIS.this_nNdebitos)   + ", " + ;
-                       "nfiscals = "    + TRANSFORM(THIS.this_nNfiscals)   + ", " + ;
-                       "numeras = "     + TRANSFORM(THIS.this_nNumeras)    + ", " + ;
-                       "opcrs = "       + TRANSFORM(THIS.this_nOpcrs)      + ", " + ;
-                       "origems = "     + TRANSFORM(THIS.this_nOrigems)    + ", " + ;
-                       "parautos = "    + TRANSFORM(THIS.this_nParautos)   + ", " + ;
-                       "parcontas = "   + TRANSFORM(THIS.this_nParcontas)  + ", " + ;
-                       "parcs = "       + TRANSFORM(THIS.this_nParcs)      + ", " + ;
-                       "parrecals = "   + TRANSFORM(THIS.this_nParrecals)  + ", " + ;
-                       "pesoauts = "    + TRANSFORM(THIS.this_nPesoauts)   + ", " + ;
-                       "pesods = "      + TRANSFORM(THIS.this_nPesods)     + ", " + ;
-                       "pesos = "       + TRANSFORM(THIS.this_nPesos)      + ", " + ;
-                       "pesovts = "     + TRANSFORM(THIS.this_nPesovts)    + ", " + ;
-                       "precoauts = "   + TRANSFORM(THIS.this_nPrecoauts)  + ", " + ;
-                       "precods = "     + TRANSFORM(THIS.this_nPrecods)    + ", " + ;
-                       "precovts = "    + TRANSFORM(THIS.this_nPrecovts)   + ", "
-            loc_cSet = loc_cSet + ;
-                       "produc = "      + TRANSFORM(THIS.this_nProduc)     + ", " + ;
-                       "qtdpesos = "    + TRANSFORM(THIS.this_nQtdpesos)   + ", " + ;
-                       "qtdprecos = "   + TRANSFORM(THIS.this_nQtdprecos)  + ", " + ;
-                       "qtdrelevs = "   + TRANSFORM(THIS.this_nQtdrelevs)  + ", " + ;
-                       "relfechas = "   + TRANSFORM(THIS.this_nRelfechas)  + ", " + ;
-                       "reservas = "    + TRANSFORM(THIS.this_nReservas)   + ", " + ;
-                       "results = "     + TRANSFORM(THIS.this_nResults)    + ", " + ;
-                       "subns = "       + TRANSFORM(THIS.this_nSubns)      + ", " + ;
-                       "tabdescs = "    + TRANSFORM(THIS.this_nTabdescs)   + ", " + ;
-                       "transons = "    + TRANSFORM(THIS.this_nTransons)   + ", " + ;
-                       "transps = "     + TRANSFORM(THIS.this_nTransps)    + ", " + ;
-                       "transs = "      + TRANSFORM(THIS.this_nTranss)     + ", " + ;
-                       "unitpesos = "   + TRANSFORM(THIS.this_nUnitpesos)  + ", " + ;
-                       "valests = "     + TRANSFORM(THIS.this_nValests)    + ", " + ;
-                       "valpends = "    + TRANSFORM(THIS.this_nValpends)   + ", " + ;
-                       "valpres = "     + TRANSFORM(THIS.this_nValpres)    + ", " + ;
-                       "vars = "        + TRANSFORM(THIS.this_nVars)       + ", " + ;
-                       "vendas = "      + TRANSFORM(THIS.this_nVendas)     + ", " + ;
-                       "vendes = "      + TRANSFORM(THIS.this_nVendes)     + ", " + ;
-                       "semetiqs = "    + TRANSFORM(THIS.this_nSemetiqs)   + ", "
-            loc_cSet = loc_cSet + ;
-                       "casas = "       + TRANSFORM(THIS.this_nCasas)      + ", " + ;
-                       "alttrans = "    + TRANSFORM(THIS.this_nAlttrans)   + ", " + ;
-                       "dadosnotas = "  + TRANSFORM(THIS.this_nDadosnotas) + ", " + ;
-                       "obsdests = "    + TRANSFORM(THIS.this_nObsdests)   + ", " + ;
-                       "obsorigs = "    + TRANSFORM(THIS.this_nObsorigs)   + ", " + ;
-                       "servicos = "    + TRANSFORM(THIS.this_nServicos)   + ", " + ;
-                       "subnobrigs = "  + TRANSFORM(THIS.this_nSubnobrigs) + ", " + ;
-                       "tphist2s = "    + TRANSFORM(THIS.this_nTphist2s)   + ", " + ;
-                       "tphists = "     + TRANSFORM(THIS.this_nTphists)    + ", " + ;
-                       "blqdatas = "    + TRANSFORM(THIS.this_nBlqdatas)   + ", " + ;
-                       "senhads = "     + TRANSFORM(THIS.this_nSenhads)    + ", " + ;
-                       "senhaos = "     + TRANSFORM(THIS.this_nSenhaos)    + ", " + ;
-                       "democreds = "   + TRANSFORM(THIS.this_nDemocreds)  + ", " + ;
-                       "digcpfs = "     + TRANSFORM(THIS.this_nDigcpfs)    + ", " + ;
-                       "congvends = "   + TRANSFORM(THIS.this_nCongvends)  + ", " + ;
-                       "chkqtdss = "    + TRANSFORM(THIS.this_nChkqtdss)   + ", " + ;
-                       "valitnegs = "   + TRANSFORM(THIS.this_nValitnegs)  + ", " + ;
-                       "calcmos = "     + TRANSFORM(THIS.this_nCalcmos)    + ", " + ;
-                       "chkdval = "     + TRANSFORM(THIS.this_nChkdval)    + ", " + ;
-                       "tabdobrigs = "  + TRANSFORM(THIS.this_nTabdobrigs) + ", "
-            loc_cSet = loc_cSet + ;
-                       "dtemis = "      + TRANSFORM(THIS.this_nDtemis)     + ", " + ;
-                       "conprecs = "    + TRANSFORM(THIS.this_nConprecs)   + ", " + ;
-                       "trocoauts = "   + TRANSFORM(THIS.this_nTrocoauts)  + ", " + ;
-                       "parczeros = "   + TRANSFORM(THIS.this_nParczeros)  + ", " + ;
-                       "bxvlopcrs = "   + TRANSFORM(THIS.this_nBxvlopcrs)  + ", " + ;
-                       "cadcliauts = "  + TRANSFORM(THIS.this_nCadcliauts) + ", " + ;
-                       "obsitems = "    + TRANSFORM(THIS.this_nObsitems)   + ", " + ;
-                       "varitems = "    + TRANSFORM(THIS.this_nVaritems)   + ", " + ;
-                       "itsituas = "    + TRANSFORM(THIS.this_nItsituas)   + ", " + ;
-                       "habsubits = "   + TRANSFORM(THIS.this_nHabsubits)  + ", " + ;
-                       "oppends = "     + TRANSFORM(THIS.this_nOppends)    + ", " + ;
-                       "cadprods = "    + TRANSFORM(THIS.this_nCadprods)   + ", " + ;
-                       "subnautos = "   + TRANSFORM(THIS.this_nSubnautos)  + ", " + ;
-                       "senhars = "     + TRANSFORM(THIS.this_nSenhars)    + ", " + ;
-                       "totcompos = "   + TRANSFORM(THIS.this_nTotcompos)  + ", " + ;
-                       "chkedesc = "    + TRANSFORM(THIS.this_nChkedesc)   + ", " + ;
-                       "ncpesos = "     + TRANSFORM(THIS.this_nNcpesos)    + ", " + ;
-                       "editdocs = "    + TRANSFORM(THIS.this_nEditdocs)   + ", " + ;
-                       "cempsubns = "   + TRANSFORM(THIS.this_nCempsubns)  + ", " + ;
-                       "carcbars = "    + TRANSFORM(THIS.this_nCarcbars)   + ", "
-            loc_cSet = loc_cSet + ;
-                       "ctrllotes = "   + TRANSFORM(THIS.this_nCtrllotes)  + ", " + ;
-                       "orilotes = "    + TRANSFORM(THIS.this_nOrilotes)   + ", " + ;
-                       "reffs = "       + TRANSFORM(THIS.this_nReffs)      + ", " + ;
-                       "ccustos = "     + TRANSFORM(THIS.this_nCcustos)    + ", " + ;
-                       "dcpns = "       + TRANSFORM(THIS.this_nDcpns)      + ", " + ;
-                       "dtbars = "      + TRANSFORM(THIS.this_nDtbars)     + ", " + ;
-                       "aciosens = "    + TRANSFORM(THIS.this_nAciosens)   + ", " + ;
-                       "cliods = "      + TRANSFORM(THIS.this_nCliods)     + ", " + ;
-                       "edcomis = "     + TRANSFORM(THIS.this_nEdcomis)    + ", " + ;
-                       "infoipis = "    + TRANSFORM(THIS.this_nInfoipis)   + ", " + ;
-                       "agrupas = "     + TRANSFORM(THIS.this_nAgrupas)    + ", " + ;
-                       "digenves = "    + TRANSFORM(THIS.this_nDigenves)   + ", " + ;
-                       "digrecs = "     + TRANSFORM(THIS.this_nDigrecs)    + ", " + ;
-                       "empsubns = "    + TRANSFORM(THIS.this_nEmpsubns)   + ", " + ;
-                       "fechmals = "    + TRANSFORM(THIS.this_nFechmals)   + ", " + ;
-                       "habservs = "    + TRANSFORM(THIS.this_nHabservs)   + ", " + ;
-                       "marcasubns = "  + TRANSFORM(THIS.this_nMarcasubns) + ", " + ;
-                       "tiponfs = "     + TRANSFORM(THIS.this_nTiponfs)    + ", " + ;
-                       "chkacpro = "    + TRANSFORM(THIS.this_nChkacpro)   + ", " + ;
-                       "edunis = "      + TRANSFORM(THIS.this_nEdunis)     + ", "
-            loc_cSet = loc_cSet + ;
-                       "anprodzs = "    + TRANSFORM(THIS.this_nAnprodzs)   + ", " + ;
-                       "autenticas = "  + TRANSFORM(THIS.this_nAutenticas) + ", " + ;
-                       "autoins = "     + TRANSFORM(THIS.this_nAutoins)    + ", " + ;
-                       "bxpagos = "     + TRANSFORM(THIS.this_nBxpagos)    + ", " + ;
-                       "carvends = "    + TRANSFORM(THIS.this_nCarvends)   + ", " + ;
-                       "cbxsubns = "    + TRANSFORM(THIS.this_nCbxsubns)   + ", " + ;
-                       "checpagos = "   + TRANSFORM(THIS.this_nChecpagos)  + ", " + ;
-                       "chkagends = "   + TRANSFORM(THIS.this_nChkagends)  + ", " + ;
-                       "inibcchqs = "   + TRANSFORM(THIS.this_nInibcchqs)  + ", " + ;
-                       "inibmens = "    + TRANSFORM(THIS.this_nInibmens)   + ", " + ;
-                       "inibmlcs = "    + TRANSFORM(THIS.this_nInibmlcs)   + ", " + ;
-                       "ncarsubs = "    + TRANSFORM(THIS.this_nNcarsubs)   + ", " + ;
-                       "obrigvd2s = "   + TRANSFORM(THIS.this_nObrigvd2s)  + ", " + ;
-                       "obrigvds = "    + TRANSFORM(THIS.this_nObrigvds)   + ", " + ;
-                       "tplprecs = "    + TRANSFORM(THIS.this_nTplprecs)   + ", " + ;
-                       "fpubl = "       + TRANSFORM(THIS.this_nFpubl)      + ", " + ;
-                       "nfcompls = "    + TRANSFORM(THIS.this_nNfcompls)   + ", " + ;
-                       "docus = "       + TRANSFORM(THIS.this_nDocus)      + ", " + ;
-                       "itautos = "     + TRANSFORM(THIS.this_nItautos)    + ", " + ;
-                       "precops = "     + TRANSFORM(THIS.this_nPrecops)    + ", "
-            loc_cSet = loc_cSet + ;
-                       "comisdivs = "   + TRANSFORM(THIS.this_nComisdivs)  + ", " + ;
-                       "trnfis = "      + TRANSFORM(THIS.this_nTrnfis)     + ", " + ;
-                       "obspads = "     + TRANSFORM(THIS.this_nObspads)    + ", " + ;
-                       "obsfins = "     + TRANSFORM(THIS.this_nObsfins)    + ", " + ;
-                       "obsinis = "     + TRANSFORM(THIS.this_nObsinis)    + ", " + ;
-                       "cdopes = "      + TRANSFORM(THIS.this_nCdopes)     + ", " + ;
-                       "ndopes = "      + TRANSFORM(THIS.this_nNdopes)     + ", " + ;
-                       "ordes = "       + TRANSFORM(THIS.this_nOrdes)      + ", " + ;
-                       "qtdites = "     + TRANSFORM(THIS.this_nQtdites)    + ", " + ;
-                       "porcs = "       + FormatarNumeroSQL(THIS.this_nPorcs)      + ", " + ;
-                       "vcompensas = "  + FormatarNumeroSQL(THIS.this_nVcompensas) + ", " + ;
-                       "fixcdests = "   + IIF(THIS.this_lFixcdests, "1", "0") + ", " + ;
-                       "fixcnopes = "   + IIF(THIS.this_lFixcnopes, "1", "0") + ", " + ;
-                       "fixcorigs = "   + IIF(THIS.this_lFixcorigs, "1", "0") + ", " + ;
-                       "fixgdests = "   + IIF(THIS.this_lFixgdests, "1", "0") + ", " + ;
-                       "fixgorigs = "   + IIF(THIS.this_lFixgorigs, "1", "0") + ", " + ;
-                       "fixgropes = "   + IIF(THIS.this_lFixgropes, "1", "0") + ", " + ;
-                       "fixgvends = "   + IIF(THIS.this_lFixgvends, "1", "0") + ", " + ;
-                       "chkfunds = "    + IIF(THIS.this_lChkfunds,  "1", "0") + ", " + ;
-                       "fixgven2s = "   + IIF(THIS.this_lFixgven2s, "1", "0") + ", " + ;
-                       "datatrans = "   + loc_cDatatrans + ", "
-            loc_cSet = loc_cSet + ;
-                       "dopeetrfs = "   + EscaparSQL(THIS.this_cDopeetrfs)  + ", " + ;
-                       "abrevs = "      + EscaparSQL(THIS.this_cAbrevs)     + ", " + ;
-                       "ccentrals = "   + EscaparSQL(THIS.this_cCcentrals)  + ", " + ;
-                       "cmoes = "       + EscaparSQL(THIS.this_cCmoes)      + ", " + ;
-                       "cnopes = "      + EscaparSQL(THIS.this_cCnopes)     + ", " + ;
-                       "condests = "    + EscaparSQL(THIS.this_cCondests)   + ", " + ;
-                       "conorigs = "    + EscaparSQL(THIS.this_cConorigs)   + ", " + ;
-                       "contas = "      + EscaparSQL(THIS.this_cContas)     + ", " + ;
-                       "emppads = "     + EscaparSQL(THIS.this_cEmppads)    + ", " + ;
-                       "grudests = "    + EscaparSQL(THIS.this_cGrudests)   + ", " + ;
-                       "gruorigs = "    + EscaparSQL(THIS.this_cGruorigs)   + ", " + ;
-                       "grupos = "      + EscaparSQL(THIS.this_cGrupos)     + ", " + ;
-                       "grvends = "     + EscaparSQL(THIS.this_cGrvends)    + ", " + ;
-                       "menus = "       + EscaparSQL(THIS.this_cMenus)      + ", " + ;
-                       "nivels = "      + EscaparSQL(THIS.this_cNivels)     + ", " + ;
-                       "nopcrs = "      + EscaparSQL(THIS.this_cNopcrs)     + ", " + ;
-                       "tabdps = "      + EscaparSQL(THIS.this_cTabdps)     + ", " + ;
-                       "dopcs = "       + EscaparSQL(THIS.this_cDopcs)      + ", " + ;
-                       "especies = "    + EscaparSQL(THIS.this_cEspecies)   + ", " + ;
-                       "series = "      + EscaparSQL(THIS.this_cSeries)     + ", "
-            loc_cSet = loc_cSet + ;
-                       "hist2s = "      + EscaparSQL(THIS.this_cHist2s)     + ", " + ;
-                       "hists = "       + EscaparSQL(THIS.this_cHists)      + ", " + ;
-                       "submenus = "    + EscaparSQL(THIS.this_cSubmenus)   + ", " + ;
-                       "grucados = "    + EscaparSQL(THIS.this_cGrucados)   + ", " + ;
-                       "grucadds = "    + EscaparSQL(THIS.this_cGrucadds)   + ", " + ;
-                       "grucadvs = "    + EscaparSQL(THIS.this_cGrucadvs)   + ", " + ;
-                       "cfos = "        + EscaparSQL(THIS.this_cCfos)       + ", " + ;
-                       "relfechgrs = "  + EscaparSQL(THIS.this_cRelfechgrs) + ", " + ;
-                       "dopestrfs = "   + EscaparSQL(THIS.this_cDopestrfs)  + ", " + ;
-                       "operchqes = "   + EscaparSQL(THIS.this_cOperchqes)  + ", " + ;
-                       "operchqss = "   + EscaparSQL(THIS.this_cOperchqss)  + ", " + ;
-                       "gremiss = "     + EscaparSQL(THIS.this_cGremiss)    + ", " + ;
-                       "conemiss = "    + EscaparSQL(THIS.this_cConemiss)   + ", " + ;
-                       "operfisics = "  + EscaparSQL(THIS.this_cOperfisics) + ", " + ;
-                       "codpropads = "  + EscaparSQL(THIS.this_cCodpropads) + ", " + ;
-                       "fpagopcrs = "   + EscaparSQL(THIS.this_cFpagopcrs)  + ", " + ;
-                       "lprecopads = "  + EscaparSQL(THIS.this_cLprecopads) + ", " + ;
-                       "mascvens = "    + EscaparSQL(THIS.this_cMascvens)   + ", " + ;
-                       "impclis = "     + EscaparSQL(THIS.this_cImpclis)    + ", " + ;
-                       "opernf = "      + EscaparSQL(THIS.this_cOpernf)     + ", "
-            loc_cSet = loc_cSet + ;
-                       "codconpads = "  + EscaparSQL(THIS.this_cCodconpads) + ", " + ;
-                       "empbxs = "      + EscaparSQL(THIS.this_cEmpbxs)     + ", " + ;
-                       "emplancs = "    + EscaparSQL(THIS.this_cEmplancs)   + ", " + ;
-                       "opepads = "     + EscaparSQL(THIS.this_cOpepads)    + ", " + ;
-                       "programas = "   + EscaparSQL(THIS.this_cProgramas)  + ", " + ;
-                       "ctipomarms = "  + IIF(EMPTY(THIS.this_cCtipomarms), "NULL", EscaparSQL(THIS.this_cCtipomarms)) + ", " + ;
-                       "carqicones = "  + IIF(EMPTY(THIS.this_cCarqicones), "NULL", EscaparSQL(THIS.this_cCarqicones)) + ", " + ;
-                       "dopcreds = "    + EscaparSQL(THIS.this_cDopcreds)   + ", " + ;
-                       "cfgfinancs = "  + EscaparSQL(THIS.this_cCfgfinancs) + ", " + ;
-                       "obsopes = "     + EscaparSQL(THIS.this_mObsopes)
-            loc_cSQL = "UPDATE SigCdOpe SET " + loc_cSet + ;
-                       " WHERE dopes = " + EscaparSQL(THIS.this_cDopes)
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL)
-            IF loc_nResult < 0
-                MsgErro("Erro ao atualizar opera" + CHR(231) + CHR(227) + "o.", "Erro em Atualizar")
-            ELSE
-                loc_lResultado = .T.
+                IF EMPTY(THIS.this_nAgrupas)
+                    THIS.this_nAgrupas = 1
+                ENDIF
+                loc_lOk = THIS.GravarTudo("U")
+                IF loc_lOk
+                    THIS.RegistrarAuditoria("UPDATE")
+                ENDIF
             ENDIF
         CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro em Atualizar")
+            MsgErro("Erro ao atualizar: " + loc_oErro.Message, "Erro")
+            loc_lOk = .F.
         ENDTRY
-        RETURN loc_lResultado
+        RETURN loc_lOk
     ENDPROC
 
     *====================================================================
-    * ExecutarExclusao - Exclui registro da tabela SigCdOpe
+    * BuscarLista - Consulta da grade da Lista (query do AddCursor legado)
+    * par_nSituacao: 1=Geral, 2=Ativos, 3=Inativos (optFilSituas do legado)
+    * Cria o cursor cursor_4c_ListaOpe
     *====================================================================
-    PROTECTED PROCEDURE ExecutarExclusao()
-        LOCAL loc_lResultado, loc_cSQL, loc_nResult
-        loc_lResultado = .F.
+    PROCEDURE BuscarLista(par_nSituacao)
+        LOCAL loc_lOk, loc_nIni, loc_nFim, loc_cSQL, loc_nResultado
+        loc_lOk = .F.
+        IF VARTYPE(par_nSituacao) != "N"
+            par_nSituacao = 1
+        ENDIF
+        loc_nIni = IIF(par_nSituacao = 3, 1, 0)
+        loc_nFim = IIF(par_nSituacao = 2, 0, 1)
+
         TRY
-            THIS.RegistrarAuditoria("E")
-            loc_cSQL = "DELETE FROM SigCdOpe WHERE dopes = " + EscaparSQL(THIS.this_cDopes)
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL)
-            IF loc_nResult < 0
-                MsgErro("Erro ao excluir opera" + CHR(231) + CHR(227) + "o.", "Erro em ExecutarExclusao")
+            loc_cSQL = "SELECT a.*, b.OpeInatvs AS Inativas," + ;
+                " LEFT(RIGHT(d.ConfigGers, 89), 30) AS DopMenus" + ;
+                " FROM SigCdOpe a" + ;
+                " LEFT JOIN SigOpCdc b ON a.Dopes = b.Dopes" + ;
+                " LEFT JOIN SigOpCdd d ON a.Dopes = d.Dopes" + ;
+                " WHERE b.OpeInatvs IN (" + FormatarNumeroSQL(loc_nIni, 0) + ", " + ;
+                FormatarNumeroSQL(loc_nFim, 0) + ")" + ;
+                " ORDER BY a.Dopes"
+            loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_DadosTemp")
+            IF loc_nResultado < 0
+                MsgErro("Erro ao consultar Movimenta" + CHR(231) + CHR(245) + "es:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
             ELSE
-                loc_lResultado = .T.
+                IF USED("cursor_4c_ListaOpe")
+                    USE IN cursor_4c_ListaOpe
+                ENDIF
+                SELECT * FROM cursor_4c_DadosTemp INTO CURSOR cursor_4c_ListaOpe READWRITE
+                USE IN cursor_4c_DadosTemp
+                loc_lOk = .T.
             ENDIF
         CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro em ExecutarExclusao")
+            MsgErro("Erro em BuscarLista: " + loc_oErro.Message, "Erro")
+            loc_lOk = .F.
         ENDTRY
-        RETURN loc_lResultado
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * LimparDados - Zera TODAS as propriedades de dados (this_*) do registro
+    * (NovoRegistro/CarregarPorCodigo/Excluir partem sempre de um BO limpo).
+    * Preserva o estado e a infraestrutura herdados de BusinessBase.
+    *====================================================================
+    PROCEDURE LimparDados()
+        LOCAL loc_aMembros[1], loc_nQtd, loc_nI, loc_cNome, loc_cTipo
+        DODEFAULT()
+
+        loc_nQtd = AMEMBERS(loc_aMembros, THIS, 0)
+        FOR loc_nI = 1 TO loc_nQtd
+            loc_cNome = UPPER(loc_aMembros[loc_nI])
+            IF LEFT(loc_cNome, 5) == "THIS_" AND ;
+               !INLIST(loc_cNome, "THIS_ODATAACCESS", "THIS_CTABELA", "THIS_CCAMPOCHAVE", ;
+                    "THIS_LEMEDICAO", "THIS_LNOVOREGISTRO", "THIS_LDADOSALTERADOS", ;
+                    "THIS_CMENSAGEMERRO", "THIS_LERROEXIBIDO", ;
+                    "THIS_CLSTCOLS", "THIS_CLSTVALS", "THIS_CLSTSETS")
+                loc_cTipo = VARTYPE(EVALUATE("THIS." + loc_cNome))
+                DO CASE
+                    CASE loc_cTipo == "C"
+                        STORE "" TO ("THIS." + loc_cNome)
+                    CASE loc_cTipo == "N"
+                        STORE 0 TO ("THIS." + loc_cNome)
+                    CASE loc_cTipo == "L"
+                        STORE .F. TO ("THIS." + loc_cNome)
+                    CASE loc_cTipo == "D"
+                        STORE {} TO ("THIS." + loc_cNome)
+                    CASE loc_cTipo == "T"
+                        STORE {//::} TO ("THIS." + loc_cNome)
+                ENDCASE
+            ENDIF
+        ENDFOR
+        RETURN .T.
+    ENDPROC
+
+    *====================================================================
+    * CarregarTabelaFilha - SELECT * da tabela filha para o cursor indicado
+    * (cursor fica aberto para o Form; zero linhas tambem eh sucesso)
+    *====================================================================
+    PROTECTED PROCEDURE CarregarTabelaFilha(par_cTabela, par_cColDono, par_cValDono, par_cAlias)
+        LOCAL loc_lOk, loc_nResultado
+        loc_lOk = .F.
+        IF USED(par_cAlias)
+            USE IN (par_cAlias)
+        ENDIF
+        loc_nResultado = SQLEXEC(gnConnHandle, "SELECT * FROM " + par_cTabela + ;
+            " WHERE " + par_cColDono + " = " + EscaparSQL(par_cValDono), par_cAlias)
+        IF loc_nResultado >= 0 AND USED(par_cAlias)
+            loc_lOk = .T.
+        ELSE
+            MsgErro("Erro ao consultar " + par_cTabela + ":" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+        ENDIF
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * CarregarPorCodigo - Carrega SigCdOpe + filhas pela chave (Dopes).
+    * Filhas 1:1 (Cdd/Cdc/Cdi/Paf) vao para as propriedades; filhas 1:N
+    * (SigOpFin, SigOpCsn) e SigCdPrg ficam nos cursores cursor_4c_Fin,
+    * cursor_4c_Csn e cursor_4c_Prg, que o Form edita e Salvar() regrava.
+    * Registro filho ausente (cadastro antigo) = valores em branco.
+    *====================================================================
+    PROCEDURE CarregarPorCodigo(par_cDopes)
+        LOCAL loc_lOk, loc_nResultado, loc_cDopes, loc_cChavePrg
+        loc_lOk = .F.
+
+        TRY
+            IF VARTYPE(par_cDopes) != "C" OR EMPTY(par_cDopes)
+                MsgErro("Opera" + CHR(231) + CHR(227) + "o n" + CHR(227) + "o informada.", "CarregarPorCodigo")
+            ELSE
+                loc_cDopes = ALLTRIM(par_cDopes)
+                THIS.LimparDados()
+
+                IF USED("cursor_4c_Carrega")
+                    USE IN cursor_4c_Carrega
+                ENDIF
+                loc_nResultado = SQLEXEC(gnConnHandle, "SELECT * FROM SigCdOpe WHERE dopes = " + EscaparSQL(loc_cDopes), "cursor_4c_Carrega")
+
+                IF loc_nResultado < 0
+                    MsgErro("Erro ao consultar Movimenta" + CHR(231) + CHR(227) + "o:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+                ELSE
+                    IF RECCOUNT("cursor_4c_Carrega") = 0
+                        MsgAviso("Movimenta" + CHR(231) + CHR(227) + "o '" + loc_cDopes + "' n" + CHR(227) + "o encontrada.", "Aten" + CHR(231) + CHR(227) + "o")
+                    ELSE
+                        loc_lOk = THIS.CarregarDoCursor("cursor_4c_Carrega")
+                    ENDIF
+                ENDIF
+                IF USED("cursor_4c_Carrega")
+                    USE IN cursor_4c_Carrega
+                ENDIF
+
+                *-- Filhas 1:1 (propriedades); ausente = em branco
+                IF loc_lOk
+                    loc_lOk = THIS.CarregarFilha1x1("SigOpCdd", "cursor_4c_Cdd", loc_cDopes)
+                ENDIF
+                IF loc_lOk
+                    loc_lOk = THIS.CarregarFilha1x1("SigOpCdc", "cursor_4c_Cdc", loc_cDopes)
+                ENDIF
+                IF loc_lOk
+                    loc_lOk = THIS.CarregarFilha1x1("SigOpCdi", "cursor_4c_Cdi", loc_cDopes)
+                ENDIF
+                IF loc_lOk
+                    loc_lOk = THIS.CarregarFilha1x1("SigCdPaf", "cursor_4c_Paf", loc_cDopes)
+                ENDIF
+
+                *-- Filhas 1:N e programas (cursores do Form)
+                IF loc_lOk
+                    loc_lOk = THIS.CarregarTabelaFilha("SigOpFin", "dopes", loc_cDopes, "cursor_4c_Fin")
+                ENDIF
+                IF loc_lOk
+                    loc_lOk = THIS.CarregarTabelaFilha("SigOpCsn", "cdopes", loc_cDopes, "cursor_4c_Csn")
+                ENDIF
+                IF loc_lOk
+                    loc_cChavePrg = THIS.ChaveProgramas()
+                    loc_lOk = THIS.CarregarTabelaFilha("SigCdPrg", "programas", loc_cChavePrg, "cursor_4c_Prg")
+                ENDIF
+                IF loc_lOk AND RECCOUNT("cursor_4c_Prg") > 0
+                    THIS.CarregarFilhaPrg("cursor_4c_Prg")
+                ENDIF
+
+                IF loc_lOk
+                    *-- Registro existente: Salvar() deve fazer UPDATE (nunca INSERT)
+                    THIS.this_lNovoRegistro = .F.
+                ENDIF
+            ENDIF
+        CATCH TO loc_oErro
+            MsgErro("Erro em CarregarPorCodigo: " + loc_oErro.Message, "Erro")
+            loc_lOk = .F.
+        ENDTRY
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * CarregarFilha1x1 - le a filha de 1 linha por Dopes e mapeia nas propriedades
+    *====================================================================
+    PROTECTED PROCEDURE CarregarFilha1x1(par_cTabela, par_cAlias, par_cDopes)
+        LOCAL loc_lOk
+        loc_lOk = THIS.CarregarTabelaFilha(par_cTabela, "dopes", par_cDopes, par_cAlias)
+        IF loc_lOk AND RECCOUNT(par_cAlias) > 0
+            DO CASE
+                CASE par_cTabela == "SigOpCdd"
+                    THIS.CarregarFilhaCdd(par_cAlias)
+                CASE par_cTabela == "SigOpCdc"
+                    THIS.CarregarFilhaCdc(par_cAlias)
+                CASE par_cTabela == "SigOpCdi"
+                    THIS.CarregarFilhaCdi(par_cAlias)
+                OTHERWISE
+                    THIS.CarregarFilhaPaf(par_cAlias)
+            ENDCASE
+        ENDIF
+        *-- Filha ausente (cadastro antigo): legado faz Append Blank + Replace Dopes
+        *-- (e QtdDocs = 1 em SigOpCdc)
+        IF loc_lOk AND RECCOUNT(par_cAlias) = 0
+            DO CASE
+                CASE par_cTabela == "SigOpCdd"
+                    THIS.this_cCdd_Dopes = par_cDopes
+                CASE par_cTabela == "SigOpCdc"
+                    THIS.this_cCdc_Dopes   = par_cDopes
+                    THIS.this_nCdc_Qtddocs = 1
+                CASE par_cTabela == "SigOpCdi"
+                    THIS.this_cCdi_Dopes = par_cDopes
+                OTHERWISE
+                    THIS.this_cPaf_Dopes = par_cDopes
+            ENDCASE
+        ENDIF
+        IF USED(par_cAlias)
+            USE IN (par_cAlias)
+        ENDIF
+        RETURN loc_lOk
+    ENDPROC
+
+    *====================================================================
+    * ExecutarExclusao - Apaga a movimentacao e TODAS as tabelas filhas numa
+    * transacao (transcrito de msv_excluir do legado: SigCdPrg, SigOpCsn,
+    * SigMvCxs, SigCdAcb do programa, SigOpFin, SigOpCdd/Cdc/Cdi, SigCdPaf,
+    * SigOpFpo e SigCdOpe). PROTECTED: o Form chama Excluir() da base.
+    *====================================================================
+    PROTECTED PROCEDURE ExecutarExclusao()
+        LOCAL loc_lOk, loc_lTransacao, loc_cDopes, loc_cChavePrg, loc_cCond
+        loc_lOk = .T.
+        loc_lTransacao = .F.
+
+        TRY
+            IF TYPE("gnConnHandle") != "N" OR gnConnHandle <= 0
+                MsgErro("Sem conex" + CHR(227) + "o com o banco de dados.", "Erro SQL")
+                loc_lOk = .F.
+            ENDIF
+
+            IF loc_lOk
+                loc_cDopes    = ALLTRIM(THIS.this_cDopes)
+                loc_cChavePrg = THIS.ChaveProgramas()
+                loc_cCond     = " WHERE dopes = " + EscaparSQL(loc_cDopes)
+
+                loc_lOk = (SQLEXEC(gnConnHandle, "BEGIN TRANSACTION") >= 0)
+                loc_lTransacao = loc_lOk
+                IF !loc_lOk
+                    MsgErro("N" + CHR(227) + "o foi poss" + CHR(237) + "vel iniciar a transa" + CHR(231) + CHR(227) + "o:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+                ENDIF
+            ENDIF
+
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigCdPrg WHERE programas = " + EscaparSQL(loc_cChavePrg))
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigOpCsn WHERE cdopes = " + EscaparSQL(loc_cDopes))
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigMvCxs WHERE cdopes = " + EscaparSQL(loc_cDopes))
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigCdAcb WHERE programas = " + EscaparSQL(loc_cChavePrg))
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigOpFin" + loc_cCond)
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigOpCdd" + loc_cCond)
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigOpCdc" + loc_cCond)
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigOpCdi" + loc_cCond)
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigCdPaf" + loc_cCond)
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigOpFpo" + loc_cCond)
+            ENDIF
+            IF loc_lOk
+                loc_lOk = THIS.ExecutarSQL("DELETE FROM SigCdOpe" + loc_cCond)
+            ENDIF
+
+            IF loc_lTransacao
+                IF loc_lOk
+                    SQLEXEC(gnConnHandle, "COMMIT TRANSACTION")
+                ELSE
+                    SQLEXEC(gnConnHandle, "ROLLBACK TRANSACTION")
+                ENDIF
+            ENDIF
+
+            IF loc_lOk
+                THIS.RegistrarAuditoria("DELETE")
+            ENDIF
+        CATCH TO loc_oErro
+            IF loc_lTransacao
+                SQLEXEC(gnConnHandle, "ROLLBACK TRANSACTION")
+            ENDIF
+            MsgErro("Erro na exclus" + CHR(227) + "o dos dados do cadastro de opera" + CHR(231) + CHR(245) + "es: " + loc_oErro.Message, "Erro")
+            loc_lOk = .F.
+        ENDTRY
+        RETURN loc_lOk
     ENDPROC
 
 ENDDEFINE

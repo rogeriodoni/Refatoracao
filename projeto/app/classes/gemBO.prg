@@ -8,6 +8,7 @@ DEFINE CLASS gemBO AS BusinessBase
     *--------------------------------------------------------------------------
     * Propriedades - campos da tabela SigCdGre
     *--------------------------------------------------------------------------
+    this_cCidChaves = ""   && cidchaves C(20) - PK (legado: AddCursor por cIdChaves)
     this_cClass     = ""   && class     C(15) - Classificacao
     this_cGruClass  = ""   && gruclass  C(30) - grupo+class concatenado (PK)
     this_cGrupo     = ""   && grupo     C(15) - Grupo
@@ -17,7 +18,7 @@ DEFINE CLASS gemBO AS BusinessBase
     PROCEDURE Init()
         DODEFAULT()
         THIS.this_cTabela     = "SigCdGre"
-        THIS.this_cCampoChave = "gruclass"
+        THIS.this_cCampoChave = "cidchaves"
         RETURN .T.
     ENDPROC
 
@@ -30,13 +31,13 @@ DEFINE CLASS gemBO AS BusinessBase
 
         TRY
             IF !USED("cursor_4c_Dados")
-                CREATE CURSOR cursor_4c_Dados (grupo C(15), class C(15), gruclass C(30), tipos N(1,0))
+                CREATE CURSOR cursor_4c_Dados (cidchaves C(20), grupo C(15), class C(15), gruclass C(30), tipos N(1,0))
             ENDIF
 
             IF TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI
                 loc_lSucesso = .T.
             ELSE
-                loc_cSQL = "SELECT grupo, class, gruclass, tipos" + ;
+                loc_cSQL = "SELECT cidchaves, grupo, class, gruclass, tipos" + ;
                            " FROM SigCdGre"
 
                 IF !EMPTY(par_cFiltro)
@@ -60,16 +61,17 @@ DEFINE CLASS gemBO AS BusinessBase
     ENDPROC
 
     *--------------------------------------------------------------------------
-    * CarregarPorCodigo - Carrega registro pelo gruclass (grupo+class)
+    * CarregarPorCodigo - Carrega registro pela PK cidchaves (o legado liga o
+    * cursor por cIdChaves; gruclass nao eh unico no banco)
     *--------------------------------------------------------------------------
     PROCEDURE CarregarPorCodigo(par_cCodigo)
         LOCAL loc_cSQL, loc_nResultado, loc_lSucesso
         loc_lSucesso = .F.
 
         TRY
-            loc_cSQL = "SELECT grupo, class, gruclass, tipos" + ;
+            loc_cSQL = "SELECT cidchaves, grupo, class, gruclass, tipos" + ;
                        " FROM SigCdGre" + ;
-                       " WHERE gruclass = " + EscaparSQL(par_cCodigo)
+                       " WHERE cidchaves = " + EscaparSQL(par_cCodigo)
 
             loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Carrega")
             IF loc_nResultado > 0 AND RECCOUNT("cursor_4c_Carrega") > 0
@@ -96,10 +98,11 @@ DEFINE CLASS gemBO AS BusinessBase
 
         IF USED(par_cAliasCursor)
             SELECT (par_cAliasCursor)
-            THIS.this_cGrupo    = TratarNulo(grupo,    "C")
-            THIS.this_cClass    = TratarNulo(class,    "C")
-            THIS.this_cGruClass = TratarNulo(gruclass, "C")
-            THIS.this_nTipos    = TratarNulo(tipos,    "N")
+            THIS.this_cCidChaves = TratarNulo(cidchaves, "")
+            THIS.this_cGrupo     = TratarNulo(grupo,     "")
+            THIS.this_cClass     = TratarNulo(class,     "")
+            THIS.this_cGruClass  = TratarNulo(gruclass,  "")
+            THIS.this_nTipos     = TratarNulo(tipos,     0)
             loc_lSucesso = .T.
         ENDIF
 
@@ -110,7 +113,16 @@ DEFINE CLASS gemBO AS BusinessBase
     * ObterChavePrimaria - Retorna gruclass para auditoria
     *--------------------------------------------------------------------------
     PROCEDURE ObterChavePrimaria()
-        RETURN THIS.this_cGruClass
+        RETURN THIS.this_cCidChaves
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * MontarGruClass - chave POSICIONAL do legado (Get_Grupo.Value +
+    * Get_Class.Value, sem Alltrim): grupo char(15) + class char(15) = 30.
+    * ALLTRIM nas partes encurta a chave e ela nunca casa (regra #42).
+    *--------------------------------------------------------------------------
+    PROCEDURE MontarGruClass(par_cGrupo, par_cClass)
+        RETURN PADR(par_cGrupo, 15) + PADR(par_cClass, 15)
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -121,7 +133,7 @@ DEFINE CLASS gemBO AS BusinessBase
         loc_lDuplicata = .F.
 
         TRY
-            loc_cGruClass = ALLTRIM(THIS.this_cGrupo) + ALLTRIM(THIS.this_cClass)
+            loc_cGruClass = THIS.MontarGruClass(THIS.this_cGrupo, THIS.this_cClass)
             loc_cSQL = "SELECT COUNT(*) AS qtd FROM SigCdGre" + ;
                        " WHERE gruclass = " + EscaparSQL(loc_cGruClass)
 
@@ -150,12 +162,13 @@ DEFINE CLASS gemBO AS BusinessBase
 
         TRY
             *-- gruclass = grupo+class concatenado (chave natural da tabela)
-            loc_cGruClass = ALLTRIM(THIS.this_cGrupo) + ALLTRIM(THIS.this_cClass)
-            THIS.this_cGruClass = loc_cGruClass
+            loc_cGruClass = THIS.MontarGruClass(THIS.this_cGrupo, THIS.this_cClass)
+            THIS.this_cGruClass  = loc_cGruClass
+            THIS.this_cCidChaves = fUniqueIds()
 
             loc_cSQL = "INSERT INTO SigCdGre (cidchaves, grupo, class, gruclass, tipos)" + ;
                        " VALUES (" + ;
-                       EscaparSQL(fUniqueIds()) + ", " + ;
+                       EscaparSQL(THIS.this_cCidChaves) + ", " + ;
                        EscaparSQL(THIS.this_cGrupo) + ", " + ;
                        EscaparSQL(THIS.this_cClass) + ", " + ;
                        EscaparSQL(loc_cGruClass) + ", " + ;
@@ -186,7 +199,7 @@ DEFINE CLASS gemBO AS BusinessBase
         TRY
             loc_cSQL = "UPDATE SigCdGre SET" + ;
                        " tipos = " + FormatarNumeroSQL(THIS.this_nTipos) + ;
-                       " WHERE gruclass = " + EscaparSQL(THIS.this_cGruClass)
+                       " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidChaves)
 
             loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
             IF loc_nResultado >= 0
@@ -211,7 +224,7 @@ DEFINE CLASS gemBO AS BusinessBase
 
         TRY
             loc_cSQL = "DELETE FROM SigCdGre" + ;
-                       " WHERE gruclass = " + EscaparSQL(THIS.this_cGruClass)
+                       " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidChaves)
 
             loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
             IF loc_nResultado >= 0

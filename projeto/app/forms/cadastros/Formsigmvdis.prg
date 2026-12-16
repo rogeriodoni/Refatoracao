@@ -51,8 +51,6 @@ DEFINE CLASS Formsigmvdis AS FormBase
                 THIS.ConfigurarPageFrame()
                 THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
                 THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
-                THIS.pgf_4c_Paginas.Page2.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
-                THIS.pgf_4c_Paginas.Page2.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
 
                 IF TYPE("gb_4c_ValidandoUI") != "L" OR !gb_4c_ValidandoUI
                     THIS.CarregarLista()
@@ -371,50 +369,6 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - regra #11 CLAUDE.md
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-        ENDWITH
 
         *-- Container BotoesAcao (Grupo_Salva legado)
         *-- Canonico: Left=842, Top=33, Width=160, Height=85
@@ -487,7 +441,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_Codigo", "Label")
         WITH loc_oPagina.lbl_4c_Codigo
             .Caption   = "C" + CHR(243) + "digo :"
-            .Top       = 125
+            .Top       = 45
             .Left      = 30
             .Width     = 60
             .Height    = 17
@@ -501,7 +455,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_Codigo", "TextBox")
         WITH loc_oPagina.txt_4c_Codigo
-            .Top       = 122
+            .Top       = 42
             .Left      = 95
             .Width     = 100
             .Height    = 21
@@ -517,7 +471,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_Data", "Label")
         WITH loc_oPagina.lbl_4c_Data
             .Caption   = "Data :"
-            .Top       = 125
+            .Top       = 45
             .Left      = 210
             .Width     = 40
             .Height    = 17
@@ -531,7 +485,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_Data", "TextBox")
         WITH loc_oPagina.txt_4c_Data
-            .Top       = 122
+            .Top       = 42
             .Left      = 255
             .Width     = 100
             .Height    = 21
@@ -547,7 +501,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_CodProduto", "Label")
         WITH loc_oPagina.lbl_4c_CodProduto
             .Caption   = "Produto :"
-            .Top       = 155
+            .Top       = 75
             .Left      = 30
             .Width     = 60
             .Height    = 17
@@ -561,7 +515,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_CodProduto", "TextBox")
         WITH loc_oPagina.txt_4c_CodProduto
-            .Top       = 152
+            .Top       = 72
             .Left      = 95
             .Width     = 260
             .Height    = 21
@@ -577,7 +531,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_CodCor", "Label")
         WITH loc_oPagina.lbl_4c_CodCor
             .Caption   = "Cor :"
-            .Top       = 185
+            .Top       = 105
             .Left      = 30
             .Width     = 60
             .Height    = 17
@@ -591,7 +545,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_CodCor", "TextBox")
         WITH loc_oPagina.txt_4c_CodCor
-            .Top       = 182
+            .Top       = 102
             .Left      = 95
             .Width     = 70
             .Height    = 21
@@ -607,7 +561,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_CodTamanho", "Label")
         WITH loc_oPagina.lbl_4c_CodTamanho
             .Caption   = "Tamanho :"
-            .Top       = 185
+            .Top       = 105
             .Left      = 180
             .Width     = 70
             .Height    = 17
@@ -621,7 +575,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_CodTamanho", "TextBox")
         WITH loc_oPagina.txt_4c_CodTamanho
-            .Top       = 182
+            .Top       = 102
             .Left      = 255
             .Width     = 70
             .Height    = 21
@@ -637,7 +591,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_EmpDestino", "Label")
         WITH loc_oPagina.lbl_4c_EmpDestino
             .Caption   = "Empresa Destino :"
-            .Top       = 215
+            .Top       = 135
             .Left      = 30
             .Width     = 110
             .Height    = 17
@@ -651,7 +605,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_EmpDestino", "TextBox")
         WITH loc_oPagina.txt_4c_EmpDestino
-            .Top       = 212
+            .Top       = 132
             .Left      = 145
             .Width     = 70
             .Height    = 21
@@ -667,7 +621,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_Local", "Label")
         WITH loc_oPagina.lbl_4c_Local
             .Caption   = "Local :"
-            .Top       = 245
+            .Top       = 165
             .Left      = 30
             .Width     = 60
             .Height    = 17
@@ -681,7 +635,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_Local", "TextBox")
         WITH loc_oPagina.txt_4c_Local
-            .Top       = 242
+            .Top       = 162
             .Left      = 95
             .Width     = 100
             .Height    = 21
@@ -697,7 +651,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_EmpDopNum", "Label")
         WITH loc_oPagina.lbl_4c_EmpDopNum
             .Caption   = "Emp/Doc/N" + CHR(250) + "mero Origem :"
-            .Top       = 275
+            .Top       = 195
             .Left      = 30
             .Width     = 180
             .Height    = 17
@@ -711,7 +665,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_EmpDopNum", "TextBox")
         WITH loc_oPagina.txt_4c_EmpDopNum
-            .Top       = 272
+            .Top       = 192
             .Left      = 215
             .Width     = 300
             .Height    = 21
@@ -727,7 +681,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_OriDopNum", "Label")
         WITH loc_oPagina.lbl_4c_OriDopNum
             .Caption   = "Documento Original :"
-            .Top       = 305
+            .Top       = 225
             .Left      = 30
             .Width     = 180
             .Height    = 17
@@ -741,7 +695,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_OriDopNum", "TextBox")
         WITH loc_oPagina.txt_4c_OriDopNum
-            .Top       = 302
+            .Top       = 222
             .Left      = 215
             .Width     = 300
             .Height    = 21
@@ -757,7 +711,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_EmpGrupoEstab", "Label")
         WITH loc_oPagina.lbl_4c_EmpGrupoEstab
             .Caption   = "Emp/Grupo/Estab. :"
-            .Top       = 335
+            .Top       = 255
             .Left      = 30
             .Width     = 180
             .Height    = 17
@@ -771,7 +725,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_EmpGrupoEstab", "TextBox")
         WITH loc_oPagina.txt_4c_EmpGrupoEstab
-            .Top       = 332
+            .Top       = 252
             .Left      = 215
             .Width     = 260
             .Height    = 21
@@ -787,7 +741,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_QtdOrigem", "Label")
         WITH loc_oPagina.lbl_4c_QtdOrigem
             .Caption   = "Qtd. Origem :"
-            .Top       = 365
+            .Top       = 285
             .Left      = 30
             .Width     = 90
             .Height    = 17
@@ -801,7 +755,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_QtdOrigem", "TextBox")
         WITH loc_oPagina.txt_4c_QtdOrigem
-            .Top       = 362
+            .Top       = 282
             .Left      = 125
             .Width     = 90
             .Height    = 21
@@ -816,7 +770,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
         loc_oPagina.AddObject("lbl_4c_Qtd", "Label")
         WITH loc_oPagina.lbl_4c_Qtd
             .Caption   = "Qtd. Distribu" + CHR(237) + "da :"
-            .Top       = 365
+            .Top       = 285
             .Left      = 230
             .Width     = 110
             .Height    = 17
@@ -830,7 +784,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
 
         loc_oPagina.AddObject("txt_4c_Qtd", "TextBox")
         WITH loc_oPagina.txt_4c_Qtd
-            .Top       = 362
+            .Top       = 282
             .Left      = 345
             .Width     = 90
             .Height    = 21
@@ -891,7 +845,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             loc_oPgDados.AddObject("pgf_4c_DadosInternos", "PageFrame")
             WITH loc_oPgDados.pgf_4c_DadosInternos
                 .PageCount = 4
-                .Top       = 115
+                .Top       = 35
                 .Left      = 0
                 .Width     = THIS.Width
                 .Height    = 460
@@ -917,7 +871,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .FontName  = "Verdana"
             .FontSize  = 8
             .FontBold  = .T.
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -935,7 +889,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height          = 40
             .FontName        = "Verdana"
             .FontSize        = 8
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -971,7 +925,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height          = 100
             .FontName        = "Verdana"
             .FontSize        = 8
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -990,7 +944,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height          = 100
             .FontName        = "Verdana"
             .FontSize        = 8
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -1018,7 +972,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .RecordMark        = .F.
             .RowHeight         = 16
             .ScrollBars        = 2
-            .GridLineColor     = RGB(128, 128, 128)
+            .GridLineColor     = RGB(238, 238, 238)
             .Visible           = .T.
         ENDWITH
 
@@ -1111,7 +1065,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             loc_oPgDados.AddObject("pgf_4c_DadosInternos", "PageFrame")
             WITH loc_oPgDados.pgf_4c_DadosInternos
                 .PageCount = 4
-                .Top       = 115
+                .Top       = 35
                 .Left      = 0
                 .Width     = THIS.Width
                 .Height    = 460
@@ -1137,7 +1091,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .BorderStyle   = 1
             .BorderWidth   = 2
             .SpecialEffect = 0
-            .BorderColor   = RGB(36, 84, 155)
+            .BorderColor   = RGB(90, 90, 90)
             .Visible       = .T.
         ENDWITH
 
@@ -1169,7 +1123,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .RecordMark         = .F.
             .RowHeight          = 17
             .BackColor          = RGB(237, 242, 243)
-            .GridLineColor      = RGB(136, 189, 188)
+            .GridLineColor      = RGB(238, 238, 238)
             .HighlightForeColor = RGB(15, 41, 104)
             .HighlightStyle     = 2
             .Visible            = .T.
@@ -1279,7 +1233,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .RecordMark         = .F.
             .RowHeight          = 17
             .BackColor          = RGB(237, 242, 243)
-            .GridLineColor      = RGB(136, 189, 188)
+            .GridLineColor      = RGB(238, 238, 238)
             .HighlightBackColor = RGB(168, 177, 202)
             .HighlightForeColor = RGB(15, 41, 104)
             .HighlightStyle     = 2
@@ -1349,7 +1303,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1398,7 +1352,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1465,7 +1419,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1502,7 +1456,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1566,7 +1520,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1612,7 +1566,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1659,7 +1613,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1706,7 +1660,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1754,7 +1708,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1785,7 +1739,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1830,7 +1784,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1877,7 +1831,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1925,7 +1879,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height    = 15
             .FontName  = "Verdana"
             .FontSize  = 8
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.
@@ -1974,7 +1928,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             loc_oPgDados.AddObject("pgf_4c_DadosInternos", "PageFrame")
             WITH loc_oPgDados.pgf_4c_DadosInternos
                 .PageCount = 4
-                .Top       = 115
+                .Top       = 35
                 .Left      = 0
                 .Width     = THIS.Width
                 .Height    = 460
@@ -2019,7 +1973,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .RecordMark    = .F.
             .RowHeight     = 16
             .ScrollBars    = 2
-            .GridLineColor = RGB(128, 128, 128)
+            .GridLineColor = RGB(238, 238, 238)
             .Visible       = .T.
         ENDWITH
 
@@ -2136,7 +2090,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .RecordMark    = .F.
             .RowHeight     = 16
             .ScrollBars    = 2
-            .GridLineColor = RGB(128, 128, 128)
+            .GridLineColor = RGB(238, 238, 238)
             .Visible       = .T.
         ENDWITH
 
@@ -2289,7 +2243,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .Height          = 100
             .FontName        = "Verdana"
             .FontSize        = 8
-            .ForeColor       = RGB(36, 84, 155)
+            .ForeColor       = RGB(90, 90, 90)
             .BackColor       = RGB(255, 255, 255)
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -2323,7 +2277,7 @@ DEFINE CLASS Formsigmvdis AS FormBase
             .FontName  = "Verdana"
             .FontSize  = 8
             .FontBold  = .T.
-            .ForeColor = RGB(36, 84, 155)
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Alignment = 0
             .Visible   = .T.

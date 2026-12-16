@@ -474,6 +474,7 @@ DEFINE CLASS FormSIGOPins AS FormBase
         loc_oGrade = THIS.grd_4c_Dados
 
         WITH loc_oGrade
+            .GridLineColor = RGB(238, 238, 238)
             .ColumnCount  = 2
             .FontName     = "Tahoma"
             .FontSize     = 8

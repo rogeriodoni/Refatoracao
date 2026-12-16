@@ -861,6 +861,7 @@ DEFINE CLASS FormSigOpCot AS FormBase
         loc_oGrid = THIS.grd_4c_Dados
 
         WITH loc_oGrid
+            .GridLineColor = RGB(238, 238, 238)
             .Top               = 83
             .Left              = 413
             .Width             = 173

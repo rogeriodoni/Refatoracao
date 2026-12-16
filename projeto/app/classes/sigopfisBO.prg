@@ -1,731 +1,858 @@
-*============================================================================
-* sigopfisBO.prg - Business Object para Dados Fiscais da Nota Fiscal
+*====================================================================
+* sigopfisBO.prg
 *
-* Tabela principal : SigMvNfi  (PK: cidchaves char(20))
-* Ligacao mestre    : SigMvCab (FK composta: EmpDopNums char(29) = Emps+Dopes+Str(Numes,6))
-* Lookup transporte  : SigPrTrp (PK: Itras,  desc: Razaos)
-* Lookup CFO         : SigCdCfo (PK: Codigos)
-* Lookup UF/Municipio : SigCdUfs (PK: Estados), SigCdMun (PK: Codigos/Munici)
-* Lookup beneficio    : SigCdBfj / crBeneficioRJ (PK: codigos, desc: descrs)
-* Lookup servico mun. : crSrvMuns (PK: codigos, desc: descrs)
+* Business Object para SIGOPFIS (Dados Fiscais do movimento)
+* Form OPERACIONAL: edita os dados fiscais da nota do movimento
+* (SigMvNfi) a partir do movimento corrente (SigMvCab/TprMvCab).
 *
-* Este BO representa a aba "Dados Fiscais"/"Servicos" de uma Nota Fiscal,
-* embutida como sub-pagina de um form de movimentacao maior (SigOpMvi e
-* similares). O registro de SigMvNfi e gravado pelo form PAI (TableUpdate do
-* cursor principal); este BO fornece as propriedades e as regras de calculo
-* fiscal (impostos, servicos) referentes ao mesmo registro.
-*
-* Herda de: BusinessBase
-* Criado em: Fase 1 - Propriedades e Init
-*============================================================================
+* Tabelas envolvidas: SigMvNfi, SigMvCab, SigCdOpe, SigOpCdc, SigOpCdd,
+*                      SigCdCfo, SigCdOop, SigCnFNf, SigCdSer, SigCdUfs,
+*                      SigCdMun, SigCdEsp, SigPrTrp, SigCdEmp, SigPrNfe
+*====================================================================
 
 DEFINE CLASS sigopfisBO AS BusinessBase
 
-    *==========================================================================
-    * Chave e ligacao com o movimento (SigMvCab) - cidchaves eh a PK de SigMvNfi;
-    * EmpDopNums (Emps+Dopes+Str(Numes,6)) e a chave composta que liga ao
-    * cabecalho do movimento (regra #42: NUNCA ALLTRIM nas partes internas).
-    *==========================================================================
-    this_cCidchaves  = ""   && char(20) - PK
-    this_cEmpDopNums = ""   && char(29) - Emps(3) + Dopes(20) + Str(Numes,6)
-    this_cEmps       = ""   && char(3)  - Empresa do movimento
-    this_cDopes      = ""   && char(20) - Documento de operacao
-    this_nNumes      = 0    && numeric(6,0) - Numero sequencial do movimento
+	*-- Colunas de SigMvNfi (cursor crSigMvNfi do legado) - nomes do banco preservados
+	this_nBasecicms = 0 && SigMvNfi.basecicms numeric(14,2)
+	this_nBasecipis = 0 && SigMvNfi.basecipis numeric(14,2)
+	this_lCancelas = .F. && SigMvNfi.cancelas bit
+	this_cCfis = "" && SigMvNfi.cfis char(10)
+	this_cClfis = "" && SigMvNfi.clfis char(12)
+	this_cClifors = "" && SigMvNfi.clifors char(20)
+	this_cCodcons = "" && SigMvNfi.codcons char(9)
+	this_cCodtrans = "" && SigMvNfi.codtrans char(10)
+	this_cConds = "" && SigMvNfi.conds char(12)
+	this_dDatans = {} && SigMvNfi.datans datetime
+	this_dDatatrans = {} && SigMvNfi.datatrans datetime
+	this_cDescsers = "" && SigMvNfi.descsers text
+	this_nDespaces = 0 && SigMvNfi.despaces numeric(14,2)
+	this_cDopes = "" && SigMvNfi.dopes char(20)
+	this_dEmis = {} && SigMvNfi.emis datetime
+	this_cEmps = "" && SigMvNfi.emps char(3)
+	this_cEspes = "" && SigMvNfi.espes char(10)
+	this_nFretes = 0 && SigMvNfi.fretes numeric(1,0)
+	this_nIcms = 0 && SigMvNfi.icms numeric(4,2)
+	this_nImpress = 0 && SigMvNfi.impress numeric(6,0)
+	this_nIpincreds = 0 && SigMvNfi.ipincreds numeric(14,2)
+	this_nIpis = 0 && SigMvNfi.ipis numeric(4,2)
+	this_cMarcas = "" && SigMvNfi.marcas char(10)
+	this_cNfis = "" && SigMvNfi.nfis char(6)
+	this_cNumeros = "" && SigMvNfi.numeros char(10)
+	this_nNumes = 0 && SigMvNfi.numes numeric(6,0)
+	this_cObs2s = "" && SigMvNfi.obs2s char(40)
+	this_cObss = "" && SigMvNfi.obss char(40)
+	this_cOperas = "" && SigMvNfi.operas char(1)
+	this_nPbrus = 0 && SigMvNfi.pbrus numeric(9,2)
+	this_nPerciss = 0 && SigMvNfi.perciss numeric(5,2)
+	this_nPesos = 0 && SigMvNfi.pesos numeric(7,2)
+	this_cPlacas = "" && SigMvNfi.placas char(8)
+	this_nPliqs = 0 && SigMvNfi.pliqs numeric(9,2)
+	this_nQtdes = 0 && SigMvNfi.qtdes numeric(6,0)
+	this_lRegs = .F. && SigMvNfi.regs bit
+	this_cSeries = "" && SigMvNfi.series char(8)
+	this_nTotnotas = 0 && SigMvNfi.totnotas numeric(14,2)
+	this_nTotprods = 0 && SigMvNfi.totprods numeric(14,2)
+	this_cUfplacas = "" && SigMvNfi.ufplacas char(2)
+	this_nValicms = 0 && SigMvNfi.valicms numeric(14,2)
+	this_nValipis = 0 && SigMvNfi.valipis numeric(14,2)
+	this_nVals = 0 && SigMvNfi.vals numeric(14,2)
+	this_nVlfretes = 0 && SigMvNfi.vlfretes numeric(14,2)
+	this_nVlseguros = 0 && SigMvNfi.vlseguros numeric(14,2)
+	this_nVtotiss = 0 && SigMvNfi.vtotiss numeric(14,2)
+	this_nVtotsers = 0 && SigMvNfi.vtotsers numeric(14,2)
+	this_dDtsaidas = {} && SigMvNfi.dtsaidas datetime
+	this_cEspecienfs = "" && SigMvNfi.especienfs char(6)
+	this_nBasecic2s = 0 && SigMvNfi.basecic2s numeric(14,2)
+	this_nBasecic3s = 0 && SigMvNfi.basecic3s numeric(14,2)
+	this_nBasecip2s = 0 && SigMvNfi.basecip2s numeric(14,2)
+	this_nBasecip3s = 0 && SigMvNfi.basecip3s numeric(14,2)
+	this_cCgcs = "" && SigMvNfi.cgcs char(21)
+	this_dImportas = {} && SigMvNfi.importas datetime
+	this_lCorrecs = .F. && SigMvNfi.correcs bit
+	this_cLocals = "" && SigMvNfi.locals char(10)
+	this_nNtrans = 0 && SigMvNfi.ntrans numeric(6,0)
+	this_nSelos = 0 && SigMvNfi.selos numeric(10,0)
+	this_cCidchaves = "" && SigMvNfi.cidchaves char(20)
+	this_dInvcbds = {} && SigMvNfi.invcbds datetime
+	this_cEmpdopnums = "" && SigMvNfi.empdopnums char(29)
+	this_cObsfretes = "" && SigMvNfi.obsfretes char(10)
+	this_cObspbrus = "" && SigMvNfi.obspbrus char(10)
+	this_cObspliqs = "" && SigMvNfi.obspliqs char(10)
+	this_nBcicmss = 0 && SigMvNfi.bcicmss numeric(15,2)
+	this_cCfosubs = "" && SigMvNfi.cfosubs char(10)
+	this_nDesicms = 0 && SigMvNfi.desicms numeric(15,2)
+	this_nDesipis = 0 && SigMvNfi.desipis numeric(15,2)
+	this_nFrticms = 0 && SigMvNfi.frticms numeric(15,2)
+	this_nFrtipis = 0 && SigMvNfi.frtipis numeric(15,2)
+	this_nIcmss = 0 && SigMvNfi.icmss numeric(15,2)
+	this_nSegicms = 0 && SigMvNfi.segicms numeric(15,2)
+	this_nSegipis = 0 && SigMvNfi.segipis numeric(15,2)
+	this_cCodservs = "" && SigMvNfi.codservs char(10)
+	this_cDescservs = "" && SigMvNfi.descservs char(40)
+	this_nChkenvias = 0 && SigMvNfi.chkenvias numeric(1,0)
+	this_nLoterps = 0 && SigMvNfi.loterps numeric(6,0)
+	this_nNumrps = 0 && SigMvNfi.numrps numeric(12,0)
+	this_nPcofins = 0 && SigMvNfi.pcofins numeric(5,2)
+	this_nPcsll = 0 && SigMvNfi.pcsll numeric(5,2)
+	this_nPinss = 0 && SigMvNfi.pinss numeric(5,2)
+	this_nPirf = 0 && SigMvNfi.pirf numeric(5,2)
+	this_nPpis = 0 && SigMvNfi.ppis numeric(5,2)
+	this_cSerierps = "" && SigMvNfi.serierps char(5)
+	this_cTiporps = "" && SigMvNfi.tiporps char(5)
+	this_nVcofins = 0 && SigMvNfi.vcofins numeric(14,2)
+	this_nVcsll = 0 && SigMvNfi.vcsll numeric(14,2)
+	this_nVinss = 0 && SigMvNfi.vinss numeric(14,2)
+	this_nVirf = 0 && SigMvNfi.virf numeric(14,2)
+	this_nVpis = 0 && SigMvNfi.vpis numeric(14,2)
+	this_nValiis = 0 && SigMvNfi.valiis numeric(14,2)
+	this_cNfechv = "" && SigMvNfi.nfechv char(44)
+	this_cNfepdf = "" && SigMvNfi.nfepdf text
+	this_cNfeprt = "" && SigMvNfi.nfeprt char(15)
+	this_cNfetxt = "" && SigMvNfi.nfetxt text
+	this_cNfexml = "" && SigMvNfi.nfexml text
+	this_cCanxml = "" && SigMvNfi.canxml text
+	this_dDdesembs = {} && SigMvNfi.ddesembs datetime
+	this_dDregdis = {} && SigMvNfi.dregdis datetime
+	this_cNdis = "" && SigMvNfi.ndis char(10)
+	this_cNfechvc = "" && SigMvNfi.nfechvc char(44)
+	this_cChnfes = "" && SigMvNfi.chnfes char(44)
+	this_cCodbenefs = "" && SigMvNfi.codbenefs char(3)
+	this_cCodsrvfis = "" && SigMvNfi.codsrvfis char(6)
+	this_nIssretidos = 0 && SigMvNfi.issretidos numeric(1,0)
+	this_nOutretens = 0 && SigMvNfi.outretens numeric(15,2)
+	this_cPrestservs = "" && SigMvNfi.prestservs char(7)
+	this_cTiponfs = "" && SigMvNfi.tiponfs char(2)
+	this_nTptribsers = 0 && SigMvNfi.tptribsers numeric(2,0)
+	this_nVdeducoes = 0 && SigMvNfi.vdeducoes numeric(15,2)
+	this_nVdscconds = 0 && SigMvNfi.vdscconds numeric(15,2)
+	this_nVdsciconds = 0 && SigMvNfi.vdsciconds numeric(15,2)
+	this_nChkrastreio = 0 && SigMvNfi.chkrastreio numeric(1,0)
+	this_nVfcpst = 0 && SigMvNfi.vfcpst numeric(14,2)
+	this_cChaveexterna = "" && SigMvNfi.chaveexterna char(33)
+	this_cNumeronota = "" && SigMvNfi.NumeroNota char(10)
+	this_cPkchave = "" && SigMvNfi.pkchave char(20)
+	this_cNomesku = "" && SigMvNfi.nomesku char(100)
+	this_cRefsku = "" && SigMvNfi.refsku char(40)
+	this_cSkuativo = "" && SigMvNfi.skuativo char(3)
+	this_cSkuid = "" && SigMvNfi.skuid char(10)
 
-    *==========================================================================
-    * Cabecalho da Nota (Pagina Impostos - topo do form)
-    *==========================================================================
-    this_cNFis       = ""   && char(6)  - Numero da nota fiscal
-    this_cSeries     = ""   && char(8)  - Serie da nota
-    this_cEspecieNFs = ""   && char(6)  - Especie da nota
-    this_dEmis       = {}   && datetime NULL - Data de emissao
-    this_nSelos      = 0    && numeric(10,0) - Numero do selo fiscal
-    this_dDtSaidas   = {}   && datetime NULL - Data de saida
-    this_cCFis       = ""   && char(10) - CFOP de movimentacao
-    this_cCfoSubs    = ""   && char(10) - CFOP de substituicao
+	*-- Campos do movimento corrente (TprMvCab do legado) usados pelo form
+	this_cMovEmps = ""             && TprMvCab.Emps
+	this_cMovDopes = ""            && TprMvCab.Dopes
+	this_nMovNumes = 0             && TprMvCab.Numes
+	this_cMovContaEs = ""          && TprMvCab.ContaEs (conta do movimento)
+	this_cMovLocalEnts = ""        && TprMvCab.LocalEnts (local de entrega)
+	this_cMovIDEntrega = ""        && TprMvCab.IDEntrega
+	this_nMovValVars = 0           && TprMvCab.ValVars (valor exibido em Get_Desconto)
+	this_cMovCodObs = ""           && TprMvCab.CodObs
+	this_cMovObsEs = ""            && TprMvCab.ObsEs
 
-    *==========================================================================
-    * Impostos - IPI / ICMS (bases e valores)
-    *==========================================================================
-    this_nBasecIpis   = 0   && numeric(14,2) - Base de calculo do IPI
-    this_nValIpis     = 0   && numeric(14,2) - Valor do IPI
-    this_nBasecIcms   = 0   && numeric(14,2) - Base de calculo do ICMS
-    this_nValIcms     = 0   && numeric(14,2) - Valor do ICMS
-    this_nTotProds    = 0   && numeric(14,2) - Total dos produtos
-    this_nTotNotas    = 0   && numeric(14,2) - Total da nota fiscal
+	*-- Estado do form (ThisForm.* do legado)
+	this_cOpEscolha = ""           && Op_Escolha: INSERIR/ALTERAR/PROCURAR
+	this_nNfServicos = 0           && NfServicos
+	this_lEditaFrete = .T.         && Editafrete
+	this_lIpiBaseIcm = .F.         && IpiBaseIcm
+	this_lFiltraCfo = .F.          && llFiltraCfo
+	this_lIcmsTtNf = .F.           && icmsttnf
+	this_lAltImpostos = .F.        && AltImpostos
+	this_nTotalNota = 0            && Totalnota
+	this_nAntValor = 0             && Antvalu (valor anterior do campo ao receber foco)
+	this_lMemoEstourado = .F.      && MemoEstourado
 
-    *==========================================================================
-    * Impostos - Substituicao / Isento / Outras bases (ICMS e IPI)
-    *==========================================================================
-    this_nBcicmss      = 0  && numeric(15,2) - Base substituicao ICMS
-    this_nIcmss        = 0  && numeric(15,2) - Valor substituicao ICMS
-    this_nBasecic2s    = 0  && numeric(14,2) - Base ICMS isento
-    this_nBasecic3s    = 0  && numeric(14,2) - Base ICMS outras
-    this_nBasecIp2s    = 0  && numeric(14,2) - Base IPI isento
-    this_nBasecip3s    = 0  && numeric(14,2) - Base IPI outras
-    this_nIpiNCreds    = 0  && numeric(14,2) - IPI nao creditado
+	*-- Descricoes de lookup (nao persistidas)
+	this_cDescCfop = ""            && Get_DClFiscal (SigCdCfo.Descrs)
+	this_cDescCfopSub = ""         && Get_DCfoSub
+	this_cNomeTransp = ""          && Get_Nome (SigPrTrp.Razaos)
+	this_cEnderecoTransp = ""      && Get_Endereco
+	this_cCidadeTransp = ""        && Get_Cidade
+	this_cEstadoTransp = ""        && Get_Estado
+	this_cDescBeneficio = ""       && Get_dbene (crBeneficioRJ.descrs)
+	this_cDescServicoFis = ""      && get_dsrvfis (crSrvMuns.descrs)
+	this_cUfServico = ""           && Get_Uf (aba Servicos)
+	this_cMunServico = ""          && Get_Mun (aba Servicos)
+	this_nTotalImpostosServ = 0    && set_total (soma dos impostos de servico)
 
-    *==========================================================================
-    * Frete / Seguro / Despesas acessorias (valores e percentuais/bases ICMS/IPI)
-    *==========================================================================
-    this_nVlFretes   = 0    && numeric(14,2) - Valor do frete
-    this_nVlSeguros  = 0    && numeric(14,2) - Valor do seguro
-    this_nDespAces   = 0    && numeric(14,2) - Despesas acessorias
-    this_nFrtIcms    = 0    && numeric(15,2) - ICMS sobre frete
-    this_nFrtIpis    = 0    && numeric(15,2) - IPI sobre frete
-    this_nSegIcms    = 0    && numeric(15,2) - ICMS sobre seguro
-    this_nSegIpis    = 0    && numeric(15,2) - IPI sobre seguro
-    this_nDesIcms    = 0    && numeric(15,2) - ICMS sobre despesas
-    this_nDesIpis    = 0    && numeric(15,2) - IPI sobre despesas
-    this_cObsFretes  = ""   && char(10) - Observacao do frete (preenchida quando % = 0)
-    this_cObspliqs   = ""   && char(10) - Observacao peso liquido
-    this_cObspbrus   = ""   && char(10) - Observacao peso bruto
+	*-- Nomes dos cursores usados pelo BO e pelo Form
+	this_cCursorNfi = "cursor_4c_Nfi"            && crSigMvNfi
+	this_cCursorMov = "cursor_4c_MovCab"         && TprMvCab
+	this_cCursorOperacao = "cursor_4c_Operacao"  && crSigCdOpe
+	this_cCursorCfo = "cursor_4c_Cfo"            && TmpSigCdCfo / LocalCfo
 
-    *==========================================================================
-    * Transporte / Volumes
-    *==========================================================================
-    this_cCodTrans = ""     && char(10) - Codigo do transportador (SigPrTrp.Itras)
-    this_nFretes   = 0      && numeric(1,0) - Modo de frete (ComboBox - indice 1-based)
-    this_cPlacas   = ""     && char(8)  - Placa do veiculo
-    this_cUfPlacas = ""     && char(2)  - UF da placa
-    this_nQtdes    = 0      && numeric(6,0) - Quantidade de volumes
-    this_cEspes    = ""     && char(10) - Especie dos volumes
-    this_cMarcas   = ""     && char(10) - Marca dos volumes
-    this_cNumeros  = ""     && char(10) - Numeracao dos volumes
-    this_nPLiqs    = 0      && numeric(10,3) NULL - Peso liquido
-    this_nPBrus    = 0      && numeric(10,3) NULL - Peso bruto
-    this_cObss     = ""     && char(40) - Observacoes gerais
+	*-- Estado adicional (fase 2)
+	this_nObrDtSai = 0               && SigOpCdi.obrdtsai (data de saida obrigatoria)
+	this_lTemRegistro = .F.          && .T. quando SigMvNfi ja tem linha do movimento (UPDATE)
+	this_cCampoFoco = ""             && campo que o form foca quando ValidarDados recusa
 
-    *==========================================================================
-    * NFe - Chave de acesso / DI (Declaracao de Importacao)
-    *==========================================================================
-    this_cNfechv  = ""      && char(44) - Chave de acesso da NFe
-    this_cNfechvc = ""      && char(44) - Chave de acesso da NFe referenciada (NFe complementar)
-    this_cNdis    = ""      && char(10) - Numero da DI
-    this_dDregdis = {}      && datetime NULL - Data de registro da DI
-    this_dDdesembs = {}     && datetime NULL - Data de desembaraco da DI
+	*====================================================================
+	* Init - Inicializa Business Object
+	*====================================================================
+	PROCEDURE Init()
+		DODEFAULT()
 
-    *==========================================================================
-    * Servicos (ISS/Simples Nacional - Pagina Servicos)
-    *==========================================================================
-    this_nTptribsers  = 0   && numeric(2,0) - Tipo de tributacao de servicos (RECNO de crTpTrib)
-    this_cCodbenefs   = ""  && char(3)  - Codigo do beneficio fiscal
-    this_cCodsrvfis   = ""  && char(6)  - Codigo do servico municipal
-    this_nVdeducoes   = 0   && numeric(15,2) - Deducoes
-    this_nVdscconds   = 0   && numeric(15,2) - Desconto condicionado
-    this_nVdsciconds  = 0   && numeric(15,2) - Desconto incondicionado
-    this_nOutretens   = 0   && numeric(15,2) - Outras retencoes
-    this_nIssretidos  = 0   && numeric(1,0) - ISS retido (OptionGroup - indice 1-based)
-    this_cTiponfs     = ""  && char(2)  - Tipo de nota (convencional/NFCe)
-    this_nVtotiss     = 0   && numeric(14,2) - Total ISS (campo Fwget1)
-    this_nVirf        = 0   && numeric(14,2) - Total IRRF (campo Fwget2)
-    this_nVinss       = 0   && numeric(14,2) - Total INSS (campo Fwget3)
-    this_nVpis        = 0   && numeric(14,2) - Total PIS (campo Fwget4)
-    this_nVcsll       = 0   && numeric(14,2) - Total CSLL (campo Fwget5)
-    this_nVcofins     = 0   && numeric(14,2) - Total COFINS (campo Fwget6)
+		*-- CRITICO: Usar nomes CORRETOS das propriedades herdadas
+		THIS.this_cTabela = "SigMvNfi"
+		THIS.this_cCampoChave = "EmpDopNums"
 
-    *==========================================================================
-    * Propriedades de exibicao - nao armazenadas diretamente no banco
-    * (resultado de lookup, usados so para preencher a descricao na tela)
-    *==========================================================================
-    this_cDClFiscal  = ""   && Descricao do CFOP de movimentacao (SigCdCfo)
-    this_cDCfoSubs   = ""   && Descricao do CFOP de substituicao (SigCdCfo)
-    this_cDTransp    = ""   && Razao social do transportador (SigPrTrp.Razaos)
-    this_cEndTransp  = ""   && Endereco do transportador
-    this_cCidTransp  = ""   && Cidade do transportador
-    this_cUfTransp   = ""   && UF do transportador
-    this_cUfServ     = ""   && UF do local da prestacao de servico (Servicos)
-    this_cMunServ    = ""   && Municipio da prestacao de servico (Servicos)
-    this_cDCodbenefs = ""   && Descricao do beneficio fiscal
-    this_cDCodsrvfis = ""   && Descricao do servico municipal
+		RETURN .T.
+	ENDPROC
 
-    *==========================================================================
-    * Colunas NOT NULL de SigMvNfi sem controle correspondente na tela (nao
-    * citadas em layout.json/comportamento.json) - mantidas como propriedades,
-    * e nao como literal fixo no SQL, para o valor gravado por outra rotina
-    * (ex.: Cancela Nota / Carta de Correcao) nao ser PERDIDO no proximo
-    * Atualizar() desta aba (regra CLAUDE.md #22 - INSERT/UPDATE tem de cobrir
-    * toda coluna NOT NULL do schema, nunca so as citadas no dump do legado).
-    *==========================================================================
-    this_lCancelas     = .F.  && cancelas bit - nota cancelada
-    this_cClfis        = ""   && clfis char(12)
-    this_cClifors      = ""   && clifors char(20)
-    this_cCodcons      = ""   && codcons char(9)
-    this_cConds        = ""   && conds char(12)
-    this_nIcms         = 0    && icms numeric(4,2) - aliquota ICMS
-    this_nImpress      = 0    && impress numeric(6,0)
-    this_nIpis         = 0    && ipis numeric(4,2) - aliquota IPI
-    this_cObs2s        = ""   && obs2s char(40)
-    this_cOperas       = ""   && operas char(1) - E/S
-    this_nPerciss      = 0    && perciss numeric(5,2)
-    this_nPesos        = 0    && pesos numeric(7,2)
-    this_lRegs         = .F.  && regs bit
-    this_nVals         = 0    && vals numeric(14,2)
-    this_nVtotsers     = 0    && vtotsers numeric(14,2)
-    this_cCgcs         = ""   && cgcs char(21)
-    this_lCorrecs      = .F.  && correcs bit - carta de correcao emitida
-    this_cLocals       = ""   && locals char(10)
-    this_nNtrans       = 0    && ntrans numeric(6,0)
-    this_cCodservs     = ""   && codservs char(10)
-    this_cDescservs    = ""   && descservs char(40)
-    this_nChkenvias    = 0    && chkenvias numeric(1,0)
-    this_nLoterps      = 0    && loterps numeric(6,0)
-    this_nNumrps       = 0    && numrps numeric(12,0)
-    this_nPcofins      = 0    && pcofins numeric(5,2)
-    this_nPcsll        = 0    && pcsll numeric(5,2)
-    this_nPinss        = 0    && pinss numeric(5,2)
-    this_nPirf         = 0    && pirf numeric(5,2)
-    this_nPpis         = 0    && ppis numeric(5,2)
-    this_cSerierps     = ""   && serierps char(5)
-    this_cTiporps      = ""   && tiporps char(5)
-    this_nValiis       = 0    && valiis numeric(14,2)
-    this_cNfeprt       = ""   && nfeprt char(15)
-    this_cChnfes       = ""   && chnfes char(44)
-    this_cPrestservs   = ""   && prestservs char(7)
-    this_nVfcpst       = 0    && vfcpst numeric(14,2)
-    this_cNumeroNota   = ""   && NumeroNota char(10)
-    this_nChkrastreio  = 0    && chkrastreio numeric(1,0)
-    this_cChaveExterna = ""   && chaveexterna char(33)
+	*====================================================================
+	* MontarChaveMovimento - Chave posicional Emps + Dopes + Numes
+	* Legado: TprMvCab.Emps + TprMvCab.dopes + Str(TprMvCab.numes, 6)
+	* SigMvNfi.empdopnums char(29) = 3 + 20 + 6. SEM ALLTRIM: o padding faz
+	* parte da chave (regra 42) - PADR com a largura da coluna no schema.
+	*====================================================================
+	PROCEDURE MontarChaveMovimento(par_cEmps, par_cDopes, par_nNumes)
+		LOCAL loc_cEmps, loc_cDopes, loc_nNumes
 
-    *==========================================================================
-    * Init - Inicializa o Business Object configurando tabela e chave primaria
-    *==========================================================================
-    PROCEDURE Init()
-        LOCAL loc_lResultado
-        loc_lResultado = .F.
+		loc_cEmps  = IIF(VARTYPE(par_cEmps) = "C", par_cEmps, "")
+		loc_cDopes = IIF(VARTYPE(par_cDopes) = "C", par_cDopes, "")
+		loc_nNumes = IIF(VARTYPE(par_nNumes) = "N", par_nNumes, 0)
 
-        TRY
-            DODEFAULT()
-            THIS.this_cTabela     = "SigMvNfi"
-            THIS.this_cCampoChave = "cidchaves"
-            loc_lResultado = .T.
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "Erro")
-        ENDTRY
+		RETURN PADR(loc_cEmps, 3) + PADR(loc_cDopes, 20) + STR(loc_nNumes, 6)
+	ENDPROC
 
-        RETURN loc_lResultado
-    ENDPROC
+	*====================================================================
+	* CarregarPorCodigo - Carrega o registro fiscal do movimento (crSigMvNfi)
+	* Retorno .T. se a consulta executou (mesmo sem registro); quem diz se o
+	* registro existe eh this_lTemRegistro (sem registro o legado faz INSERT).
+	*====================================================================
+	PROCEDURE CarregarPorCodigo(par_cEmps, par_cDopes, par_nNumes)
+		LOCAL loc_cChave, loc_cSQL, loc_nResultado, loc_lSucesso
+		loc_lSucesso = .F.
 
-    *==========================================================================
-    * ObterChavePrimaria - Retorna valor da PK para RegistrarAuditoria
-    *==========================================================================
-    PROTECTED PROCEDURE ObterChavePrimaria()
-        RETURN ALLTRIM(NVL(THIS.this_cCidchaves, ""))
-    ENDPROC
+		TRY
+			loc_cChave = THIS.MontarChaveMovimento(par_cEmps, par_cDopes, par_nNumes)
 
-    *==========================================================================
-    * CarregarDoCursor - Mapeia TODAS as colunas do cursor SQL (SigMvNfi) para
-    * as propriedades do BO. SEMPRE SELECT (par_cAliasCursor) antes de acessar
-    * os campos (regra #8/CLAUDE.md) - nunca campo.
-    *==========================================================================
-    PROCEDURE CarregarDoCursor(par_cAliasCursor)
-        LOCAL loc_lSucesso
-        loc_lSucesso = .F.
+			IF USED(THIS.this_cCursorNfi)
+				USE IN (THIS.this_cCursorNfi)
+			ENDIF
 
-        TRY
-            IF USED(par_cAliasCursor)
-                SELECT (par_cAliasCursor)
+			loc_cSQL = "SELECT * FROM SigMvNfi WHERE empdopnums = " + EscaparSQL(loc_cChave)
+			loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, THIS.this_cCursorNfi)
 
-                THIS.this_cCidchaves  = TratarNulo(cidchaves, "")
-                THIS.this_cEmpDopNums = TratarNulo(empdopnums, "")
-                THIS.this_cEmps       = TratarNulo(emps, "")
-                THIS.this_cDopes      = TratarNulo(dopes, "")
-                THIS.this_nNumes      = TratarNulo(numes, 0)
+			IF loc_nResultado >= 0
+				THIS.LimparDados()
+				IF RECCOUNT(THIS.this_cCursorNfi) > 0
+					SELECT (THIS.this_cCursorNfi)
+					GO TOP
+					THIS.CarregarDoCursor(THIS.this_cCursorNfi)
+				ELSE
+					*-- Sem registro: o form inclui (Init legado: Insert Into crSigMvNfi)
+					THIS.this_cEmps = par_cEmps
+					THIS.this_cDopes = par_cDopes
+					THIS.this_nNumes = par_nNumes
+					THIS.this_cEmpdopnums = loc_cChave
+				ENDIF
+				loc_lSucesso = .T.
+			ELSE
+				MsgErro("Erro ao buscar dados fiscais:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+			ENDIF
+		CATCH TO loc_oErro
+			MsgErro("Erro ao buscar dados fiscais:" + CHR(13) + loc_oErro.Message, "Erro")
+		ENDTRY
 
-                THIS.this_cNFis       = TratarNulo(nfis, "")
-                THIS.this_cSeries     = TratarNulo(series, "")
-                THIS.this_cEspecieNFs = TratarNulo(especienfs, "")
-                THIS.this_dEmis       = TratarNulo(emis, {})
-                THIS.this_nSelos      = TratarNulo(selos, 0)
-                THIS.this_dDtSaidas   = TratarNulo(dtsaidas, {})
-                THIS.this_cCFis       = TratarNulo(cfis, "")
-                THIS.this_cCfoSubs    = TratarNulo(cfosubs, "")
+		RETURN loc_lSucesso
+	ENDPROC
 
-                THIS.this_nBasecIpis  = TratarNulo(basecipis, 0)
-                THIS.this_nValIpis    = TratarNulo(valipis, 0)
-                THIS.this_nBasecIcms  = TratarNulo(basecicms, 0)
-                THIS.this_nValIcms    = TratarNulo(valicms, 0)
-                THIS.this_nTotProds   = TratarNulo(totprods, 0)
-                THIS.this_nTotNotas   = TratarNulo(totnotas, 0)
+	*====================================================================
+	* CarregarConfigOperacao - Le SigOpCdi.obrdtsai da operacao do movimento
+	* Legado: Type([crSigOpCdi.ObrDtSai]) = [N] And crSigOpCdi.ObrDtSai = 1
+	*====================================================================
+	PROCEDURE CarregarConfigOperacao(par_cDopes)
+		LOCAL loc_cSQL, loc_nResultado, loc_lSucesso
+		loc_lSucesso = .F.
+		THIS.this_nObrDtSai = 0
 
-                THIS.this_nBcicmss    = TratarNulo(bcicmss, 0)
-                THIS.this_nIcmss      = TratarNulo(icmss, 0)
-                THIS.this_nBasecic2s  = TratarNulo(basecic2s, 0)
-                THIS.this_nBasecic3s  = TratarNulo(basecic3s, 0)
-                THIS.this_nBasecIp2s  = TratarNulo(basecip2s, 0)
-                THIS.this_nBasecip3s  = TratarNulo(basecip3s, 0)
-                THIS.this_nIpiNCreds  = TratarNulo(ipincreds, 0)
+		TRY
+			loc_cSQL = "SELECT obrdtsai FROM SigOpCdi WHERE dopes = " + EscaparSQL(PADR(par_cDopes, 20))
+			loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_OpCdiTmp")
 
-                THIS.this_nVlFretes   = TratarNulo(vlfretes, 0)
-                THIS.this_nVlSeguros  = TratarNulo(vlseguros, 0)
-                THIS.this_nDespAces   = TratarNulo(despaces, 0)
-                THIS.this_nFrtIcms    = TratarNulo(frticms, 0)
-                THIS.this_nFrtIpis    = TratarNulo(frtipis, 0)
-                THIS.this_nSegIcms    = TratarNulo(segicms, 0)
-                THIS.this_nSegIpis    = TratarNulo(segipis, 0)
-                THIS.this_nDesIcms    = TratarNulo(desicms, 0)
-                THIS.this_nDesIpis    = TratarNulo(desipis, 0)
-                THIS.this_cObsFretes  = TratarNulo(obsfretes, "")
-                THIS.this_cObspliqs   = TratarNulo(obspliqs, "")
-                THIS.this_cObspbrus   = TratarNulo(obspbrus, "")
+			IF loc_nResultado >= 0
+				IF RECCOUNT("cursor_4c_OpCdiTmp") > 0 AND VARTYPE(cursor_4c_OpCdiTmp.obrdtsai) = "N"
+					THIS.this_nObrDtSai = cursor_4c_OpCdiTmp.obrdtsai
+				ENDIF
+				loc_lSucesso = .T.
+			ELSE
+				MsgErro("Erro ao ler configura" + CHR(231) + CHR(227) + "o da opera" + CHR(231) + CHR(227) + "o:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+			ENDIF
 
-                THIS.this_cCodTrans   = TratarNulo(codtrans, "")
-                THIS.this_nFretes     = TratarNulo(fretes, 0)
-                THIS.this_cPlacas     = TratarNulo(placas, "")
-                THIS.this_cUfPlacas   = TratarNulo(ufplacas, "")
-                THIS.this_nQtdes      = TratarNulo(qtdes, 0)
-                THIS.this_cEspes      = TratarNulo(espes, "")
-                THIS.this_cMarcas     = TratarNulo(marcas, "")
-                THIS.this_cNumeros    = TratarNulo(numeros, "")
-                THIS.this_nPLiqs      = TratarNulo(pliqs, 0)
-                THIS.this_nPBrus      = TratarNulo(pbrus, 0)
-                THIS.this_cObss       = TratarNulo(obss, "")
+			IF USED("cursor_4c_OpCdiTmp")
+				USE IN cursor_4c_OpCdiTmp
+			ENDIF
+		CATCH TO loc_oErro
+			MsgErro("Erro ao ler configura" + CHR(231) + CHR(227) + "o da opera" + CHR(231) + CHR(227) + "o:" + CHR(13) + loc_oErro.Message, "Erro")
+		ENDTRY
 
-                THIS.this_cNfechv     = TratarNulo(nfechv, "")
-                THIS.this_cNfechvc    = TratarNulo(nfechvc, "")
-                THIS.this_cNdis       = TratarNulo(ndis, "")
-                THIS.this_dDregdis    = TratarNulo(dregdis, {})
-                THIS.this_dDdesembs   = TratarNulo(ddesembs, {})
+		RETURN loc_lSucesso
+	ENDPROC
 
-                THIS.this_nTptribsers  = TratarNulo(tptribsers, 0)
-                THIS.this_cCodbenefs   = TratarNulo(codbenefs, "")
-                THIS.this_cCodsrvfis   = TratarNulo(codsrvfis, "")
-                THIS.this_nVdeducoes   = TratarNulo(vdeducoes, 0)
-                THIS.this_nVdscconds   = TratarNulo(vdscconds, 0)
-                THIS.this_nVdsciconds  = TratarNulo(vdsciconds, 0)
-                THIS.this_nOutretens   = TratarNulo(outretens, 0)
-                THIS.this_nIssretidos  = TratarNulo(issretidos, 0)
-                THIS.this_cTiponfs     = TratarNulo(tiponfs, "")
-                THIS.this_nVtotiss     = TratarNulo(vtotiss, 0)
-                THIS.this_nVirf        = TratarNulo(virf, 0)
-                THIS.this_nVinss       = TratarNulo(vinss, 0)
-                THIS.this_nVpis        = TratarNulo(vpis, 0)
-                THIS.this_nVcsll       = TratarNulo(vcsll, 0)
-                THIS.this_nVcofins     = TratarNulo(vcofins, 0)
+	*====================================================================
+	* InicializarValoresPadrao - Defaults do INSERT do Init legado
+	* Insert Into crSigMvNfi (..., Qtdes, ..., Fretes) Values (..., 1, ..., 2)
+	*====================================================================
+	PROTECTED PROCEDURE InicializarValoresPadrao()
+		THIS.this_nQtdes = 1
+		THIS.this_nFretes = 2
+		THIS.this_cCidchaves = fUniqueIds()
+	ENDPROC
 
-                *-- Colunas NOT NULL sem controle na tela (regra #22)
-                IF VARTYPE(cancelas) = "L"
-                    THIS.this_lCancelas = cancelas
-                ELSE
-                    THIS.this_lCancelas = (NVL(cancelas, 0) = 1)
-                ENDIF
-                THIS.this_cClfis      = TratarNulo(clfis, "")
-                THIS.this_cClifors    = TratarNulo(clifors, "")
-                THIS.this_cCodcons    = TratarNulo(codcons, "")
-                THIS.this_cConds      = TratarNulo(conds, "")
-                THIS.this_nIcms       = TratarNulo(icms, 0)
-                THIS.this_nImpress    = TratarNulo(impress, 0)
-                THIS.this_nIpis       = TratarNulo(ipis, 0)
-                THIS.this_cObs2s      = TratarNulo(obs2s, "")
-                THIS.this_cOperas     = TratarNulo(operas, "")
-                THIS.this_nPerciss    = TratarNulo(perciss, 0)
-                THIS.this_nPesos      = TratarNulo(pesos, 0)
-                IF VARTYPE(regs) = "L"
-                    THIS.this_lRegs = regs
-                ELSE
-                    THIS.this_lRegs = (NVL(regs, 0) = 1)
-                ENDIF
-                THIS.this_nVals       = TratarNulo(vals, 0)
-                THIS.this_nVtotsers   = TratarNulo(vtotsers, 0)
-                THIS.this_cCgcs       = TratarNulo(cgcs, "")
-                IF VARTYPE(correcs) = "L"
-                    THIS.this_lCorrecs = correcs
-                ELSE
-                    THIS.this_lCorrecs = (NVL(correcs, 0) = 1)
-                ENDIF
-                THIS.this_cLocals     = TratarNulo(locals, "")
-                THIS.this_nNtrans     = TratarNulo(ntrans, 0)
-                THIS.this_cCodservs   = TratarNulo(codservs, "")
-                THIS.this_cDescservs  = TratarNulo(descservs, "")
-                THIS.this_nChkenvias  = TratarNulo(chkenvias, 0)
-                THIS.this_nLoterps    = TratarNulo(loterps, 0)
-                THIS.this_nNumrps     = TratarNulo(numrps, 0)
-                THIS.this_nPcofins    = TratarNulo(pcofins, 0)
-                THIS.this_nPcsll      = TratarNulo(pcsll, 0)
-                THIS.this_nPinss      = TratarNulo(pinss, 0)
-                THIS.this_nPirf       = TratarNulo(pirf, 0)
-                THIS.this_nPpis       = TratarNulo(ppis, 0)
-                THIS.this_cSerierps   = TratarNulo(serierps, "")
-                THIS.this_cTiporps    = TratarNulo(tiporps, "")
-                THIS.this_nValiis     = TratarNulo(valiis, 0)
-                THIS.this_cNfeprt     = TratarNulo(nfeprt, "")
-                THIS.this_cChnfes     = TratarNulo(chnfes, "")
-                THIS.this_cPrestservs = TratarNulo(prestservs, "")
-                THIS.this_nVfcpst     = TratarNulo(vfcpst, 0)
-                IF TYPE("numeronota") != "U"
-                    THIS.this_cNumeroNota = TratarNulo(numeronota, "")
-                ENDIF
-                THIS.this_nChkrastreio = TratarNulo(chkrastreio, 0)
-                IF TYPE("chaveexterna") != "U"
-                    THIS.this_cChaveExterna = TratarNulo(chaveexterna, "")
-                ENDIF
+	*====================================================================
+	* ValidarDados - Regras do ok.Click legado (modo INSERIR/ALTERAR)
+	* this_cCampoFoco guarda o campo que o form deve focar quando recusar.
+	*====================================================================
+	PROCEDURE ValidarDados()
+		LOCAL loc_lValido, loc_lEdita
+		loc_lValido = .T.
+		THIS.this_cMensagemErro = ""
+		THIS.this_cCampoFoco = ""
 
-                loc_lSucesso = .T.
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "Erro em sigopfisBO.CarregarDoCursor")
-        ENDTRY
+		loc_lEdita = INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
 
-        RETURN loc_lSucesso
-    ENDPROC
+		*-- C.F.O.P. obrigatorio
+		IF loc_lValido AND loc_lEdita AND EMPTY(ALLTRIM(NVL(THIS.this_cCfis, "")))
+			THIS.this_cMensagemErro = "Obrigat" + CHR(243) + "rio Informar C.F.O.P."
+			THIS.this_cCampoFoco = "Get_ClFiscal"
+			loc_lValido = .F.
+		ENDIF
 
-    *==========================================================================
-    * CarregarPorCidchaves - carrega o registro de SigMvNfi cuja PK bate com
-    * this_cCidchaves (equivalente ao form PAI ja ter posicionado o cursor
-    * global crSigMvNfi no legado). SELECT em cursor TEMPORARIO + CarregarDoCursor
-    * (regra CLAUDE.md #8 - SEMPRE SELECT (alias) antes de ler campo, nunca
-    * campo). Chamado pelo Form ao abrir em modo ALTERAR/VISUALIZAR.
-    *==========================================================================
-    PROCEDURE CarregarPorCidchaves()
-        LOCAL loc_cSQL, loc_nResultado, loc_lSucesso, loc_lProsseguir, loc_oErro
-        loc_lSucesso    = .F.
-        loc_lProsseguir = !EMPTY(ALLTRIM(NVL(THIS.this_cCidchaves, "")))
+		*-- Tipo de tributacao de servico 3 ou 4 exige codigo do beneficio (Mena 10/06/2014)
+		IF loc_lValido AND loc_lEdita AND INLIST(THIS.this_nTptribsers, 3, 4) AND EMPTY(ALLTRIM(NVL(THIS.this_cCodbenefs, "")))
+			THIS.this_cMensagemErro = "Obrigat" + CHR(243) + "rio C" + CHR(243) + "digo do benef" + CHR(237) + "cio no servi" + CHR(231) + "o"
+			THIS.this_cCampoFoco = "Get_cbene"
+			loc_lValido = .F.
+		ENDIF
 
-        TRY
-            IF loc_lProsseguir
-                IF USED("cursor_4c_CargaNfi")
-                    USE IN cursor_4c_CargaNfi
-                ENDIF
+		*-- Chave de acesso NFe: vazia ou com exatamente 44 caracteres
+		IF loc_lValido AND !EMPTY(ALLTRIM(NVL(THIS.this_cNfechv, ""))) AND LEN(ALLTRIM(THIS.this_cNfechv)) <> 44
+			THIS.this_cMensagemErro = "Obrigat" + CHR(243) + "rio Informar 44 Caracteres no Campo Chave de Acesso NFe"
+			THIS.this_cCampoFoco = "GetChave"
+			loc_lValido = .F.
+		ENDIF
 
-                loc_cSQL = "SELECT * FROM SigMvNfi WHERE cidchaves = " + ;
-                    EscaparSQL(LEFT(ALLTRIM(THIS.this_cCidchaves), 20))
+		*-- Data de saida obrigatoria quando SigOpCdi.obrdtsai = 1
+		IF loc_lValido AND loc_lEdita AND THIS.this_nObrDtSai = 1 AND EMPTY(THIS.this_dDtsaidas)
+			THIS.this_cMensagemErro = "Obrigat" + CHR(243) + "rio Informar Data de Sa" + CHR(237) + "da"
+			THIS.this_cCampoFoco = "Get_Saidas"
+			loc_lValido = .F.
+		ENDIF
 
-                loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_CargaNfi")
+		RETURN loc_lValido
+	ENDPROC
 
-                IF loc_nResultado < 0
-                    MsgErro("Erro ao carregar dados fiscais da nota:" + CHR(13) + ;
-                        CapturarErroSQL(), "Erro SQL")
-                ELSE
-                    IF USED("cursor_4c_CargaNfi") AND RECCOUNT("cursor_4c_CargaNfi") > 0
-                        loc_lSucesso = THIS.CarregarDoCursor("cursor_4c_CargaNfi")
-                    ENDIF
-                ENDIF
+	*====================================================================
+	* SerieCadastrada - Existe SigCdSer para a serie (empresa, depois Space(3))?
+	* Legado: CursorQuery('SigCdSer','crTmpSerie','EmpCods', Emps + Serie) e,
+	* se EOF, repete com Space(3) + Serie. SigCdSer.empcods = emps(3) + cods(3).
+	*====================================================================
+	PROCEDURE SerieCadastrada(par_cEmps, par_cSerie)
+		LOCAL loc_lAchou, loc_nResultado, loc_nTentativa, loc_cChave
+		loc_lAchou = .F.
 
-                IF USED("cursor_4c_CargaNfi")
-                    USE IN cursor_4c_CargaNfi
-                ENDIF
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "Erro em sigopfisBO.CarregarPorCidchaves")
-        ENDTRY
+		TRY
+			FOR loc_nTentativa = 1 TO 2
+				IF !loc_lAchou
+					loc_cChave = IIF(loc_nTentativa = 1, PADR(par_cEmps, 3), SPACE(3)) + PADR(par_cSerie, 3)
+					loc_nResultado = SQLEXEC(gnConnHandle, ;
+						"SELECT cods FROM SigCdSer WHERE empcods = " + EscaparSQL(loc_cChave), "cursor_4c_SerTmp")
+					IF loc_nResultado >= 0 AND RECCOUNT("cursor_4c_SerTmp") > 0
+						loc_lAchou = .T.
+					ENDIF
+					IF USED("cursor_4c_SerTmp")
+						USE IN cursor_4c_SerTmp
+					ENDIF
+				ENDIF
+			ENDFOR
+		CATCH TO loc_oErro
+			MsgErro("Erro ao consultar s" + CHR(233) + "rie:" + CHR(13) + loc_oErro.Message, "Erro")
+		ENDTRY
 
-        RETURN loc_lSucesso
-    ENDPROC
+		RETURN loc_lAchou
+	ENDPROC
 
-    *==========================================================================
-    * Inserir - Insere novo registro em SigMvNfi
-    * PK (cidchaves) gerada via fUniqueIds() se ainda nao preenchida (regra #22
-    * - NUNCA string vazia, senao o 2o registro colide no indice unico)
-    *==========================================================================
-    PROTECTED PROCEDURE Inserir()
-        LOCAL loc_cSQL, loc_nResult, loc_lSucesso
-        loc_lSucesso = .F.
+	*====================================================================
+	* AntesDeGravar - Aviso (nao bloqueante) de serie sem cadastro, como o legado
+	*====================================================================
+	PROTECTED PROCEDURE AntesDeGravar()
+		IF INLIST(THIS.this_cOpEscolha, "INSERIR", "ALTERAR")
+			IF !THIS.SerieCadastrada(THIS.this_cMovEmps, THIS.this_cSeries)
+				MsgAviso("Aten" + CHR(231) + CHR(227) + "o! N" + CHR(227) + "o existe Cadastro da S" + CHR(233) + "rie " + ;
+					ALLTRIM(THIS.this_cSeries) + " para a Empresa " + ALLTRIM(THIS.this_cMovEmps), ;
+					"Cadastro de S" + CHR(233) + "rie")
+			ENDIF
+		ENDIF
 
-        TRY
-            IF EMPTY(ALLTRIM(NVL(THIS.this_cCidchaves, "")))
-                THIS.this_cCidchaves = LEFT(fUniqueIds(), 20)
-            ENDIF
+		RETURN .T.
+	ENDPROC
 
-            *-- Campo computado: Emps + Dopes + Numes (chave de movimentacao,
-            *-- regra #42 - NUNCA ALLTRIM nas partes internas)
-            THIS.this_cEmpDopNums = PADR(THIS.this_cEmps, 3) + PADR(THIS.this_cDopes, 20) + STR(THIS.this_nNumes, 6)
+	*====================================================================
+	* ObterChavePrimaria - PK real eh cidchaves; sem ela, a chave do movimento
+	*====================================================================
+	PROTECTED PROCEDURE ObterChavePrimaria()
+		IF !EMPTY(THIS.this_cCidchaves)
+			RETURN ALLTRIM(THIS.this_cCidchaves)
+		ENDIF
 
-            *-- Quebrado em multiplas atribuicoes (nao um unico "+;" continuado):
-            *-- VFP9 junta linhas continuadas por ";" numa unica LINHA LOGICA
-            *-- com limite de 8192 caracteres ("Line is too long" em runtime).
-            loc_cSQL = "INSERT INTO SigMvNfi ("
-            loc_cSQL = loc_cSQL + "cidchaves, empdopnums, emps, dopes, numes,"
-            loc_cSQL = loc_cSQL + "nfis, series, especienfs, emis, selos, dtsaidas, cfis, cfosubs,"
-            loc_cSQL = loc_cSQL + "basecipis, valipis, basecicms, valicms, totprods, totnotas,"
-            loc_cSQL = loc_cSQL + "bcicmss, icmss, basecic2s, basecic3s, basecip2s, basecip3s, ipincreds,"
-            loc_cSQL = loc_cSQL + "vlfretes, vlseguros, despaces, frticms, frtipis, segicms, segipis, desicms, desipis,"
-            loc_cSQL = loc_cSQL + "obsfretes, obspliqs, obspbrus,"
-            loc_cSQL = loc_cSQL + "codtrans, fretes, placas, ufplacas, qtdes, espes, marcas, numeros, pliqs, pbrus, obss,"
-            loc_cSQL = loc_cSQL + "nfechv, nfechvc, ndis, dregdis, ddesembs,"
-            loc_cSQL = loc_cSQL + "tptribsers, codbenefs, codsrvfis, vdeducoes, vdscconds, vdsciconds, outretens,"
-            loc_cSQL = loc_cSQL + "issretidos, tiponfs, vtotiss, virf, vinss, vpis, vcsll, vcofins,"
-            loc_cSQL = loc_cSQL + "cancelas, clfis, clifors, codcons, conds, icms, impress, ipis, obs2s, operas,"
-            loc_cSQL = loc_cSQL + "perciss, pesos, regs, vals, vtotsers, cgcs, correcs, locals, ntrans,"
-            loc_cSQL = loc_cSQL + "codservs, descservs, chkenvias, loterps, numrps, pcofins, pcsll, pinss, pirf, ppis,"
-            loc_cSQL = loc_cSQL + "serierps, tiporps, valiis, nfeprt, chnfes, prestservs, vfcpst,"
-            loc_cSQL = loc_cSQL + "NumeroNota, chkrastreio, chaveexterna"
-            loc_cSQL = loc_cSQL + ") VALUES ("
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCidchaves, 20)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cEmpDopNums, 29)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cEmps, 3)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cDopes, 20)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nNumes, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cNFis, 6)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cSeries, 8)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cEspecieNFs, 6)) + ","
-            loc_cSQL = loc_cSQL + FormatarDataSQL(THIS.this_dEmis) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nSelos, 0) + ","
-            loc_cSQL = loc_cSQL + FormatarDataSQL(THIS.this_dDtSaidas) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCFis, 10)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCfoSubs, 10)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nBasecIpis, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nValIpis, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nBasecIcms, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nValIcms, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nTotProds, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nTotNotas, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nBcicmss, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nIcmss, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nBasecic2s, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nBasecic3s, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nBasecIp2s, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nBasecip3s, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nIpiNCreds, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVlFretes, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVlSeguros, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nDespAces, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nFrtIcms, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nFrtIpis, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nSegIcms, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nSegIpis, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nDesIcms, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nDesIpis, 2) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cObsFretes, 10)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cObspliqs, 10)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cObspbrus, 10)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodTrans, 10)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nFretes, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cPlacas, 8)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cUfPlacas, 2)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nQtdes, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cEspes, 10)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cMarcas, 10)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cNumeros, 10)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPLiqs, 3) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPBrus, 3) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cObss, 40)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cNfechv, 44)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cNfechvc, 44)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cNdis, 10)) + ","
-            loc_cSQL = loc_cSQL + FormatarDataSQL(THIS.this_dDregdis) + ","
-            loc_cSQL = loc_cSQL + FormatarDataSQL(THIS.this_dDdesembs) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nTptribsers, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodbenefs, 3)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodsrvfis, 6)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVdeducoes, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVdscconds, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVdsciconds, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nOutretens, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nIssretidos, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cTiponfs, 2)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVtotiss, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVirf, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVinss, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVpis, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVcsll, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVcofins, 2) + ","
-            loc_cSQL = loc_cSQL + IIF(THIS.this_lCancelas, 1, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cClfis, 12)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cClifors, 20)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodcons, 9)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cConds, 12)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nIcms, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nImpress, 0) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nIpis, 2) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cObs2s, 40)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cOperas, 1)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPerciss, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPesos, 2) + ","
-            loc_cSQL = loc_cSQL + IIF(THIS.this_lRegs, 1, 0) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVals, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVtotsers, 2) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCgcs, 21)) + ","
-            loc_cSQL = loc_cSQL + IIF(THIS.this_lCorrecs, 1, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cLocals, 10)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nNtrans, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cCodservs, 10)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cDescservs, 40)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nChkenvias, 0) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nLoterps, 0) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nNumrps, 0) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPcofins, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPcsll, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPinss, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPirf, 2) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nPpis, 2) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cSerierps, 5)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cTiporps, 5)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nValiis, 2) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cNfeprt, 15)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cChnfes, 44)) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cPrestservs, 7)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nVfcpst, 2) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cNumeroNota, 10)) + ","
-            loc_cSQL = loc_cSQL + FormatarNumeroSQL(THIS.this_nChkrastreio, 0) + ","
-            loc_cSQL = loc_cSQL + EscaparSQL(LEFT(THIS.this_cChaveExterna, 33)) + ")"
+		RETURN ALLTRIM(THIS.this_cEmpdopnums)
+	ENDPROC
 
-            IF USED("cursor_4c_Insert")
-                USE IN cursor_4c_Insert
-            ENDIF
+	*====================================================================
+	* LimparDados - Zera todas as propriedades (registro em branco)
+	*====================================================================
+	PROCEDURE LimparDados()
+		DODEFAULT()
 
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Insert")
+		THIS.this_nBasecicms         = 0
+		THIS.this_nBasecipis         = 0
+		THIS.this_lCancelas          = .F.
+		THIS.this_cCfis              = ""
+		THIS.this_cClfis             = ""
+		THIS.this_cClifors           = ""
+		THIS.this_cCodcons           = ""
+		THIS.this_cCodtrans          = ""
+		THIS.this_cConds             = ""
+		THIS.this_dDatans            = {}
+		THIS.this_dDatatrans         = {}
+		THIS.this_cDescsers          = ""
+		THIS.this_nDespaces          = 0
+		THIS.this_cDopes             = ""
+		THIS.this_dEmis              = {}
+		THIS.this_cEmps              = ""
+		THIS.this_cEspes             = ""
+		THIS.this_nFretes            = 0
+		THIS.this_nIcms              = 0
+		THIS.this_nImpress           = 0
+		THIS.this_nIpincreds         = 0
+		THIS.this_nIpis              = 0
+		THIS.this_cMarcas            = ""
+		THIS.this_cNfis              = ""
+		THIS.this_cNumeros           = ""
+		THIS.this_nNumes             = 0
+		THIS.this_cObs2s             = ""
+		THIS.this_cObss              = ""
+		THIS.this_cOperas            = ""
+		THIS.this_nPbrus             = 0
+		THIS.this_nPerciss           = 0
+		THIS.this_nPesos             = 0
+		THIS.this_cPlacas            = ""
+		THIS.this_nPliqs             = 0
+		THIS.this_nQtdes             = 0
+		THIS.this_lRegs              = .F.
+		THIS.this_cSeries            = ""
+		THIS.this_nTotnotas          = 0
+		THIS.this_nTotprods          = 0
+		THIS.this_cUfplacas          = ""
+		THIS.this_nValicms           = 0
+		THIS.this_nValipis           = 0
+		THIS.this_nVals              = 0
+		THIS.this_nVlfretes          = 0
+		THIS.this_nVlseguros         = 0
+		THIS.this_nVtotiss           = 0
+		THIS.this_nVtotsers          = 0
+		THIS.this_dDtsaidas          = {}
+		THIS.this_cEspecienfs        = ""
+		THIS.this_nBasecic2s         = 0
+		THIS.this_nBasecic3s         = 0
+		THIS.this_nBasecip2s         = 0
+		THIS.this_nBasecip3s         = 0
+		THIS.this_cCgcs              = ""
+		THIS.this_dImportas          = {}
+		THIS.this_lCorrecs           = .F.
+		THIS.this_cLocals            = ""
+		THIS.this_nNtrans            = 0
+		THIS.this_nSelos             = 0
+		THIS.this_cCidchaves         = ""
+		THIS.this_dInvcbds           = {}
+		THIS.this_cEmpdopnums        = ""
+		THIS.this_cObsfretes         = ""
+		THIS.this_cObspbrus          = ""
+		THIS.this_cObspliqs          = ""
+		THIS.this_nBcicmss           = 0
+		THIS.this_cCfosubs           = ""
+		THIS.this_nDesicms           = 0
+		THIS.this_nDesipis           = 0
+		THIS.this_nFrticms           = 0
+		THIS.this_nFrtipis           = 0
+		THIS.this_nIcmss             = 0
+		THIS.this_nSegicms           = 0
+		THIS.this_nSegipis           = 0
+		THIS.this_cCodservs          = ""
+		THIS.this_cDescservs         = ""
+		THIS.this_nChkenvias         = 0
+		THIS.this_nLoterps           = 0
+		THIS.this_nNumrps            = 0
+		THIS.this_nPcofins           = 0
+		THIS.this_nPcsll             = 0
+		THIS.this_nPinss             = 0
+		THIS.this_nPirf              = 0
+		THIS.this_nPpis              = 0
+		THIS.this_cSerierps          = ""
+		THIS.this_cTiporps           = ""
+		THIS.this_nVcofins           = 0
+		THIS.this_nVcsll             = 0
+		THIS.this_nVinss             = 0
+		THIS.this_nVirf              = 0
+		THIS.this_nVpis              = 0
+		THIS.this_nValiis            = 0
+		THIS.this_cNfechv            = ""
+		THIS.this_cNfepdf            = ""
+		THIS.this_cNfeprt            = ""
+		THIS.this_cNfetxt            = ""
+		THIS.this_cNfexml            = ""
+		THIS.this_cCanxml            = ""
+		THIS.this_dDdesembs          = {}
+		THIS.this_dDregdis           = {}
+		THIS.this_cNdis              = ""
+		THIS.this_cNfechvc           = ""
+		THIS.this_cChnfes            = ""
+		THIS.this_cCodbenefs         = ""
+		THIS.this_cCodsrvfis         = ""
+		THIS.this_nIssretidos        = 0
+		THIS.this_nOutretens         = 0
+		THIS.this_cPrestservs        = ""
+		THIS.this_cTiponfs           = ""
+		THIS.this_nTptribsers        = 0
+		THIS.this_nVdeducoes         = 0
+		THIS.this_nVdscconds         = 0
+		THIS.this_nVdsciconds        = 0
+		THIS.this_nChkrastreio       = 0
+		THIS.this_nVfcpst            = 0
+		THIS.this_cChaveexterna      = ""
+		THIS.this_cNumeronota        = ""
 
-            IF loc_nResult < 0
-                MsgErro("Erro ao inserir dados fiscais da nota:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
-            ELSE
-                THIS.RegistrarAuditoria("INSERT")
-                IF USED("cursor_4c_Insert")
-                    USE IN cursor_4c_Insert
-                ENDIF
-                loc_lSucesso = .T.
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "Erro em sigopfisBO.Inserir")
-        ENDTRY
+		*-- Movimento corrente e estado do form voltam ao inicio
+		THIS.this_cMovEmps = ""
+		THIS.this_cMovDopes = ""
+		THIS.this_nMovNumes = 0
+		THIS.this_cMovContaEs = ""
+		THIS.this_cMovLocalEnts = ""
+		THIS.this_cMovIDEntrega = ""
+		THIS.this_nMovValVars = 0
+		THIS.this_cMovCodObs = ""
+		THIS.this_cMovObsEs = ""
+		THIS.this_nNfServicos = 0
+		THIS.this_lEditaFrete = .T.
+		THIS.this_lIpiBaseIcm = .F.
+		THIS.this_lFiltraCfo = .F.
+		THIS.this_lIcmsTtNf = .F.
+		THIS.this_lAltImpostos = .F.
+		THIS.this_nTotalNota = 0
+		THIS.this_nAntValor = 0
+		THIS.this_lMemoEstourado = .F.
+		THIS.this_cDescCfop = ""
+		THIS.this_cDescCfopSub = ""
+		THIS.this_cNomeTransp = ""
+		THIS.this_cEnderecoTransp = ""
+		THIS.this_cCidadeTransp = ""
+		THIS.this_cEstadoTransp = ""
+		THIS.this_cDescBeneficio = ""
+		THIS.this_cDescServicoFis = ""
+		THIS.this_cUfServico = ""
+		THIS.this_cMunServico = ""
+		THIS.this_nTotalImpostosServ = 0
+		THIS.this_nObrDtSai = 0
+		THIS.this_lTemRegistro = .F.
+		THIS.this_cCampoFoco = ""
 
-        RETURN loc_lSucesso
-    ENDPROC
+		RETURN .T.
+	ENDPROC
 
-    *==========================================================================
-    * Atualizar - Atualiza registro existente em SigMvNfi (por cidchaves)
-    *==========================================================================
-    PROTECTED PROCEDURE Atualizar()
-        LOCAL loc_cSQL, loc_nResult, loc_lSucesso
-        loc_lSucesso = .F.
+	*====================================================================
+	* CarregarDoCursor - Mapeia o cursor (SELECT * FROM SigMvNfi) para as propriedades
+	* Campos lidos por nome (EVALUATE) e SEM ALLTRIM: chaves concatenadas sao posicionais (regra 42).
+	*====================================================================
+	PROCEDURE CarregarDoCursor(par_cAliasCursor)
+		LOCAL loc_lSucesso, loc_cA
+		loc_lSucesso = .F.
 
-        TRY
-            *-- Campo computado: Emps + Dopes + Numes (chave de movimentacao,
-            *-- regra #42 - NUNCA ALLTRIM nas partes internas)
-            THIS.this_cEmpDopNums = PADR(THIS.this_cEmps, 3) + PADR(THIS.this_cDopes, 20) + STR(THIS.this_nNumes, 6)
+		IF VARTYPE(par_cAliasCursor) = "C" AND USED(par_cAliasCursor) AND !EOF(par_cAliasCursor)
+			loc_cA = par_cAliasCursor + "."
+			THIS.this_nBasecicms         = TratarNulo(EVALUATE(loc_cA + "basecicms"), 0)
+			THIS.this_nBasecipis         = TratarNulo(EVALUATE(loc_cA + "basecipis"), 0)
+			THIS.this_lCancelas          = ConverterParaLogico(EVALUATE(loc_cA + "cancelas"))
+			THIS.this_cCfis              = TratarNulo(EVALUATE(loc_cA + "cfis"), "")
+			THIS.this_cClfis             = TratarNulo(EVALUATE(loc_cA + "clfis"), "")
+			THIS.this_cClifors           = TratarNulo(EVALUATE(loc_cA + "clifors"), "")
+			THIS.this_cCodcons           = TratarNulo(EVALUATE(loc_cA + "codcons"), "")
+			THIS.this_cCodtrans          = TratarNulo(EVALUATE(loc_cA + "codtrans"), "")
+			THIS.this_cConds             = TratarNulo(EVALUATE(loc_cA + "conds"), "")
+			THIS.this_dDatans            = TratarNulo(EVALUATE(loc_cA + "datans"), {})
+			THIS.this_dDatatrans         = TratarNulo(EVALUATE(loc_cA + "datatrans"), {})
+			THIS.this_cDescsers          = TratarNulo(EVALUATE(loc_cA + "descsers"), "")
+			THIS.this_nDespaces          = TratarNulo(EVALUATE(loc_cA + "despaces"), 0)
+			THIS.this_cDopes             = TratarNulo(EVALUATE(loc_cA + "dopes"), "")
+			THIS.this_dEmis              = TratarNulo(EVALUATE(loc_cA + "emis"), {})
+			THIS.this_cEmps              = TratarNulo(EVALUATE(loc_cA + "emps"), "")
+			THIS.this_cEspes             = TratarNulo(EVALUATE(loc_cA + "espes"), "")
+			THIS.this_nFretes            = TratarNulo(EVALUATE(loc_cA + "fretes"), 0)
+			THIS.this_nIcms              = TratarNulo(EVALUATE(loc_cA + "icms"), 0)
+			THIS.this_nImpress           = TratarNulo(EVALUATE(loc_cA + "impress"), 0)
+			THIS.this_nIpincreds         = TratarNulo(EVALUATE(loc_cA + "ipincreds"), 0)
+			THIS.this_nIpis              = TratarNulo(EVALUATE(loc_cA + "ipis"), 0)
+			THIS.this_cMarcas            = TratarNulo(EVALUATE(loc_cA + "marcas"), "")
+			THIS.this_cNfis              = TratarNulo(EVALUATE(loc_cA + "nfis"), "")
+			THIS.this_cNumeros           = TratarNulo(EVALUATE(loc_cA + "numeros"), "")
+			THIS.this_nNumes             = TratarNulo(EVALUATE(loc_cA + "numes"), 0)
+			THIS.this_cObs2s             = TratarNulo(EVALUATE(loc_cA + "obs2s"), "")
+			THIS.this_cObss              = TratarNulo(EVALUATE(loc_cA + "obss"), "")
+			THIS.this_cOperas            = TratarNulo(EVALUATE(loc_cA + "operas"), "")
+			THIS.this_nPbrus             = TratarNulo(EVALUATE(loc_cA + "pbrus"), 0)
+			THIS.this_nPerciss           = TratarNulo(EVALUATE(loc_cA + "perciss"), 0)
+			THIS.this_nPesos             = TratarNulo(EVALUATE(loc_cA + "pesos"), 0)
+			THIS.this_cPlacas            = TratarNulo(EVALUATE(loc_cA + "placas"), "")
+			THIS.this_nPliqs             = TratarNulo(EVALUATE(loc_cA + "pliqs"), 0)
+			THIS.this_nQtdes             = TratarNulo(EVALUATE(loc_cA + "qtdes"), 0)
+			THIS.this_lRegs              = ConverterParaLogico(EVALUATE(loc_cA + "regs"))
+			THIS.this_cSeries            = TratarNulo(EVALUATE(loc_cA + "series"), "")
+			THIS.this_nTotnotas          = TratarNulo(EVALUATE(loc_cA + "totnotas"), 0)
+			THIS.this_nTotprods          = TratarNulo(EVALUATE(loc_cA + "totprods"), 0)
+			THIS.this_cUfplacas          = TratarNulo(EVALUATE(loc_cA + "ufplacas"), "")
+			THIS.this_nValicms           = TratarNulo(EVALUATE(loc_cA + "valicms"), 0)
+			THIS.this_nValipis           = TratarNulo(EVALUATE(loc_cA + "valipis"), 0)
+			THIS.this_nVals              = TratarNulo(EVALUATE(loc_cA + "vals"), 0)
+			THIS.this_nVlfretes          = TratarNulo(EVALUATE(loc_cA + "vlfretes"), 0)
+			THIS.this_nVlseguros         = TratarNulo(EVALUATE(loc_cA + "vlseguros"), 0)
+			THIS.this_nVtotiss           = TratarNulo(EVALUATE(loc_cA + "vtotiss"), 0)
+			THIS.this_nVtotsers          = TratarNulo(EVALUATE(loc_cA + "vtotsers"), 0)
+			THIS.this_dDtsaidas          = TratarNulo(EVALUATE(loc_cA + "dtsaidas"), {})
+			THIS.this_cEspecienfs        = TratarNulo(EVALUATE(loc_cA + "especienfs"), "")
+			THIS.this_nBasecic2s         = TratarNulo(EVALUATE(loc_cA + "basecic2s"), 0)
+			THIS.this_nBasecic3s         = TratarNulo(EVALUATE(loc_cA + "basecic3s"), 0)
+			THIS.this_nBasecip2s         = TratarNulo(EVALUATE(loc_cA + "basecip2s"), 0)
+			THIS.this_nBasecip3s         = TratarNulo(EVALUATE(loc_cA + "basecip3s"), 0)
+			THIS.this_cCgcs              = TratarNulo(EVALUATE(loc_cA + "cgcs"), "")
+			THIS.this_dImportas          = TratarNulo(EVALUATE(loc_cA + "importas"), {})
+			THIS.this_lCorrecs           = ConverterParaLogico(EVALUATE(loc_cA + "correcs"))
+			THIS.this_cLocals            = TratarNulo(EVALUATE(loc_cA + "locals"), "")
+			THIS.this_nNtrans            = TratarNulo(EVALUATE(loc_cA + "ntrans"), 0)
+			THIS.this_nSelos             = TratarNulo(EVALUATE(loc_cA + "selos"), 0)
+			THIS.this_cCidchaves         = TratarNulo(EVALUATE(loc_cA + "cidchaves"), "")
+			THIS.this_dInvcbds           = TratarNulo(EVALUATE(loc_cA + "invcbds"), {})
+			THIS.this_cEmpdopnums        = TratarNulo(EVALUATE(loc_cA + "empdopnums"), "")
+			THIS.this_cObsfretes         = TratarNulo(EVALUATE(loc_cA + "obsfretes"), "")
+			THIS.this_cObspbrus          = TratarNulo(EVALUATE(loc_cA + "obspbrus"), "")
+			THIS.this_cObspliqs          = TratarNulo(EVALUATE(loc_cA + "obspliqs"), "")
+			THIS.this_nBcicmss           = TratarNulo(EVALUATE(loc_cA + "bcicmss"), 0)
+			THIS.this_cCfosubs           = TratarNulo(EVALUATE(loc_cA + "cfosubs"), "")
+			THIS.this_nDesicms           = TratarNulo(EVALUATE(loc_cA + "desicms"), 0)
+			THIS.this_nDesipis           = TratarNulo(EVALUATE(loc_cA + "desipis"), 0)
+			THIS.this_nFrticms           = TratarNulo(EVALUATE(loc_cA + "frticms"), 0)
+			THIS.this_nFrtipis           = TratarNulo(EVALUATE(loc_cA + "frtipis"), 0)
+			THIS.this_nIcmss             = TratarNulo(EVALUATE(loc_cA + "icmss"), 0)
+			THIS.this_nSegicms           = TratarNulo(EVALUATE(loc_cA + "segicms"), 0)
+			THIS.this_nSegipis           = TratarNulo(EVALUATE(loc_cA + "segipis"), 0)
+			THIS.this_cCodservs          = TratarNulo(EVALUATE(loc_cA + "codservs"), "")
+			THIS.this_cDescservs         = TratarNulo(EVALUATE(loc_cA + "descservs"), "")
+			THIS.this_nChkenvias         = TratarNulo(EVALUATE(loc_cA + "chkenvias"), 0)
+			THIS.this_nLoterps           = TratarNulo(EVALUATE(loc_cA + "loterps"), 0)
+			THIS.this_nNumrps            = TratarNulo(EVALUATE(loc_cA + "numrps"), 0)
+			THIS.this_nPcofins           = TratarNulo(EVALUATE(loc_cA + "pcofins"), 0)
+			THIS.this_nPcsll             = TratarNulo(EVALUATE(loc_cA + "pcsll"), 0)
+			THIS.this_nPinss             = TratarNulo(EVALUATE(loc_cA + "pinss"), 0)
+			THIS.this_nPirf              = TratarNulo(EVALUATE(loc_cA + "pirf"), 0)
+			THIS.this_nPpis              = TratarNulo(EVALUATE(loc_cA + "ppis"), 0)
+			THIS.this_cSerierps          = TratarNulo(EVALUATE(loc_cA + "serierps"), "")
+			THIS.this_cTiporps           = TratarNulo(EVALUATE(loc_cA + "tiporps"), "")
+			THIS.this_nVcofins           = TratarNulo(EVALUATE(loc_cA + "vcofins"), 0)
+			THIS.this_nVcsll             = TratarNulo(EVALUATE(loc_cA + "vcsll"), 0)
+			THIS.this_nVinss             = TratarNulo(EVALUATE(loc_cA + "vinss"), 0)
+			THIS.this_nVirf              = TratarNulo(EVALUATE(loc_cA + "virf"), 0)
+			THIS.this_nVpis              = TratarNulo(EVALUATE(loc_cA + "vpis"), 0)
+			THIS.this_nValiis            = TratarNulo(EVALUATE(loc_cA + "valiis"), 0)
+			THIS.this_cNfechv            = TratarNulo(EVALUATE(loc_cA + "nfechv"), "")
+			THIS.this_cNfepdf            = TratarNulo(EVALUATE(loc_cA + "nfepdf"), "")
+			THIS.this_cNfeprt            = TratarNulo(EVALUATE(loc_cA + "nfeprt"), "")
+			THIS.this_cNfetxt            = TratarNulo(EVALUATE(loc_cA + "nfetxt"), "")
+			THIS.this_cNfexml            = TratarNulo(EVALUATE(loc_cA + "nfexml"), "")
+			THIS.this_cCanxml            = TratarNulo(EVALUATE(loc_cA + "canxml"), "")
+			THIS.this_dDdesembs          = TratarNulo(EVALUATE(loc_cA + "ddesembs"), {})
+			THIS.this_dDregdis           = TratarNulo(EVALUATE(loc_cA + "dregdis"), {})
+			THIS.this_cNdis              = TratarNulo(EVALUATE(loc_cA + "ndis"), "")
+			THIS.this_cNfechvc           = TratarNulo(EVALUATE(loc_cA + "nfechvc"), "")
+			THIS.this_cChnfes            = TratarNulo(EVALUATE(loc_cA + "chnfes"), "")
+			THIS.this_cCodbenefs         = TratarNulo(EVALUATE(loc_cA + "codbenefs"), "")
+			THIS.this_cCodsrvfis         = TratarNulo(EVALUATE(loc_cA + "codsrvfis"), "")
+			THIS.this_nIssretidos        = TratarNulo(EVALUATE(loc_cA + "issretidos"), 0)
+			THIS.this_nOutretens         = TratarNulo(EVALUATE(loc_cA + "outretens"), 0)
+			THIS.this_cPrestservs        = TratarNulo(EVALUATE(loc_cA + "prestservs"), "")
+			THIS.this_cTiponfs           = TratarNulo(EVALUATE(loc_cA + "tiponfs"), "")
+			THIS.this_nTptribsers        = TratarNulo(EVALUATE(loc_cA + "tptribsers"), 0)
+			THIS.this_nVdeducoes         = TratarNulo(EVALUATE(loc_cA + "vdeducoes"), 0)
+			THIS.this_nVdscconds         = TratarNulo(EVALUATE(loc_cA + "vdscconds"), 0)
+			THIS.this_nVdsciconds        = TratarNulo(EVALUATE(loc_cA + "vdsciconds"), 0)
+			THIS.this_nChkrastreio       = TratarNulo(EVALUATE(loc_cA + "chkrastreio"), 0)
+			THIS.this_nVfcpst            = TratarNulo(EVALUATE(loc_cA + "vfcpst"), 0)
+			THIS.this_cChaveexterna      = TratarNulo(EVALUATE(loc_cA + "chaveexterna"), "")
+			THIS.this_cNumeronota        = TratarNulo(EVALUATE(loc_cA + "numeronota"), "")
+			THIS.this_lTemRegistro = .T.
+			loc_lSucesso = .T.
+		ENDIF
 
-            *-- Quebrado em multiplas atribuicoes (nao um unico "+;" continuado):
-            *-- VFP9 junta linhas continuadas por ";" numa unica LINHA LOGICA
-            *-- com limite de 8192 caracteres ("Line is too long" em runtime).
-            loc_cSQL = "UPDATE SigMvNfi SET"
-            loc_cSQL = loc_cSQL + " empdopnums = " + EscaparSQL(LEFT(THIS.this_cEmpDopNums, 29)) + ","
-            loc_cSQL = loc_cSQL + " emps = " + EscaparSQL(LEFT(THIS.this_cEmps, 3)) + ","
-            loc_cSQL = loc_cSQL + " dopes = " + EscaparSQL(LEFT(THIS.this_cDopes, 20)) + ","
-            loc_cSQL = loc_cSQL + " numes = " + FormatarNumeroSQL(THIS.this_nNumes, 0) + ","
-            loc_cSQL = loc_cSQL + " nfis = " + EscaparSQL(LEFT(THIS.this_cNFis, 6)) + ","
-            loc_cSQL = loc_cSQL + " series = " + EscaparSQL(LEFT(THIS.this_cSeries, 8)) + ","
-            loc_cSQL = loc_cSQL + " especienfs = " + EscaparSQL(LEFT(THIS.this_cEspecieNFs, 6)) + ","
-            loc_cSQL = loc_cSQL + " emis = " + FormatarDataSQL(THIS.this_dEmis) + ","
-            loc_cSQL = loc_cSQL + " selos = " + FormatarNumeroSQL(THIS.this_nSelos, 0) + ","
-            loc_cSQL = loc_cSQL + " dtsaidas = " + FormatarDataSQL(THIS.this_dDtSaidas) + ","
-            loc_cSQL = loc_cSQL + " cfis = " + EscaparSQL(LEFT(THIS.this_cCFis, 10)) + ","
-            loc_cSQL = loc_cSQL + " cfosubs = " + EscaparSQL(LEFT(THIS.this_cCfoSubs, 10)) + ","
-            loc_cSQL = loc_cSQL + " basecipis = " + FormatarNumeroSQL(THIS.this_nBasecIpis, 2) + ","
-            loc_cSQL = loc_cSQL + " valipis = " + FormatarNumeroSQL(THIS.this_nValIpis, 2) + ","
-            loc_cSQL = loc_cSQL + " basecicms = " + FormatarNumeroSQL(THIS.this_nBasecIcms, 2) + ","
-            loc_cSQL = loc_cSQL + " valicms = " + FormatarNumeroSQL(THIS.this_nValIcms, 2) + ","
-            loc_cSQL = loc_cSQL + " totprods = " + FormatarNumeroSQL(THIS.this_nTotProds, 2) + ","
-            loc_cSQL = loc_cSQL + " totnotas = " + FormatarNumeroSQL(THIS.this_nTotNotas, 2) + ","
-            loc_cSQL = loc_cSQL + " bcicmss = " + FormatarNumeroSQL(THIS.this_nBcicmss, 2) + ","
-            loc_cSQL = loc_cSQL + " icmss = " + FormatarNumeroSQL(THIS.this_nIcmss, 2) + ","
-            loc_cSQL = loc_cSQL + " basecic2s = " + FormatarNumeroSQL(THIS.this_nBasecic2s, 2) + ","
-            loc_cSQL = loc_cSQL + " basecic3s = " + FormatarNumeroSQL(THIS.this_nBasecic3s, 2) + ","
-            loc_cSQL = loc_cSQL + " basecip2s = " + FormatarNumeroSQL(THIS.this_nBasecIp2s, 2) + ","
-            loc_cSQL = loc_cSQL + " basecip3s = " + FormatarNumeroSQL(THIS.this_nBasecip3s, 2) + ","
-            loc_cSQL = loc_cSQL + " ipincreds = " + FormatarNumeroSQL(THIS.this_nIpiNCreds, 2) + ","
-            loc_cSQL = loc_cSQL + " vlfretes = " + FormatarNumeroSQL(THIS.this_nVlFretes, 2) + ","
-            loc_cSQL = loc_cSQL + " vlseguros = " + FormatarNumeroSQL(THIS.this_nVlSeguros, 2) + ","
-            loc_cSQL = loc_cSQL + " despaces = " + FormatarNumeroSQL(THIS.this_nDespAces, 2) + ","
-            loc_cSQL = loc_cSQL + " frticms = " + FormatarNumeroSQL(THIS.this_nFrtIcms, 2) + ","
-            loc_cSQL = loc_cSQL + " frtipis = " + FormatarNumeroSQL(THIS.this_nFrtIpis, 2) + ","
-            loc_cSQL = loc_cSQL + " segicms = " + FormatarNumeroSQL(THIS.this_nSegIcms, 2) + ","
-            loc_cSQL = loc_cSQL + " segipis = " + FormatarNumeroSQL(THIS.this_nSegIpis, 2) + ","
-            loc_cSQL = loc_cSQL + " desicms = " + FormatarNumeroSQL(THIS.this_nDesIcms, 2) + ","
-            loc_cSQL = loc_cSQL + " desipis = " + FormatarNumeroSQL(THIS.this_nDesIpis, 2) + ","
-            loc_cSQL = loc_cSQL + " obsfretes = " + EscaparSQL(LEFT(THIS.this_cObsFretes, 10)) + ","
-            loc_cSQL = loc_cSQL + " obspliqs = " + EscaparSQL(LEFT(THIS.this_cObspliqs, 10)) + ","
-            loc_cSQL = loc_cSQL + " obspbrus = " + EscaparSQL(LEFT(THIS.this_cObspbrus, 10)) + ","
-            loc_cSQL = loc_cSQL + " codtrans = " + EscaparSQL(LEFT(THIS.this_cCodTrans, 10)) + ","
-            loc_cSQL = loc_cSQL + " fretes = " + FormatarNumeroSQL(THIS.this_nFretes, 0) + ","
-            loc_cSQL = loc_cSQL + " placas = " + EscaparSQL(LEFT(THIS.this_cPlacas, 8)) + ","
-            loc_cSQL = loc_cSQL + " ufplacas = " + EscaparSQL(LEFT(THIS.this_cUfPlacas, 2)) + ","
-            loc_cSQL = loc_cSQL + " qtdes = " + FormatarNumeroSQL(THIS.this_nQtdes, 0) + ","
-            loc_cSQL = loc_cSQL + " espes = " + EscaparSQL(LEFT(THIS.this_cEspes, 10)) + ","
-            loc_cSQL = loc_cSQL + " marcas = " + EscaparSQL(LEFT(THIS.this_cMarcas, 10)) + ","
-            loc_cSQL = loc_cSQL + " numeros = " + EscaparSQL(LEFT(THIS.this_cNumeros, 10)) + ","
-            loc_cSQL = loc_cSQL + " pliqs = " + FormatarNumeroSQL(THIS.this_nPLiqs, 3) + ","
-            loc_cSQL = loc_cSQL + " pbrus = " + FormatarNumeroSQL(THIS.this_nPBrus, 3) + ","
-            loc_cSQL = loc_cSQL + " obss = " + EscaparSQL(LEFT(THIS.this_cObss, 40)) + ","
-            loc_cSQL = loc_cSQL + " nfechv = " + EscaparSQL(LEFT(THIS.this_cNfechv, 44)) + ","
-            loc_cSQL = loc_cSQL + " nfechvc = " + EscaparSQL(LEFT(THIS.this_cNfechvc, 44)) + ","
-            loc_cSQL = loc_cSQL + " ndis = " + EscaparSQL(LEFT(THIS.this_cNdis, 10)) + ","
-            loc_cSQL = loc_cSQL + " dregdis = " + FormatarDataSQL(THIS.this_dDregdis) + ","
-            loc_cSQL = loc_cSQL + " ddesembs = " + FormatarDataSQL(THIS.this_dDdesembs) + ","
-            loc_cSQL = loc_cSQL + " tptribsers = " + FormatarNumeroSQL(THIS.this_nTptribsers, 0) + ","
-            loc_cSQL = loc_cSQL + " codbenefs = " + EscaparSQL(LEFT(THIS.this_cCodbenefs, 3)) + ","
-            loc_cSQL = loc_cSQL + " codsrvfis = " + EscaparSQL(LEFT(THIS.this_cCodsrvfis, 6)) + ","
-            loc_cSQL = loc_cSQL + " vdeducoes = " + FormatarNumeroSQL(THIS.this_nVdeducoes, 2) + ","
-            loc_cSQL = loc_cSQL + " vdscconds = " + FormatarNumeroSQL(THIS.this_nVdscconds, 2) + ","
-            loc_cSQL = loc_cSQL + " vdsciconds = " + FormatarNumeroSQL(THIS.this_nVdsciconds, 2) + ","
-            loc_cSQL = loc_cSQL + " outretens = " + FormatarNumeroSQL(THIS.this_nOutretens, 2) + ","
-            loc_cSQL = loc_cSQL + " issretidos = " + FormatarNumeroSQL(THIS.this_nIssretidos, 0) + ","
-            loc_cSQL = loc_cSQL + " tiponfs = " + EscaparSQL(LEFT(THIS.this_cTiponfs, 2)) + ","
-            loc_cSQL = loc_cSQL + " vtotiss = " + FormatarNumeroSQL(THIS.this_nVtotiss, 2) + ","
-            loc_cSQL = loc_cSQL + " virf = " + FormatarNumeroSQL(THIS.this_nVirf, 2) + ","
-            loc_cSQL = loc_cSQL + " vinss = " + FormatarNumeroSQL(THIS.this_nVinss, 2) + ","
-            loc_cSQL = loc_cSQL + " vpis = " + FormatarNumeroSQL(THIS.this_nVpis, 2) + ","
-            loc_cSQL = loc_cSQL + " vcsll = " + FormatarNumeroSQL(THIS.this_nVcsll, 2) + ","
-            loc_cSQL = loc_cSQL + " vcofins = " + FormatarNumeroSQL(THIS.this_nVcofins, 2) + ","
-            loc_cSQL = loc_cSQL + " cancelas = " + IIF(THIS.this_lCancelas, 1, 0) + ","
-            loc_cSQL = loc_cSQL + " clfis = " + EscaparSQL(LEFT(THIS.this_cClfis, 12)) + ","
-            loc_cSQL = loc_cSQL + " clifors = " + EscaparSQL(LEFT(THIS.this_cClifors, 20)) + ","
-            loc_cSQL = loc_cSQL + " codcons = " + EscaparSQL(LEFT(THIS.this_cCodcons, 9)) + ","
-            loc_cSQL = loc_cSQL + " conds = " + EscaparSQL(LEFT(THIS.this_cConds, 12)) + ","
-            loc_cSQL = loc_cSQL + " icms = " + FormatarNumeroSQL(THIS.this_nIcms, 2) + ","
-            loc_cSQL = loc_cSQL + " impress = " + FormatarNumeroSQL(THIS.this_nImpress, 0) + ","
-            loc_cSQL = loc_cSQL + " ipis = " + FormatarNumeroSQL(THIS.this_nIpis, 2) + ","
-            loc_cSQL = loc_cSQL + " obs2s = " + EscaparSQL(LEFT(THIS.this_cObs2s, 40)) + ","
-            loc_cSQL = loc_cSQL + " operas = " + EscaparSQL(LEFT(THIS.this_cOperas, 1)) + ","
-            loc_cSQL = loc_cSQL + " perciss = " + FormatarNumeroSQL(THIS.this_nPerciss, 2) + ","
-            loc_cSQL = loc_cSQL + " pesos = " + FormatarNumeroSQL(THIS.this_nPesos, 2) + ","
-            loc_cSQL = loc_cSQL + " regs = " + IIF(THIS.this_lRegs, 1, 0) + ","
-            loc_cSQL = loc_cSQL + " vals = " + FormatarNumeroSQL(THIS.this_nVals, 2) + ","
-            loc_cSQL = loc_cSQL + " vtotsers = " + FormatarNumeroSQL(THIS.this_nVtotsers, 2) + ","
-            loc_cSQL = loc_cSQL + " cgcs = " + EscaparSQL(LEFT(THIS.this_cCgcs, 21)) + ","
-            loc_cSQL = loc_cSQL + " correcs = " + IIF(THIS.this_lCorrecs, 1, 0) + ","
-            loc_cSQL = loc_cSQL + " locals = " + EscaparSQL(LEFT(THIS.this_cLocals, 10)) + ","
-            loc_cSQL = loc_cSQL + " ntrans = " + FormatarNumeroSQL(THIS.this_nNtrans, 0) + ","
-            loc_cSQL = loc_cSQL + " codservs = " + EscaparSQL(LEFT(THIS.this_cCodservs, 10)) + ","
-            loc_cSQL = loc_cSQL + " descservs = " + EscaparSQL(LEFT(THIS.this_cDescservs, 40)) + ","
-            loc_cSQL = loc_cSQL + " chkenvias = " + FormatarNumeroSQL(THIS.this_nChkenvias, 0) + ","
-            loc_cSQL = loc_cSQL + " loterps = " + FormatarNumeroSQL(THIS.this_nLoterps, 0) + ","
-            loc_cSQL = loc_cSQL + " numrps = " + FormatarNumeroSQL(THIS.this_nNumrps, 0) + ","
-            loc_cSQL = loc_cSQL + " pcofins = " + FormatarNumeroSQL(THIS.this_nPcofins, 2) + ","
-            loc_cSQL = loc_cSQL + " pcsll = " + FormatarNumeroSQL(THIS.this_nPcsll, 2) + ","
-            loc_cSQL = loc_cSQL + " pinss = " + FormatarNumeroSQL(THIS.this_nPinss, 2) + ","
-            loc_cSQL = loc_cSQL + " pirf = " + FormatarNumeroSQL(THIS.this_nPirf, 2) + ","
-            loc_cSQL = loc_cSQL + " ppis = " + FormatarNumeroSQL(THIS.this_nPpis, 2) + ","
-            loc_cSQL = loc_cSQL + " serierps = " + EscaparSQL(LEFT(THIS.this_cSerierps, 5)) + ","
-            loc_cSQL = loc_cSQL + " tiporps = " + EscaparSQL(LEFT(THIS.this_cTiporps, 5)) + ","
-            loc_cSQL = loc_cSQL + " valiis = " + FormatarNumeroSQL(THIS.this_nValiis, 2) + ","
-            loc_cSQL = loc_cSQL + " nfeprt = " + EscaparSQL(LEFT(THIS.this_cNfeprt, 15)) + ","
-            loc_cSQL = loc_cSQL + " chnfes = " + EscaparSQL(LEFT(THIS.this_cChnfes, 44)) + ","
-            loc_cSQL = loc_cSQL + " prestservs = " + EscaparSQL(LEFT(THIS.this_cPrestservs, 7)) + ","
-            loc_cSQL = loc_cSQL + " vfcpst = " + FormatarNumeroSQL(THIS.this_nVfcpst, 2) + ","
-            loc_cSQL = loc_cSQL + " NumeroNota = " + EscaparSQL(LEFT(THIS.this_cNumeroNota, 10)) + ","
-            loc_cSQL = loc_cSQL + " chkrastreio = " + FormatarNumeroSQL(THIS.this_nChkrastreio, 0) + ","
-            loc_cSQL = loc_cSQL + " chaveexterna = " + EscaparSQL(LEFT(THIS.this_cChaveExterna, 33))
-            loc_cSQL = loc_cSQL + " WHERE cidchaves = " + EscaparSQL(LEFT(THIS.this_cCidchaves, 20))
+		RETURN loc_lSucesso
+	ENDPROC
 
-            IF USED("cursor_4c_Update")
-                USE IN cursor_4c_Update
-            ENDIF
+	*====================================================================
+	* Inserir - INSERT de TODAS as colunas de SigMvNfi (nenhuma NOT NULL fica de fora - regra 22)
+	*====================================================================
+	PROCEDURE Inserir()
+		LOCAL loc_cCols, loc_cVals, loc_cSQL, loc_nResultado, loc_lSucesso
+		loc_lSucesso = .F.
 
-            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_Update")
+		TRY
+			*-- Chave unica (cidchaves char(20)) e chave do movimento (Emps+Dopes+Numes, posicional)
+			IF EMPTY(THIS.this_cCidchaves)
+				THIS.this_cCidchaves = fUniqueIds()
+			ENDIF
+			THIS.this_cEmpdopnums = THIS.MontarChaveMovimento(THIS.this_cEmps, THIS.this_cDopes, THIS.this_nNumes)
 
-            IF loc_nResult < 0
-                MsgErro("Erro ao atualizar dados fiscais da nota:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
-            ELSE
-                THIS.RegistrarAuditoria("UPDATE")
-                IF USED("cursor_4c_Update")
-                    USE IN cursor_4c_Update
-                ENDIF
-                loc_lSucesso = .T.
-            ENDIF
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "Erro em sigopfisBO.Atualizar")
-        ENDTRY
+			loc_cCols = "basecicms, basecipis, cancelas, cfis"
+			loc_cVals = FormatarNumeroSQL(THIS.this_nBasecicms, 2) + ", " + FormatarNumeroSQL(THIS.this_nBasecipis, 2) + ", " + IIF(THIS.this_lCancelas, "1", "0") + ", " + EscaparSQL(LEFT(THIS.this_cCfis, 10))
+			loc_cCols = loc_cCols + ", clfis, clifors, codcons, codtrans"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cClfis, 12)) + ", " + EscaparSQL(LEFT(THIS.this_cClifors, 20)) + ", " + EscaparSQL(LEFT(THIS.this_cCodcons, 9)) + ", " + EscaparSQL(LEFT(THIS.this_cCodtrans, 10))
+			loc_cCols = loc_cCols + ", conds, datans, datatrans, descsers"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cConds, 12)) + ", " + FormatarDataSQL(THIS.this_dDatans) + ", " + FormatarDataSQL(THIS.this_dDatatrans) + ", " + EscaparSQL(THIS.this_cDescsers)
+			loc_cCols = loc_cCols + ", despaces, dopes, emis, emps"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nDespaces, 2) + ", " + EscaparSQL(LEFT(THIS.this_cDopes, 20)) + ", " + FormatarDataSQL(THIS.this_dEmis) + ", " + EscaparSQL(LEFT(THIS.this_cEmps, 3))
+			loc_cCols = loc_cCols + ", espes, fretes, icms, impress"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cEspes, 10)) + ", " + FormatarNumeroSQL(THIS.this_nFretes, 0) + ", " + FormatarNumeroSQL(THIS.this_nIcms, 2) + ", " + FormatarNumeroSQL(THIS.this_nImpress, 0)
+			loc_cCols = loc_cCols + ", ipincreds, ipis, marcas, nfis"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nIpincreds, 2) + ", " + FormatarNumeroSQL(THIS.this_nIpis, 2) + ", " + EscaparSQL(LEFT(THIS.this_cMarcas, 10)) + ", " + EscaparSQL(LEFT(THIS.this_cNfis, 6))
+			loc_cCols = loc_cCols + ", numeros, numes, obs2s, obss"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cNumeros, 10)) + ", " + FormatarNumeroSQL(THIS.this_nNumes, 0) + ", " + EscaparSQL(LEFT(THIS.this_cObs2s, 40)) + ", " + EscaparSQL(LEFT(THIS.this_cObss, 40))
+			loc_cCols = loc_cCols + ", operas, pbrus, perciss, pesos"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cOperas, 1)) + ", " + FormatarNumeroSQL(THIS.this_nPbrus, 2) + ", " + FormatarNumeroSQL(THIS.this_nPerciss, 2) + ", " + FormatarNumeroSQL(THIS.this_nPesos, 2)
+			loc_cCols = loc_cCols + ", placas, pliqs, qtdes, regs"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cPlacas, 8)) + ", " + FormatarNumeroSQL(THIS.this_nPliqs, 2) + ", " + FormatarNumeroSQL(THIS.this_nQtdes, 0) + ", " + IIF(THIS.this_lRegs, "1", "0")
+			loc_cCols = loc_cCols + ", series, totnotas, totprods, ufplacas"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cSeries, 8)) + ", " + FormatarNumeroSQL(THIS.this_nTotnotas, 2) + ", " + FormatarNumeroSQL(THIS.this_nTotprods, 2) + ", " + EscaparSQL(LEFT(THIS.this_cUfplacas, 2))
+			loc_cCols = loc_cCols + ", valicms, valipis, vals, vlfretes"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nValicms, 2) + ", " + FormatarNumeroSQL(THIS.this_nValipis, 2) + ", " + FormatarNumeroSQL(THIS.this_nVals, 2) + ", " + FormatarNumeroSQL(THIS.this_nVlfretes, 2)
+			loc_cCols = loc_cCols + ", vlseguros, vtotiss, vtotsers, dtsaidas"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nVlseguros, 2) + ", " + FormatarNumeroSQL(THIS.this_nVtotiss, 2) + ", " + FormatarNumeroSQL(THIS.this_nVtotsers, 2) + ", " + FormatarDataSQL(THIS.this_dDtsaidas)
+			loc_cCols = loc_cCols + ", especienfs, basecic2s, basecic3s, basecip2s"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cEspecienfs, 6)) + ", " + FormatarNumeroSQL(THIS.this_nBasecic2s, 2) + ", " + FormatarNumeroSQL(THIS.this_nBasecic3s, 2) + ", " + FormatarNumeroSQL(THIS.this_nBasecip2s, 2)
+			loc_cCols = loc_cCols + ", basecip3s, cgcs, importas, correcs"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nBasecip3s, 2) + ", " + EscaparSQL(LEFT(THIS.this_cCgcs, 21)) + ", " + FormatarDataSQL(THIS.this_dImportas) + ", " + IIF(THIS.this_lCorrecs, "1", "0")
+			loc_cCols = loc_cCols + ", locals, ntrans, selos, cidchaves"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cLocals, 10)) + ", " + FormatarNumeroSQL(THIS.this_nNtrans, 0) + ", " + FormatarNumeroSQL(THIS.this_nSelos, 0) + ", " + EscaparSQL(LEFT(THIS.this_cCidchaves, 20))
+			loc_cCols = loc_cCols + ", invcbds, empdopnums, obsfretes, obspbrus"
+			loc_cVals = loc_cVals + ", " + FormatarDataSQL(THIS.this_dInvcbds) + ", " + EscaparSQL(LEFT(THIS.this_cEmpdopnums, 29)) + ", " + EscaparSQL(LEFT(THIS.this_cObsfretes, 10)) + ", " + EscaparSQL(LEFT(THIS.this_cObspbrus, 10))
+			loc_cCols = loc_cCols + ", obspliqs, bcicmss, cfosubs, desicms"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cObspliqs, 10)) + ", " + FormatarNumeroSQL(THIS.this_nBcicmss, 2) + ", " + EscaparSQL(LEFT(THIS.this_cCfosubs, 10)) + ", " + FormatarNumeroSQL(THIS.this_nDesicms, 2)
+			loc_cCols = loc_cCols + ", desipis, frticms, frtipis, icmss"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nDesipis, 2) + ", " + FormatarNumeroSQL(THIS.this_nFrticms, 2) + ", " + FormatarNumeroSQL(THIS.this_nFrtipis, 2) + ", " + FormatarNumeroSQL(THIS.this_nIcmss, 2)
+			loc_cCols = loc_cCols + ", segicms, segipis, codservs, descservs"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nSegicms, 2) + ", " + FormatarNumeroSQL(THIS.this_nSegipis, 2) + ", " + EscaparSQL(LEFT(THIS.this_cCodservs, 10)) + ", " + EscaparSQL(LEFT(THIS.this_cDescservs, 40))
+			loc_cCols = loc_cCols + ", chkenvias, loterps, numrps, pcofins"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nChkenvias, 0) + ", " + FormatarNumeroSQL(THIS.this_nLoterps, 0) + ", " + FormatarNumeroSQL(THIS.this_nNumrps, 0) + ", " + FormatarNumeroSQL(THIS.this_nPcofins, 2)
+			loc_cCols = loc_cCols + ", pcsll, pinss, pirf, ppis"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nPcsll, 2) + ", " + FormatarNumeroSQL(THIS.this_nPinss, 2) + ", " + FormatarNumeroSQL(THIS.this_nPirf, 2) + ", " + FormatarNumeroSQL(THIS.this_nPpis, 2)
+			loc_cCols = loc_cCols + ", serierps, tiporps, vcofins, vcsll"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cSerierps, 5)) + ", " + EscaparSQL(LEFT(THIS.this_cTiporps, 5)) + ", " + FormatarNumeroSQL(THIS.this_nVcofins, 2) + ", " + FormatarNumeroSQL(THIS.this_nVcsll, 2)
+			loc_cCols = loc_cCols + ", vinss, virf, vpis, valiis"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nVinss, 2) + ", " + FormatarNumeroSQL(THIS.this_nVirf, 2) + ", " + FormatarNumeroSQL(THIS.this_nVpis, 2) + ", " + FormatarNumeroSQL(THIS.this_nValiis, 2)
+			loc_cCols = loc_cCols + ", nfechv, nfepdf, nfeprt, nfetxt"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cNfechv, 44)) + ", " + EscaparSQL(THIS.this_cNfepdf) + ", " + EscaparSQL(LEFT(THIS.this_cNfeprt, 15)) + ", " + EscaparSQL(THIS.this_cNfetxt)
+			loc_cCols = loc_cCols + ", nfexml, canxml, ddesembs, dregdis"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(THIS.this_cNfexml) + ", " + EscaparSQL(THIS.this_cCanxml) + ", " + FormatarDataSQL(THIS.this_dDdesembs) + ", " + FormatarDataSQL(THIS.this_dDregdis)
+			loc_cCols = loc_cCols + ", ndis, nfechvc, chnfes, codbenefs"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cNdis, 10)) + ", " + EscaparSQL(LEFT(THIS.this_cNfechvc, 44)) + ", " + EscaparSQL(LEFT(THIS.this_cChnfes, 44)) + ", " + EscaparSQL(LEFT(THIS.this_cCodbenefs, 3))
+			loc_cCols = loc_cCols + ", codsrvfis, issretidos, outretens, prestservs"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cCodsrvfis, 6)) + ", " + FormatarNumeroSQL(THIS.this_nIssretidos, 0) + ", " + FormatarNumeroSQL(THIS.this_nOutretens, 2) + ", " + EscaparSQL(LEFT(THIS.this_cPrestservs, 7))
+			loc_cCols = loc_cCols + ", tiponfs, tptribsers, vdeducoes, vdscconds"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cTiponfs, 2)) + ", " + FormatarNumeroSQL(THIS.this_nTptribsers, 0) + ", " + FormatarNumeroSQL(THIS.this_nVdeducoes, 2) + ", " + FormatarNumeroSQL(THIS.this_nVdscconds, 2)
+			loc_cCols = loc_cCols + ", vdsciconds, chkrastreio, vfcpst, chaveexterna"
+			loc_cVals = loc_cVals + ", " + FormatarNumeroSQL(THIS.this_nVdsciconds, 2) + ", " + FormatarNumeroSQL(THIS.this_nChkrastreio, 0) + ", " + FormatarNumeroSQL(THIS.this_nVfcpst, 2) + ", " + EscaparSQL(LEFT(THIS.this_cChaveexterna, 33))
+			loc_cCols = loc_cCols + ", numeronota"
+			loc_cVals = loc_cVals + ", " + EscaparSQL(LEFT(THIS.this_cNumeronota, 10))
 
-        RETURN loc_lSucesso
-    ENDPROC
+			loc_cSQL = "INSERT INTO SigMvNfi (" + loc_cCols + ") VALUES (" + loc_cVals + ")"
+
+			loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
+			IF loc_nResultado >= 0
+				THIS.RegistrarAuditoria("INSERT")
+				THIS.this_lTemRegistro = .T.
+				loc_lSucesso = .T.
+			ELSE
+				MsgErro("Erro ao inserir dados fiscais:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+			ENDIF
+		CATCH TO loc_oErro
+			MsgErro("Erro ao inserir dados fiscais:" + CHR(13) + loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro")
+		ENDTRY
+
+		RETURN loc_lSucesso
+	ENDPROC
+
+	*====================================================================
+	* Atualizar - UPDATE de todas as colunas (exceto chaves) de SigMvNfi pela cidchaves
+	*====================================================================
+	PROCEDURE Atualizar()
+		LOCAL loc_cSet, loc_cSQL, loc_cWhere, loc_nResultado, loc_lSucesso
+		loc_lSucesso = .F.
+
+		TRY
+			IF EMPTY(THIS.this_cCidchaves)
+				loc_cWhere = " WHERE empdopnums = " + EscaparSQL(THIS.MontarChaveMovimento(THIS.this_cEmps, THIS.this_cDopes, THIS.this_nNumes))
+			ELSE
+				loc_cWhere = " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidchaves)
+			ENDIF
+
+			loc_cSet = ""
+			loc_cSet = loc_cSet + "basecicms = " + FormatarNumeroSQL(THIS.this_nBasecicms, 2) + ", " + "basecipis = " + FormatarNumeroSQL(THIS.this_nBasecipis, 2) + ", " + "cancelas = " + IIF(THIS.this_lCancelas, "1", "0") + ", "
+			loc_cSet = loc_cSet + "cfis = " + EscaparSQL(LEFT(THIS.this_cCfis, 10)) + ", " + "clfis = " + EscaparSQL(LEFT(THIS.this_cClfis, 12)) + ", " + "clifors = " + EscaparSQL(LEFT(THIS.this_cClifors, 20)) + ", "
+			loc_cSet = loc_cSet + "codcons = " + EscaparSQL(LEFT(THIS.this_cCodcons, 9)) + ", " + "codtrans = " + EscaparSQL(LEFT(THIS.this_cCodtrans, 10)) + ", " + "conds = " + EscaparSQL(LEFT(THIS.this_cConds, 12)) + ", "
+			loc_cSet = loc_cSet + "datans = " + FormatarDataSQL(THIS.this_dDatans) + ", " + "datatrans = " + FormatarDataSQL(THIS.this_dDatatrans) + ", " + "descsers = " + EscaparSQL(THIS.this_cDescsers) + ", "
+			loc_cSet = loc_cSet + "despaces = " + FormatarNumeroSQL(THIS.this_nDespaces, 2) + ", " + "dopes = " + EscaparSQL(LEFT(THIS.this_cDopes, 20)) + ", " + "emis = " + FormatarDataSQL(THIS.this_dEmis) + ", "
+			loc_cSet = loc_cSet + "emps = " + EscaparSQL(LEFT(THIS.this_cEmps, 3)) + ", " + "espes = " + EscaparSQL(LEFT(THIS.this_cEspes, 10)) + ", " + "fretes = " + FormatarNumeroSQL(THIS.this_nFretes, 0) + ", "
+			loc_cSet = loc_cSet + "icms = " + FormatarNumeroSQL(THIS.this_nIcms, 2) + ", " + "impress = " + FormatarNumeroSQL(THIS.this_nImpress, 0) + ", " + "ipincreds = " + FormatarNumeroSQL(THIS.this_nIpincreds, 2) + ", "
+			loc_cSet = loc_cSet + "ipis = " + FormatarNumeroSQL(THIS.this_nIpis, 2) + ", " + "marcas = " + EscaparSQL(LEFT(THIS.this_cMarcas, 10)) + ", " + "nfis = " + EscaparSQL(LEFT(THIS.this_cNfis, 6)) + ", "
+			loc_cSet = loc_cSet + "numeros = " + EscaparSQL(LEFT(THIS.this_cNumeros, 10)) + ", " + "numes = " + FormatarNumeroSQL(THIS.this_nNumes, 0) + ", " + "obs2s = " + EscaparSQL(LEFT(THIS.this_cObs2s, 40)) + ", "
+			loc_cSet = loc_cSet + "obss = " + EscaparSQL(LEFT(THIS.this_cObss, 40)) + ", " + "operas = " + EscaparSQL(LEFT(THIS.this_cOperas, 1)) + ", " + "pbrus = " + FormatarNumeroSQL(THIS.this_nPbrus, 2) + ", "
+			loc_cSet = loc_cSet + "perciss = " + FormatarNumeroSQL(THIS.this_nPerciss, 2) + ", " + "pesos = " + FormatarNumeroSQL(THIS.this_nPesos, 2) + ", " + "placas = " + EscaparSQL(LEFT(THIS.this_cPlacas, 8)) + ", "
+			loc_cSet = loc_cSet + "pliqs = " + FormatarNumeroSQL(THIS.this_nPliqs, 2) + ", " + "qtdes = " + FormatarNumeroSQL(THIS.this_nQtdes, 0) + ", " + "regs = " + IIF(THIS.this_lRegs, "1", "0") + ", "
+			loc_cSet = loc_cSet + "series = " + EscaparSQL(LEFT(THIS.this_cSeries, 8)) + ", " + "totnotas = " + FormatarNumeroSQL(THIS.this_nTotnotas, 2) + ", " + "totprods = " + FormatarNumeroSQL(THIS.this_nTotprods, 2) + ", "
+			loc_cSet = loc_cSet + "ufplacas = " + EscaparSQL(LEFT(THIS.this_cUfplacas, 2)) + ", " + "valicms = " + FormatarNumeroSQL(THIS.this_nValicms, 2) + ", " + "valipis = " + FormatarNumeroSQL(THIS.this_nValipis, 2) + ", "
+			loc_cSet = loc_cSet + "vals = " + FormatarNumeroSQL(THIS.this_nVals, 2) + ", " + "vlfretes = " + FormatarNumeroSQL(THIS.this_nVlfretes, 2) + ", " + "vlseguros = " + FormatarNumeroSQL(THIS.this_nVlseguros, 2) + ", "
+			loc_cSet = loc_cSet + "vtotiss = " + FormatarNumeroSQL(THIS.this_nVtotiss, 2) + ", " + "vtotsers = " + FormatarNumeroSQL(THIS.this_nVtotsers, 2) + ", " + "dtsaidas = " + FormatarDataSQL(THIS.this_dDtsaidas) + ", "
+			loc_cSet = loc_cSet + "especienfs = " + EscaparSQL(LEFT(THIS.this_cEspecienfs, 6)) + ", " + "basecic2s = " + FormatarNumeroSQL(THIS.this_nBasecic2s, 2) + ", " + "basecic3s = " + FormatarNumeroSQL(THIS.this_nBasecic3s, 2) + ", "
+			loc_cSet = loc_cSet + "basecip2s = " + FormatarNumeroSQL(THIS.this_nBasecip2s, 2) + ", " + "basecip3s = " + FormatarNumeroSQL(THIS.this_nBasecip3s, 2) + ", " + "cgcs = " + EscaparSQL(LEFT(THIS.this_cCgcs, 21)) + ", "
+			loc_cSet = loc_cSet + "importas = " + FormatarDataSQL(THIS.this_dImportas) + ", " + "correcs = " + IIF(THIS.this_lCorrecs, "1", "0") + ", " + "locals = " + EscaparSQL(LEFT(THIS.this_cLocals, 10)) + ", "
+			loc_cSet = loc_cSet + "ntrans = " + FormatarNumeroSQL(THIS.this_nNtrans, 0) + ", " + "selos = " + FormatarNumeroSQL(THIS.this_nSelos, 0) + ", " + "invcbds = " + FormatarDataSQL(THIS.this_dInvcbds) + ", "
+			loc_cSet = loc_cSet + "obsfretes = " + EscaparSQL(LEFT(THIS.this_cObsfretes, 10)) + ", " + "obspbrus = " + EscaparSQL(LEFT(THIS.this_cObspbrus, 10)) + ", " + "obspliqs = " + EscaparSQL(LEFT(THIS.this_cObspliqs, 10)) + ", "
+			loc_cSet = loc_cSet + "bcicmss = " + FormatarNumeroSQL(THIS.this_nBcicmss, 2) + ", " + "cfosubs = " + EscaparSQL(LEFT(THIS.this_cCfosubs, 10)) + ", " + "desicms = " + FormatarNumeroSQL(THIS.this_nDesicms, 2) + ", "
+			loc_cSet = loc_cSet + "desipis = " + FormatarNumeroSQL(THIS.this_nDesipis, 2) + ", " + "frticms = " + FormatarNumeroSQL(THIS.this_nFrticms, 2) + ", " + "frtipis = " + FormatarNumeroSQL(THIS.this_nFrtipis, 2) + ", "
+			loc_cSet = loc_cSet + "icmss = " + FormatarNumeroSQL(THIS.this_nIcmss, 2) + ", " + "segicms = " + FormatarNumeroSQL(THIS.this_nSegicms, 2) + ", " + "segipis = " + FormatarNumeroSQL(THIS.this_nSegipis, 2) + ", "
+			loc_cSet = loc_cSet + "codservs = " + EscaparSQL(LEFT(THIS.this_cCodservs, 10)) + ", " + "descservs = " + EscaparSQL(LEFT(THIS.this_cDescservs, 40)) + ", " + "chkenvias = " + FormatarNumeroSQL(THIS.this_nChkenvias, 0) + ", "
+			loc_cSet = loc_cSet + "loterps = " + FormatarNumeroSQL(THIS.this_nLoterps, 0) + ", " + "numrps = " + FormatarNumeroSQL(THIS.this_nNumrps, 0) + ", " + "pcofins = " + FormatarNumeroSQL(THIS.this_nPcofins, 2) + ", "
+			loc_cSet = loc_cSet + "pcsll = " + FormatarNumeroSQL(THIS.this_nPcsll, 2) + ", " + "pinss = " + FormatarNumeroSQL(THIS.this_nPinss, 2) + ", " + "pirf = " + FormatarNumeroSQL(THIS.this_nPirf, 2) + ", "
+			loc_cSet = loc_cSet + "ppis = " + FormatarNumeroSQL(THIS.this_nPpis, 2) + ", " + "serierps = " + EscaparSQL(LEFT(THIS.this_cSerierps, 5)) + ", " + "tiporps = " + EscaparSQL(LEFT(THIS.this_cTiporps, 5)) + ", "
+			loc_cSet = loc_cSet + "vcofins = " + FormatarNumeroSQL(THIS.this_nVcofins, 2) + ", " + "vcsll = " + FormatarNumeroSQL(THIS.this_nVcsll, 2) + ", " + "vinss = " + FormatarNumeroSQL(THIS.this_nVinss, 2) + ", "
+			loc_cSet = loc_cSet + "virf = " + FormatarNumeroSQL(THIS.this_nVirf, 2) + ", " + "vpis = " + FormatarNumeroSQL(THIS.this_nVpis, 2) + ", " + "valiis = " + FormatarNumeroSQL(THIS.this_nValiis, 2) + ", "
+			loc_cSet = loc_cSet + "nfechv = " + EscaparSQL(LEFT(THIS.this_cNfechv, 44)) + ", " + "nfepdf = " + EscaparSQL(THIS.this_cNfepdf) + ", " + "nfeprt = " + EscaparSQL(LEFT(THIS.this_cNfeprt, 15)) + ", "
+			loc_cSet = loc_cSet + "nfetxt = " + EscaparSQL(THIS.this_cNfetxt) + ", " + "nfexml = " + EscaparSQL(THIS.this_cNfexml) + ", " + "canxml = " + EscaparSQL(THIS.this_cCanxml) + ", "
+			loc_cSet = loc_cSet + "ddesembs = " + FormatarDataSQL(THIS.this_dDdesembs) + ", " + "dregdis = " + FormatarDataSQL(THIS.this_dDregdis) + ", " + "ndis = " + EscaparSQL(LEFT(THIS.this_cNdis, 10)) + ", "
+			loc_cSet = loc_cSet + "nfechvc = " + EscaparSQL(LEFT(THIS.this_cNfechvc, 44)) + ", " + "chnfes = " + EscaparSQL(LEFT(THIS.this_cChnfes, 44)) + ", " + "codbenefs = " + EscaparSQL(LEFT(THIS.this_cCodbenefs, 3)) + ", "
+			loc_cSet = loc_cSet + "codsrvfis = " + EscaparSQL(LEFT(THIS.this_cCodsrvfis, 6)) + ", " + "issretidos = " + FormatarNumeroSQL(THIS.this_nIssretidos, 0) + ", " + "outretens = " + FormatarNumeroSQL(THIS.this_nOutretens, 2) + ", "
+			loc_cSet = loc_cSet + "prestservs = " + EscaparSQL(LEFT(THIS.this_cPrestservs, 7)) + ", " + "tiponfs = " + EscaparSQL(LEFT(THIS.this_cTiponfs, 2)) + ", " + "tptribsers = " + FormatarNumeroSQL(THIS.this_nTptribsers, 0) + ", "
+			loc_cSet = loc_cSet + "vdeducoes = " + FormatarNumeroSQL(THIS.this_nVdeducoes, 2) + ", " + "vdscconds = " + FormatarNumeroSQL(THIS.this_nVdscconds, 2) + ", " + "vdsciconds = " + FormatarNumeroSQL(THIS.this_nVdsciconds, 2) + ", "
+			loc_cSet = loc_cSet + "chkrastreio = " + FormatarNumeroSQL(THIS.this_nChkrastreio, 0) + ", " + "vfcpst = " + FormatarNumeroSQL(THIS.this_nVfcpst, 2) + ", " + "chaveexterna = " + EscaparSQL(LEFT(THIS.this_cChaveexterna, 33)) + ", "
+			loc_cSet = loc_cSet + "numeronota = " + EscaparSQL(LEFT(THIS.this_cNumeronota, 10)) + ", "
+
+			loc_cSet = LEFT(loc_cSet, LEN(loc_cSet) - 2)
+			loc_cSQL = "UPDATE SigMvNfi SET " + loc_cSet + loc_cWhere
+
+			loc_nResultado = SQLEXEC(gnConnHandle, loc_cSQL)
+			IF loc_nResultado >= 0
+				THIS.RegistrarAuditoria("UPDATE")
+				loc_lSucesso = .T.
+			ELSE
+				MsgErro("Erro ao atualizar dados fiscais:" + CHR(13) + CapturarErroSQL(), "Erro SQL")
+			ENDIF
+		CATCH TO loc_oErro
+			MsgErro("Erro ao atualizar dados fiscais:" + CHR(13) + loc_oErro.Message + CHR(13) + "Linha: " + TRANSFORM(loc_oErro.LineNo), "Erro")
+		ENDTRY
+
+		RETURN loc_lSucesso
+	ENDPROC
 
 ENDDEFINE

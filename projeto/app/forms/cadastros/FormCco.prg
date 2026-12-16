@@ -294,7 +294,7 @@ DEFINE CLASS FormCco AS FormBase
         *-- Container Saida - padrao canonico (prevalece sobre SCX legado)
         par_oPagina.AddObject("cnt_4c_Saida", "Container")
         WITH par_oPagina.cnt_4c_Saida
-            .Top         = 29
+            .Top         = 26    && legado Grupo_Saida: Top -2 + 28 (igual ao Grupo_op)
             .Left        = 917
             .Width       = 90
             .Height      = 85
@@ -328,12 +328,12 @@ DEFINE CLASS FormCco AS FormBase
         *-- Grid da lista (Top = 28+85+2 = 115, abaixo dos containers de cabecalho/botoes)
         par_oPagina.AddObject("grd_4c_Lista", "Grid")
         par_oPagina.grd_4c_Lista.RecordSource = ""
-        par_oPagina.grd_4c_Lista.ColumnCount  = 8
+        par_oPagina.grd_4c_Lista.ColumnCount  = 7   && legado pColuna: 7 colunas
         WITH par_oPagina.grd_4c_Lista
-            .Top                = 115
-            .Left               = 5
-            .Width              = 990
-            .Height             = 510
+            .Top                = 124   && legado Grade: Top 96 + 28, Left 29, 940 x 516
+            .Left               = 29
+            .Width              = 940
+            .Height             = 516
             .RecordMark         = .F.
             .DeleteMark         = .F.
             .GridLineColor      = RGB(238, 238, 238)
@@ -384,11 +384,6 @@ DEFINE CLASS FormCco AS FormBase
             .Width           = 100
             .Alignment       = 1
         ENDWITH
-        WITH par_oPagina.grd_4c_Lista.Column8
-            .Header1.Caption = "Selecionavel"
-            .Width           = 120
-            .Alignment       = 0
-        ENDWITH
 
         *-- BINDEVENTs dos botoes CRUD (metodos PUBLIC - sem PROTECTED)
         BINDEVENT(par_oPagina.cnt_4c_Botoes.cmd_4c_Incluir,    "Click", THIS, "BtnIncluirClick")
@@ -410,66 +405,26 @@ DEFINE CLASS FormCco AS FormBase
 
         *-- Container botoes Confirmar/Cancelar (Grupo_Salva: Left=841, Top=-3 -> +28=25)
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-        par_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH par_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-        ENDWITH
+        *-- SEM faixa de cabecalho: o frmcadastro legado nao tem cntSombra em Pagina.Dados (regra #11)
 
         par_oPagina.AddObject("cnt_4c_Salva", "Container")
         WITH par_oPagina.cnt_4c_Salva
-            .Top         = 25
+            .Top         = 25    && legado Grupo_Salva: Top -3 + 28
             .Left        = 841
             .Width       = 165
             .Height      = 85
             .BackStyle   = 0
+            .BorderWidth = 0
             .Visible     = .T.
         ENDWITH
 
         par_oPagina.cnt_4c_Salva.AddObject("cmd_4c_Salvar", "CommandButton")
         WITH par_oPagina.cnt_4c_Salva.cmd_4c_Salvar
-            .Caption         = "Confirmar"
+            .Caption         = "\<Confirmar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
+            *-- jpg com canal alfa vira quadrado cinza quando desabilitado (ver FormACE)
+            .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_salvar_60_off.bmp"
+            .ToolTipText     = "Confirma os Dados Informados na Tela"
             .PicturePosition = 13
             .Top             = 5
             .Left            = 5
@@ -490,8 +445,10 @@ DEFINE CLASS FormCco AS FormBase
 
         par_oPagina.cnt_4c_Salva.AddObject("cmd_4c_Cancelar", "CommandButton")
         WITH par_oPagina.cnt_4c_Salva.cmd_4c_Cancelar
-            .Caption         = "Encerrar"
+            .Caption         = "Cancelar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
+            .Cancel          = .T.     && legado: ESC aciona o Cancelar
+            .ToolTipText     = "[ESC] Retorna a Tela Anterior Sem Modificar os Dados"
             .PicturePosition = 13
             .Top             = 5
             .Left            = 80
@@ -520,7 +477,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.lbl_4c_Codigo
             .Caption   = "C" + CHR(243) + "digo :"
             .Left      = 95
-            .Top       = 121
+            .Top       = 81
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -534,7 +491,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.txt_4c_Codigo
             .Value         = ""
             .Left          = 139
-            .Top           = 117
+            .Top           = 77
             .Width         = 80
             .Height        = 23
             .SpecialEffect = 1
@@ -551,7 +508,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.lbl_4c_Descricao
             .Caption   = "Descri" + CHR(231) + CHR(227) + "o :"
             .Left      = 270
-            .Top       = 121
+            .Top       = 81
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -565,7 +522,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.txt_4c_Descricao
             .Value         = ""
             .Left          = 327
-            .Top           = 117
+            .Top           = 77
             .Width         = 220
             .Height        = 23
             .SpecialEffect = 1
@@ -581,8 +538,10 @@ DEFINE CLASS FormCco AS FormBase
         par_oPagina.AddObject("lbl_4c_ClcStatus", "Label")
         WITH par_oPagina.lbl_4c_ClcStatus
             .Caption   = "Selecionavel nos Cadastros :"
+            .AutoSize  = .F.     && AutoSize eh no-op em AddObject: Width explicita (regra #23)
+            .Width     = 140
             .Left      = 573
-            .Top       = 120
+            .Top       = 80
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -597,7 +556,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.opt_4c_ClcStatus
             .ButtonCount = 2
             .Left        = 711
-            .Top         = 115
+            .Top         = 75
             .Width       = 105
             .Height      = 26
             .BackStyle   = 0
@@ -640,7 +599,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.lbl_4c_Grupo
             .Caption   = "Grupo :"
             .Left      = 99
-            .Top       = 146
+            .Top       = 106
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -655,7 +614,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.txt_4c_Grupo
             .Value         = ""
             .Left          = 139
-            .Top           = 142
+            .Top           = 102
             .Width         = 80
             .Height        = 23
             .SpecialEffect = 1
@@ -676,7 +635,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.lbl_4c_Priori
             .Caption   = "Prioridade :"
             .Left      = 268
-            .Top       = 146
+            .Top       = 106
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -690,7 +649,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.txt_4c_Priori
             .Value         = 0
             .Left          = 327
-            .Top           = 142
+            .Top           = 102
             .Width         = 26
             .Height        = 23
             .SpecialEffect = 1
@@ -713,7 +672,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.lbl_4c_Empresa
             .Caption   = "Empresa :"
             .Left      = 87
-            .Top       = 171
+            .Top       = 131
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -727,7 +686,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.txt_4c_Emps
             .Value         = ""
             .Left          = 139
-            .Top           = 167
+            .Top           = 127
             .Width         = 34
             .Height        = 23
             .SpecialEffect = 1
@@ -747,7 +706,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.lbl_4c_FaixaDe
             .Caption   = "Faixa de :"
             .Left      = 275
-            .Top       = 171
+            .Top       = 131
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -761,7 +720,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.txt_4c_FaixaI
             .Value         = 0
             .Left          = 327
-            .Top           = 167
+            .Top           = 127
             .Width         = 108
             .Height        = 23
             .SpecialEffect = 1
@@ -778,7 +737,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.lbl_4c_FaixaAte
             .Caption   = "at" + CHR(233) + " :"
             .Left      = 439
-            .Top       = 171
+            .Top       = 131
             .FontName  = "Tahoma"
             .FontSize  = 8
             .FontBold  = .F.
@@ -792,7 +751,7 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oPagina.txt_4c_FaixaF
             .Value         = 0
             .Left          = 461
-            .Top           = 167
+            .Top           = 127
             .Width         = 115
             .Height        = 23
             .SpecialEffect = 1
@@ -815,9 +774,9 @@ DEFINE CLASS FormCco AS FormBase
             .FontName          = "Tahoma"
             .FontSize          = 8
             .Left              = 98
-            .Top               = 200
+            .Top               = 160
             .Width             = 706
-            .Height            = 458
+            .Height            = 464   && legado grdMotivos
             .AllowHeaderSizing = .F.
             .AllowRowSizing    = .F.
             .DeleteMark        = .F.
@@ -989,7 +948,7 @@ DEFINE CLASS FormCco AS FormBase
                 IF loc_lResultado AND USED("cursor_4c_Dados")
                     loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
                     IF VARTYPE(loc_oGrid) = "O"
-                        loc_oGrid.ColumnCount = 8
+                        loc_oGrid.ColumnCount = 7
                         loc_oGrid.RecordSource              = "cursor_4c_Dados"
                         loc_oGrid.Column1.ControlSource     = "cursor_4c_Dados.Emps"
                         loc_oGrid.Column2.ControlSource     = "cursor_4c_Dados.grupos"
@@ -998,7 +957,6 @@ DEFINE CLASS FormCco AS FormBase
                         loc_oGrid.Column5.ControlSource     = "cursor_4c_Dados.Prioridades"
                         loc_oGrid.Column6.ControlSource     = "cursor_4c_Dados.faixais"
                         loc_oGrid.Column7.ControlSource     = "cursor_4c_Dados.faixafs"
-                        loc_oGrid.Column8.ControlSource     = "cursor_4c_Dados.ClcStatus"
                         *-- Redefinir headers apos RecordSource (VFP reseta automaticamente)
                         loc_oGrid.Column1.Header1.Caption   = "Emp"
                         loc_oGrid.Column2.Header1.Caption   = "Grupo"
@@ -1007,7 +965,6 @@ DEFINE CLASS FormCco AS FormBase
                         loc_oGrid.Column5.Header1.Caption   = "P"
                         loc_oGrid.Column6.Header1.Caption   = "Faixa Inicial"
                         loc_oGrid.Column7.Header1.Caption   = "Faixa Final"
-                        loc_oGrid.Column8.Header1.Caption   = "Selecionavel"
                         THIS.FormatarGridLista(loc_oGrid)
                     ENDIF
                 ENDIF
@@ -1036,7 +993,10 @@ DEFINE CLASS FormCco AS FormBase
                 IF par_nPagina = 1
                     THIS.this_cModoAtual = "LISTA"
                     THIS.CarregarLista()
+                ELSE
+                    THIS.AtualizarGradeMotivos()   && grade so pinta com a pagina visivel (regra #21)
                 ENDIF
+                THIS.AjustarBotoesPorModo()   && regra #40
 
                 loc_lSucesso = .T.
             ENDIF
@@ -1081,6 +1041,16 @@ DEFINE CLASS FormCco AS FormBase
         WITH par_oGrid
             .FontName = "Verdana"
             .FontSize = 8
+            *-- larguras POR ULTIMO (regra #35c) - legado pColuna 30/80/80/220/27/101/101
+            .Column1.Width = 30
+            .Column2.Width = 80
+            .Column3.Width = 80
+            .Column4.Width = 220
+            .Column5.Width = 27
+            .Column6.Width = 101
+            .Column7.Width = 101
+            .Column6.InputMask = "9999999999.99"
+            .Column7.InputMask = "9999999999.99"
         ENDWITH
     ENDPROC
 
@@ -1246,7 +1216,7 @@ DEFINE CLASS FormCco AS FormBase
             IF loc_lSucesso AND USED("cursor_4c_Dados")
                 loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
                 IF VARTYPE(loc_oGrid) = "O"
-                    loc_oGrid.ColumnCount = 8
+                    loc_oGrid.ColumnCount = 7
                     loc_oGrid.RecordSource              = "cursor_4c_Dados"
                     loc_oGrid.Column1.ControlSource     = "cursor_4c_Dados.Emps"
                     loc_oGrid.Column2.ControlSource     = "cursor_4c_Dados.grupos"
@@ -1255,7 +1225,6 @@ DEFINE CLASS FormCco AS FormBase
                     loc_oGrid.Column5.ControlSource     = "cursor_4c_Dados.Prioridades"
                     loc_oGrid.Column6.ControlSource     = "cursor_4c_Dados.faixais"
                     loc_oGrid.Column7.ControlSource     = "cursor_4c_Dados.faixafs"
-                    loc_oGrid.Column8.ControlSource     = "cursor_4c_Dados.ClcStatus"
                     loc_oGrid.Column1.Header1.Caption   = "Emp"
                     loc_oGrid.Column2.Header1.Caption   = "Grupo"
                     loc_oGrid.Column3.Header1.Caption   = "C" + CHR(243) + "digo"
@@ -1263,7 +1232,6 @@ DEFINE CLASS FormCco AS FormBase
                     loc_oGrid.Column5.Header1.Caption   = "P"
                     loc_oGrid.Column6.Header1.Caption   = "Faixa Inicial"
                     loc_oGrid.Column7.Header1.Caption   = "Faixa Final"
-                    loc_oGrid.Column8.Header1.Caption   = "Selecionavel"
                     THIS.FormatarGridLista(loc_oGrid)
                 ENDIF
             ENDIF

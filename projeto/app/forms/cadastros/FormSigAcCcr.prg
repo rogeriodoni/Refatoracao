@@ -53,6 +53,7 @@ DEFINE CLASS FormSigAcCcr AS FormBase
                 THIS.ConfigurarPaginaLista()
                 THIS.ConfigurarPaginaDados()
                 THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Titulo.Caption = THIS.Caption
+                THIS.pgf_4c_Paginas.Page1.cnt_4c_Cabecalho.lbl_4c_Sombra.Caption = THIS.Caption
 
                 IF NOT (TYPE("gb_4c_ValidandoUI") = "L" AND gb_4c_ValidandoUI)
                     IF !THIS.CarregarLista()
@@ -112,30 +113,47 @@ DEFINE CLASS FormSigAcCcr AS FormBase
         *-- Fundo padrao do framework frmcadastro (sem isso a pagina fica branca)
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Container de cabecalho (Top=2+29=31)
+        *-- Faixa canonica do cabecalho (regra #11): cinza RGB(100,100,100), sombra + titulo branco.
+        *-- Antes era transparente (BackStyle 0) com titulo cinza - a faixa nao aparecia.
         loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
         WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top         = 31
+            .Top         = 29
             .Left        = 0
-            .Width       = 1003
+            .Width       = THIS.Width
             .Height      = 80
-            .BackStyle   = 0
+            .BackStyle   = 1
+            .BackColor   = RGB(100, 100, 100)
             .BorderWidth = 0
             .Visible     = .T.
+        ENDWITH
+
+        loc_oPagina.cnt_4c_Cabecalho.AddObject("lbl_4c_Sombra", "Label")
+        WITH loc_oPagina.cnt_4c_Cabecalho.lbl_4c_Sombra
+            .Caption   = "Acesso a Conta Corrente"
+            .Top       = 15
+            .Left      = 10
+            .Width     = 500
+            .Height    = 30
+            .FontName  = "Tahoma"
+            .FontSize  = 16
+            .FontBold  = .T.
+            .BackStyle = 0
+            .ForeColor = RGB(0, 0, 0)
+            .Visible   = .T.
         ENDWITH
 
         loc_oPagina.cnt_4c_Cabecalho.AddObject("lbl_4c_Titulo", "Label")
         WITH loc_oPagina.cnt_4c_Cabecalho.lbl_4c_Titulo
             .Caption   = "Acesso a Conta Corrente"
-            .Top       = 20
-            .Left      = 20
-            .Width     = 400
+            .Top       = 18
+            .Left      = 10
+            .Width     = 500
             .Height    = 30
             .FontName  = "Tahoma"
-            .FontSize  = 14
+            .FontSize  = 16
             .FontBold  = .T.
             .BackStyle = 0
-            .ForeColor = RGB(90, 90, 90)
+            .ForeColor = RGB(255, 255, 255)
             .Visible   = .T.
         ENDWITH
 
@@ -162,6 +180,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 5
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -182,6 +202,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 80
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -202,6 +224,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 155
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -222,6 +246,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 230
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -242,6 +268,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 305
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -273,6 +301,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 5
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -329,50 +359,6 @@ DEFINE CLASS FormSigAcCcr AS FormBase
 
         *-- Fundo padrao do framework frmcadastro (sem isso a pagina fica branca)
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
-        *-- Cabecalho cinza (identico ao da pagina Lista) - Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-        ENDWITH
 
 
 
@@ -399,6 +385,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 5
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -410,7 +398,7 @@ DEFINE CLASS FormSigAcCcr AS FormBase
 
         loc_oPagina.cnt_4c_BotoesAcao.AddObject("cmd_4c_Cancelar", "CommandButton")
         WITH loc_oPagina.cnt_4c_BotoesAcao.cmd_4c_Cancelar
-            .Caption         = "Encerrar"
+            .Caption         = "Cancelar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
             .PicturePosition = 13
             .Width           = 75
@@ -418,6 +406,8 @@ DEFINE CLASS FormSigAcCcr AS FormBase
             .Left            = 80
             .Top             = 5
             .FontName        = "Tahoma"
+            .FontBold        = .T.
+            .FontItalic      = .T.        && padrao dos botoes do sistema (negrito/italico)
             .FontSize        = 8
             .Themes          = .F.
             .SpecialEffect   = 0
@@ -1021,6 +1011,11 @@ DEFINE CLASS FormSigAcCcr AS FormBase
     *-- Ligado a "KeyPress" o lookup abria a cada tecla, antes de o usuario
     *-- terminar de digitar o codigo (Erro195). Legado valida no Valid do campo.
     PROCEDURE ValidarGrupoUsuario()
+        *-- Lookup so em edicao (legado: When = Inlist(pcEscolha,'INSERIR','ALTERAR')).
+        *-- Campo desabilitado no Visualizar ainda dispara LostFocus e abria o picker.
+        IF !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            RETURN
+        ENDIF
         IF THIS.this_lEmLookup
             RETURN
         ENDIF
@@ -1083,6 +1078,11 @@ DEFINE CLASS FormSigAcCcr AS FormBase
     *-- Ligado a "KeyPress" o lookup abria a cada tecla, antes de o usuario
     *-- terminar de digitar o codigo (Erro195). Legado valida no Valid do campo.
     PROCEDURE ValidarUsuario()
+        *-- Lookup so em edicao (legado: When = Inlist(pcEscolha,'INSERIR','ALTERAR')).
+        *-- Campo desabilitado no Visualizar ainda dispara LostFocus e abria o picker.
+        IF !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            RETURN
+        ENDIF
         IF THIS.this_lEmLookup
             RETURN
         ENDIF
@@ -1147,6 +1147,11 @@ DEFINE CLASS FormSigAcCcr AS FormBase
     *-- Ligado a "KeyPress" o lookup abria a cada tecla, antes de o usuario
     *-- terminar de digitar o codigo (Erro195). Legado valida no Valid do campo.
     PROCEDURE ValidarGrConta()
+        *-- Lookup so em edicao (legado: When = Inlist(pcEscolha,'INSERIR','ALTERAR')).
+        *-- Campo desabilitado no Visualizar ainda dispara LostFocus e abria o picker.
+        IF !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            RETURN
+        ENDIF
         IF THIS.this_lEmLookup
             RETURN
         ENDIF
@@ -1219,6 +1224,11 @@ DEFINE CLASS FormSigAcCcr AS FormBase
     *-- Ligado a "KeyPress" o lookup abria a cada tecla, antes de o usuario
     *-- terminar de digitar o codigo (Erro195). Legado valida no Valid do campo.
     PROCEDURE ValidarDGrConta()
+        *-- Lookup so em edicao (legado: When = Inlist(pcEscolha,'INSERIR','ALTERAR')).
+        *-- Campo desabilitado no Visualizar ainda dispara LostFocus e abria o picker.
+        IF !INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
+            RETURN
+        ENDIF
         IF THIS.this_lEmLookup
             RETURN
         ENDIF

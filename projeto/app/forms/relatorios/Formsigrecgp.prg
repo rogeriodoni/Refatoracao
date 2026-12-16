@@ -235,7 +235,7 @@ DEFINE CLASS Formsigrecgp AS FormBase
             .Height        = 85
             .BackStyle     = 0
             .BorderStyle   = 0
-            .BorderColor   = RGB(136, 189, 188)
+            .BorderColor   = RGB(90, 90, 90)
             .SpecialEffect = 1
             .Themes        = .F.
             .Visible       = .T.

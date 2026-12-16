@@ -10,7 +10,7 @@
 DEFINE CLASS Formprc AS FormBase
 
     *-- Propriedades visuais
-    Height      = 634
+    Height      = 600
     Width       = 1000
     Caption     = "Cadastro de Movimenta" + CHR(231) + CHR(245) + "es Para C" + CHR(243) + "pia"
     AutoCenter  = .T.
@@ -65,7 +65,7 @@ DEFINE CLASS Formprc AS FormBase
                 CREATE CURSOR csDestinos (Processos c(20), Codigos n(6,0), Drives c(20), Emps c(3), ;
                                            Dopes c(20), EmpDs c(3), DopeDs c(20), TpProdutos n(2,0), ;
                                            Dias n(3,0), GruconOs n(1,0), GruconDs n(1,0), EmpDests n(1,0), ;
-                                           Agrupar L, NovoCods L, CorTams L, MoeVals L, ;
+                                           Agrupar n(1,0), NovoCods n(1,0), CorTams n(1,0), MoeVals n(1,0), ;
                                            Situas n(1,0), Franquias n(1,0), PctMins n(12,2), PctMaxs n(12,2), ;
                                            Custos n(1,0), Impostos n(1,0), Imagem n(1,0), MantProds n(1,0), ;
                                            Barras n(1,0), Mccrs n(1,0), Cheques n(1,0), Delets n(1,0), ;
@@ -192,10 +192,7 @@ DEFINE CLASS Formprc AS FormBase
             .Left        = 542
             .Width       = 390
             .Height      = 85
-            *-- TRANSPARENTE (Erro312): container opaco pinta um anel em volta dos
-            *-- botoes, por cima da faixa do cabecalho. Canonico: FormCor.
-            .BackStyle   = 0
-            .BackColor   = RGB(53, 53, 53)
+            .BackStyle   = 0     && transparente: fundo escuro desenhava moldura preta
             .BorderWidth = 0
             .Visible     = .T.
 
@@ -208,6 +205,7 @@ DEFINE CLASS Formprc AS FormBase
                 .Left = 5
                 .Width           = 75
                 .Height          = 75
+                .BackColor       = RGB(255, 255, 255)
                 .ForeColor       = RGB(90, 90, 90)
                 .FontName        = "Tahoma"
                 .FontSize        = 8
@@ -355,7 +353,7 @@ DEFINE CLASS Formprc AS FormBase
             .Top                = 150
             .Left               = 12
             .Width              = 932
-            .Height             = 504
+            .Height             = 470
             .FontName           = "Verdana"
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
@@ -402,57 +400,12 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.Picture = gc_4c_CaminhoIcones + "fundo_cad_1003.jpg"
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-        loc_oPagina.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPagina.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-        ENDWITH
 
 
         *-- Container botoes Confirmar/Cancelar
         loc_oPagina.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPagina.cnt_4c_BotoesAcao
-            .Top         = 27
+            .Top         = 38
             .Left        = 819
             .Width       = 160
             .Height      = 85
@@ -462,8 +415,10 @@ DEFINE CLASS Formprc AS FormBase
 
             .AddObject("cmd_4c_Confirmar", "CommandButton")
             WITH .cmd_4c_Confirmar
-                .Caption         = "Confirmar"
+                .Caption         = "\<Confirmar"
                 .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
+                *-- jpg com canal alfa vira quadrado cinza quando desabilitado (ver FormACE)
+                .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_salvar_60_off.bmp"
                 .PicturePosition = 13
                 .Top             = 5
                 .Left            = 5
@@ -484,7 +439,7 @@ DEFINE CLASS Formprc AS FormBase
 
             .AddObject("cmd_4c_Cancelar", "CommandButton")
             WITH .cmd_4c_Cancelar
-                .Caption         = "Encerrar"
+                .Caption         = "\<Cancelar"
                 .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
                 .PicturePosition = 13
                 .Top             = 5
@@ -509,24 +464,28 @@ DEFINE CLASS Formprc AS FormBase
         *-- Shape2: box ao redor dos campos de cabecalho
         loc_oPagina.AddObject("shp_4c_Shape2", "Shape")
         WITH loc_oPagina.shp_4c_Shape2
-            .Top           = 115
-            .Left          = 187
-            .Width         = 613
-            .Height        = 110
+            .Top = 36
+            .Left = 187
+            .Width = 613
+            .Height = 110
             .BackStyle     = 0
             .SpecialEffect = 1
-            .BorderColor   = RGB(136, 189, 188)
+            .BorderColor   = RGB(90, 90, 90)
             .Visible       = .T.
         ENDWITH
 
         *-- Campos cabecalho - Processo
         loc_oPagina.AddObject("lbl_4c_Processo", "Label")
         WITH loc_oPagina.lbl_4c_Processo
-            .Caption   = "Processo :"
-            .Top       = 119
-            .Left      = 192
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 48
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Processo"
+            .Top = 40
+            .Left = 192
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -535,9 +494,9 @@ DEFINE CLASS Formprc AS FormBase
         loc_oPagina.AddObject("txt_4c_Processos", "TextBox")
         WITH loc_oPagina.txt_4c_Processos
             .Value         = ""
-            .Top           = 130
-            .Left          = 192
-            .Width         = 150
+            .Top = 51
+            .Left = 192
+            .Width = 150
             .Height        = 21
             .MaxLength     = 20
             .FontName      = "Tahoma"
@@ -550,11 +509,15 @@ DEFINE CLASS Formprc AS FormBase
         *-- Codigo (ReadOnly)
         loc_oPagina.AddObject("lbl_4c_Codigo", "Label")
         WITH loc_oPagina.lbl_4c_Codigo
-            .Caption   = "C" + CHR(243) + "digo :"
-            .Top       = 119
-            .Left      = 344
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 38
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "C" + CHR(243) + "digo"
+            .Top = 40
+            .Left = 344
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -563,10 +526,10 @@ DEFINE CLASS Formprc AS FormBase
         loc_oPagina.AddObject("txt_4c_Codigos", "TextBox")
         WITH loc_oPagina.txt_4c_Codigos
             .Value         = 0
-            .Top           = 130
-            .Left          = 343
-            .Width         = 52
-            .Height        = 21
+            .Top = 51
+            .Left = 343
+            .Width = 52
+            .Height = 23
             .InputMask     = "999999"
             .ReadOnly      = .T.
             .Enabled       = .F.
@@ -575,14 +538,84 @@ DEFINE CLASS Formprc AS FormBase
             .Visible       = .T.
         ENDWITH
 
+        *-- Notas (fwoption1 do legado, ControlSource crSigPcOop.notas: 1=Sim 2=Nao 3=Ambos)
+        loc_oPagina.AddObject("lbl_4c_Notas", "Label")
+        WITH loc_oPagina.lbl_4c_Notas
+            .Caption   = "Notas"
+            .Top       = 77
+            .Left      = 192
+            .Width     = 32
+            .Height    = 14
+            .AutoSize  = .F.
+            .Alignment = 0
+            .FontName  = "Verdana"
+            .FontSize  = 7
+            .ForeColor = RGB(90, 90, 90)
+            .BackStyle = 0
+            .Visible   = .T.
+        ENDWITH
+
+        loc_oPagina.AddObject("obj_4c_OptNotas", "OptionGroup")
+        WITH loc_oPagina.obj_4c_OptNotas
+            .ButtonCount  = 3
+            .Top          = 88
+            .Left         = 192
+            .Width        = 136
+            .Height       = 23
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left      = 3
+            .Buttons(1).Top       = 6
+            .Buttons(1).Width     = 37
+            .Buttons(1).Height    = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia Apenas Opera" + CHR(231) + CHR(245) + "es Com Nota"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left      = 41
+            .Buttons(2).Top       = 6
+            .Buttons(2).Width     = 38
+            .Buttons(2).Height    = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Copia Apenas Opera" + CHR(231) + CHR(245) + "es Sem Nota"
+            .Buttons(3).Caption   = "Ambos"
+            .Buttons(3).Left      = 81
+            .Buttons(3).Top       = 6
+            .Buttons(3).Width     = 53
+            .Buttons(3).Height    = 14
+            .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
+            .Buttons(3).ForeColor = RGB(90, 90, 90)
+            .Buttons(3).Themes    = .F.
+            .Buttons(3).ToolTipText = "Ignora a Nota Para a Copia de Opera" + CHR(231) + CHR(245) + "es"
+            .Value        = 3
+            .Visible      = .T.
+        ENDWITH
+
         *-- Impressora
         loc_oPagina.AddObject("lbl_4c_Imprimir", "Label")
         WITH loc_oPagina.lbl_4c_Imprimir
-            .Caption   = "Impressora :"
-            .Top       = 156
-            .Left      = 361
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 95
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Imprime Relat" + CHR(243) + "rio"
+            .Top = 77
+            .Left = 361
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -590,39 +623,53 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("obj_4c_OptImprimir", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptImprimir
-            .Top          = 167
-            .Left         = 361
-            .Width        = 89
-            .Height       = 23
             .ButtonCount  = 2
-            .BackStyle    = 0
-            .BorderStyle  = 0
-            .Value        = 2
-            .Visible      = .T.
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 40
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 7
+            .Buttons(1).Top = 5
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia Os Arquivos Referentes a Impressora Fiscal"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 43
-            .Buttons(2).Left      = 40
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 47
+            .Buttons(2).Top = 5
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia Os Arquivos Referentes a Impressora Fiscal"
+            .Top = 88
+            .Left = 361
+            .Width = 89
+            .Height = 23
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Visible      = .T.
+            .Value        = 2
         ENDWITH
 
         *-- Ordenar por
         loc_oPagina.AddObject("lbl_4c_Ordenar", "Label")
         WITH loc_oPagina.lbl_4c_Ordenar
-            .Caption   = "Ordenar por :"
-            .Top       = 156
-            .Left      = 490
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 74
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Ordenar por :"
+            .Top = 77
+            .Left = 490
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -630,39 +677,80 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("obj_4c_OptOrdems", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptOrdems
-            .Top          = 167
-            .Left         = 490
-            .Width        = 70
-            .Height       = 23
-            .ButtonCount  = 2
-            .BackStyle    = 0
-            .BorderStyle  = 0
-            .Value        = 1
-            .Visible      = .T.
-            .Buttons(1).Caption   = "Op"
-            .Buttons(1).Width     = 30
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
+            .ButtonCount  = 5
+            .Buttons(1).Caption   = "Opera" + CHR(231) + CHR(227) + "o"
+            .Buttons(1).Left = 4
+            .Buttons(1).Top = 5
+            .Buttons(1).AutoSize  = .T.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Dest"
-            .Buttons(2).Width     = 38
-            .Buttons(2).Left      = 30
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).Caption   = "Data"
+            .Buttons(2).Left = 72
+            .Buttons(2).Top = 5
+            .Buttons(2).AutoSize  = .T.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(3).Caption   = "Nota"
+            .Buttons(3).Left = 113
+            .Buttons(3).Top = 5
+            .Buttons(3).Width = 42
+            .Buttons(3).Height = 14
+            .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
+            .Buttons(3).ForeColor = RGB(90, 90, 90)
+            .Buttons(3).Themes    = .F.
+            .Buttons(4).Caption   = "Origem"
+            .Buttons(4).Left = 154
+            .Buttons(4).Top = 5
+            .Buttons(4).Width = 55
+            .Buttons(4).Height = 14
+            .Buttons(4).AutoSize  = .F.
+            .Buttons(4).FontName  = "Verdana"
+            .Buttons(4).FontSize  = 7
+            .Buttons(4).BackStyle = 0
+            .Buttons(4).ForeColor = RGB(90, 90, 90)
+            .Buttons(4).Themes    = .F.
+            .Buttons(5).Caption   = "Destino"
+            .Buttons(5).Left = 207
+            .Buttons(5).Top = 5
+            .Buttons(5).Width = 57
+            .Buttons(5).Height = 14
+            .Buttons(5).AutoSize  = .F.
+            .Buttons(5).FontName  = "Verdana"
+            .Buttons(5).FontSize  = 7
+            .Buttons(5).BackStyle = 0
+            .Buttons(5).ForeColor = RGB(90, 90, 90)
+            .Buttons(5).Themes    = .F.
+            .Top = 88
+            .Left = 488
+            .Width = 266
+            .Height = 23
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Visible      = .T.
+            .Value        = 1
         ENDWITH
 
         *-- Dados Fiscais
         loc_oPagina.AddObject("lbl_4c_Fiscal", "Label")
         WITH loc_oPagina.lbl_4c_Fiscal
-            .Caption   = "Dados Fiscais :"
-            .Top       = 191
-            .Left      = 192
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 90
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Arquivos Fiscais"
+            .Top = 112
+            .Left = 192
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -670,39 +758,53 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("obj_4c_OptFiscal", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptFiscal
-            .Top          = 202
-            .Left         = 192
-            .Width        = 81
-            .Height       = 23
             .ButtonCount  = 2
-            .BackStyle    = 0
-            .BorderStyle  = 0
-            .Value        = 2
-            .Visible      = .T.
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 4
+            .Buttons(1).Top = 5
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia Os Arquivos Referentes a Impressora Fiscal"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 41
+            .Buttons(2).Top = 5
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia Os Arquivos Referentes a Impressora Fiscal"
+            .Top = 123
+            .Left = 192
+            .Width = 81
+            .Height = 23
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Visible      = .T.
+            .Value        = 2
         ENDWITH
 
         *-- Arquivos de Log
         loc_oPagina.AddObject("lbl_4c_Logs", "Label")
         WITH loc_oPagina.lbl_4c_Logs
-            .Caption   = "Arquivos de Log :"
-            .Top       = 191
-            .Left      = 368
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 84
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Arquivos de Log"
+            .Top = 112
+            .Left = 368
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -710,39 +812,53 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("obj_4c_OptLogs", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptLogs
-            .Top          = 202
-            .Left         = 365
-            .Width        = 90
-            .Height       = 23
             .ButtonCount  = 2
-            .BackStyle    = 0
-            .BorderStyle  = 0
-            .Value        = 2
-            .Visible      = .T.
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 40
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 4
+            .Buttons(1).Top = 5
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia Os Arquivos Referentes a Impressora Fiscal"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 44
-            .Buttons(2).Left      = 40
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 46
+            .Buttons(2).Top = 5
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia Os Arquivos Referentes a Impressora Fiscal"
+            .Top = 123
+            .Left = 365
+            .Width = 90
+            .Height = 23
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Visible      = .T.
+            .Value        = 2
         ENDWITH
 
         *-- Apagar Dados Origem
         loc_oPagina.AddObject("lbl_4c_Apagar", "Label")
         WITH loc_oPagina.lbl_4c_Apagar
-            .Caption   = "Apagar Dados Origem :"
-            .Top       = 191
-            .Left      = 490
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 84
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Mantem a Origem"
+            .Top = 111
+            .Left = 490
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -750,69 +866,94 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("obj_4c_OptApagar", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptApagar
-            .Top          = 201
-            .Left         = 490
-            .Width        = 249
-            .Height       = 23
             .ButtonCount  = 4
-            .BackStyle    = 0
-            .BorderStyle  = 0
-            .Value        = 1
-            .Visible      = .T.
             .Buttons(1).Caption   = "Ambos"
-            .Buttons(1).Width     = 50
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 2
+            .Buttons(1).Top = 5
+            .Buttons(1).Width = 53
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Mantem Todos os Dados de Origem da C" + CHR(243) + "pia"
             .Buttons(2).Caption   = "S" + CHR(243) + " Dados"
-            .Buttons(2).Width     = 62
-            .Buttons(2).Left      = 50
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 54
+            .Buttons(2).Top = 5
+            .Buttons(2).Width = 66
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Mant" + CHR(233) + "m os Dados de Origem da C" + CHR(243) + "pia; Apagando os Arquivos Fiscais"
             .Buttons(3).Caption   = "S" + CHR(243) + " Fiscais"
-            .Buttons(3).Width     = 65
-            .Buttons(3).Left      = 112
-            .Buttons(3).Top       = 0
+            .Buttons(3).Left = 121
+            .Buttons(3).Top = 5
+            .Buttons(3).Width = 70
+            .Buttons(3).Height = 14
             .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
             .Buttons(3).ForeColor = RGB(90, 90, 90)
             .Buttons(3).Themes    = .F.
+            .Buttons(3).ToolTipText = "Mant" + CHR(233) + "m os Dados Fiscais de Origem da C" + CHR(243) + "pia; Apagando os Outros Dados"
             .Buttons(4).Caption   = "Nenhum"
-            .Buttons(4).Width     = 58
-            .Buttons(4).Left      = 177
-            .Buttons(4).Top       = 0
+            .Buttons(4).Left = 190
+            .Buttons(4).Top = 5
+            .Buttons(4).Width = 59
+            .Buttons(4).Height = 14
             .Buttons(4).AutoSize  = .F.
+            .Buttons(4).FontName  = "Verdana"
+            .Buttons(4).FontSize  = 7
+            .Buttons(4).BackStyle = 0
             .Buttons(4).ForeColor = RGB(90, 90, 90)
             .Buttons(4).Themes    = .F.
+            .Buttons(4).ToolTipText = "Apaga Todos os Dados de Origem Da C" + CHR(243) + "pia"
+            .Top = 122
+            .Left = 490
+            .Width = 249
+            .Height = 23
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Visible      = .T.
+            .Value        = 1
         ENDWITH
 
         *-- Container botoes insercao/exclusao de linhas (cmdgCompo)
         loc_oPagina.AddObject("cnt_4c_CompoOp", "Container")
         WITH loc_oPagina.cnt_4c_CompoOp
-            .Top         = 115
-            .Left        = 7
-            .Width       = 173
-            .Height      = 110
-            .BackStyle   = 1
-            .BackColor   = RGB(53, 53, 53)
+            .Top = 36
+            .Left = 7
+            .Width = 173
+            .Height = 110
+            .BackStyle = 0
             .BorderWidth = 0
             .Visible     = .T.
 
             .AddObject("cmd_4c_CompoInserir", "CommandButton")
             WITH .cmd_4c_CompoInserir
-                .Caption         = "Inserir Linha"
-                .Top             = 10
-                .Left            = 5
-                .Width           = 160
-                .Height          = 40
+                .ToolTipText = "Insere um Novo " + CHR(205) + "tem na Grade"
+                .WordWrap = .T.
+                .Themes = .F.
+                .FontItalic = .T.
+                .PicturePosition = 13
+                .Picture = gc_4c_CaminhoIcones + "cadastro_inserir_60.jpg"
+                .Caption = "I\<nserir " + CHR(205) + "tem"
+                .Top = 5
+                .Left = 5
+                .Width = 80
+                .Height = 100
                 .BackColor       = RGB(255, 255, 255)
-                .ForeColor       = RGB(90, 90, 90)
-                .FontName        = "Tahoma"
-                .FontSize        = 8
-                .FontBold        = .T.
+                .ForeColor = RGB(90, 90, 90)
+                .FontName = "Verdana"
+                .FontSize = 8
+                .FontBold = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
                 .Visible         = .T.
@@ -820,16 +961,22 @@ DEFINE CLASS Formprc AS FormBase
 
             .AddObject("cmd_4c_CompoExcluir", "CommandButton")
             WITH .cmd_4c_CompoExcluir
-                .Caption         = "Excluir Linha"
-                .Top             = 60
-                .Left            = 5
-                .Width           = 160
-                .Height          = 40
+                .ToolTipText = "Exclui um " + CHR(205) + "tem da Grade"
+                .WordWrap = .T.
+                .Themes = .F.
+                .FontItalic = .T.
+                .PicturePosition = 13
+                .Picture = gc_4c_CaminhoIcones + "cadastro_excluir_60.jpg"
+                .Caption = "E\<xcluir  " + CHR(205) + "tem"
+                .Top = 5
+                .Left = 87
+                .Width = 80
+                .Height = 100
                 .BackColor       = RGB(255, 255, 255)
-                .ForeColor       = RGB(90, 90, 90)
-                .FontName        = "Tahoma"
-                .FontSize        = 8
-                .FontBold        = .T.
+                .ForeColor = RGB(90, 90, 90)
+                .FontName = "Verdana"
+                .FontSize = 8
+                .FontBold = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
                 .Visible         = .T.
@@ -839,13 +986,13 @@ DEFINE CLASS Formprc AS FormBase
         *-- Shape1: box ao redor do grdDestinos
         loc_oPagina.AddObject("shp_4c_Shape1", "Shape")
         WITH loc_oPagina.shp_4c_Shape1
-            .Top           = 234
-            .Left          = 8
-            .Width         = 791
-            .Height        = 263
+            .Top = 155
+            .Left = 8
+            .Width = 791
+            .Height = 263
             .BackStyle     = 0
             .SpecialEffect = 1
-            .BorderColor   = RGB(136, 189, 188)
+            .BorderColor   = RGB(90, 90, 90)
             .Visible       = .T.
         ENDWITH
 
@@ -854,10 +1001,10 @@ DEFINE CLASS Formprc AS FormBase
         loc_oPagina.grd_4c_Destinos.ColumnCount = 18
         loc_oPagina.grd_4c_Destinos.RecordSource = "csDestinos"
         WITH loc_oPagina.grd_4c_Destinos
-            .Top                = 241
-            .Left               = 15
-            .Width              = 779
-            .Height             = 189
+            .Top = 162
+            .Left = 15
+            .Width = 779
+            .Height = 189
             .FontName           = "Verdana"
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
@@ -875,76 +1022,76 @@ DEFINE CLASS Formprc AS FormBase
             .Visible            = .T.
 
             *-- Col1: EmpDs
-            .Column1.Width          = 40
+            .Column1.Width = 32
             .Column1.ControlSource  = "csDestinos.EmpDs"
             .Column1.Header1.Caption = "Emp"
 
             *-- Col2: Drives
-            .Column2.Width          = 80
+            .Column2.Width = 80
             .Column2.ControlSource  = "csDestinos.Drives"
             .Column2.Header1.Caption = "Local"
 
             *-- Col3: DopeDs
-            .Column3.Width          = 80
+            .Column3.Width = 150
             .Column3.ControlSource  = "csDestinos.DopeDs"
             .Column3.Header1.Caption = "Opera" + CHR(231) + CHR(227) + "o no Destino"
 
             *-- Col4: TpProdutos
-            .Column4.Width          = 45
+            .Column4.Width = 39
             .Column4.ControlSource  = "csDestinos.TpProdutos"
             .Column4.Alignment      = 2
             .Column4.Header1.Caption = "Produto"
 
             *-- Col5: Dias
-            .Column5.Width          = 35
+            .Column5.Width = 42
             .Column5.ControlSource  = "csDestinos.Dias"
             .Column5.Alignment      = 2
             .Column5.Header1.Caption = "Dias"
 
             *-- Col6: PctMins
-            .Column6.Width          = 75
+            .Column6.Width = 80
             .Column6.ControlSource  = "csDestinos.PctMins"
             .Column6.Alignment      = 2
             .Column6.Header1.Caption = "Margem M" + CHR(237) + "n."
 
             *-- Col7: PctMaxs
-            .Column7.Width          = 75
+            .Column7.Width = 80
             .Column7.ControlSource  = "csDestinos.PctMaxs"
             .Column7.Alignment      = 2
             .Column7.Header1.Caption = "Margem M" + CHR(225) + "x."
 
             *-- Col8: GdeGrupos
-            .Column8.Width          = 40
+            .Column8.Width = 31
             .Column8.ControlSource  = "csDestinos.GdeGrupos"
             .Column8.Header1.Caption = "GGpr"
 
             *-- Col9: Emps (origem)
-            .Column9.Width          = 35
+            .Column9.Width = 32
             .Column9.ControlSource  = "csDestinos.Emps"
             .Column9.Header1.Caption = "Emp"
 
             *-- Col10: Dopes (operacao origem)
-            .Column10.Width          = 75
+            .Column10.Width = 150
             .Column10.ControlSource  = "csDestinos.Dopes"
             .Column10.Header1.Caption = "Opera" + CHR(231) + CHR(227) + "o na Origem"
 
             *-- Col11: CUnis
-            .Column11.Width          = 35
+            .Column11.Width = 32
             .Column11.ControlSource  = "csDestinos.CUnis"
             .Column11.Header1.Caption = "Uni"
 
             *-- Col12: Origems
-            .Column12.Width          = 70
+            .Column12.Width = 80
             .Column12.ControlSource  = "csDestinos.Origems"
             .Column12.Header1.Caption = "Cta.Origem"
 
             *-- Col13: Destinos
-            .Column13.Width          = 70
+            .Column13.Width = 80
             .Column13.ControlSource  = "csDestinos.Destinos"
             .Column13.Header1.Caption = "Cta.Destino"
 
             *-- Col14: SemItens (CheckBox)
-            .Column14.Width          = 55
+            .Column14.Width = 60
             .Column14.ControlSource  = "csDestinos.SemItens"
             .Column14.Sparse         = .F.
             .Column14.Header1.Caption = "Sem " + CHR(205) + "tens"
@@ -960,7 +1107,7 @@ DEFINE CLASS Formprc AS FormBase
             ENDWITH
 
             *-- Col15: Fiscais (CheckBox)
-            .Column15.Width          = 45
+            .Column15.Width = 60
             .Column15.ControlSource  = "csDestinos.Fiscais"
             .Column15.Sparse         = .F.
             .Column15.Header1.Caption = "Fiscal"
@@ -976,36 +1123,52 @@ DEFINE CLASS Formprc AS FormBase
             ENDWITH
 
             *-- Col16: PctCopias
-            .Column16.Width          = 70
+            .Column16.Width = 80
             .Column16.ControlSource  = "csDestinos.PctCopias"
             .Column16.Alignment      = 2
             .Column16.Header1.Caption = "% Produto / $"
 
             *-- Col17: OpItens
-            .Column17.Width          = 50
+            .Column17.Width = 45
             .Column17.ControlSource  = "csDestinos.OpItens"
             .Column17.Header1.Caption = "Op Itens"
 
             *-- Col18: pctcomps
-            .Column18.Width          = 60
+            .Column18.Width = 80
             .Column18.ControlSource  = "csDestinos.pctcomps"
             .Column18.Alignment      = 2
             .Column18.Header1.Caption = "% Compos."
+            *-- ordem de exibicao do legado (ColumnOrder do SCX)
+            .Column9.ColumnOrder = 1
+            .Column10.ColumnOrder = 2
+            .Column2.ColumnOrder = 3
+            .Column1.ColumnOrder = 4
+            .Column3.ColumnOrder = 5
+            .Column4.ColumnOrder = 6
+            .Column5.ColumnOrder = 7
+            .Column6.ColumnOrder = 8
+            .Column7.ColumnOrder = 9
+            .Column8.ColumnOrder = 10
+            .Column11.ColumnOrder = 11
         ENDWITH
 
         *-- Botao copiar linha atual do grdDestinos
         loc_oPagina.AddObject("cmd_4c_CopOpe", "CommandButton")
         WITH loc_oPagina.cmd_4c_CopOpe
-            .Caption       = "Copiar"
-            .Top           = 404
-            .Left          = 738
-            .Width         = 55
-            .Height        = 59
+            .Themes = .F.
+            .FontItalic = .T.
+            .PicturePosition = 13
+            .Picture = gc_4c_CaminhoIcones + "geral_subnivel_26.jpg"
+            .Caption = "C\<opiar"
+            .Top = 354
+            .Left = 738
+            .Width = 55
+            .Height = 59
             .BackColor     = RGB(255, 255, 255)
             .ForeColor     = RGB(90, 90, 90)
-            .FontName      = "Tahoma"
-            .FontSize      = 8
-            .FontBold      = .T.
+            .FontName = "Verdana"
+            .FontSize = 7
+            .FontBold = .F.
             .SpecialEffect = 0
             .MousePointer  = 15
             .Visible       = .T.
@@ -1014,22 +1177,31 @@ DEFINE CLASS Formprc AS FormBase
         *-- Labels linha GruConOs / GruConDs
         loc_oPagina.AddObject("chk_4c_ChkHelp", "CheckBox")
         WITH loc_oPagina.chk_4c_ChkHelp
+            .Value = 0
+            .Themes = .F.
+            .BackColor = RGB(255, 255, 255)
+            .Picture = gc_4c_CaminhoIcones + "consultar.bmp"
+            .Style = 1
             .Caption     = ""
-            .Top         = 437
-            .Left        = 24
-            .Width       = 26
-            .Height      = 26
-            .BackStyle   = 0
+            .Top = 358
+            .Left = 24
+            .Width = 26
+            .Height = 26
+            .BackStyle = 1
             .Visible     = .T.
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Origem", "Label")
         WITH loc_oPagina.lbl_4c_Origem
-            .Caption   = "Origem :"
-            .Top       = 435
-            .Left      = 62
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 48
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Origem :"
+            .Top = 356
+            .Left = 62
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -1037,59 +1209,87 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("obj_4c_OptGruConOs", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptGruConOs
-            .Top          = 436
-            .Left         = 105
-            .Width        = 567
-            .Height       = 15
             .ButtonCount  = 5
-            .BackStyle    = 0
-            .BorderStyle  = 0
-            .Value        = 1
-            .Visible      = .T.
-            .Buttons(1).Caption   = "Produtos"
-            .Buttons(1).Width     = 65
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Caption   = "Empresa Atual"
+            .Buttons(1).Left = 2
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 92
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Serv." + CHR(47) + "Prod."
-            .Buttons(2).Width     = 75
-            .Buttons(2).Left      = 65
-            .Buttons(2).Top       = 0
+            .Buttons(1).ToolTipText = "Lan" + CHR(231) + "a na Conta de Destino o C" + CHR(243) + "digo da Empresa Atual da Origem"
+            .Buttons(2).Caption   = "Empresa Destino"
+            .Buttons(2).Left = 94
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 104
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
-            .Buttons(3).Caption   = "Servi" + CHR(231) + "os"
-            .Buttons(3).Width     = 65
-            .Buttons(3).Left      = 140
-            .Buttons(3).Top       = 0
+            .Buttons(2).ToolTipText = "Lan" + CHR(231) + "a na Conta de Destino o C" + CHR(243) + "digo da Empresa de Destino da Origem"
+            .Buttons(3).Caption   = "Cadastro da Opera" + CHR(231) + CHR(227) + "o"
+            .Buttons(3).Left = 196
+            .Buttons(3).Top = 1
+            .Buttons(3).Width = 131
+            .Buttons(3).Height = 14
             .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
             .Buttons(3).ForeColor = RGB(90, 90, 90)
             .Buttons(3).Themes    = .F.
-            .Buttons(4).Caption   = "S/N.Fiscal"
-            .Buttons(4).Width     = 75
-            .Buttons(4).Left      = 205
-            .Buttons(4).Top       = 0
+            .Buttons(3).ToolTipText = "Lan" + CHR(231) + "a no Grupo/Conta do Destino os C" + CHR(243) + "digos do Cadastro de Opera" + CHR(231) + CHR(245) + "es do Destino"
+            .Buttons(4).Caption   = "Opera" + CHR(231) + CHR(227) + "o de Origem"
+            .Buttons(4).Left = 328
+            .Buttons(4).Top = 1
+            .Buttons(4).Width = 122
+            .Buttons(4).Height = 14
             .Buttons(4).AutoSize  = .F.
+            .Buttons(4).FontName  = "Verdana"
+            .Buttons(4).FontSize  = 7
+            .Buttons(4).BackStyle = 0
             .Buttons(4).ForeColor = RGB(90, 90, 90)
             .Buttons(4).Themes    = .F.
-            .Buttons(5).Caption   = "Todos"
-            .Buttons(5).Width     = 55
-            .Buttons(5).Left      = 280
-            .Buttons(5).Top       = 0
+            .Buttons(4).ToolTipText = "Lan" + CHR(231) + "a no Grupo/Conta do Destino os C" + CHR(243) + "digos da Opera" + CHR(231) + CHR(227) + "o de Origem"
+            .Buttons(5).Caption   = "Opera" + CHR(231) + CHR(227) + "o \ Empresa"
+            .Buttons(5).Left = 449
+            .Buttons(5).Top = 1
+            .Buttons(5).Width = 121
+            .Buttons(5).Height = 14
             .Buttons(5).AutoSize  = .F.
+            .Buttons(5).FontName  = "Verdana"
+            .Buttons(5).FontSize  = 7
+            .Buttons(5).BackStyle = 0
             .Buttons(5).ForeColor = RGB(90, 90, 90)
             .Buttons(5).Themes    = .F.
+            .Top = 357
+            .Left = 105
+            .Width = 567
+            .Height = 15
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Visible      = .T.
+            .Value        = 1
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Destino", "Label")
         WITH loc_oPagina.lbl_4c_Destino
-            .Caption   = "Destino :"
-            .Top       = 454
-            .Left      = 60
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 53
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Destino :"
+            .Top = 375
+            .Left = 60
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -1097,91 +1297,111 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("obj_4c_OptGruConDs", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptGruConDs
-            .Top          = 453
-            .Left         = 106
-            .Width        = 519
-            .Height       = 18
             .ButtonCount  = 4
-            .BackStyle    = 0
-            .BorderStyle  = 0
-            .Value        = 1
-            .Visible      = .T.
-            .Buttons(1).Caption   = "Produtos"
-            .Buttons(1).Width     = 65
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Caption   = "Empresa Atual"
+            .Buttons(1).Left = 1
+            .Buttons(1).Top = 3
+            .Buttons(1).Width = 92
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Serv." + CHR(47) + "Prod."
-            .Buttons(2).Width     = 75
-            .Buttons(2).Left      = 65
-            .Buttons(2).Top       = 0
+            .Buttons(1).ToolTipText = "Lan" + CHR(231) + "a na Conta de Destino o C" + CHR(243) + "digo da Empresa Atual da Origem"
+            .Buttons(2).Caption   = "Empresa Destino"
+            .Buttons(2).Left = 93
+            .Buttons(2).Top = 3
+            .Buttons(2).Width = 104
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
-            .Buttons(3).Caption   = "Servi" + CHR(231) + "os"
-            .Buttons(3).Width     = 65
-            .Buttons(3).Left      = 140
-            .Buttons(3).Top       = 0
+            .Buttons(2).ToolTipText = "Lan" + CHR(231) + "a na Conta de Destino o C" + CHR(243) + "digo da Empresa de Destino da Origem"
+            .Buttons(3).Caption   = "Cadastro da Opera" + CHR(231) + CHR(227) + "o"
+            .Buttons(3).Left = 195
+            .Buttons(3).Top = 3
+            .Buttons(3).Width = 131
+            .Buttons(3).Height = 14
             .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
             .Buttons(3).ForeColor = RGB(90, 90, 90)
             .Buttons(3).Themes    = .F.
-            .Buttons(4).Caption   = "Todos"
-            .Buttons(4).Width     = 55
-            .Buttons(4).Left      = 205
-            .Buttons(4).Top       = 0
+            .Buttons(3).ToolTipText = "Lan" + CHR(231) + "a no Grupo/Conta do Destino os C" + CHR(243) + "digos do Cadastro de Opera" + CHR(231) + CHR(245) + "es do Destino"
+            .Buttons(4).Caption   = "Opera" + CHR(231) + CHR(227) + "o de Origem"
+            .Buttons(4).Left = 327
+            .Buttons(4).Top = 3
+            .Buttons(4).Width = 122
+            .Buttons(4).Height = 14
             .Buttons(4).AutoSize  = .F.
+            .Buttons(4).FontName  = "Verdana"
+            .Buttons(4).FontSize  = 7
+            .Buttons(4).BackStyle = 0
             .Buttons(4).ForeColor = RGB(90, 90, 90)
             .Buttons(4).Themes    = .F.
+            .Buttons(4).ToolTipText = "Lan" + CHR(231) + "a no Grupo/Conta do Destino os C" + CHR(243) + "digos da Opera" + CHR(231) + CHR(227) + "o de Origem"
+            .Top = 374
+            .Left = 106
+            .Width = 519
+            .Height = 18
+            .BackStyle    = 0
+            .BorderStyle  = 0
+            .Visible      = .T.
+            .Value        = 1
         ENDWITH
 
         *-- ======= SHAPES DELIMITADORES DAS SECOES DE OPCOES =======
         loc_oPagina.AddObject("shp_4c_Shape3", "Shape")
         WITH loc_oPagina.shp_4c_Shape3
-            .Top = 506
+            .Top = 427
             .Left = 8
             .Width = 323
             .Height = 126
             .BackStyle = 0
             .SpecialEffect = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("shp_4c_Shape4", "Shape")
         WITH loc_oPagina.shp_4c_Shape4
-            .Top = 506
+            .Top = 427
             .Left = 340
             .Width = 252
             .Height = 127
             .BackStyle = 0
             .SpecialEffect = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("shp_4c_Shape5", "Shape")
         WITH loc_oPagina.shp_4c_Shape5
-            .Top = 506
+            .Top = 427
             .Left = 600
             .Width = 252
             .Height = 82
             .BackStyle = 0
             .SpecialEffect = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("shp_4c_Shape6", "Shape")
         WITH loc_oPagina.shp_4c_Shape6
-            .Top = 592
+            .Top = 513
             .Left = 600
             .Width = 358
             .Height = 71
             .BackStyle = 0
             .SpecialEffect = 1
-            .BorderColor = RGB(136, 189, 188)
+            .BorderColor = RGB(90, 90, 90)
             .Visible = .T.
         ENDWITH
 
@@ -1189,1028 +1409,1493 @@ DEFINE CLASS Formprc AS FormBase
 
         loc_oPagina.AddObject("lbl_4c_Agrupar", "Label")
         WITH loc_oPagina.lbl_4c_Agrupar
-            .Caption = "Agrupar Itens :"
-            .Top = 507
-            .Left = 8
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 84
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Agrupar " + CHR(205) + "tens :"
+            .Top = 431
+            .Left = 42
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptAgrupar", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptAgrupar
-            .Top = 506
+            .ButtonCount  = 3
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 17
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Agrupa os " + CHR(205) + "tens Com Mesmo C" + CHR(243) + "digo/Descri" + CHR(231) + CHR(227) + "o no Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 39
+            .Buttons(2).Height = 17
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Agrupa os " + CHR(205) + "tens Com Mesmo C" + CHR(243) + "digo/Descri" + CHR(231) + CHR(227) + "o no Destino"
+            .Buttons(3).Caption   = "Divis" + CHR(227) + "o"
+            .Buttons(3).Left = 107
+            .Buttons(3).Top = 2
+            .Buttons(3).Width = 56
+            .Buttons(3).Height = 14
+            .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
+            .Buttons(3).ForeColor = RGB(90, 90, 90)
+            .Buttons(3).Themes    = .F.
+            .Buttons(3).ToolTipText = "Agrupa os itens e soma o valor dividindo pela qtde"
+            .Top = 427
             .Left = 121
             .Width = 163
             .Height = 19
-            .ButtonCount = 3
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 1
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 40
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 40
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
-            .Buttons(3).Caption   = "Divis" + CHR(227) + "o"
-            .Buttons(3).Width     = 70
-            .Buttons(3).Left      = 80
-            .Buttons(3).Top       = 0
-            .Buttons(3).AutoSize  = .F.
-            .Buttons(3).ForeColor = RGB(90, 90, 90)
-            .Buttons(3).Themes    = .F.
+            .Value = 1
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Custos", "Label")
         WITH loc_oPagina.lbl_4c_Custos
-            .Caption = "Calcular Custos :"
-            .Top = 525
-            .Left = 12
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 84
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Calcula Custo :"
+            .Top = 447
+            .Left = 41
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptCustos", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptCustos
-            .Top = 493
-            .Left = 121
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 2
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 38
+            .Buttons(1).Height = 17
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Calcula o Custo do Produto no Drive Destino"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Calcula o Custo do Produto no Drive Destino"
+            .Top = 443
+            .Left = 121
+            .Width = 121
+            .Height = 19
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Impostos", "Label")
         WITH loc_oPagina.lbl_4c_Impostos
+            .Height = 14
+            .Width = 100
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Calcula Impostos :"
-            .Top = 541
-            .Left = 12
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Top = 462
+            .Left = 23
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptImpostos", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptImpostos
-            .Top = 508
-            .Left = 121
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 2
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Calcula o Custo do Produto no Drive Destino"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Calcula o Custo do Produto no Drive Destino"
+            .Top = 458
+            .Left = 121
+            .Width = 121
+            .Height = 19
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Imagem", "Label")
         WITH loc_oPagina.lbl_4c_Imagem
+            .Height = 14
+            .Width = 79
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Copia Imagem :"
-            .Top = 555
-            .Left = 12
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Top = 478
+            .Left = 39
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptImagem", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptImagem
-            .Top = 553
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia a Imagem do Produto no Drive Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia a Imagem do Produto no Drive Destino"
+            .Top = 474
             .Left = 121
             .Width = 122
             .Height = 19
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_OriCompos", "Label")
         WITH loc_oPagina.lbl_4c_OriCompos
-            .Caption = "Componentes Origem :"
-            .Top = 570
-            .Left = 12
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 84
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Apanhar Dados :"
+            .Top = 493
+            .Left = 35
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptOriCompos", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptOriCompos
-            .Top = 568
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Origem"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 55
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Apanha os Dados de Produtos da Origem"
+            .Buttons(2).Caption   = "Destino"
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 57
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Apanha os Dados de Produtos do destino"
+            .Top = 489
             .Left = 121
             .Width = 121
             .Height = 19
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 1
             .Visible = .T.
-            .Buttons(1).Caption   = "Origem"
-            .Buttons(1).Width     = 55
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Destino"
-            .Buttons(2).Width     = 60
-            .Buttons(2).Left      = 55
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 1
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_NovoCod", "Label")
         WITH loc_oPagina.lbl_4c_NovoCod
-            .Caption = "Novo C" + CHR(243) + "digo :"
-            .Top = 585
-            .Left = 12
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 100
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Gera Novo C" + CHR(243) + "digo :"
+            .Top = 508
+            .Left = 21
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptNovoCodigo", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptNovoCodigo
-            .Top = 583
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Gera um Novo C" + CHR(243) + "digo de Opera" + CHR(231) + CHR(227) + "o no Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Gera a Opera" + CHR(231) + CHR(227) + "o no Destino Com Mesmo C" + CHR(243) + "digo da Origem"
+            .Top = 504
             .Left = 121
             .Width = 121
             .Height = 19
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_CorTamanho", "Label")
         WITH loc_oPagina.lbl_4c_CorTamanho
+            .Height = 14
+            .Width = 84
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Copia Cor/Tam :"
-            .Top = 603
-            .Left = 12
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Top = 524
+            .Left = 36
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptCorTamanho", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptCorTamanho
-            .Top = 599
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copiar Arquivo de Cor/Tamnho"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copiar Arquivo de Cor/Tamnho"
+            .Top = 520
             .Left = 121
             .Width = 121
             .Height = 19
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_MoeTrat", "Label")
         WITH loc_oPagina.lbl_4c_MoeTrat
+            .Height = 14
+            .Width = 105
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Tratamento Moedas :"
-            .Top = 618
+            .Top = 539
             .Left = 12
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMoevals", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMoevals
-            .Top = 611
+            .ButtonCount  = 3
+            .Buttons(1).Caption   = "Nenhum"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 5
+            .Buttons(1).Width = 59
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Vai dividir o valor do item pela Moevals do item"
+            .Buttons(2).Caption   = "Dividir"
+            .Buttons(2).Left = 63
+            .Buttons(2).Top = 5
+            .Buttons(2).Width = 51
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Default - N" + CHR(195) + "O vai dividir o valor do item pelo Moevals do item"
+            .Buttons(3).Caption   = "Multiplicar"
+            .Buttons(3).Left = 117
+            .Buttons(3).Top = 5
+            .Buttons(3).Width = 71
+            .Buttons(3).Height = 14
+            .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
+            .Buttons(3).ForeColor = RGB(90, 90, 90)
+            .Buttons(3).Themes    = .F.
+            .Top = 532
             .Left = 121
             .Width = 193
             .Height = 24
-            .ButtonCount = 3
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 1
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Divis" + CHR(227) + "o"
-            .Buttons(2).Width     = 60
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
-            .Buttons(3).Caption   = "N" + CHR(227) + "o"
-            .Buttons(3).Width     = 40
-            .Buttons(3).Left      = 95
-            .Buttons(3).Top       = 0
-            .Buttons(3).AutoSize  = .F.
-            .Buttons(3).ForeColor = RGB(90, 90, 90)
-            .Buttons(3).Themes    = .F.
+            .Value = 1
         ENDWITH
 
         *-- ======= SECAO MEIO (Shape4) - Empresa destino + outros =======
 
         loc_oPagina.AddObject("lbl_4c_EmpDests", "Label")
         WITH loc_oPagina.lbl_4c_EmpDests
+            .Height = 14
+            .Width = 95
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Empresa Destino :"
-            .Top = 507
-            .Left = 352
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Top = 395
+            .Left = 13
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptEmpDests", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptEmpDests
-            .Top = 443
-            .Left = 102
-            .Width = 130
-            .Height = 19
-            .ButtonCount = 3
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 1
-            .Visible = .T.
-            .Buttons(1).Caption   = "Igual"
-            .Buttons(1).Width     = 42
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .ButtonCount  = 5
+            .Buttons(1).Caption   = "Empresa Atual"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 3
+            .Buttons(1).Width = 92
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Drive"
-            .Buttons(2).Width     = 42
-            .Buttons(2).Left      = 42
-            .Buttons(2).Top       = 0
+            .Buttons(1).ToolTipText = "Lan" + CHR(231) + "a na Empresa Destino da Opera" + CHR(231) + CHR(227) + "o Destino o C" + CHR(243) + "digo da Empresa da Origem"
+            .Buttons(2).Caption   = "Empresa Destino"
+            .Buttons(2).Left = 97
+            .Buttons(2).Top = 3
+            .Buttons(2).Width = 104
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
-            .Buttons(3).Caption   = "Config."
-            .Buttons(3).Width     = 46
-            .Buttons(3).Left      = 84
-            .Buttons(3).Top       = 0
+            .Buttons(2).ToolTipText = "Lan" + CHR(231) + "a na Empresa Destino da Opera" + CHR(231) + CHR(227) + "o Destino o C" + CHR(243) + "digo da Empresa de Destino da Origem"
+            .Buttons(3).Caption   = "Conta de Origem"
+            .Buttons(3).Left = 199
+            .Buttons(3).Top = 3
+            .Buttons(3).Width = 103
+            .Buttons(3).Height = 14
             .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
             .Buttons(3).ForeColor = RGB(90, 90, 90)
             .Buttons(3).Themes    = .F.
+            .Buttons(3).ToolTipText = "Lan" + CHR(231) + "a na Empresa Destino da Opera" + CHR(231) + CHR(227) + "o Destino o C" + CHR(243) + "digo da Conta de Origem da Origem"
+            .Buttons(4).Caption   = "Conta de Destino"
+            .Buttons(4).Left = 331
+            .Buttons(4).Top = 3
+            .Buttons(4).Width = 105
+            .Buttons(4).Height = 14
+            .Buttons(4).AutoSize  = .F.
+            .Buttons(4).FontName  = "Verdana"
+            .Buttons(4).FontSize  = 7
+            .Buttons(4).BackStyle = 0
+            .Buttons(4).ForeColor = RGB(90, 90, 90)
+            .Buttons(4).Themes    = .F.
+            .Buttons(4).ToolTipText = "Lan" + CHR(231) + "a na Empresa Destino da Opera" + CHR(231) + CHR(227) + "o Destino o C" + CHR(243) + "digo da Conta de Destino da Origem"
+            .Buttons(5).Caption   = "Nenhuma"
+            .Buttons(5).Left = 453
+            .Buttons(5).Top = 3
+            .Buttons(5).Width = 65
+            .Buttons(5).Height = 14
+            .Buttons(5).AutoSize  = .F.
+            .Buttons(5).FontName  = "Verdana"
+            .Buttons(5).FontSize  = 7
+            .Buttons(5).BackStyle = 0
+            .Buttons(5).ForeColor = RGB(90, 90, 90)
+            .Buttons(5).Themes    = .F.
+            .Buttons(5).ToolTipText = "N" + CHR(227) + "o Lan" + CHR(231) + "a Nenhum Dado na Empresa Destino da Opera" + CHR(231) + CHR(227) + "o Destino."
+            .Top = 393
+            .Left = 102
+            .Width = 551
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 1
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Franquia", "Label")
         WITH loc_oPagina.lbl_4c_Franquia
-            .Caption = "Franquias :"
-            .Top = 508
-            .Left = 350
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 79
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Manter Pagos :"
+            .Top = 430
+            .Left = 417
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptFranquia", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptFranquia
-            .Top = 506
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 40
+            .Buttons(1).Height = 17
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Agrupa os " + CHR(205) + "tens Com Mesmo C" + CHR(243) + "digo/Descri" + CHR(231) + CHR(227) + "o no Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 3
+            .Buttons(2).Width = 41
+            .Buttons(2).Height = 17
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Agrupa os " + CHR(205) + "tens Com Mesmo C" + CHR(243) + "digo/Descri" + CHR(231) + CHR(227) + "o no Destino"
+            .Top = 429
             .Left = 494
             .Width = 86
             .Height = 18
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_MontaObs", "Label")
         WITH loc_oPagina.lbl_4c_MontaObs
-            .Caption = "Nota+Data na Obs do" + CHR(205) + "tem :"
-            .Top = 555
+            .Height = 14
+            .Width = 142
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Nota+Data na Obs do " + CHR(205) + "tem :"
+            .Top = 476
             .Left = 350
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMontaObs", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMontaObs
-            .Top = 554
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 34
+            .Buttons(1).Height = 17
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Apanha o N" + CHR(250) + "mero da Nota + a Data e Monta na Observa" + CHR(231) + CHR(227) + "o do Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 35
+            .Buttons(2).Height = 17
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Apanha o N" + CHR(250) + "mero da Nota + a Data e Monta na Observa" + CHR(231) + CHR(227) + "o do Destino"
+            .Top = 475
             .Left = 494
             .Width = 87
             .Height = 18
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Barras", "Label")
         WITH loc_oPagina.lbl_4c_Barras
-            .Caption = "C" + CHR(243) + "d.Barras :"
-            .Top = 571
-            .Left = 352
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 48
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Barras :"
+            .Top = 535
+            .Left = 617
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptBarras", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptBarras
-            .Top = 570
-            .Left = 656
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 3
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia o Barra do Produto no Drive Destino"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 54
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia o Barra do Produto no Drive Destino"
+            .Buttons(3).Caption   = "Apenas Novo"
+            .Buttons(3).Left = 99
+            .Buttons(3).Top = 1
+            .Buttons(3).Width = 85
+            .Buttons(3).Height = 14
+            .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
+            .Buttons(3).ForeColor = RGB(90, 90, 90)
+            .Buttons(3).Themes    = .F.
+            .Top = 534
+            .Left = 656
+            .Width = 184
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_DesItens", "Label")
         WITH loc_oPagina.lbl_4c_DesItens
-            .Caption = "Descri" + CHR(231) + CHR(227) + "o do" + CHR(205) + "tem :"
-            .Top = 588
-            .Left = 350
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 147
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Descr. Produtos dos " + CHR(205) + "tens :"
+            .Top = 461
+            .Left = 354
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptDesItens", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptDesItens
-            .Top = 510
-            .Left = 494
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 2
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia o Registro de Altera" + CHR(231) + CHR(227) + "o de Movimenta" + CHR(231) + CHR(227) + "o no Drive Destino"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia o Registro de Altera" + CHR(231) + CHR(227) + "o de Movimenta" + CHR(231) + CHR(227) + "o no Drive Destino"
+            .Top = 460
+            .Left = 494
+            .Width = 86
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Globaliza", "Label")
         WITH loc_oPagina.lbl_4c_Globaliza
-            .Caption = "Globaliza :"
-            .Top = 607
-            .Left = 359
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 58
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Produ" + CHR(231) + CHR(227) + "o :"
+            .Top = 552
+            .Left = 603
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptGlobaliza", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptGlobaliza
-            .Top = 605
-            .Left = 656
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .ButtonCount  = 5
+            .Buttons(1).Caption   = "Todas"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 49
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(1).ToolTipText = "Copia o Barra do Produto no Drive Destino"
+            .Buttons(2).Caption   = "Pendentes"
+            .Buttons(2).Left = 54
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 71
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia o Barra do Produto no Drive Destino"
+            .Buttons(3).Caption   = "Industrializadas"
+            .Buttons(3).Left = 124
+            .Buttons(3).Top = 1
+            .Buttons(3).Width = 99
+            .Buttons(3).Height = 14
+            .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
+            .Buttons(3).ForeColor = RGB(90, 90, 90)
+            .Buttons(3).Themes    = .F.
+            .Buttons(4).Caption   = "Finalizadas"
+            .Buttons(4).Left = 223
+            .Buttons(4).Top = 1
+            .Buttons(4).Width = 74
+            .Buttons(4).Height = 14
+            .Buttons(4).AutoSize  = .F.
+            .Buttons(4).FontName  = "Verdana"
+            .Buttons(4).FontSize  = 7
+            .Buttons(4).BackStyle = 0
+            .Buttons(4).ForeColor = RGB(90, 90, 90)
+            .Buttons(4).Themes    = .F.
+            .Buttons(5).Caption   = "Excluir"
+            .Buttons(5).Left = 223
+            .Buttons(5).Top = 17
+            .Buttons(5).Width = 61
+            .Buttons(5).Height = 17
+            .Buttons(5).AutoSize  = .F.
+            .Buttons(5).FontName  = "Verdana"
+            .Buttons(5).FontSize  = 7
+            .Buttons(5).BackStyle = 0
+            .Buttons(5).ForeColor = RGB(90, 90, 90)
+            .Buttons(5).Themes    = .F.
+            .Top = 551
+            .Left = 656
+            .Width = 300
+            .Height = 39
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_ChkCons", "Label")
         WITH loc_oPagina.lbl_4c_ChkCons
-            .Caption = "Chk. Conserto :"
-            .Top = 625
-            .Left = 351
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 136
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Checa Prod. de Conserto :"
+            .Top = 491
+            .Left = 361
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptChkCons", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptChkCons
-            .Top = 540
-            .Left = 494
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 2
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Apanha o N" + CHR(250) + "mero da Nota + a Data e Monta na Observa" + CHR(231) + CHR(227) + "o do Destino"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 35
+            .Buttons(2).Height = 17
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Apanha o N" + CHR(250) + "mero da Nota + a Data e Monta na Observa" + CHR(231) + CHR(227) + "o do Destino"
+            .Top = 490
+            .Left = 494
+            .Width = 86
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         *-- ======= SECAO DIREITA AREA 1 (Shape5) =======
 
         loc_oPagina.AddObject("lbl_4c_Mccrs", "Label")
         WITH loc_oPagina.lbl_4c_Mccrs
-            .Caption = "Copiar Mov.de Cc. :"
-            .Top = 511
-            .Left = 624
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 121
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Copiar Mov.de Contas :"
+            .Top = 432
+            .Left = 632
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMccrs", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMccrs
-            .Top = 511
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia a Movimenta" + CHR(231) + CHR(227) + "o de Contas no Drive Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia a Movimenta" + CHR(231) + CHR(227) + "o de Contas no Drive Destino"
+            .Top = 432
             .Left = 750
             .Width = 87
             .Height = 18
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Cheques", "Label")
         WITH loc_oPagina.lbl_4c_Cheques
+            .Height = 14
+            .Width = 126
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Copiar Mov.de Cheques :"
-            .Top = 526
+            .Top = 447
             .Left = 624
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptCheques", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptCheques
-            .Top = 526
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia a Movimenta" + CHR(231) + CHR(227) + "o de Contas no Drive Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia a Movimenta" + CHR(231) + CHR(227) + "o de Contas no Drive Destino"
+            .Top = 447
             .Left = 750
             .Width = 87
             .Height = 18
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Recalculos", "Label")
         WITH loc_oPagina.lbl_4c_Recalculos
+            .Height = 14
+            .Width = 142
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Recalcular Saldos/Custos :"
-            .Top = 541
+            .Top = 462
             .Left = 613
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptRecalculos", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptRecalculos
-            .Top = 541
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia a Movimenta" + CHR(231) + CHR(227) + "o de Contas no Drive Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia a Movimenta" + CHR(231) + CHR(227) + "o de Contas no Drive Destino"
+            .Top = 462
             .Left = 750
             .Width = 87
             .Height = 18
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_MantProds", "Label")
         WITH loc_oPagina.lbl_4c_MantProds
-            .Caption = "Mantem Prods. Destino :"
-            .Top = 556
-            .Left = 617
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 147
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Mant" + CHR(233) + "m Produto do Destino :"
+            .Top = 477
+            .Left = 604
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMantProds", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMantProds
-            .Top = 555
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Copia a Imagem do Produto no Drive Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 50
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia a Imagem do Produto no Drive Destino"
+            .Top = 476
             .Left = 750
             .Width = 87
             .Height = 18
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_MantemMats", "Label")
         WITH loc_oPagina.lbl_4c_MantemMats
-            .Caption = "Mantem Mat. Prima :"
-            .Top = 571
-            .Left = 623
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 131
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Mant" + CHR(233) + "m a Mat" + CHR(233) + "ria Prima :"
+            .Top = 506
+            .Left = 364
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMantemMats", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMantemMats
-            .Top = 570
-            .Left = 494
-            .Width = 87
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 2
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Mant" + CHR(233) + "m a Mat" + CHR(233) + "ria Prima da Origem Sem Checar Consist" + CHR(234) + "ncias"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 35
+            .Buttons(2).Height = 17
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Lan" + CHR(231) + "a Mat" + CHR(233) + "ria Prima Conforme Exist" + CHR(234) + "ncia no Destino"
+            .Top = 505
+            .Left = 494
+            .Width = 86
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_MantDPros", "Label")
         WITH loc_oPagina.lbl_4c_MantDPros
-            .Caption = "Mantem Desc. Produto :"
-            .Top = 586
-            .Left = 615
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 142
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Mant" + CHR(233) + "m Descri" + CHR(231) + CHR(227) + "o Produto :"
+            .Top = 491
+            .Left = 607
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMantDPros", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMantDPros
-            .Top = 541
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
+            .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
+            .Buttons(1).ForeColor = RGB(90, 90, 90)
+            .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Mant" + CHR(233) + "m a Mat" + CHR(233) + "ria Prima da Origem Sem Checar Consist" + CHR(234) + "ncias"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 38
+            .Buttons(2).Height = 14
+            .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
+            .Buttons(2).ForeColor = RGB(90, 90, 90)
+            .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Lan" + CHR(231) + "a Mat" + CHR(233) + "ria Prima Conforme Exist" + CHR(234) + "ncia no Destino"
+            .Top = 491
             .Left = 750
             .Width = 87
             .Height = 18
-            .ButtonCount = 2
             .BackStyle = 0
             .BorderStyle = 0
-            .Value = 2
             .Visible = .T.
-            .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
-            .Buttons(1).AutoSize  = .F.
-            .Buttons(1).ForeColor = RGB(90, 90, 90)
-            .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
-            .Buttons(2).AutoSize  = .F.
-            .Buttons(2).ForeColor = RGB(90, 90, 90)
-            .Buttons(2).Themes    = .F.
+            .Value = 2
         ENDWITH
 
         *-- ======= SECAO DIREITA AREA 2 (Shape6) =======
 
         loc_oPagina.AddObject("lbl_4c_Situacao", "Label")
         WITH loc_oPagina.lbl_4c_Situacao
+            .Height = 14
+            .Width = 58
+            .AutoSize = .F.
+            .Alignment = 0
             .Caption = "Situa" + CHR(231) + CHR(227) + "o :"
-            .Top = 597
+            .Top = 518
             .Left = 606
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptSituas", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptSituas
-            .Top = 595
-            .Left = 660
-            .Width = 130
-            .Height = 18
-            .ButtonCount = 3
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 1
-            .Visible = .T.
-            .Buttons(1).Caption   = "Igual"
-            .Buttons(1).Width     = 40
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .ButtonCount  = 3
+            .Buttons(1).Caption   = "Todas"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 2
+            .Buttons(1).Width = 49
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Aberto"
-            .Buttons(2).Width     = 50
-            .Buttons(2).Left      = 40
-            .Buttons(2).Top       = 0
+            .Buttons(1).ToolTipText = "Seleciona Todas as Opera" + CHR(231) + CHR(245) + "es"
+            .Buttons(2).Caption   = "Pendentes"
+            .Buttons(2).Left = 54
+            .Buttons(2).Top = 2
+            .Buttons(2).Width = 71
+            .Buttons(2).Height = 14
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
-            .Buttons(3).Caption   = "Fech."
-            .Buttons(3).Width     = 40
-            .Buttons(3).Left      = 90
-            .Buttons(3).Top       = 0
+            .Buttons(2).ToolTipText = "Seleciona Apenas as Opera" + CHR(231) + CHR(245) + "es Pendentes"
+            .Buttons(3).Caption   = "Baixadas"
+            .Buttons(3).Left = 123
+            .Buttons(3).Top = 2
+            .Buttons(3).Width = 64
+            .Buttons(3).Height = 14
             .Buttons(3).AutoSize  = .F.
+            .Buttons(3).FontName  = "Verdana"
+            .Buttons(3).FontSize  = 7
+            .Buttons(3).BackStyle = 0
             .Buttons(3).ForeColor = RGB(90, 90, 90)
             .Buttons(3).Themes    = .F.
+            .Buttons(3).ToolTipText = "Seleciona Apenas as Opera" + CHR(231) + CHR(245) + "es Baixadas"
+            .Top = 516
+            .Left = 656
+            .Width = 184
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 1
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_Delets", "Label")
         WITH loc_oPagina.lbl_4c_Delets
-            .Caption = "Deletar Mov. :"
-            .Top = 615
-            .Left = 615
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 121
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Copiar Mov. Deletada :"
+            .Top = 446
+            .Left = 378
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptDelets", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptDelets
-            .Top = 495
-            .Left = 494
-            .Width = 110
-            .Height = 18
-            .ButtonCount = 3
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 1
-            .Visible = .T.
-            .Buttons(1).Caption   = "N" + CHR(227) + "o"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .ButtonCount  = 2
+            .Buttons(1).Caption   = "Sim"
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
-            .Buttons(2).Caption   = "Sim"
-            .Buttons(2).Width     = 35
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(1).ToolTipText = "Copia o Registro de Altera" + CHR(231) + CHR(227) + "o de Movimenta" + CHR(231) + CHR(227) + "o no Drive Destino"
+            .Buttons(2).Caption   = "N" + CHR(227) + "o"
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 35
+            .Buttons(2).Height = 17
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
-            .Buttons(3).Caption   = "Dest."
-            .Buttons(3).Width     = 40
-            .Buttons(3).Left      = 70
-            .Buttons(3).Top       = 0
-            .Buttons(3).AutoSize  = .F.
-            .Buttons(3).ForeColor = RGB(90, 90, 90)
-            .Buttons(3).Themes    = .F.
+            .Buttons(2).ToolTipText = "N" + CHR(227) + "o Copia o Registro de Altera" + CHR(231) + CHR(227) + "o de Movimenta" + CHR(231) + CHR(227) + "o no Drive Destino"
+            .Top = 445
+            .Left = 494
+            .Width = 86
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 1
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_MovMZeros", "Label")
         WITH loc_oPagina.lbl_4c_MovMZeros
-            .Caption = "Mv c/ Qt/Val > 0 :"
-            .Top = 633
-            .Left = 614
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 157
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Somente Itens Qtd e Vlr > 0 :"
+            .Top = 521
+            .Left = 343
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMovMZeros", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMovMZeros
-            .Top = 570
-            .Left = 494
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 2
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Mant" + CHR(233) + "m a Mat" + CHR(233) + "ria Prima da Origem Sem Checar Consist" + CHR(234) + "ncias"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 35
+            .Buttons(2).Height = 17
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Lan" + CHR(231) + "a Mat" + CHR(233) + "ria Prima Conforme Exist" + CHR(234) + "ncia no Destino"
+            .Top = 520
+            .Left = 494
+            .Width = 86
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         loc_oPagina.AddObject("lbl_4c_MovcParc", "Label")
         WITH loc_oPagina.lbl_4c_MovcParc
-            .Caption = "Mv c/ Parcelas :"
-            .Top = 648
-            .Left = 616
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
+            .Height = 14
+            .Width = 147
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "Somente oper. c/ parcelas :"
+            .Top = 536
+            .Left = 355
+            .FontName = "Verdana"
+            .FontSize = 7
+            .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible = .T.
         ENDWITH
 
         loc_oPagina.AddObject("obj_4c_OptMovcParc", "OptionGroup")
         WITH loc_oPagina.obj_4c_OptMovcParc
-            .Top = 585
-            .Left = 494
-            .Width = 80
-            .Height = 18
-            .ButtonCount = 2
-            .BackStyle = 0
-            .BorderStyle = 0
-            .Value = 2
-            .Visible = .T.
+            .ButtonCount  = 2
             .Buttons(1).Caption   = "Sim"
-            .Buttons(1).Width     = 35
-            .Buttons(1).Left      = 0
-            .Buttons(1).Top       = 0
+            .Buttons(1).Left = 5
+            .Buttons(1).Top = 1
+            .Buttons(1).Width = 37
+            .Buttons(1).Height = 14
             .Buttons(1).AutoSize  = .F.
+            .Buttons(1).FontName  = "Verdana"
+            .Buttons(1).FontSize  = 7
+            .Buttons(1).BackStyle = 0
             .Buttons(1).ForeColor = RGB(90, 90, 90)
             .Buttons(1).Themes    = .F.
+            .Buttons(1).ToolTipText = "Mant" + CHR(233) + "m a Mat" + CHR(233) + "ria Prima da Origem Sem Checar Consist" + CHR(234) + "ncias"
             .Buttons(2).Caption   = "N" + CHR(227) + "o"
-            .Buttons(2).Width     = 40
-            .Buttons(2).Left      = 35
-            .Buttons(2).Top       = 0
+            .Buttons(2).Left = 51
+            .Buttons(2).Top = 1
+            .Buttons(2).Width = 35
+            .Buttons(2).Height = 17
             .Buttons(2).AutoSize  = .F.
+            .Buttons(2).FontName  = "Verdana"
+            .Buttons(2).FontSize  = 7
+            .Buttons(2).BackStyle = 0
             .Buttons(2).ForeColor = RGB(90, 90, 90)
             .Buttons(2).Themes    = .F.
+            .Buttons(2).ToolTipText = "Lan" + CHR(231) + "a Mat" + CHR(233) + "ria Prima Conforme Exist" + CHR(234) + "ncia no Destino"
+            .Top = 535
+            .Left = 494
+            .Width = 86
+            .Height = 18
+            .BackStyle = 0
+            .BorderStyle = 0
+            .Visible = .T.
+            .Value = 2
         ENDWITH
 
         *-- ======= TOLERANCIAS =======
+        *-- lblNotas: nota sobre a coluna atual da grade (legado T=543 L=156 643x56)
+        loc_oPagina.AddObject("lbl_4c_Notas_Grade", "Label")
+        WITH loc_oPagina.lbl_4c_Notas_Grade
+            .Caption   = ""
+            .Top       = 572
+            .Left      = 156
+            .Width     = 643
+            .Height    = 56
+            .AutoSize  = .F.
+            .WordWrap  = .T.
+            .FontName  = "Verdana"
+            .FontSize  = 8
+            .FontBold  = .T.
+            .ForeColor = RGB(90, 90, 90)
+            .BackStyle = 0
+            .Visible   = .T.
+        ENDWITH
+
+        *-- Shape7: moldura da Tolerancia AU (legado T=132 L=809 171x32)
+        loc_oPagina.AddObject("shp_4c_Shape7", "Shape")
+        WITH loc_oPagina.shp_4c_Shape7
+            .Top           = 161
+            .Left          = 809
+            .Width         = 171
+            .Height        = 32
+            .BackStyle     = 0
+            .SpecialEffect = 1
+            .BorderColor   = RGB(90, 90, 90)
+            .Visible       = .T.
+        ENDWITH
+
         loc_oPagina.AddObject("lbl_4c_Tolerancia", "Label")
         WITH loc_oPagina.lbl_4c_Tolerancia
-            .Caption = "Toler" + CHR(226) + "ncias (%) :"
-            .Top     = 635
-            .Left    = 8
-            .FontName  = "Tahoma"
-            .FontSize  = 8
+            .Height = 14
+            .Width = 105
+            .AutoSize = .F.
+            .Alignment = 0
+            .Caption = "\<Toler" + CHR(226) + "ncia AU (gr.) :"
+            .Top = 170
+            .Left = 813
+            .FontName = "Verdana"
+            .FontSize = 7
             .ForeColor = RGB(90, 90, 90)
             .BackStyle = 0
             .Visible   = .T.
@@ -2219,10 +2904,10 @@ DEFINE CLASS Formprc AS FormBase
         loc_oPagina.AddObject("txt_4c_Toleras", "TextBox")
         WITH loc_oPagina.txt_4c_Toleras
             .Value         = 0
-            .Top           = 633
-            .Left          = 90
-            .Width         = 80
-            .Height        = 21
+            .Top = 164
+            .Left = 916
+            .Width = 55
+            .Height = 23
             .InputMask     = "999999999.99"
             .Alignment     = 2
             .FontName      = "Tahoma"
@@ -2235,27 +2920,28 @@ DEFINE CLASS Formprc AS FormBase
         *-- ======= GRID grd_4c_DestinoG (grupos do item selecionado) =======
         loc_oPagina.AddObject("cnt_4c_CompoG", "Container")
         WITH loc_oPagina.cnt_4c_CompoG
-            .Top         = 473
-            .Left        = 800
-            .Width       = 180
-            .Height      = 85
-            .BackStyle   = 1
-            .BackColor   = RGB(53, 53, 53)
+            .Top = 193
+            .Left = 927
+            .Width = 60
+            .Height = 59
+            .BackStyle = 0
             .BorderWidth = 0
             .Visible     = .T.
 
             .AddObject("cmd_4c_GrpInserir", "CommandButton")
             WITH .cmd_4c_GrpInserir
-                .Caption         = "Inserir Grupo"
-                .Top             = 5
-                .Left            = 5
-                .Width           = 165
-                .Height          = 35
+                .ToolTipText = "Insere um Novo " + CHR(205) + "tem na Grade"
+                .Themes = .F.
+                .Caption = "I\<nserir"
+                .Top = 5
+                .Left = 5
+                .Width = 50
+                .Height = 24
                 .BackColor       = RGB(255, 255, 255)
-                .ForeColor       = RGB(90, 90, 90)
-                .FontName        = "Tahoma"
-                .FontSize        = 8
-                .FontBold        = .T.
+                .ForeColor = RGB(90, 90, 90)
+                .FontName = "Verdana"
+                .FontSize = 8
+                .FontBold = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
                 .Visible         = .T.
@@ -2263,64 +2949,32 @@ DEFINE CLASS Formprc AS FormBase
 
             .AddObject("cmd_4c_GrpExcluir", "CommandButton")
             WITH .cmd_4c_GrpExcluir
-                .Caption         = "Excluir Grupo"
-                .Top             = 45
-                .Left            = 5
-                .Width           = 165
-                .Height          = 35
+                .ToolTipText = "Exclui um " + CHR(205) + "tem da Grade"
+                .Themes = .F.
+                .Caption = "E\<xcluir "
+                .Top = 30
+                .Left = 5
+                .Width = 50
+                .Height = 24
                 .BackColor       = RGB(255, 255, 255)
-                .ForeColor       = RGB(90, 90, 90)
-                .FontName        = "Tahoma"
-                .FontSize        = 8
-                .FontBold        = .T.
+                .ForeColor = RGB(90, 90, 90)
+                .FontName = "Verdana"
+                .FontSize = 8
+                .FontBold = .F.
                 .SpecialEffect   = 0
                 .MousePointer    = 15
                 .Visible         = .T.
             ENDWITH
         ENDWITH
 
-        loc_oPagina.AddObject("lbl_4c_Merc", "Label")
-        WITH loc_oPagina.lbl_4c_Merc
-            .Caption = "Merc"
-            .Top = 472
-            .Left = 800
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
-            .BackStyle = 0
-            .Visible = .T.
-        ENDWITH
-        loc_oPagina.AddObject("lbl_4c_CUni", "Label")
-        WITH loc_oPagina.lbl_4c_CUni
-            .Caption = "Uni"
-            .Top = 472
-            .Left = 850
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
-            .BackStyle = 0
-            .Visible = .T.
-        ENDWITH
-        loc_oPagina.AddObject("lbl_4c_CGru", "Label")
-        WITH loc_oPagina.lbl_4c_CGru
-            .Caption = "Grupo"
-            .Top = 472
-            .Left = 893
-            .FontName = "Tahoma"
-            .FontSize = 8
-            .ForeColor = RGB(90,90,90)
-            .BackStyle = 0
-            .Visible = .T.
-        ENDWITH
-
         loc_oPagina.AddObject("grd_4c_DestinoG", "Grid")
         loc_oPagina.grd_4c_DestinoG.ColumnCount = 3
         loc_oPagina.grd_4c_DestinoG.RecordSource = "csDestinoG"
         WITH loc_oPagina.grd_4c_DestinoG
-            .Top                = 487
-            .Left               = 800
-            .Width              = 175
-            .Height             = 160
+            .Top = 198
+            .Left = 809
+            .Width = 120
+            .Height = 224
             .FontName           = "Verdana"
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
@@ -2336,15 +2990,19 @@ DEFINE CLASS Formprc AS FormBase
             .GridLines          = 3
             .ReadOnly           = .F.
             .Visible            = .T.
-            .Column1.Width         = 40
+            .Column1.Width = 32
             .Column1.ControlSource = "csDestinoG.Mercs"
             .Column1.Header1.Caption = "G.Grp."
-            .Column2.Width         = 40
+            .Column2.Width = 32
             .Column2.ControlSource = "csDestinoG.CUnis"
             .Column2.Header1.Caption = "Uni"
-            .Column3.Width         = 55
+            .Column3.Width = 32
             .Column3.ControlSource = "csDestinoG.Cgrus"
             .Column3.Header1.Caption = "Grupo"
+            *-- ordem de exibicao do legado: G.Grp. / Grupo / Uni
+            .Column1.ColumnOrder = 1
+            .Column3.ColumnOrder = 2
+            .Column2.ColumnOrder = 3
         ENDWITH
 
         *-- BINDEVENTs Page2
@@ -2360,6 +3018,7 @@ DEFINE CLASS Formprc AS FormBase
         BINDEVENT(loc_oPagina.grd_4c_DestinoG, "KeyPress", THIS, "GrdDestinoGKeyPress")
         BINDEVENT(loc_oPagina.grd_4c_DestinoG, "DblClick", THIS, "GrdDestinoGDblClick")
         BINDEVENT(loc_oPagina.cmd_4c_CopOpe, "Click", THIS, "BtnCopOpeClick")
+        BINDEVENT(loc_oPagina.chk_4c_ChkHelp, "InteractiveChange", THIS, "ChkHelpInteractiveChange")
 
         THIS.TornarControlesVisiveis(loc_oPagina)
     ENDPROC
@@ -2582,6 +3241,71 @@ DEFINE CLASS Formprc AS FormBase
     *==========================================================================
     PROCEDURE GrdDestinosAfterRowColChange(par_nColIndex)
         THIS.RefrescarOpcoesDoItem()
+        THIS.MostrarNotaColuna()
+    ENDPROC
+
+    *==========================================================================
+    * MostrarNotaColuna - lblNotas do legado: cada Text1 do grdDestinos escreve
+    *   no GotFocus a nota da sua coluna (e limpa no LostFocus). Aqui a coluna
+    *   ativa eh achada pelo ColumnOrder (a grade exibe na ordem do legado).
+    *==========================================================================
+    PROCEDURE MostrarNotaColuna()
+        LOCAL loc_oPg2, loc_oGrd, loc_nI, loc_nCol, loc_cNota
+        loc_oPg2  = THIS.pgf_4c_Paginas.Page2
+        loc_nCol  = 0
+        loc_cNota = ""
+        IF !PEMSTATUS(loc_oPg2, "lbl_4c_Notas_Grade", 5) OR !PEMSTATUS(loc_oPg2, "grd_4c_Destinos", 5)
+            RETURN
+        ENDIF
+        TRY
+            loc_oGrd = loc_oPg2.grd_4c_Destinos
+            FOR loc_nI = 1 TO loc_oGrd.ColumnCount
+                IF loc_oGrd.Columns(loc_nI).ColumnOrder = loc_oGrd.ActiveColumn
+                    loc_nCol = VAL(SUBSTR(loc_oGrd.Columns(loc_nI).Name, 7))
+                    EXIT
+                ENDIF
+            ENDFOR
+            DO CASE
+            CASE loc_nCol = 1
+                loc_cNota = "Unidade/Drive de Destino da C" + CHR(243) + "pia. (Cadastro de Locais)"
+            CASE loc_nCol = 2
+                loc_cNota = "Opera" + CHR(231) + CHR(227) + "o de Destino da C" + CHR(243) + "pia (Existente no Drive de Destino)"
+            CASE loc_nCol = 3
+                loc_cNota = "Tipo de Produto no Destino (1-C" + CHR(243) + "d.; 2-Descr.; 3-Estoq.; 4-C/Casamento; 5-Barra; 6-C" + CHR(243) + "d. Exato; 7-C" + CHR(243) + "d. Exato/Nova Descr.; 8-Descr. + Peso; 9-C" + CHR(243) + "d. + Grupo + Subgrupo + Valor; 10-Identidade; 11-Ident./Produto; 12-Ident.Compos)."
+            CASE loc_nCol = 4
+                loc_cNota = "N" + CHR(250) + "mero de Dias a Serem Acrescentados no Destino, Com Base na Data de Origem."
+            CASE loc_nCol = 5
+                loc_cNota = "Margem M" + CHR(237) + "nima Para Apanhar os Produtos."
+            CASE loc_nCol = 6
+                loc_cNota = "Margem M" + CHR(225) + "xima Para Apanhar os Produtos."
+            CASE loc_nCol = 7
+                loc_cNota = "Grande Grupo Para Filtro dos Produtos."
+            CASE loc_nCol = 8
+                loc_cNota = "Empresa de Origem de Gera" + CHR(231) + CHR(227) + "o da C" + CHR(243) + "pia."
+            CASE loc_nCol = 9
+                loc_cNota = "Opera" + CHR(231) + CHR(227) + "o de Origem da C" + CHR(243) + "pia"
+            CASE loc_nCol = 10
+                loc_cNota = "Unidade Para Filtro dos Produtos."
+            CASE loc_nCol = 11
+                loc_cNota = "Conta de Origem Para Filtro dos Produtos."
+            CASE loc_nCol = 12
+                loc_cNota = "Conta de Destino Para Filtro dos Produtos."
+            CASE loc_nCol = 13
+                loc_cNota = "Percentual de Produtos Transferidos"
+            CASE loc_nCol = 17
+                loc_cNota = "Opera" + CHR(231) + CHR(227) + "o a ser Transferida :" + CHR(13) + CHR(10) + "E - Somente Entradas" + CHR(13) + CHR(10) + "S - Somente Sa" + CHR(237) + "das" + CHR(13) + CHR(10) + "Em Branco - Ambas"
+            ENDCASE
+            loc_oPg2.lbl_4c_Notas_Grade.Caption = loc_cNota
+        CATCH TO loc_oErro
+            MsgErro("Erro em MostrarNotaColuna:" + CHR(13) + loc_oErro.Message, "Erro")
+        ENDTRY
+    ENDPROC
+
+    *==========================================================================
+    * ChkHelpInteractiveChange - legado chkHelp: ThisForm.ShowTips = (Value = 1)
+    *==========================================================================
+    PROCEDURE ChkHelpInteractiveChange()
+        THIS.ShowTips = (THIS.pgf_4c_Paginas.Page2.chk_4c_ChkHelp.Value = 1)
     ENDPROC
 
     *==========================================================================
@@ -2878,6 +3602,9 @@ DEFINE CLASS Formprc AS FormBase
         IF PEMSTATUS(loc_oPg2, "obj_4c_OptFiscal", 5)
             THIS.this_oBusinessObject.this_nFiscal = loc_oPg2.obj_4c_OptFiscal.Value
         ENDIF
+        IF PEMSTATUS(loc_oPg2, "obj_4c_OptNotas", 5)
+            THIS.this_oBusinessObject.this_nNotas = loc_oPg2.obj_4c_OptNotas.Value
+        ENDIF
         IF PEMSTATUS(loc_oPg2, "obj_4c_OptImprimir", 5)
             THIS.this_oBusinessObject.this_nImprimir = loc_oPg2.obj_4c_OptImprimir.Value
         ENDIF
@@ -2910,6 +3637,9 @@ DEFINE CLASS Formprc AS FormBase
         ENDIF
         IF PEMSTATUS(loc_oPg2, "obj_4c_OptFiscal", 5)
             loc_oPg2.obj_4c_OptFiscal.Value   = IIF(THIS.this_oBusinessObject.this_nFiscal > 0, THIS.this_oBusinessObject.this_nFiscal, 2)
+        ENDIF
+        IF PEMSTATUS(loc_oPg2, "obj_4c_OptNotas", 5)
+            loc_oPg2.obj_4c_OptNotas.Value = IIF(BETWEEN(THIS.this_oBusinessObject.this_nNotas, 1, 3), THIS.this_oBusinessObject.this_nNotas, 3)
         ENDIF
         IF PEMSTATUS(loc_oPg2, "obj_4c_OptImprimir", 5)
             loc_oPg2.obj_4c_OptImprimir.Value = IIF(THIS.this_oBusinessObject.this_nImprimir > 0, THIS.this_oBusinessObject.this_nImprimir, 2)
@@ -2947,6 +3677,9 @@ DEFINE CLASS Formprc AS FormBase
         ENDIF
         IF PEMSTATUS(loc_oPg2, "obj_4c_OptFiscal", 5)
             loc_oPg2.obj_4c_OptFiscal.Value = 2
+        ENDIF
+        IF PEMSTATUS(loc_oPg2, "obj_4c_OptNotas", 5)
+            loc_oPg2.obj_4c_OptNotas.Value = 3   && legado: fwoption1.Value = 3 (Ambos)
         ENDIF
         IF PEMSTATUS(loc_oPg2, "obj_4c_OptImprimir", 5)
             loc_oPg2.obj_4c_OptImprimir.Value = 2

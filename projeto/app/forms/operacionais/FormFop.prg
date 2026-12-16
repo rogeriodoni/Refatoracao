@@ -277,7 +277,7 @@ DEFINE CLASS FormFop AS FormBase
                 .Height      = 80
                 .BackStyle   = 0
                 .BorderStyle = 0
-                .BorderColor = RGB(136, 189, 188)
+                .BorderColor = RGB(90, 90, 90)
                 .Visible     = loc_lVis
             ENDWITH
 
@@ -337,7 +337,7 @@ DEFINE CLASS FormFop AS FormBase
             THIS.AddObject("cmd_4c_Encerrar", "CommandButton")
             WITH THIS.cmd_4c_Encerrar
                 .Top             = 3
-                .Left            = 998   && legado: Encerrar solto no form (nao em cnt_4c_Saida); Left=5 era residuo do Pattern #182 pre-Erro501
+                .Left = 5
                 .Width           = 75
                 .Height          = 75
                 .Caption         = "Encerrar"
@@ -368,7 +368,7 @@ DEFINE CLASS FormFop AS FormBase
                 .Height      = 22
                 .BackStyle   = 0
                 .BorderStyle = 0
-                .BorderColor = RGB(136, 189, 188)
+                .BorderColor = RGB(90, 90, 90)
                 .Visible     = .T.
             ENDWITH
 
@@ -1400,9 +1400,7 @@ DEFINE CLASS FormFop AS FormBase
 
         TRY
             IF THIS.this_lModoEdicao AND USED("crSigPrFnc")
-                IF CURSORGETPROP("Buffering", "crSigPrFnc") > 1
-                    TABLEREVERT(.T., "crSigPrFnc")
-                ENDIF
+                TABLEREVERT(.T., "crSigPrFnc")
             ENDIF
 
             IF VARTYPE(THIS.this_oParentForm) = "O"

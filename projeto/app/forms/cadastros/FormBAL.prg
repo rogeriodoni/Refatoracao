@@ -26,6 +26,7 @@ DEFINE CLASS FormBAL AS FormBase
     this_oBusinessObject = .NULL.
     this_cModoAtual      = "LISTA"
     this_cCidchavesSel   = ""
+    this_lEmLookup       = .F.   && guarda de reentrancia dos lookups (regra #47)
 
     *--------------------------------------------------------------------------
     * Init - APENAS retorna DODEFAULT (FormBase.Init chama InicializarForm)
@@ -166,6 +167,24 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible   = .T.
         ENDWITH
 
+        *-- Barra CRUD (legado Grupo_op: Inserir/Consultar/Alterar/Excluir/Procurar @542).
+        *-- Faltava na migracao: os Btn*Click existiam mas nenhum botao os chamava.
+        loc_oPg1.AddObject("cnt_4c_Botoes", "Container")
+        WITH loc_oPg1.cnt_4c_Botoes
+            .Top         = 29
+            .Left        = 542
+            .Width       = 390
+            .Height      = 85
+            .BackStyle   = 0
+            .BorderWidth = 0
+            .Visible     = .T.
+        ENDWITH
+        THIS.CriarBotaoCrud(loc_oPg1.cnt_4c_Botoes, "cmd_4c_Incluir",    "Incluir",    "cadastro_inserir_26.jpg",    5,   "BtnIncluirClick")
+        THIS.CriarBotaoCrud(loc_oPg1.cnt_4c_Botoes, "cmd_4c_Visualizar", "Visualizar", "cadastro_vizualizar_60.jpg", 80,  "BtnVisualizarClick")
+        THIS.CriarBotaoCrud(loc_oPg1.cnt_4c_Botoes, "cmd_4c_Alterar",    "Alterar",    "cadastro_alterar_60.jpg",    155, "BtnAlterarClick")
+        THIS.CriarBotaoCrud(loc_oPg1.cnt_4c_Botoes, "cmd_4c_Excluir",    "Excluir",    "cadastro_excluir_60.jpg",    230, "BtnExcluirClick")
+        THIS.CriarBotaoCrud(loc_oPg1.cnt_4c_Botoes, "cmd_4c_Buscar",     "Buscar",     "cadastro_procurar_60.jpg",   305, "BtnBuscarClick")
+
         *-- Container Encerrar (canonico: Top=29, Left=917, Width=90, Height=85)
         loc_oPg1.AddObject("cnt_4c_Saida", "Container")
         loc_oSaida = loc_oPg1.cnt_4c_Saida
@@ -210,7 +229,7 @@ DEFINE CLASS FormBAL AS FormBase
         WITH loc_oPg1.cmd_4c_Leitura
             .Caption         = "Leitura"
             .Picture         = gc_4c_CaminhoIcones + "geral_pendencia_60.jpg"
-            .PicturePosition = 13
+            .PicturePosition = 1   && legado: icone a esquerda do texto
             .Top             = 112
             .Left            = 11
             .Width           = 120
@@ -235,7 +254,7 @@ DEFINE CLASS FormBAL AS FormBase
         WITH loc_oPg1.cmd_4c_Fecha
             .Caption         = "Fecha"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
-            .PicturePosition = 13
+            .PicturePosition = 1   && legado: icone a esquerda do texto
             .Top             = 112
             .Left            = 131
             .Width           = 120
@@ -259,8 +278,8 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg1.AddObject("cmd_4c_Consulta", "CommandButton")
         WITH loc_oPg1.cmd_4c_Consulta
             .Caption         = "Consulta"
-            .Picture         = gc_4c_CaminhoIcones + "cadastro_procurar_26.jpg"
-            .PicturePosition = 13
+            .Picture         = gc_4c_CaminhoIcones + "geral_lupa_60.jpg"      && legado Consulta
+            .PicturePosition = 1   && legado: icone a esquerda do texto
             .Top             = 112
             .Left            = 251
             .Width           = 120
@@ -283,9 +302,9 @@ DEFINE CLASS FormBAL AS FormBase
         *-- Exporta (Left=371, Width=120)
         loc_oPg1.AddObject("cmd_4c_Command1", "CommandButton")
         WITH loc_oPg1.cmd_4c_Command1
-            .Caption         = "E" + CHR(120) + "porta"
+            .Caption         = "E\<xporta"
             .Picture         = gc_4c_CaminhoIcones + "exportar_72.png"
-            .PicturePosition = 13
+            .PicturePosition = 1   && legado: icone a esquerda do texto
             .Top             = 112
             .Left            = 371
             .Width           = 120
@@ -308,9 +327,9 @@ DEFINE CLASS FormBAL AS FormBase
         *-- Inventario/Etiqueta (Left=490, Width=120)
         loc_oPg1.AddObject("cmd_4c_Inventario", "CommandButton")
         WITH loc_oPg1.cmd_4c_Inventario
-            .Caption         = "Etiqueta"
+            .Caption         = "\<Etiqueta"
             .Picture         = gc_4c_CaminhoIcones + "geral_etiqueta_60.jpg"
-            .PicturePosition = 13
+            .PicturePosition = 1   && legado: icone a esquerda do texto
             .Top             = 112
             .Left            = 490
             .Width           = 120
@@ -339,6 +358,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Left          = 11
             .Width         = 63
             .Height        = 20
+            .FontBold      = .T.
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Themes        = .F.
@@ -346,7 +366,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg1.cmd_4c_Processo, "Click", THIS, "BtnProcessoClick")
+        BINDEVENT(loc_oPg1.cmd_4c_Processo, "Click", THIS, "BtnTituloProcessoClick")
 
         *-- Periodo (Left=74, Width=153)
         loc_oPg1.AddObject("cmd_4c_Periodo", "CommandButton")
@@ -356,6 +376,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Left          = 74
             .Width         = 153
             .Height        = 20
+            .FontBold      = .T.
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Themes        = .F.
@@ -373,6 +394,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Left          = 227
             .Width         = 142
             .Height        = 20
+            .FontBold      = .T.
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Themes        = .F.
@@ -390,6 +412,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Left          = 369
             .Width         = 162
             .Height        = 20
+            .FontBold      = .T.
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Themes        = .F.
@@ -407,6 +430,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Left          = 531
             .Width         = 68
             .Height        = 20
+            .FontBold      = .T.
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Themes        = .F.
@@ -424,6 +448,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Left          = 599
             .Width         = 68
             .Height        = 20
+            .FontBold      = .T.
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Themes        = .F.
@@ -441,6 +466,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Left          = 667
             .Width         = 80
             .Height        = 20
+            .FontBold      = .T.
             .FontName      = "Tahoma"
             .FontSize      = 8
             .Themes        = .F.
@@ -450,18 +476,19 @@ DEFINE CLASS FormBAL AS FormBase
 
         BINDEVENT(loc_oPg1.cmd_4c_Usuario, "Click", THIS, "BtnOrdenarUsuarioClick")
 
-        *-- Grid listagem (Top=175, Left=12, Width=905, Height=390)
-        *-- RecordSource e ColumnCount FORA do WITH (VFP9: colunas criadas em Columns())
+        *-- Grade (legado Grade: Top 145 + 29, Left 12, 939 x 449). As 12 colunas do
+        *-- pColuna ficam sob os titulos de grupo acima: Processo | Periodo (2) |
+        *-- Estoque (2) | Local (2) | Grupo (2) | Gde.Grupo (2) | Usuario.
+        *-- Colunas, titulos e larguras: VincularGradeLista, DEPOIS do RecordSource (regra #41)
         loc_oPg1.AddObject("grd_4c_Lista", "Grid")
         loc_oPg1.grd_4c_Lista.RecordSource = ""
-        loc_oPg1.grd_4c_Lista.ColumnCount  = 8
-
+        loc_oPg1.grd_4c_Lista.ColumnCount  = 12
         WITH loc_oPg1.grd_4c_Lista
-            .Top                = 175
+            .Top                = 174
             .Left               = 12
-            .Width              = 905
-            .Height             = 390
-            .FontName           = "Verdana"
+            .Width              = 939
+            .Height             = 449
+            .FontName           = "Tahoma"
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
             .BackColor          = RGB(255, 255, 255)
@@ -476,30 +503,6 @@ DEFINE CLASS FormBAL AS FormBase
             .GridLines          = 3
             .ReadOnly           = .T.
             .Visible            = .T.
-            .Column1.Width      = 55
-            .Column2.Width      = 85
-            .Column3.Width      = 85
-            .Column4.Width      = 85
-            .Column5.Width      = 70
-            .Column6.Width      = 100
-            .Column7.Width      = 100
-            .Column8.Width      = 90
-            .Column1.ReadOnly   = .T.
-            .Column2.ReadOnly   = .T.
-            .Column3.ReadOnly   = .T.
-            .Column4.ReadOnly   = .T.
-            .Column5.ReadOnly   = .T.
-            .Column6.ReadOnly   = .T.
-            .Column7.ReadOnly   = .T.
-            .Column8.ReadOnly   = .T.
-            .Column1.Header1.Caption = ""
-            .Column2.Header1.Caption = ""
-            .Column3.Header1.Caption = ""
-            .Column4.Header1.Caption = ""
-            .Column5.Header1.Caption = ""
-            .Column6.Header1.Caption = ""
-            .Column7.Header1.Caption = ""
-            .Column8.Header1.Caption = ""
         ENDWITH
 
         THIS.TornarControlesVisiveis(loc_oPg1)
@@ -513,58 +516,16 @@ DEFINE CLASS FormBAL AS FormBase
 
         loc_oPg2 = THIS.pgf_4c_Paginas.Page2
 
-        *-- Cabecalho cinza (identico ao da pagina Lista) - CLAUDE.md #11 / Erro152
-        loc_oPg2.AddObject("cnt_4c_Cabecalho", "Container")
-        WITH loc_oPg2.cnt_4c_Cabecalho
-            .Top           = 29
-            .Left          = 0
-            .Width         = THIS.Width
-            .Height        = 80
-            .BackColor     = RGB(100, 100, 100)
-            .BorderWidth   = 0
-            .SpecialEffect = 0
-            .Visible       = .T.
-
-            .AddObject("lbl_4c_Sombra", "Label")
-            WITH .lbl_4c_Sombra
-                .Caption   = THIS.Caption
-                .Top       = 15
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 40
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(0, 0, 0)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-            .AddObject("lbl_4c_Titulo", "Label")
-            WITH .lbl_4c_Titulo
-                .Caption   = THIS.Caption
-                .Top       = 18
-                .Left      = 10
-                .Width     = THIS.Width
-                .Height    = 46
-                .FontName  = "Tahoma"
-                .FontSize  = 16
-                .FontBold  = .T.
-                .ForeColor = RGB(255, 255, 255)
-                .BackStyle = 0
-                .AutoSize  = .F.
-                .Visible   = .T.
-            ENDWITH
-
-        ENDWITH
+        *-- SEM faixa de cabecalho: o frmcadastro legado nao tem cntSombra em
+        *-- Pagina.Dados (regra #11 revista em 2026-10-15). Controles subiram os 18 px
+        *-- que tinham descido para caber sob a faixa (legado Top + 29).
 
 
-        *-- Container botoes Confirmar/Cancelar (Top=29, Left=842)
+        *-- Container botoes Confirmar/Cancelar (legado Grupo_Salva: Top 7 + 29, Left 818)
         loc_oPg2.AddObject("cnt_4c_BotoesAcao", "Container")
         WITH loc_oPg2.cnt_4c_BotoesAcao
-            .Top         = 29
-            .Left        = 842
+            .Top         = 36
+            .Left        = 818
             .Width       = 160
             .Height      = 85
             .BackStyle   = 0
@@ -574,8 +535,11 @@ DEFINE CLASS FormBAL AS FormBase
 
         loc_oPg2.cnt_4c_BotoesAcao.AddObject("cmd_4c_Confirmar", "CommandButton")
         WITH loc_oPg2.cnt_4c_BotoesAcao.cmd_4c_Confirmar
-            .Caption         = "Confirmar"
+            .Caption         = "\<Confirmar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
+            *-- jpg com canal alfa vira quadrado cinza quando desabilitado (ver FormACE)
+            .DisabledPicture = gc_4c_CaminhoIcones + "cadastro_salvar_60_off.bmp"
+            .ToolTipText     = "Confirma os Dados Informados na Tela"
             .PicturePosition = 13
             .Top             = 5
             .Left            = 5
@@ -597,8 +561,10 @@ DEFINE CLASS FormBAL AS FormBase
 
         loc_oPg2.cnt_4c_BotoesAcao.AddObject("cmd_4c_Cancelar", "CommandButton")
         WITH loc_oPg2.cnt_4c_BotoesAcao.cmd_4c_Cancelar
-            .Caption         = "Encerrar"
+            .Caption         = "Cancelar"
             .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
+            .Cancel          = .T.     && legado: ESC aciona o Cancelar
+            .ToolTipText     = "[ESC] Retorna a Tela Anterior Sem Modificar os Dados"
             .PicturePosition = 13
             .Top             = 5
             .Left            = 80
@@ -626,7 +592,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label3", "Label")
         WITH loc_oPg2.lbl_4c_Label3
             .Caption   = "C" + CHR(243) + "digo :"
-            .Top       = 119
+            .Top       = 101
             .Left      = 289
             .Width     = 42
             .AutoSize  = .F.
@@ -642,7 +608,7 @@ DEFINE CLASS FormBAL AS FormBase
         WITH loc_oPg2.txt_4c_Codigo
             .Value         = 0
             .InputMask = "9999999999"
-            .Top           = 115
+            .Top           = 97
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -660,7 +626,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label15", "Label")
         WITH loc_oPg2.lbl_4c_Label15
             .Caption   = "Data Base :"
-            .Top       = 119
+            .Top       = 101
             .Left      = 500
             .Width     = 58
             .AutoSize  = .F.
@@ -675,7 +641,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_DBase", "TextBox")
         WITH loc_oPg2.txt_4c_DBase
             .Value         = {}
-            .Top           = 115
+            .Top           = 97
             .Left          = 572
             .Width         = 81
             .Height        = 23
@@ -694,7 +660,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Lbl_grupos", "Label")
         WITH loc_oPg2.lbl_4c_Lbl_grupos
             .Caption   = "Grupo :"
-            .Top       = 145
+            .Top       = 127
             .Left      = 293
             .Width     = 38
             .AutoSize  = .F.
@@ -709,7 +675,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_Grupo", "TextBox")
         WITH loc_oPg2.txt_4c_Grupo
             .Value         = ""
-            .Top           = 141
+            .Top           = 123
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -723,13 +689,13 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_Grupo, "KeyPress", THIS, "KeyPressGrupo")
+        BINDEVENT(loc_oPg2.txt_4c_Grupo, "LostFocus", THIS, "GrupoLostFocus")
 
         *-- Get_DGrupo: descricao do grupo (Top=123, Left=421, Width=232)
         loc_oPg2.AddObject("txt_4c_DGrupo", "TextBox")
         WITH loc_oPg2.txt_4c_DGrupo
             .Value         = ""
-            .Top           = 141
+            .Top           = 123
             .Left          = 421
             .Width         = 232
             .Height        = 23
@@ -748,7 +714,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label12", "Label")
         WITH loc_oPg2.lbl_4c_Label12
             .Caption   = "Estoque :"
-            .Top       = 171
+            .Top       = 153
             .Left      = 283
             .Width     = 48
             .AutoSize  = .F.
@@ -763,7 +729,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_Conta", "TextBox")
         WITH loc_oPg2.txt_4c_Conta
             .Value         = ""
-            .Top           = 167
+            .Top           = 149
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -777,13 +743,13 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_Conta, "KeyPress", THIS, "KeyPressConta")
+        BINDEVENT(loc_oPg2.txt_4c_Conta, "LostFocus", THIS, "ContaLostFocus")
 
         *-- Get_DConta: descricao conta (Top=149, Left=421, Width=232)
         loc_oPg2.AddObject("txt_4c_DConta", "TextBox")
         WITH loc_oPg2.txt_4c_DConta
             .Value         = ""
-            .Top           = 167
+            .Top           = 149
             .Left          = 421
             .Width         = 232
             .Height        = 23
@@ -802,7 +768,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label1", "Label")
         WITH loc_oPg2.lbl_4c_Label1
             .Caption   = "Data :"
-            .Top       = 198
+            .Top       = 180
             .Left      = 299
             .Width     = 32
             .AutoSize  = .F.
@@ -817,7 +783,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_DataFinal", "TextBox")
         WITH loc_oPg2.txt_4c_DataFinal
             .Value         = {}
-            .Top           = 193
+            .Top           = 175
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -834,7 +800,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_DataInicial", "TextBox")
         WITH loc_oPg2.txt_4c_DataInicial
             .Value         = {}
-            .Top           = 193
+            .Top           = 175
             .Left          = 571
             .Width         = 82
             .Height        = 23
@@ -853,7 +819,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label19", "Label")
         WITH loc_oPg2.lbl_4c_Label19
             .Caption   = "Produto :"
-            .Top       = 223
+            .Top       = 205
             .Left      = 284
             .Width     = 47
             .AutoSize  = .F.
@@ -868,7 +834,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_CProsI", "TextBox")
         WITH loc_oPg2.txt_4c_CProsI
             .Value         = ""
-            .Top           = 219
+            .Top           = 201
             .Left          = 336
             .Width         = 108
             .Height        = 23
@@ -882,13 +848,13 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_CProsI, "KeyPress", THIS, "KeyPressCProsI")
+        BINDEVENT(loc_oPg2.txt_4c_CProsI, "LostFocus", THIS, "CProsILostFocus")
 
         *-- Say20: "a" separator (Top=205, Left=446, Width=14)
         loc_oPg2.AddObject("lbl_4c_Label20", "Label")
         WITH loc_oPg2.lbl_4c_Label20
             .Caption   = CHR(224)
-            .Top       = 223
+            .Top       = 205
             .Left      = 446
             .Width     = 14
             .AutoSize  = .F.
@@ -902,7 +868,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_CProsF", "TextBox")
         WITH loc_oPg2.txt_4c_CProsF
             .Value         = ""
-            .Top           = 219
+            .Top           = 201
             .Left          = 464
             .Width         = 108
             .Height        = 23
@@ -916,14 +882,14 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_CProsF, "KeyPress", THIS, "KeyPressCProsF")
+        BINDEVENT(loc_oPg2.txt_4c_CProsF, "LostFocus", THIS, "CProsFLostFocus")
 
         *-- LINHA 6: Local (Top=198+29=227)
         *-- Say2: "Local :" (Top=231, Left=298, Width=33)
         loc_oPg2.AddObject("lbl_4c_Label2", "Label")
         WITH loc_oPg2.lbl_4c_Label2
             .Caption   = "Local :"
-            .Top       = 249
+            .Top       = 231
             .Left      = 298
             .Width     = 33
             .AutoSize  = .F.
@@ -938,7 +904,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_LocalInicial", "TextBox")
         WITH loc_oPg2.txt_4c_LocalInicial
             .Value         = ""
-            .Top           = 245
+            .Top           = 227
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -952,12 +918,12 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_LocalInicial, "KeyPress", THIS, "KeyPressLocalInicial")
+        BINDEVENT(loc_oPg2.txt_4c_LocalInicial, "LostFocus", THIS, "LocalInicialLostFocus")
 
         loc_oPg2.AddObject("lbl_4c_Label5", "Label")
         WITH loc_oPg2.lbl_4c_Label5
             .Caption   = CHR(224)
-            .Top       = 249
+            .Top       = 231
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -971,7 +937,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_LocalFinal", "TextBox")
         WITH loc_oPg2.txt_4c_LocalFinal
             .Value         = ""
-            .Top           = 245
+            .Top           = 227
             .Left          = 443
             .Width         = 82
             .Height        = 23
@@ -985,14 +951,14 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_LocalFinal, "KeyPress", THIS, "KeyPressLocalFinal")
+        BINDEVENT(loc_oPg2.txt_4c_LocalFinal, "LostFocus", THIS, "LocalFinalLostFocus")
 
         *-- LINHA 7: Fornecedor (Top=224+29=253)
         *-- Say6: "Fornecedor :" (Top=257, Left=267, Width=64)
         loc_oPg2.AddObject("lbl_4c_Label6", "Label")
         WITH loc_oPg2.lbl_4c_Label6
             .Caption   = "Fornecedor :"
-            .Top       = 275
+            .Top       = 257
             .Left      = 267
             .Width     = 64
             .Height    = 15
@@ -1008,7 +974,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_FornecInicial", "TextBox")
         WITH loc_oPg2.txt_4c_FornecInicial
             .Value         = ""
-            .Top           = 271
+            .Top           = 253
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -1025,7 +991,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label7", "Label")
         WITH loc_oPg2.lbl_4c_Label7
             .Caption   = CHR(224)
-            .Top       = 275
+            .Top       = 257
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1039,7 +1005,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_FornecFinal", "TextBox")
         WITH loc_oPg2.txt_4c_FornecFinal
             .Value         = ""
-            .Top           = 271
+            .Top           = 253
             .Left          = 443
             .Width         = 82
             .Height        = 23
@@ -1053,15 +1019,15 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_FornecInicial, "KeyPress", THIS, "KeyPressFornecInicial")
-        BINDEVENT(loc_oPg2.txt_4c_FornecFinal,   "KeyPress", THIS, "KeyPressFornecFinal")
+        BINDEVENT(loc_oPg2.txt_4c_FornecInicial, "LostFocus", THIS, "FornecInicialLostFocus")
+        BINDEVENT(loc_oPg2.txt_4c_FornecFinal,   "LostFocus", THIS, "FornecFinalLostFocus")
 
         *-- LINHA 8: Grande Grupo (Top=250+29=279)
         *-- Say13: "Grande Grupo :" (Top=283, Left=255, Width=76)
         loc_oPg2.AddObject("lbl_4c_Label13", "Label")
         WITH loc_oPg2.lbl_4c_Label13
             .Caption   = "Grande Grupo :"
-            .Top       = 301
+            .Top       = 283
             .Left      = 255
             .Width     = 76
             .AutoSize  = .F.
@@ -1076,7 +1042,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_GGrupoInicial", "TextBox")
         WITH loc_oPg2.txt_4c_GGrupoInicial
             .Value         = ""
-            .Top           = 297
+            .Top           = 279
             .Left          = 336
             .Width         = 34
             .Height        = 23
@@ -1090,12 +1056,12 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_GGrupoInicial, "KeyPress", THIS, "KeyPressGGrupoInicial")
+        BINDEVENT(loc_oPg2.txt_4c_GGrupoInicial, "LostFocus", THIS, "GGrupoInicialLostFocus")
 
         loc_oPg2.AddObject("lbl_4c_Label14", "Label")
         WITH loc_oPg2.lbl_4c_Label14
             .Caption   = CHR(224)
-            .Top       = 301
+            .Top       = 283
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1109,7 +1075,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_GGrupoFinal", "TextBox")
         WITH loc_oPg2.txt_4c_GGrupoFinal
             .Value         = ""
-            .Top           = 297
+            .Top           = 279
             .Left          = 443
             .Width         = 34
             .Height        = 23
@@ -1123,14 +1089,14 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_GGrupoFinal, "KeyPress", THIS, "KeyPressGGrupoFinal")
+        BINDEVENT(loc_oPg2.txt_4c_GGrupoFinal, "LostFocus", THIS, "GGrupoFinalLostFocus")
 
         *-- LINHA 9: Grupo Produto (Top=276+29=305)
         *-- Say8: "Grupo :" (Top=309, Left=293, Width=38)
         loc_oPg2.AddObject("lbl_4c_Label8", "Label")
         WITH loc_oPg2.lbl_4c_Label8
             .Caption   = "Grupo :"
-            .Top       = 327
+            .Top       = 309
             .Left      = 293
             .Width     = 38
             .AutoSize  = .F.
@@ -1145,7 +1111,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_GrupoInicial", "TextBox")
         WITH loc_oPg2.txt_4c_GrupoInicial
             .Value         = ""
-            .Top           = 323
+            .Top           = 305
             .Left          = 336
             .Width         = 34
             .Height        = 23
@@ -1159,12 +1125,12 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_GrupoInicial, "KeyPress", THIS, "KeyPressGrupoInicial")
+        BINDEVENT(loc_oPg2.txt_4c_GrupoInicial, "LostFocus", THIS, "GrupoInicialLostFocus")
 
         loc_oPg2.AddObject("lbl_4c_Label9", "Label")
         WITH loc_oPg2.lbl_4c_Label9
             .Caption   = CHR(224)
-            .Top       = 327
+            .Top       = 309
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1178,7 +1144,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_GrupoFinal", "TextBox")
         WITH loc_oPg2.txt_4c_GrupoFinal
             .Value         = ""
-            .Top           = 323
+            .Top           = 305
             .Left          = 443
             .Width         = 34
             .Height        = 23
@@ -1192,14 +1158,14 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_GrupoFinal, "KeyPress", THIS, "KeyPressGrupoFinal")
+        BINDEVENT(loc_oPg2.txt_4c_GrupoFinal, "LostFocus", THIS, "GrupoFinalLostFocus")
 
         *-- LINHA 10: Subgrupo (Top=301+29=330)
         *-- Say23: "Subgrupo :" (Top=334, Left=276, Width=55)
         loc_oPg2.AddObject("lbl_4c_Label23", "Label")
         WITH loc_oPg2.lbl_4c_Label23
             .Caption   = "Subgrupo :"
-            .Top       = 352
+            .Top       = 334
             .Left      = 276
             .Width     = 55
             .AutoSize  = .F.
@@ -1214,7 +1180,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_SGrusI", "TextBox")
         WITH loc_oPg2.txt_4c_SGrusI
             .Value         = ""
-            .Top           = 348
+            .Top           = 330
             .Left          = 336
             .Width         = 52
             .Height        = 23
@@ -1231,7 +1197,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label24", "Label")
         WITH loc_oPg2.lbl_4c_Label24
             .Caption   = CHR(224)
-            .Top       = 352
+            .Top       = 334
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1245,7 +1211,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_SGrusF", "TextBox")
         WITH loc_oPg2.txt_4c_SGrusF
             .Value         = ""
-            .Top           = 348
+            .Top           = 330
             .Left          = 443
             .Width         = 52
             .Height        = 23
@@ -1259,15 +1225,15 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_SGrusI, "KeyPress", THIS, "KeyPressSGrusI")
-        BINDEVENT(loc_oPg2.txt_4c_SGrusF, "KeyPress", THIS, "KeyPressSGrusF")
+        BINDEVENT(loc_oPg2.txt_4c_SGrusI, "LostFocus", THIS, "SGrusILostFocus")
+        BINDEVENT(loc_oPg2.txt_4c_SGrusF, "LostFocus", THIS, "SGrusFLostFocus")
 
         *-- LINHA 11: Preco (Top=326+29=355)
         *-- Say10: "Preco :" (Top=359, Left=295, Width=36)
         loc_oPg2.AddObject("lbl_4c_Label10", "Label")
         WITH loc_oPg2.lbl_4c_Label10
             .Caption   = "Pre" + CHR(231) + "o :"
-            .Top       = 377
+            .Top       = 359
             .Left      = 295
             .Width     = 36
             .Height    = 15
@@ -1283,7 +1249,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_PrecoInicial", "TextBox")
         WITH loc_oPg2.txt_4c_PrecoInicial
             .Value         = 0
-            .Top           = 373
+            .Top           = 355
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -1300,7 +1266,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label11", "Label")
         WITH loc_oPg2.lbl_4c_Label11
             .Caption   = CHR(224)
-            .Top       = 377
+            .Top       = 359
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1314,7 +1280,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_PrecoFinal", "TextBox")
         WITH loc_oPg2.txt_4c_PrecoFinal
             .Value         = 0
-            .Top           = 373
+            .Top           = 355
             .Left          = 443
             .Width         = 82
             .Height        = 23
@@ -1333,7 +1299,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label17", "Label")
         WITH loc_oPg2.lbl_4c_Label17
             .Caption   = "Linha :"
-            .Top       = 402
+            .Top       = 384
             .Left      = 297
             .Width     = 34
             .Height    = 15
@@ -1348,7 +1314,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_Lin", "TextBox")
         WITH loc_oPg2.txt_4c_Lin
             .Value         = ""
-            .Top           = 398
+            .Top           = 380
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -1362,12 +1328,12 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_Lin, "KeyPress", THIS, "KeyPressLin")
+        BINDEVENT(loc_oPg2.txt_4c_Lin, "LostFocus", THIS, "LinLostFocus")
 
         loc_oPg2.AddObject("lbl_4c_Label18", "Label")
         WITH loc_oPg2.lbl_4c_Label18
             .Caption   = CHR(224)
-            .Top       = 402
+            .Top       = 384
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1381,7 +1347,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_Lin2", "TextBox")
         WITH loc_oPg2.txt_4c_Lin2
             .Value         = ""
-            .Top           = 398
+            .Top           = 380
             .Left          = 443
             .Width         = 82
             .Height        = 23
@@ -1395,14 +1361,14 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_Lin2, "KeyPress", THIS, "KeyPressLin2")
+        BINDEVENT(loc_oPg2.txt_4c_Lin2, "LostFocus", THIS, "Lin2LostFocus")
 
         *-- LINHA 13: Grupo de Venda/Colecao (Top=376+29=405)
         *-- Say22: "Grupo de Venda :" (Top=409, Left=245, Width=86)
         loc_oPg2.AddObject("lbl_4c_Label22", "Label")
         WITH loc_oPg2.lbl_4c_Label22
             .Caption   = "Grupo de Venda :"
-            .Top       = 427
+            .Top       = 409
             .Left      = 245
             .Width     = 86
             .Height    = 15
@@ -1417,7 +1383,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_ColecoesI", "TextBox")
         WITH loc_oPg2.txt_4c_ColecoesI
             .Value         = ""
-            .Top           = 423
+            .Top           = 405
             .Left          = 336
             .Width         = 82
             .Height        = 23
@@ -1434,7 +1400,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label21", "Label")
         WITH loc_oPg2.lbl_4c_Label21
             .Caption   = CHR(224)
-            .Top       = 427
+            .Top       = 409
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1448,7 +1414,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_ColecoesF", "TextBox")
         WITH loc_oPg2.txt_4c_ColecoesF
             .Value         = ""
-            .Top           = 423
+            .Top           = 405
             .Left          = 443
             .Width         = 82
             .Height        = 23
@@ -1462,15 +1428,15 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c_ColecoesI, "KeyPress", THIS, "KeyPressColecoesI")
-        BINDEVENT(loc_oPg2.txt_4c_ColecoesF, "KeyPress", THIS, "KeyPressColecoesF")
+        BINDEVENT(loc_oPg2.txt_4c_ColecoesI, "LostFocus", THIS, "ColecoesILostFocus")
+        BINDEVENT(loc_oPg2.txt_4c_ColecoesF, "LostFocus", THIS, "ColecoesFLostFocus")
 
         *-- LINHA 14: Unidade (Top=402+29=431)
         *-- Say26: "Unidade :" (Top=435, Left=283, Width=48)
         loc_oPg2.AddObject("lbl_4c_Label26", "Label")
         WITH loc_oPg2.lbl_4c_Label26
             .Caption   = "Unidade :"
-            .Top       = 453
+            .Top       = 435
             .Left      = 283
             .Width     = 48
             .Height    = 15
@@ -1485,7 +1451,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c__UniIni", "TextBox")
         WITH loc_oPg2.txt_4c__UniIni
             .Value         = ""
-            .Top           = 449
+            .Top           = 431
             .Left          = 336
             .Width         = 40
             .Height        = 23
@@ -1499,12 +1465,12 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c__UniIni, "KeyPress", THIS, "KeyPressUniIni")
+        BINDEVENT(loc_oPg2.txt_4c__UniIni, "LostFocus", THIS, "UniIniLostFocus")
 
         loc_oPg2.AddObject("lbl_4c_Label4", "Label")
         WITH loc_oPg2.lbl_4c_Label4
             .Caption   = CHR(224)
-            .Top       = 453
+            .Top       = 435
             .Left      = 423
             .Width     = 14
             .AutoSize  = .F.
@@ -1518,7 +1484,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c__UniFim", "TextBox")
         WITH loc_oPg2.txt_4c__UniFim
             .Value         = ""
-            .Top           = 449
+            .Top           = 431
             .Left          = 443
             .Width         = 40
             .Height        = 23
@@ -1532,14 +1498,14 @@ DEFINE CLASS FormBAL AS FormBase
             .Visible       = .T.
         ENDWITH
 
-        BINDEVENT(loc_oPg2.txt_4c__UniFim, "KeyPress", THIS, "KeyPressUniFim")
+        BINDEVENT(loc_oPg2.txt_4c__UniFim, "LostFocus", THIS, "UniFimLostFocus")
 
         *-- LINHA 15: Observacao 1 / Obs por peso (Top=427+29=456)
         *-- Say25: "Observacao 1:" (Top=460, Left=258, Width=73)
         loc_oPg2.AddObject("lbl_4c_Label25", "Label")
         WITH loc_oPg2.lbl_4c_Label25
             .Caption   = "Observa" + CHR(231) + CHR(227) + "o 1:"
-            .Top       = 478
+            .Top       = 460
             .Left      = 258
             .Width     = 73
             .Height    = 15
@@ -1554,7 +1520,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("txt_4c_ObsPes", "TextBox")
         WITH loc_oPg2.txt_4c_ObsPes
             .Value         = ""
-            .Top           = 474
+            .Top           = 456
             .Left          = 336
             .Width         = 220
             .Height        = 23
@@ -1572,7 +1538,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label16", "Label")
         WITH loc_oPg2.lbl_4c_Label16
             .Caption   = "Agrupa :"
-            .Top       = 499
+            .Top       = 481
             .Left      = 287
             .Width     = 44
             .Height    = 15
@@ -1586,11 +1552,13 @@ DEFINE CLASS FormBAL AS FormBase
         ENDWITH
 
         *-- Opt_Agrupa: 2 botoes (Top=482, Left=330, Width=263, Height=16)
+        *-- Legendas e posicoes do SCX (regra #45): a migracao tinha inventado Sim/Nao e
+        *-- Padrao/EAN13/2 de 5 - a ORDEM do botao eh o valor gravado (agrupas / FilBarras)
         loc_oPg2.AddObject("obj_4c_Opt_Agrupa", "OptionGroup")
         WITH loc_oPg2.obj_4c_Opt_Agrupa
             .Value       = 1
             .ButtonCount = 2
-            .Top         = 500
+            .Top         = 482
             .Left        = 330
             .Width       = 263
             .Height      = 16
@@ -1598,10 +1566,10 @@ DEFINE CLASS FormBAL AS FormBase
             .BorderStyle = 0
             .Visible     = .T.
             WITH .Buttons(1)
-                .Caption   = "Sim"
-                .Left      = 0
+                .Caption   = "Produto"
+                .Left      = 5
                 .Top       = 0
-                .Width     = 130
+                .Width     = 56
                 .Height    = 16
                 .AutoSize  = .F.
                 .BackStyle = 0
@@ -1609,10 +1577,10 @@ DEFINE CLASS FormBAL AS FormBase
                 .Themes    = .F.
             ENDWITH
             WITH .Buttons(2)
-                .Caption   = "N" + CHR(227) + "o"
-                .Left      = 132
+                .Caption   = "Produto + Cor + Tamanho"
+                .Left      = 87
                 .Top       = 0
-                .Width     = 131
+                .Width     = 172
                 .Height    = 16
                 .AutoSize  = .F.
                 .BackStyle = 0
@@ -1626,7 +1594,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label28", "Label")
         WITH loc_oPg2.lbl_4c_Label28
             .Caption   = "C" + CHR(243) + "d. Barras :"
-            .Top       = 517
+            .Top       = 499
             .Left      = 265
             .Width     = 66
             .Height    = 15
@@ -1644,7 +1612,7 @@ DEFINE CLASS FormBAL AS FormBase
         WITH loc_oPg2.obj_4c_OptFilBarra
             .Value       = 1
             .ButtonCount = 3
-            .Top         = 516
+            .Top         = 498
             .Left        = 330
             .Width       = 209
             .Height      = 14
@@ -1652,10 +1620,10 @@ DEFINE CLASS FormBAL AS FormBase
             .BorderStyle = 0
             .Visible     = .T.
             WITH .Buttons(1)
-                .Caption   = "Padr" + CHR(227) + "o"
-                .Left      = 0
-                .Top       = 0
-                .Width     = 68
+                .Caption   = "Somente"
+                .Left      = 5
+                .Top       = 1
+                .Width     = 78
                 .Height    = 14
                 .AutoSize  = .F.
                 .BackStyle = 0
@@ -1663,10 +1631,10 @@ DEFINE CLASS FormBAL AS FormBase
                 .Themes    = .F.
             ENDWITH
             WITH .Buttons(2)
-                .Caption   = "EAN13"
-                .Left      = 70
-                .Top       = 0
-                .Width     = 68
+                .Caption   = "N" + CHR(227) + "o"
+                .Left      = 87
+                .Top       = 1
+                .Width     = 50
                 .Height    = 14
                 .AutoSize  = .F.
                 .BackStyle = 0
@@ -1674,10 +1642,10 @@ DEFINE CLASS FormBAL AS FormBase
                 .Themes    = .F.
             ENDWITH
             WITH .Buttons(3)
-                .Caption   = "2 de 5"
-                .Left      = 140
+                .Caption   = "Ambos"
+                .Left      = 143
                 .Top       = 0
-                .Width     = 69
+                .Width     = 61
                 .Height    = 14
                 .AutoSize  = .F.
                 .BackStyle = 0
@@ -1692,7 +1660,7 @@ DEFINE CLASS FormBAL AS FormBase
         WITH loc_oPg2.chk_4c_Fwcheckbox2
             .Caption   = "Tratamento por Peso"
             .Value     = 0
-            .Top       = 550
+            .Top       = 532
             .Left      = 336
             .Width     = 180
             .Height    = 17
@@ -1708,7 +1676,7 @@ DEFINE CLASS FormBAL AS FormBase
         WITH loc_oPg2.chk_4c_Fwcheckbox1
             .Caption   = "Balan" + CHR(231) + "o Separado por Estoque"
             .Value     = 0
-            .Top       = 534
+            .Top       = 516
             .Left      = 336
             .Width     = 220
             .Height    = 17
@@ -1724,7 +1692,7 @@ DEFINE CLASS FormBAL AS FormBase
         WITH loc_oPg2.chk_4c_Fwcheckbox3
             .Caption   = "Leitura somente do Grupo + Conta do Invent" + CHR(225) + "rio"
             .Value     = 0
-            .Top       = 566
+            .Top       = 548
             .Left      = 336
             .Width     = 310
             .Height    = 17
@@ -1740,7 +1708,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_Label27", "Label")
         WITH loc_oPg2.lbl_4c_Label27
             .Caption   = "Observa" + CHR(231) + CHR(227) + "o :"
-            .Top       = 585
+            .Top       = 567
             .Left      = 264
             .Width     = 67
             .Height    = 15
@@ -1755,7 +1723,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("obj_4c_GetObs", "EditBox")
         WITH loc_oPg2.obj_4c_GetObs
             .Value         = ""
-            .Top           = 584
+            .Top           = 566
             .Left          = 335
             .Width         = 322
             .Height        = 45
@@ -1773,7 +1741,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_label29", "Label")
         WITH loc_oPg2.lbl_4c_label29
             .Caption   = "Grande Grupo"
-            .Top       = 187
+            .Top       = 169
             .Left      = 683
             .Width     = 80
             .Height    = 15
@@ -1793,7 +1761,7 @@ DEFINE CLASS FormBAL AS FormBase
 
         loc_oGrdGGrupo = loc_oPg2.grd_4c_GGrupo
         WITH loc_oGrdGGrupo
-            .Top                = 204
+            .Top                = 186
             .Left               = 683
             .Width              = 238
             .Height             = 147
@@ -1801,7 +1769,7 @@ DEFINE CLASS FormBAL AS FormBase
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
             .BackColor          = RGB(255, 255, 255)
-            .GridLineColor      = RGB(200, 200, 200)
+            .GridLineColor      = RGB(238, 238, 238)
             .HighlightStyle     = 2
             .DeleteMark         = .F.
             .RecordMark         = .F.
@@ -1843,7 +1811,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Caption         = ""
             .Picture         = gc_4c_CaminhoIcones + "geral_marcar_26.jpg"
             .PicturePosition = 13
-            .Top             = 230
+            .Top             = 212
             .Left            = 924
             .Width           = 45
             .Height          = 45
@@ -1860,7 +1828,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Caption         = ""
             .Picture         = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
             .PicturePosition = 13
-            .Top             = 275
+            .Top             = 257
             .Left            = 924
             .Width           = 45
             .Height          = 45
@@ -1877,7 +1845,7 @@ DEFINE CLASS FormBAL AS FormBase
         loc_oPg2.AddObject("lbl_4c_label110", "Label")
         WITH loc_oPg2.lbl_4c_label110
             .Caption   = "Grupo Produto"
-            .Top       = 360
+            .Top       = 342
             .Left      = 683
             .Width     = 84
             .Height    = 15
@@ -1897,7 +1865,7 @@ DEFINE CLASS FormBAL AS FormBase
 
         loc_oGrdGrupo = loc_oPg2.grd_4c_Grupos
         WITH loc_oGrdGrupo
-            .Top                = 377
+            .Top                = 359
             .Left               = 683
             .Width              = 238
             .Height             = 147
@@ -1905,7 +1873,7 @@ DEFINE CLASS FormBAL AS FormBase
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
             .BackColor          = RGB(255, 255, 255)
-            .GridLineColor      = RGB(200, 200, 200)
+            .GridLineColor      = RGB(238, 238, 238)
             .HighlightStyle     = 2
             .DeleteMark         = .F.
             .RecordMark         = .F.
@@ -1947,7 +1915,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Caption         = ""
             .Picture         = gc_4c_CaminhoIcones + "geral_marcar_26.jpg"
             .PicturePosition = 13
-            .Top             = 396
+            .Top             = 378
             .Left            = 924
             .Width           = 45
             .Height          = 45
@@ -1964,7 +1932,7 @@ DEFINE CLASS FormBAL AS FormBase
             .Caption         = ""
             .Picture         = gc_4c_CaminhoIcones + "cadastro_excluir_26.jpg"
             .PicturePosition = 13
-            .Top             = 442
+            .Top             = 424
             .Left            = 924
             .Width           = 45
             .Height          = 45
@@ -1987,191 +1955,18 @@ DEFINE CLASS FormBAL AS FormBase
 
         loc_oPg3 = THIS.pgf_4c_Paginas.Page3
 
-        *-- Container Encerrar (canonico: Top=29, Left=917)
-        loc_oPg3.AddObject("cnt_4c_Saida", "Container")
-        WITH loc_oPg3.cnt_4c_Saida
-            .Top         = 29
-            .Left        = 917
-            .Width       = 90
-            .Height      = 85
-            .BackStyle   = 0
-            .BorderWidth = 0
-            .Visible     = .T.
-        ENDWITH
-
-        loc_oPg3.cnt_4c_Saida.AddObject("cmd_4c_Encerrar", "CommandButton")
-        WITH loc_oPg3.cnt_4c_Saida.cmd_4c_Encerrar
-            .Caption         = "Encerrar"
-            .Picture         = gc_4c_CaminhoIcones + "cadastro_sair_60.jpg"
-            .PicturePosition = 13
-            .Top             = 5
-            .Left            = 5
-            .Width           = 75
-            .Height          = 75
-            .BackColor       = RGB(255, 255, 255)
-            .ForeColor       = RGB(90, 90, 90)
-            .FontName        = "Tahoma"
-            .FontSize        = 8
-            .FontBold        = .T.
-            .FontItalic      = .T.
-            .Themes          = .F.
-            .SpecialEffect   = 0
-            .MousePointer    = 15
-            .WordWrap        = .T.
-            .AutoSize        = .F.
-            .Visible         = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cnt_4c_Saida.cmd_4c_Encerrar, "Click", THIS, "BtnEncerrarClick")
-
-        *-- Botoes de acao leitura (Top=12+29=41): Gravar, Cancelar, TotalLocal, Ocorrencia, Imagem, LocalGravado
-        *-- Gravar (Left=828)
-        loc_oPg3.AddObject("cmd_4c_Confirmar", "CommandButton")
-        WITH loc_oPg3.cmd_4c_Confirmar
-            .Caption         = "Gravar"
-            .Picture         = gc_4c_CaminhoIcones + "cadastro_salvar_60.jpg"
-            .PicturePosition = 13
-            .Top             = 41
-            .Left            = 828
-            .Width           = 75
-            .Height          = 40
-            .BackColor       = RGB(255, 255, 255)
-            .ForeColor       = RGB(90, 90, 90)
-            .FontName        = "Tahoma"
-            .FontSize        = 8
-            .FontBold        = .T.
-            .Themes          = .F.
-            .SpecialEffect   = 0
-            .MousePointer    = 15
-            .Visible         = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_Confirmar, "Click", THIS, "BtnGravarClick")
-
-        *-- Cancelar (Left=903)
-        loc_oPg3.AddObject("cmd_4c_Cancela", "CommandButton")
-        WITH loc_oPg3.cmd_4c_Cancela
-            .Caption         = "Cancelar"
-            .Picture         = gc_4c_CaminhoIcones + "cadastro_cancelar_60.jpg"
-            .PicturePosition = 13
-            .Top             = 41
-            .Left            = 743
-            .Width           = 75
-            .Height          = 40
-            .BackColor       = RGB(255, 255, 255)
-            .ForeColor       = RGB(90, 90, 90)
-            .FontName        = "Tahoma"
-            .FontSize        = 8
-            .FontBold        = .T.
-            .Themes          = .F.
-            .SpecialEffect   = 0
-            .MousePointer    = 15
-            .Visible         = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_Cancela, "Click", THIS, "BtnCancelaClick")
-
-        *-- TotalLocal (Left=303)
-        loc_oPg3.AddObject("cmd_4c_TotalLocal", "CommandButton")
-        WITH loc_oPg3.cmd_4c_TotalLocal
-            .Caption       = "Total Local"
-            .Top           = 41
-            .Left          = 303
-            .Width         = 70
-            .Height        = 40
-            .FontName      = "Tahoma"
-            .FontSize      = 8
-            .Themes        = .F.
-            .SpecialEffect = 0
-            .Visible       = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_TotalLocal, "Click", THIS, "BtnTotalLocalClick")
-
-        *-- Ocorrencia (Left=378)
-        loc_oPg3.AddObject("cmd_4c_Ocorrencia", "CommandButton")
-        WITH loc_oPg3.cmd_4c_Ocorrencia
-            .Caption       = "Ocorr" + CHR(234) + "ncia"
-            .Top           = 41
-            .Left          = 378
-            .Width         = 70
-            .Height        = 40
-            .FontName      = "Tahoma"
-            .FontSize      = 8
-            .Themes        = .F.
-            .SpecialEffect = 0
-            .Visible       = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_Ocorrencia, "Click", THIS, "BtnOcorrenciaClick")
-
-        *-- Excluir item leitura (Left=453, visible=F inicialmente)
-        loc_oPg3.AddObject("cmd_4c_Excluir", "CommandButton")
-        WITH loc_oPg3.cmd_4c_Excluir
-            .Caption       = "Excluir"
-            .Top           = 41
-            .Left = 230
-            .Width         = 70
-            .Height        = 40
-            .FontName      = "Tahoma"
-            .FontSize      = 8
-            .Themes        = .F.
-            .SpecialEffect = 0
-            .Visible       = .F.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_Excluir, "Click", THIS, "BtnExcluirLeituraClick")
-
-        *-- Imagem (Left=528)
-        loc_oPg3.AddObject("cmd_4c_Imagem", "CommandButton")
-        WITH loc_oPg3.cmd_4c_Imagem
-            .Caption       = "Imagem"
-            .Top           = 41
-            .Left          = 528
-            .Width         = 70
-            .Height        = 40
-            .FontName      = "Tahoma"
-            .FontSize      = 8
-            .Themes        = .F.
-            .SpecialEffect = 0
-            .Visible       = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_Imagem, "Click", THIS, "BtnImagemClick")
-
-        *-- LocalGravado (Left=603)
-        loc_oPg3.AddObject("cmd_4c_LocalGravado", "CommandButton")
-        WITH loc_oPg3.cmd_4c_LocalGravado
-            .Caption       = "Local Gravado"
-            .Top           = 41
-            .Left          = 603
-            .Width         = 70
-            .Height        = 40
-            .FontName      = "Tahoma"
-            .FontSize      = 8
-            .Themes        = .F.
-            .SpecialEffect = 0
-            .Visible       = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_LocalGravado, "Click", THIS, "BtnLocalGravadoClick")
-
-        *-- BtnExcluir (Left=754, excluir registro selecionado na grade)
-        loc_oPg3.AddObject("cmd_4c_BtnExcluir", "CommandButton")
-        WITH loc_oPg3.cmd_4c_BtnExcluir
-            .Caption       = "Excluir"
-            .Top           = 41
-            .Left          = 754
-            .Width         = 60
-            .Height        = 40
-            .FontName      = "Tahoma"
-            .FontSize      = 8
-            .Themes        = .F.
-            .SpecialEffect = 0
-            .Visible       = .T.
-        ENDWITH
-
-        BINDEVENT(loc_oPg3.cmd_4c_BtnExcluir, "Click", THIS, "BtnExcluirLeituraClick")
+        *-- Barra da Leitura: geometria/icones do SCX (Pagina.Leitura, Top 12 + 29, 75x75).
+        *-- Legado NAO tem Encerrar nesta pagina: sai pelo Cancelar (903). O Excluir de 453
+        *-- eh Visible = .F. no legado; o de uso eh o btnExcluir (754).
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_TotalLocal",   "Total Local",                           "geral_limpa_grade_60.jpg", 303, "BtnTotalLocalClick")
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_Ocorrencia",   "Ocorr" + CHR(234) + "ncia",             "geral_pendencia_60.jpg",   378, "BtnOcorrenciaClick")
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_Excluir",      "Excluir",                               "cadastro_excluir_60.jpg",  453, "BtnExcluirLeituraClick")
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_Imagem",       "Imagem",                                "geral_imagem_60.jpg",      528, "BtnImagemClick")
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_LocalGravado", "Local Gravado",                         "geral_limpa_grade_60.jpg", 603, "BtnLocalGravadoClick")
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_BtnExcluir",   "Excluir",                               "cadastro_excluir_60.jpg",  754, "BtnExcluirLeituraClick")
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_Confirmar",    "\<Gravar",                              "cadastro_salvar_60.jpg",   828, "BtnGravarClick")
+        THIS.CriarBotaoLeitura(loc_oPg3, "cmd_4c_Cancela",      "\<Cancelar",                            "cadastro_cancelar_60.jpg", 903, "BtnCancelaClick")
+        loc_oPg3.cmd_4c_Cancela.Cancel = .T.
 
         *-- PAINEL ESQUERDO: caixas de contexto (Codigo, Grupo, Estoque)
         *-- Shape4 (fundo caixa Codigo): Top=137, Left=1, Width=92, Height=47
@@ -2338,26 +2133,34 @@ DEFINE CLASS FormBAL AS FormBase
             .BackStyle   = 0
             .BorderStyle = 0
             .Visible     = .T.
+            *-- Transcrito do SCX (TipoLeitura.Option1/Option2): "Leitura"/"Releitura",
+            *-- Tahoma 8 bold, Left=5 (com Left=0 o circulo saia cortado na borda)
             WITH .Buttons(1)
-                .Caption   = "Qtd"
-                .Left      = 0
-                .Top       = 0
-                .Width     = 80
-                .Height    = 21
+                .Caption   = "Leitura"
+                .Left      = 5
+                .Top       = 5
+                .Width     = 58
+                .Height    = 15
                 .AutoSize  = .F.
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .FontBold  = .T.
                 .BackStyle = 0
-                .ForeColor = RGB(0, 0, 0)
+                .ForeColor = RGB(90, 90, 90)
                 .Themes    = .F.
             ENDWITH
             WITH .Buttons(2)
-                .Caption   = "Cod.Barra"
-                .Left      = 0
-                .Top       = 21
-                .Width     = 80
-                .Height    = 21
+                .Caption   = "Releitura"
+                .Left      = 5
+                .Top       = 22
+                .Width     = 70
+                .Height    = 15
                 .AutoSize  = .F.
+                .FontName  = "Tahoma"
+                .FontSize  = 8
+                .FontBold  = .T.
                 .BackStyle = 0
-                .ForeColor = RGB(0, 0, 0)
+                .ForeColor = RGB(90, 90, 90)
                 .Themes    = .F.
             ENDWITH
         ENDWITH
@@ -2377,7 +2180,7 @@ DEFINE CLASS FormBAL AS FormBase
             .FontSize           = 8
             .ForeColor          = RGB(90, 90, 90)
             .BackColor          = RGB(255, 255, 255)
-            .GridLineColor      = RGB(200, 200, 200)
+            .GridLineColor      = RGB(238, 238, 238)
             .HighlightStyle     = 2
             .DeleteMark         = .F.
             .RecordMark         = .F.
@@ -2439,18 +2242,27 @@ DEFINE CLASS FormBAL AS FormBase
 
         *-- CheckBox RepeteObs (Top=12+29=41, Left=679)
         loc_oPg3.AddObject("chk_4c_Chk_RepeteObs", "CheckBox")
+        *-- legado Chk_RepeteObs: checkbox grafico 75x75 com icone (geral_duplicar_60)
         WITH loc_oPg3.chk_4c_Chk_RepeteObs
-            .Caption   = "Repete Obs"
-            .Value     = 0
-            .Top       = 41
-            .Left      = 679
-            .Width     = 95
-            .Height    = 40
-            .FontName  = "Tahoma"
-            .FontSize  = 8
-            .BackStyle = 0
-            .ForeColor = RGB(90, 90, 90)
-            .Visible   = .T.
+            .Style           = 1
+            .Caption         = "\<Repete Obs"
+            .Picture         = gc_4c_CaminhoIcones + "geral_duplicar_60.jpg"
+            .PicturePosition = 13
+            .Value           = 0
+            .Top             = 41
+            .Left            = 679
+            .Width           = 75
+            .Height          = 75
+            .FontName        = "Tahoma"
+            .FontSize        = 8
+            .FontBold        = .T.
+            .FontItalic      = .T.
+            .BackColor       = RGB(255, 255, 255)
+            .ForeColor       = RGB(90, 90, 90)
+            .Themes          = .F.
+            .SpecialEffect   = 0
+            .WordWrap        = .T.
+            .Visible         = .T.
         ENDWITH
 
         *-- PAINEL INFERIOR: campos de informacao do produto lido
@@ -3035,6 +2847,8 @@ DEFINE CLASS FormBAL AS FormBase
         ENDWITH
 
         THIS.TornarControlesVisiveis(loc_oPg3)
+        *-- legado Pagina.Leitura.Excluir: Visible = .F. (TornarControlesVisiveis o ligava)
+        loc_oPg3.cmd_4c_Excluir.Visible = .F.
     ENDPROC
 
     *--------------------------------------------------------------------------
@@ -3058,17 +2872,7 @@ DEFINE CLASS FormBAL AS FormBase
                 IF !THIS.this_oBusinessObject.Buscar("")
                     loc_lResultado = .F.
                 ELSE
-                    loc_oGrid.ColumnCount = 8
-                    loc_oGrid.RecordSource              = "cursor_4c_Dados"
-                    loc_oGrid.Column1.ControlSource     = "cursor_4c_Dados.codigos"
-                    loc_oGrid.Column2.ControlSource     = "cursor_4c_Dados.dtbases"
-                    loc_oGrid.Column3.ControlSource     = "cursor_4c_Dados.datainis"
-                    loc_oGrid.Column4.ControlSource     = "cursor_4c_Dados.datafims"
-                    loc_oGrid.Column5.ControlSource     = "cursor_4c_Dados.encerras"
-                    loc_oGrid.Column6.ControlSource     = "cursor_4c_Dados.grupos"
-                    loc_oGrid.Column7.ControlSource     = "cursor_4c_Dados.contas"
-                    loc_oGrid.Column8.ControlSource     = "cursor_4c_Dados.usuars"
-                    loc_oGrid.Refresh()
+                    THIS.VincularGradeLista()
                     loc_lResultado = .T.
                 ENDIF
             ENDIF
@@ -3124,11 +2928,13 @@ DEFINE CLASS FormBAL AS FormBase
                 .this_cCfinpsi    = ALLTRIM(loc_oPg2.txt_4c__UniIni.Value)
                 .this_cCfinpsf    = ALLTRIM(loc_oPg2.txt_4c__UniFim.Value)
                 .this_cObs        = ALLTRIM(loc_oPg2.obj_4c_GetObs.Value)
-                .this_lTratas     = (loc_oPg2.chk_4c_Fwcheckbox2.Value = 1)
+                *-- legado Fwcheckbox2 (Tratamento por Peso): ControlSource = trtporpeso, nao tratas
+                .this_nTrtporpeso = IIF(loc_oPg2.chk_4c_Fwcheckbox2.Value = 1, 1, 0)
                 .this_nSepestqs   = IIF(loc_oPg2.chk_4c_Fwcheckbox1.Value = 1, 1, 0)
                 .this_nLeitgructa = IIF(loc_oPg2.chk_4c_Fwcheckbox3.Value = 1, 1, 0)
                 .this_nAgrupas    = loc_oPg2.obj_4c_Opt_Agrupa.Value
-                .this_nFilbarras  = loc_oPg2.obj_4c_OptFilBarra.Value - 1
+                *-- legado optFilBarra: ControlSource = FilBarras direto (1 Somente, 2 Nao, 3 Ambos)
+                .this_nFilbarras  = loc_oPg2.obj_4c_OptFilBarra.Value
             ENDWITH
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "FormBAL.FormParaBO")
@@ -3172,11 +2978,12 @@ DEFINE CLASS FormBAL AS FormBase
                 loc_oPg2.txt_4c_ColecoesI.Value       = ALLTRIM(.this_cColecoesi)
                 loc_oPg2.txt_4c_ColecoesF.Value       = ALLTRIM(.this_cColecoesf)
                 loc_oPg2.obj_4c_GetObs.Value          = ALLTRIM(.this_cObs)
-                loc_oPg2.chk_4c_Fwcheckbox2.Value    = IIF(.this_lTratas, 1, 0)
+                loc_oPg2.chk_4c_Fwcheckbox2.Value    = IIF(.this_nTrtporpeso = 1, 1, 0)
                 loc_oPg2.chk_4c_Fwcheckbox1.Value    = IIF(.this_nSepestqs = 1, 1, 0)
                 loc_oPg2.chk_4c_Fwcheckbox3.Value    = IIF(.this_nLeitgructa = 1, 1, 0)
                 loc_oPg2.obj_4c_Opt_Agrupa.Value      = IIF(.this_nAgrupas > 0, .this_nAgrupas, 1)
-                loc_oPg2.obj_4c_OptFilBarra.Value     = IIF(.this_nFilbarras >= 0, .this_nFilbarras + 1, 1)
+                *-- legado: Iif(filbarras=0, 3, filbarras) - zero aparece como Ambos
+                loc_oPg2.obj_4c_OptFilBarra.Value     = IIF(BETWEEN(.this_nFilbarras, 1, 3), .this_nFilbarras, 3)
             ENDWITH
 
             THIS.CarregarDescricaoGrupo()
@@ -3300,7 +3107,9 @@ DEFINE CLASS FormBAL AS FormBase
                 USE IN cursor_4c_GruposProdTemp
             ENDIF
 
-            loc_cSQL = "SELECT 0 AS nMarcas, cgrus AS Codigos, descs AS Descricaos" + ;
+            *-- Legado (criacursorgrade): a.CGrus As Grupos, a.DGrus As Descricaos, a.Mercs As GGrupos.
+            *-- SigCdGrp NAO tem coluna "descs": o SQLEXEC falhava e a grade Grupo Produto ficava vazia.
+            loc_cSQL = "SELECT 0 AS nMarcas, cgrus AS Codigos, dgrus AS Descricaos, mercs AS GGrupos" + ;
                        " FROM SigCdGrp ORDER BY cgrus"
             loc_nRes = SQLEXEC(gnConnHandle, loc_cSQL, "cursor_4c_GruposProdTemp")
 
@@ -3527,7 +3336,8 @@ DEFINE CLASS FormBAL AS FormBase
             loc_oPg3.txt_4c_Reffs.Value  = ""
             loc_oPg3.txt_4c_CodCor.Value = ""
             loc_oPg3.txt_4c_Ultima.Value = ""
-            IF loc_oPg3.chk_4c_Chk_RepeteObs.Value != 1
+            *-- Value do checkbox eh numerico (0/1): "!" sobre numero dava "Data type mismatch"
+            IF !ConverterParaLogico(loc_oPg3.chk_4c_Chk_RepeteObs.Value)
                 loc_oPg3.obj_4c_Get_Obs.Value = ""
             ENDIF
         CATCH TO loc_oErro
@@ -3611,7 +3421,8 @@ DEFINE CLASS FormBAL AS FormBase
             loc_oPg2.txt_4c_Conta.Value           = ""
             loc_oPg2.txt_4c_DConta.Value          = ""
             loc_oPg2.txt_4c_DataFinal.Value       = {}
-            loc_oPg2.txt_4c_DataInicial.Value     = {}
+            *-- legado INSERIR: Get_DataInicial = Ctod('01/01/1900')
+            loc_oPg2.txt_4c_DataInicial.Value     = DATE(1900, 1, 1)
             loc_oPg2.txt_4c_CProsI.Value          = ""
             loc_oPg2.txt_4c_CProsF.Value          = ""
             loc_oPg2.txt_4c_LocalInicial.Value    = ""
@@ -3636,9 +3447,10 @@ DEFINE CLASS FormBAL AS FormBase
             loc_oPg2.obj_4c_GetObs.Value          = ""
             loc_oPg2.chk_4c_Fwcheckbox1.Value    = 0
             loc_oPg2.chk_4c_Fwcheckbox2.Value    = 0
-            loc_oPg2.chk_4c_Fwcheckbox3.Value    = 0
-            loc_oPg2.obj_4c_Opt_Agrupa.Value      = 1
-            loc_oPg2.obj_4c_OptFilBarra.Value     = 1
+            *-- legado INSERIR: Fwcheckbox3 = 1, Opt_Agrupa = 2, optFilBarra = 3
+            loc_oPg2.chk_4c_Fwcheckbox3.Value    = 1
+            loc_oPg2.obj_4c_Opt_Agrupa.Value      = 2
+            loc_oPg2.obj_4c_OptFilBarra.Value     = 3
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "FormBAL.LimparCamposDados")
         ENDTRY
@@ -3653,7 +3465,9 @@ DEFINE CLASS FormBAL AS FormBase
     *--------------------------------------------------------------------------
     PROCEDURE BtnProcessoClick()
         TRY
-            THIS.this_oBusinessObject.this_lNovoRegistro = .T.
+            *-- NovoRegistro liga this_lEmEdicao; sem ele o Salvar recusa com
+            *-- "Nao esta em modo de edicao" (BusinessBase.Salvar)
+            THIS.this_oBusinessObject.NovoRegistro()
             THIS.LimparCamposDados()
             THIS.HabilitarCamposDados(.T.)
             THIS.CarregarGrades()
@@ -3732,9 +3546,13 @@ DEFINE CLASS FormBAL AS FormBase
             ENDIF
 
             IF loc_lProsseguir
+                *-- legado Leitura.Click: bloqueia encerrado E ja transportado (DataTrans)
                 IF THIS.this_oBusinessObject.this_lEncerras
-                    MsgAviso("Invent" + CHR(225) + "rio encerrado. N" + CHR(227) + "o " + ;
-                             CHR(233) + " poss" + CHR(237) + "vel realizar leituras.", "Aten" + CHR(231) + CHR(227) + "o")
+                    MsgAviso("Invent" + CHR(225) + "rio J" + CHR(225) + " Encerrado !!!", "")
+                    loc_lProsseguir = .F.
+                ENDIF
+                IF loc_lProsseguir AND !EMPTY(NVL(THIS.this_oBusinessObject.this_dDatatrans, {}))
+                    MsgAviso("Invent" + CHR(225) + "rio J" + CHR(225) + " Transportado !!!", "")
                     loc_lProsseguir = .F.
                 ENDIF
             ENDIF
@@ -3827,56 +3645,171 @@ DEFINE CLASS FormBAL AS FormBase
         ENDTRY
     ENDPROC
 
-    *-- Handlers de ordenacao na lista
-    PROCEDURE BtnOrdenarPeriodoClick()
+    *--------------------------------------------------------------------------
+    * Titulos de grupo acima da grade (Processo, Periodo, Estoque, Local, Grupo,
+    * Gde.Grupo, Usuario). Legado: cada Click so faz Grade.ColumnN.SetFocus.
+    * O "Processo" estava ligado ao BtnProcessoClick, que CRIA inventario novo.
+    *--------------------------------------------------------------------------
+    PROCEDURE FocarColunaLista(par_nColuna)
         TRY
-            IF USED("cursor_4c_Dados")
-                SELECT cursor_4c_Dados
-                THIS.pgf_4c_Paginas.Page1.grd_4c_Lista.Refresh()
+            IF USED("cursor_4c_Dados") AND RECCOUNT("cursor_4c_Dados") > 0
+                THIS.pgf_4c_Paginas.Page1.grd_4c_Lista.Columns(par_nColuna).SetFocus()
             ENDIF
         CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "FormBAL.BtnOrdenarPeriodoClick")
+            MsgErro(loc_oErro.Message, "FormBAL.FocarColunaLista")
         ENDTRY
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * VincularGradeLista - liga cursor_4c_Dados as 12 colunas do pColuna legado:
+    *   Codigos 60 | DataInis 75 | DataFims 75 | Grupos 70 | Contas 70 |
+    *   LocalIs 80 | LocalFs 80 | CGruIs 33 | CGruFs 33 | CGGruIs 33 | CGGruFs 33 |
+    *   Usuars 78   (titulos do legado: Codigo, Inicial, Final, Grupo, Conta,
+    *   Inicial, Final, Inicial, Final, Inicial, Final, Codigo)
+    * Antes ligava dtbases/encerras e deixava os titulos vazios.
+    *--------------------------------------------------------------------------
+    PROCEDURE VincularGradeLista()
+        LOCAL loc_oGrid, loc_nI, loc_aCol(12, 3)
+        loc_oGrid = THIS.pgf_4c_Paginas.Page1.grd_4c_Lista
+        loc_aCol(1,1) = "codigos"
+        loc_aCol(1,2) = "C" + CHR(243) + "digo"
+        loc_aCol(1,3) = 60
+        loc_aCol(2,1) = "datainis"
+        loc_aCol(2,2) = "Inicial"
+        loc_aCol(2,3) = 75
+        loc_aCol(3,1) = "datafims"
+        loc_aCol(3,2) = "Final"
+        loc_aCol(3,3) = 75
+        loc_aCol(4,1) = "grupos"
+        loc_aCol(4,2) = "Grupo"
+        loc_aCol(4,3) = 70
+        loc_aCol(5,1) = "contas"
+        loc_aCol(5,2) = "Conta"
+        loc_aCol(5,3) = 70
+        loc_aCol(6,1) = "localis"
+        loc_aCol(6,2) = "Inicial"
+        loc_aCol(6,3) = 80
+        loc_aCol(7,1) = "localfs"
+        loc_aCol(7,2) = "Final"
+        loc_aCol(7,3) = 80
+        loc_aCol(8,1) = "cgruis"
+        loc_aCol(8,2) = "Inicial"
+        loc_aCol(8,3) = 33
+        loc_aCol(9,1) = "cgrufs"
+        loc_aCol(9,2) = "Final"
+        loc_aCol(9,3) = 33
+        loc_aCol(10,1) = "cggruis"
+        loc_aCol(10,2) = "Inicial"
+        loc_aCol(10,3) = 33
+        loc_aCol(11,1) = "cggrufs"
+        loc_aCol(11,2) = "Final"
+        loc_aCol(11,3) = 33
+        loc_aCol(12,1) = "usuars"
+        loc_aCol(12,2) = "C" + CHR(243) + "digo"
+        loc_aCol(12,3) = 78
+
+        loc_oGrid.ColumnCount  = 12
+        loc_oGrid.RecordSource = "cursor_4c_Dados"
+        FOR loc_nI = 1 TO 12
+            loc_oGrid.Columns(loc_nI).ControlSource = "cursor_4c_Dados." + loc_aCol(loc_nI, 1)
+            loc_oGrid.Columns(loc_nI).ReadOnly      = .T.
+        ENDFOR
+        FOR loc_nI = 1 TO 12
+            loc_oGrid.Columns(loc_nI).Header1.Caption = loc_aCol(loc_nI, 2)
+            loc_oGrid.Columns(loc_nI).Width           = loc_aCol(loc_nI, 3)
+        ENDFOR
+        GO TOP IN cursor_4c_Dados
+        loc_oGrid.Refresh()
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * CriarBotaoCrud - botao 75x75 da barra CRUD (padrao FormCor)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE CriarBotaoCrud(par_oCnt, par_cNome, par_cCaption, par_cIcone, par_nLeft, par_cHandler)
+        LOCAL loc_oBtn
+        par_oCnt.AddObject(par_cNome, "CommandButton")
+        loc_oBtn = EVALUATE("par_oCnt." + par_cNome)
+        WITH loc_oBtn
+            .Caption         = par_cCaption
+            .Picture         = gc_4c_CaminhoIcones + par_cIcone
+            .PicturePosition = 13
+            .Top             = 5
+            .Left            = par_nLeft
+            .Width           = 75
+            .Height          = 75
+            .BackColor       = RGB(255, 255, 255)
+            .ForeColor       = RGB(90, 90, 90)
+            .FontName        = "Tahoma"
+            .FontSize        = 8
+            .FontBold        = .T.
+            .FontItalic      = .T.
+            .Themes          = .F.
+            .SpecialEffect   = 0
+            .MousePointer    = 15
+            .WordWrap        = .T.
+            .AutoSize        = .F.
+            .Visible         = .T.
+        ENDWITH
+        BINDEVENT(loc_oBtn, "Click", THIS, par_cHandler)
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * CriarBotaoLeitura - botao 75x75 da barra da pagina Leitura (Top 12 + 29)
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE CriarBotaoLeitura(par_oPg, par_cNome, par_cCaption, par_cIcone, par_nLeft, par_cHandler)
+        LOCAL loc_oBtn
+        par_oPg.AddObject(par_cNome, "CommandButton")
+        loc_oBtn = EVALUATE("par_oPg." + par_cNome)
+        WITH loc_oBtn
+            .Caption         = par_cCaption
+            .Picture         = gc_4c_CaminhoIcones + par_cIcone
+            .PicturePosition = 13
+            .Top             = 41
+            .Left            = par_nLeft
+            .Width           = 75
+            .Height          = 75
+            .BackColor       = RGB(255, 255, 255)
+            .ForeColor       = RGB(90, 90, 90)
+            .FontName        = "Tahoma"
+            .FontSize        = 8
+            .FontBold        = .T.
+            .FontItalic      = .T.
+            .Themes          = .F.
+            .SpecialEffect   = 0
+            .MousePointer    = 15
+            .WordWrap        = .T.
+            .AutoSize        = .F.
+            .Visible         = .T.
+        ENDWITH
+        BINDEVENT(loc_oBtn, "Click", THIS, par_cHandler)
+    ENDPROC
+
+    PROCEDURE BtnTituloProcessoClick()
+        THIS.FocarColunaLista(1)
+    ENDPROC
+
+    PROCEDURE BtnOrdenarPeriodoClick()
+        THIS.FocarColunaLista(2)
     ENDPROC
 
     PROCEDURE BtnOrdenarEstoqueClick()
-        TRY
-            THIS.CarregarLista()
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "FormBAL.BtnOrdenarEstoqueClick")
-        ENDTRY
+        THIS.FocarColunaLista(4)
     ENDPROC
 
     PROCEDURE BtnOrdenarLocalClick()
-        TRY
-            THIS.CarregarLista()
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "FormBAL.BtnOrdenarLocalClick")
-        ENDTRY
+        THIS.FocarColunaLista(6)
     ENDPROC
 
     PROCEDURE BtnOrdenarGrupoClick()
-        TRY
-            THIS.CarregarLista()
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "FormBAL.BtnOrdenarGrupoClick")
-        ENDTRY
+        THIS.FocarColunaLista(8)
     ENDPROC
 
     PROCEDURE BtnOrdenarGGrupoClick()
-        TRY
-            THIS.CarregarLista()
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "FormBAL.BtnOrdenarGGrupoClick")
-        ENDTRY
+        THIS.FocarColunaLista(10)
     ENDPROC
 
     PROCEDURE BtnOrdenarUsuarioClick()
-        TRY
-            THIS.CarregarLista()
-        CATCH TO loc_oErro
-            MsgErro(loc_oErro.Message, "FormBAL.BtnOrdenarUsuarioClick")
-        ENDTRY
+        THIS.FocarColunaLista(12)
     ENDPROC
 
     *==========================================================================
@@ -3893,8 +3826,15 @@ DEFINE CLASS FormBAL AS FormBase
         TRY
             loc_cGrupos = ALLTRIM(THIS.pgf_4c_Paginas.Page2.txt_4c_Grupo.Value)
 
+            *-- legado Salva.Click (INSERIR/ALTERAR): Data Base obrigatoria
+            IF EMPTY(THIS.pgf_4c_Paginas.Page2.txt_4c_DBase.Value)
+                MsgErro("Data Base Inv" + CHR(225) + "lida !!!", "Campo Obrigat" + CHR(243) + "rio")
+                THIS.pgf_4c_Paginas.Page2.txt_4c_DBase.SetFocus()
+                loc_lProsseguir = .F.
+            ENDIF
+
             *-- Validar grupo de estoque (obrigatorio)
-            IF EMPTY(loc_cGrupos)
+            IF loc_lProsseguir AND EMPTY(loc_cGrupos)
                 MsgAviso("Grupo de Estoque obrigat" + CHR(243) + "rio.", "Valida" + CHR(231) + CHR(227) + "o")
                 THIS.pgf_4c_Paginas.Page2.txt_4c_Grupo.SetFocus()
                 loc_lProsseguir = .F.
@@ -3946,6 +3886,7 @@ DEFINE CLASS FormBAL AS FormBase
     *--------------------------------------------------------------------------
     PROCEDURE BtnCancelarClick()
         TRY
+            THIS.this_oBusinessObject.CancelarEdicao()
             THIS.this_cModoAtual = "LISTA"
             THIS.AlternarPagina(1)
         CATCH TO loc_oErro
@@ -4270,508 +4211,323 @@ DEFINE CLASS FormBAL AS FormBase
     ENDPROC
 
     *==========================================================================
-    * HANDLERS DE LOOKUP (KeyPress F4)
+    * LOOKUPS DA PAGINA DADOS - transcritos do Valid de cada Get_* do legado
+    *
+    * O legado valida ao SAIR do campo (Valid), entao o binding eh LostFocus
+    * (regra #47). Os antigos KeyPress<X> passavam a TABELA como 1o argumento
+    * do FormBuscaAuxiliar (regra #36) e liam this_cValorSelecionado, que nao
+    * existe - qualquer Enter no campo estourava "Function argument value,
+    * type, or count is invalid" (FormBAL.KeyPressGrupo, 2026-10-23).
+    *
+    * Grupo/Conta/Fornecedor usam fAcessoContab/fAcessoContas, como o legado
+    * (o acesso do usuario ao grupo contabil faz parte da validacao).
     *==========================================================================
 
-    PROCEDURE KeyPressGrupo(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm, loc_cValor
+    PROCEDURE GrupoLostFocus()
+        THIS.ValidarLookupCampo("GRUPO")
+    ENDPROC
 
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdGcr", "Codigos", "descrs", "Grupo de Estoque", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_Grupo.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_Grupo.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                        THIS.CarregarDescricaoGrupo()
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressGrupo")
-            ENDTRY
-            par_nKeyCode = 0
+    PROCEDURE ContaLostFocus()
+        THIS.ValidarLookupCampo("CONTA")
+    ENDPROC
+
+    PROCEDURE CProsILostFocus()
+        THIS.ValidarLookupCampo("CPROSI")
+    ENDPROC
+
+    PROCEDURE CProsFLostFocus()
+        THIS.ValidarLookupCampo("CPROSF")
+    ENDPROC
+
+    PROCEDURE LocalInicialLostFocus()
+        THIS.ValidarLookupCampo("LOCALI")
+    ENDPROC
+
+    PROCEDURE LocalFinalLostFocus()
+        THIS.ValidarLookupCampo("LOCALF")
+    ENDPROC
+
+    PROCEDURE GGrupoInicialLostFocus()
+        THIS.ValidarLookupCampo("GGRUPOI")
+    ENDPROC
+
+    PROCEDURE GGrupoFinalLostFocus()
+        THIS.ValidarLookupCampo("GGRUPOF")
+    ENDPROC
+
+    PROCEDURE GrupoInicialLostFocus()
+        THIS.ValidarLookupCampo("GRUPOI")
+    ENDPROC
+
+    PROCEDURE GrupoFinalLostFocus()
+        THIS.ValidarLookupCampo("GRUPOF")
+    ENDPROC
+
+    PROCEDURE LinLostFocus()
+        THIS.ValidarLookupCampo("LINI")
+    ENDPROC
+
+    PROCEDURE Lin2LostFocus()
+        THIS.ValidarLookupCampo("LINF")
+    ENDPROC
+
+    PROCEDURE UniIniLostFocus()
+        THIS.ValidarLookupCampo("UNII")
+    ENDPROC
+
+    PROCEDURE UniFimLostFocus()
+        THIS.ValidarLookupCampo("UNIF")
+    ENDPROC
+
+    PROCEDURE FornecInicialLostFocus()
+        THIS.ValidarLookupCampo("FORNECI")
+    ENDPROC
+
+    PROCEDURE FornecFinalLostFocus()
+        THIS.ValidarLookupCampo("FORNECF")
+    ENDPROC
+
+    PROCEDURE SGrusILostFocus()
+        THIS.ValidarLookupCampo("SGRUSI")
+    ENDPROC
+
+    PROCEDURE SGrusFLostFocus()
+        THIS.ValidarLookupCampo("SGRUSF")
+    ENDPROC
+
+    PROCEDURE ColecoesILostFocus()
+        THIS.ValidarLookupCampo("COLECOESI")
+    ENDPROC
+
+    PROCEDURE ColecoesFLostFocus()
+        THIS.ValidarLookupCampo("COLECOESF")
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ValidarLookupCampo - funil com guarda de reentrancia (regra #47)
+    *   O picker eh MODAL: tira o foco e redispara o LostFocus. O corpo fica em
+    *   ValidarLookupCampoExec para a flag ser liberada mesmo com RETURN cedo.
+    *--------------------------------------------------------------------------
+    PROCEDURE ValidarLookupCampo(par_cCampo)
+        IF THIS.this_lEmLookup
+            RETURN
+        ENDIF
+        THIS.this_lEmLookup = .T.
+        TRY
+            THIS.ValidarLookupCampoExec(par_cCampo)
+        CATCH TO loc_oErro
+            MsgErro(loc_oErro.Message, "FormBAL.ValidarLookupCampo(" + par_cCampo + ")")
+        ENDTRY
+        THIS.this_lEmLookup = .F.
+    ENDPROC
+
+    PROCEDURE ValidarLookupCampoExec(par_cCampo)
+        LOCAL loc_oPg, loc_cTitCod, loc_cTitDesc, loc_lRet, loc_cGrupo, loc_oTxtFor, loc_oTxtGG, loc_oTxtGr
+
+        *-- Legado: When = (pcEscolha = 'INSERIR') em todos estes campos
+        IF THIS.this_cModoAtual != "INCLUIR"
+            RETURN
         ENDIF
 
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
+        loc_oPg      = THIS.pgf_4c_Paginas.Page2
+        loc_cTitCod  = "C" + CHR(243) + "digo"
+        loc_cTitDesc = "Descri" + CHR(231) + CHR(227) + "o"
+
+        DO CASE
+        CASE par_cCampo = "GRUPO"
+            *-- Get_Grupo.Valid: fAcessoContab(Usuar,'C',This.Value,Get_Grupo,Get_DGrupo)
+            IF EMPTY(loc_oPg.txt_4c_Grupo.Value)
+                loc_oPg.txt_4c_DGrupo.Value = ""
+                RETURN
+            ENDIF
+            loc_lRet = fAcessoContab(gc_4c_UsuarioLogado, "C", PADR(ALLTRIM(loc_oPg.txt_4c_Grupo.Value), 10), ;
+                loc_oPg.txt_4c_Grupo, loc_oPg.txt_4c_DGrupo)
+            IF !loc_lRet
+                MsgAviso("Acesso Negado !!!", "")
+                loc_oPg.txt_4c_Grupo.Value  = ""
+                loc_oPg.txt_4c_DGrupo.Value = ""
+            ENDIF
+
+        CASE par_cCampo = "CONTA"
+            *-- Get_Conta.Valid: Empty(This.Value) or fAcessoContas(Usuar,grupo,'C',This.Value,This,Get_DConta)
+            IF EMPTY(loc_oPg.txt_4c_Conta.Value)
+                loc_oPg.txt_4c_DConta.Value = ""
+                RETURN
+            ENDIF
+            loc_lRet = fAcessoContas(gc_4c_UsuarioLogado, PADR(ALLTRIM(loc_oPg.txt_4c_Grupo.Value), 10), "C", ;
+                PADR(ALLTRIM(loc_oPg.txt_4c_Conta.Value), 10), loc_oPg.txt_4c_Conta, loc_oPg.txt_4c_DConta)
+            IF !loc_lRet
+                MsgAviso("Acesso Negado !!!", "")
+                loc_oPg.txt_4c_Conta.Value  = ""
+                loc_oPg.txt_4c_DConta.Value = ""
+            ENDIF
+
+        CASE INLIST(par_cCampo, "FORNECI", "FORNECF")
+            *-- Get_Fornec*.Valid: fAcessoContas(Usuar,CrSigCdPam.GrPadFors,'C',This.Value,This)
+
+            loc_oTxtFor = IIF(par_cCampo = "FORNECI", loc_oPg.txt_4c_FornecInicial, loc_oPg.txt_4c_FornecFinal)
+            IF EMPTY(loc_oTxtFor.Value)
+                RETURN
+            ENDIF
+            loc_cGrupo = THIS.ObterGrupoPadraoFornecedor()
+            loc_lRet = fAcessoContas(gc_4c_UsuarioLogado, loc_cGrupo, "C", PADR(ALLTRIM(loc_oTxtFor.Value), 10), loc_oTxtFor)
+            IF !loc_lRet
+                MsgErro("Conta Inv" + CHR(225) + "lida !!!", "Acesso Negado")
+                loc_oTxtFor.Value = ""
+            ENDIF
+
+        CASE par_cCampo = "CPROSI"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_CProsI, "SigCdPro", "CPros", "Sele" + CHR(231) + CHR(227) + "o", ;
+                "DPros", loc_cTitDesc, "", "", .F.)
+        CASE par_cCampo = "CPROSF"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_CProsF, "SigCdPro", "CPros", "Sele" + CHR(231) + CHR(227) + "o", ;
+                "DPros", loc_cTitDesc, "", "", .F.)
+
+        CASE par_cCampo = "LOCALI"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_LocalInicial, "SigPrLcl", "codigos", "Cadastro de Locais", ;
+                "descricaos", loc_cTitDesc, "", "", .T.)
+        CASE par_cCampo = "LOCALF"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_LocalFinal, "SigPrLcl", "codigos", "Cadastro de Locais", ;
+                "descricaos", loc_cTitDesc, "", "", .T.)
+
+        CASE INLIST(par_cCampo, "GGRUPOI", "GGRUPOF")
+            loc_oTxtGG = IIF(par_cCampo = "GGRUPOI", loc_oPg.txt_4c_GGrupoInicial, loc_oPg.txt_4c_GGrupoFinal)
+            THIS.AbrirLookupTabela(loc_oTxtGG, "SigCdGpr", "codigos", "Grandes Grupos", ;
+                "descs", loc_cTitDesc, "", "", .T.)
+            *-- Legado: marca so este grande grupo e os grupos dele
+            IF !EMPTY(loc_oTxtGG.Value)
+                THIS.MarcarGradesPorGGrupo(ALLTRIM(loc_oTxtGG.Value))
+            ENDIF
+
+        CASE INLIST(par_cCampo, "GRUPOI", "GRUPOF")
+            loc_oTxtGr = IIF(par_cCampo = "GRUPOI", loc_oPg.txt_4c_GrupoInicial, loc_oPg.txt_4c_GrupoFinal)
+            THIS.AbrirLookupTabela(loc_oTxtGr, "SigCdGrp", "cgrus", "Grupos", ;
+                "dgrus", loc_cTitDesc, "", "", .T.)
+            *-- Legado: UpDate CrGrupo Set nMarcas = 1 Where Grupos = This.Value
+            IF !EMPTY(loc_oTxtGr.Value)
+                THIS.MarcarGradeGrupo(ALLTRIM(loc_oTxtGr.Value))
+            ENDIF
+
+        CASE par_cCampo = "LINI"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_Lin, "SigCdLin", "Linhas", "Linhas", ;
+                "Descs", loc_cTitDesc, "", "", .T.)
+        CASE par_cCampo = "LINF"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_Lin2, "SigCdLin", "Linhas", "Linhas", ;
+                "Descs", loc_cTitDesc, "", "", .T.)
+
+        CASE par_cCampo = "UNII"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c__UniIni, "SigCdUni", "Cunis", "Unidades", ;
+                "DUnis", loc_cTitDesc, "", "", .T.)
+        CASE par_cCampo = "UNIF"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c__UniFim, "SigCdUni", "Cunis", "Unidades", ;
+                "DUnis", loc_cTitDesc, "", "", .T.)
+
+        CASE par_cCampo = "SGRUSI"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_SGrusI, "SigCdPsg", "Codigos", "Sele" + CHR(231) + CHR(227) + "o", ;
+                "Descricaos", loc_cTitDesc, "CGrus", "Grupo", .F.)
+        CASE par_cCampo = "SGRUSF"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_SGrusF, "SigCdPsg", "Codigos", "Sele" + CHR(231) + CHR(227) + "o", ;
+                "Descricaos", loc_cTitDesc, "CGrus", "Grupo", .F.)
+
+        CASE par_cCampo = "COLECOESI"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_ColecoesI, "SigCdCol", "Colecoes", "Sele" + CHR(231) + CHR(227) + "o", ;
+                "Descs", loc_cTitDesc, "", "", .F.)
+        CASE par_cCampo = "COLECOESF"
+            THIS.AbrirLookupTabela(loc_oPg.txt_4c_ColecoesF, "SigCdCol", "Colecoes", "Sele" + CHR(231) + CHR(227) + "o", ;
+                "Descs", loc_cTitDesc, "", "", .F.)
+        ENDCASE
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * AbrirLookupTabela - equivalente ao fwbuscaext do legado
+    *   par_lLimpaSemEscolha = .T.: transcreve "If LastKey() <> 27 ... Else
+    *   This.Value = ''" (Local/Grupos/Unidade/Linha). Com .F. (Produto,
+    *   Subgrupo, Colecao, onde o legado nao testa ESC) o digitado FICA.
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE AbrirLookupTabela(par_oTxt, par_cTabela, par_cCampo, par_cTitulo, ;
+            par_cCol2, par_cTit2, par_cCol3, par_cTit3, par_lLimpaSemEscolha)
+        LOCAL loc_oBusca, loc_cValor, loc_cCursor
+        loc_cValor  = ALLTRIM(par_oTxt.Value)
+        loc_cCursor = "cursor_4c_BuscaLookup"
+
+        IF EMPTY(loc_cValor)
+            RETURN
+        ENDIF
+
+        loc_oBusca = CREATEOBJECT("FormBuscaAuxiliar", gnConnHandle, par_cTabela, loc_cCursor, ;
+            par_cCampo, loc_cValor, par_cTitulo)
+
+        IF VARTYPE(loc_oBusca) = "O"
+            IF !loc_oBusca.this_lAchouRegistro
+                loc_oBusca.mAddColuna(par_cCampo, "", "C" + CHR(243) + "digo")
+                loc_oBusca.mAddColuna(par_cCol2, "", par_cTit2)
+                IF !EMPTY(par_cCol3)
+                    loc_oBusca.mAddColuna(par_cCol3, "", par_cTit3)
+                ENDIF
+                loc_oBusca.Show()
+            ENDIF
+            IF loc_oBusca.this_lSelecionou AND USED(loc_cCursor) AND !EOF(loc_cCursor)
+                par_oTxt.Value = ALLTRIM(EVALUATE(loc_cCursor + "." + par_cCampo))
+            ELSE
+                IF par_lLimpaSemEscolha
+                    par_oTxt.Value = ""
+                ENDIF
+            ENDIF
+            loc_oBusca.Release()
+        ENDIF
+
+        IF USED(loc_cCursor)
+            USE IN (loc_cCursor)
+        ENDIF
+        par_oTxt.Refresh()
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * ObterGrupoPadraoFornecedor - CrSigCdPam.GrPadFors do legado
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE ObterGrupoPadraoFornecedor()
+        LOCAL loc_cGrupo
+        loc_cGrupo = SPACE(10)
+        IF SQLEXEC(gnConnHandle, "SELECT TOP 1 GrPadFors FROM SigCdPam", "cursor_4c_PamFor") > 0
+            IF RECCOUNT("cursor_4c_PamFor") > 0
+                loc_cGrupo = PADR(TratarNulo(cursor_4c_PamFor.GrPadFors, ""), 10)
+            ENDIF
+        ENDIF
+        IF USED("cursor_4c_PamFor")
+            USE IN cursor_4c_PamFor
+        ENDIF
+        RETURN loc_cGrupo
+    ENDPROC
+
+    *--------------------------------------------------------------------------
+    * MarcarGradesPorGGrupo - Get_GGrupo*.Valid do legado:
+    *   UpDate CrGGrupo Set nMarcas = 0 / = 1 Where GGrupos = This.Value
+    *   UpDate CrGrupo  Set nMarcas = 0 / = 1 Where GGrupos = This.Value
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE MarcarGradesPorGGrupo(par_cGGrupo)
+        IF USED("cursor_4c_GGrupos")
+            UPDATE cursor_4c_GGrupos SET nMarcas = 0
+            UPDATE cursor_4c_GGrupos SET nMarcas = 1 WHERE ALLTRIM(GGrupos) == par_cGGrupo
+            GO TOP IN cursor_4c_GGrupos
+            THIS.pgf_4c_Paginas.Page2.grd_4c_GGrupo.Refresh()
+        ENDIF
+        IF USED("cursor_4c_GruposProd")
+            UPDATE cursor_4c_GruposProd SET nMarcas = 0
+            UPDATE cursor_4c_GruposProd SET nMarcas = 1 WHERE ALLTRIM(GGrupos) == par_cGGrupo
+            GO TOP IN cursor_4c_GruposProd
+            THIS.pgf_4c_Paginas.Page2.grd_4c_Grupos.Refresh()
         ENDIF
     ENDPROC
 
-    PROCEDURE KeyPressConta(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdCli", "IClis", "DNoms", "Conta de Estoque", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_Conta.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_Conta.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                        THIS.CarregarDescricaoConta()
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressConta")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressCProsI(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdPro", "cpros", "dpros", "Produto Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_CProsI.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_CProsI.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressCProsI")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressCProsF(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdPro", "cpros", "dpros", "Produto Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_CProsF.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_CProsF.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressCProsF")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressLocalInicial(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigPrLcl", "codigos", "descs", "Local Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_LocalInicial.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_LocalInicial.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressLocalInicial")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressLocalFinal(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigPrLcl", "codigos", "descs", "Local Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_LocalFinal.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_LocalFinal.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressLocalFinal")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressGGrupoInicial(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdGpr", "codigos", "descs", "Grande Grupo Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_GGrupoInicial.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_GGrupoInicial.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressGGrupoInicial")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressGGrupoFinal(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdGpr", "codigos", "descs", "Grande Grupo Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_GGrupoFinal.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_GGrupoFinal.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressGGrupoFinal")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressGrupoInicial(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdGrp", "cgrus", "descs", "Grupo Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_GrupoInicial.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_GrupoInicial.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressGrupoInicial")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressGrupoFinal(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdGrp", "cgrus", "descs", "Grupo Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_GrupoFinal.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_GrupoFinal.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressGrupoFinal")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressLin(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdLin", "Linhas", "descs", "Linha Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_Lin.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_Lin.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressLin")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressLin2(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdLin", "Linhas", "descs", "Linha Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_Lin2.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_Lin2.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressLin2")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressUniIni(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdUni", "Cunis", "descs", "Unidade Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c__UniIni.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c__UniIni.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressUniIni")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressUniFim(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdUni", "Cunis", "descs", "Unidade Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c__UniFim.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c__UniFim.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressUniFim")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressFornecInicial(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdCli", "Iclis", "Rclis", "Fornecedor Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_FornecInicial.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_FornecInicial.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressFornecInicial")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressFornecFinal(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdCli", "Iclis", "Rclis", "Fornecedor Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_FornecFinal.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_FornecFinal.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressFornecFinal")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressSGrusI(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdPsg", "Codigos", "Descricaos", "Sub-Grupo Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_SGrusI.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_SGrusI.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressSGrusI")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressSGrusF(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdPsg", "Codigos", "Descricaos", "Sub-Grupo Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_SGrusF.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_SGrusF.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressSGrusF")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressColecoesI(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdCol", "Colecoes", "Descs", "Cole" + CHR(231) + CHR(227) + "o Inicial", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_ColecoesI.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_ColecoesI.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressColecoesI")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
-        ENDIF
-    ENDPROC
-
-    PROCEDURE KeyPressColecoesF(par_nKeyCode, par_nShiftAltCtrl)
-        LOCAL loc_oForm
-
-        IF par_nKeyCode = 115 OR par_nKeyCode = 13
-            TRY
-                loc_oForm = CREATEOBJECT("FormBuscaAuxiliar", ;
-                    "SigCdCol", "Colecoes", "Descs", "Cole" + CHR(231) + CHR(227) + "o Final", ;
-                    "", THIS.pgf_4c_Paginas.Page2.txt_4c_ColecoesF.Value)
-                IF VARTYPE(loc_oForm) = "O"
-                    loc_oForm.Show()
-                    IF !EMPTY(loc_oForm.this_cValorSelecionado)
-                        THIS.pgf_4c_Paginas.Page2.txt_4c_ColecoesF.Value = ALLTRIM(loc_oForm.this_cValorSelecionado)
-                    ENDIF
-                ENDIF
-            CATCH TO loc_oErro
-                MsgErro(loc_oErro.Message, "FormBAL.KeyPressColecoesF")
-            ENDTRY
-            par_nKeyCode = 0
-        ENDIF
-
-        IF par_nKeyCode = 9 OR par_nKeyCode = 13
-            KEYBOARD CHR(9)
+    *--------------------------------------------------------------------------
+    * MarcarGradeGrupo - Get_Grupo{Inicial,Final}.Valid do legado
+    *--------------------------------------------------------------------------
+    PROTECTED PROCEDURE MarcarGradeGrupo(par_cGrupo)
+        IF USED("cursor_4c_GruposProd")
+            UPDATE cursor_4c_GruposProd SET nMarcas = 0
+            UPDATE cursor_4c_GruposProd SET nMarcas = 1 WHERE ALLTRIM(Codigos) == par_cGrupo
+            GO TOP IN cursor_4c_GruposProd
+            THIS.pgf_4c_Paginas.Page2.grd_4c_Grupos.Refresh()
         ENDIF
     ENDPROC
 
@@ -4780,7 +4536,9 @@ DEFINE CLASS FormBAL AS FormBase
     *--------------------------------------------------------------------------
     PROCEDURE BtnIncluirClick()
         TRY
-            THIS.this_oBusinessObject.this_lNovoRegistro = .T.
+            *-- NovoRegistro liga this_lEmEdicao; sem ele o Salvar recusa com
+            *-- "Nao esta em modo de edicao" (BusinessBase.Salvar)
+            THIS.this_oBusinessObject.NovoRegistro()
             THIS.LimparCamposDados()
             THIS.HabilitarCamposDados(.T.)
             THIS.CarregarGrades()
@@ -4805,12 +4563,18 @@ DEFINE CLASS FormBAL AS FormBase
                 IF !THIS.this_oBusinessObject.CarregarPorCodigo(loc_cCidchaves)
                     MsgAviso("Erro ao carregar invent" + CHR(225) + "rio.", "Aten" + CHR(231) + CHR(227) + "o")
                 ELSE
+                  *-- legado Grupo_op.Click: ALTERAR/EXCLUIR bloqueados em inventario encerrado
+                  IF THIS.this_oBusinessObject.this_lEncerras
+                    MsgAviso("Invent" + CHR(225) + "rio J" + CHR(225) + " Encerrado !!!", "")
+                  ELSE
                     THIS.this_oBusinessObject.this_lNovoRegistro = .F.
+                    THIS.this_oBusinessObject.EditarRegistro()
                     THIS.BOParaForm()
                     THIS.CarregarGrades()
                     THIS.HabilitarCamposDados(.T.)
                     THIS.this_cModoAtual = "ALTERAR"
                     THIS.AlternarPagina(2)
+                  ENDIF
                 ENDIF
             ENDIF
         CATCH TO loc_oErro
@@ -4856,6 +4620,9 @@ DEFINE CLASS FormBAL AS FormBase
                 IF !THIS.this_oBusinessObject.CarregarPorCodigo(loc_cCidchaves)
                     MsgAviso("Erro ao carregar invent" + CHR(225) + "rio.", "Aten" + CHR(231) + CHR(227) + "o")
                 ELSE
+                  IF THIS.this_oBusinessObject.this_lEncerras
+                    MsgAviso("Invent" + CHR(225) + "rio J" + CHR(225) + " Encerrado !!!", "")
+                  ELSE
                     loc_lConfirma = MsgConfirma("Deseja excluir o Invent" + CHR(225) + "rio " + ;
                                     TRANSFORM(THIS.this_oBusinessObject.this_nCodigos) + "?", ;
                                     "Confirmar Exclus" + CHR(227) + "o")
@@ -4865,6 +4632,7 @@ DEFINE CLASS FormBAL AS FormBase
                             THIS.CarregarLista()
                         ENDIF
                     ENDIF
+                  ENDIF
                 ENDIF
             ENDIF
         CATCH TO loc_oErro
@@ -4933,19 +4701,16 @@ DEFINE CLASS FormBAL AS FormBase
     PROCEDURE AjustarBotoesPorModo()
         LOCAL loc_lModoEdicao, loc_oPage1
         TRY
-            loc_lModoEdicao = (THIS.this_cModoAtual = "NOVO" OR THIS.this_cModoAtual = "EDICAO")
+            *-- Modos desta tela: INCLUIR/ALTERAR/VISUALIZAR/LISTA. Os botoes moram em
+            *-- cnt_4c_Botoes (barra CRUD do legado), nao direto na Page1.
+            loc_lModoEdicao = INLIST(THIS.this_cModoAtual, "INCLUIR", "ALTERAR")
             loc_oPage1 = THIS.pgf_4c_Paginas.Page1
-            IF VARTYPE(loc_oPage1.cmd_4c_Incluir) = "O"
-                loc_oPage1.cmd_4c_Incluir.Enabled = !loc_lModoEdicao
-            ENDIF
-            IF VARTYPE(loc_oPage1.cmd_4c_Alterar) = "O"
-                loc_oPage1.cmd_4c_Alterar.Enabled = !loc_lModoEdicao
-            ENDIF
-            IF VARTYPE(loc_oPage1.cmd_4c_Excluir) = "O"
-                loc_oPage1.cmd_4c_Excluir.Enabled = !loc_lModoEdicao
-            ENDIF
-            IF VARTYPE(loc_oPage1.cmd_4c_Visualizar) = "O"
-                loc_oPage1.cmd_4c_Visualizar.Enabled = !loc_lModoEdicao
+            IF PEMSTATUS(loc_oPage1, "cnt_4c_Botoes", 5)
+                loc_oPage1.cnt_4c_Botoes.cmd_4c_Incluir.Enabled    = !loc_lModoEdicao
+                loc_oPage1.cnt_4c_Botoes.cmd_4c_Alterar.Enabled    = !loc_lModoEdicao
+                loc_oPage1.cnt_4c_Botoes.cmd_4c_Excluir.Enabled    = !loc_lModoEdicao
+                loc_oPage1.cnt_4c_Botoes.cmd_4c_Visualizar.Enabled = !loc_lModoEdicao
+                loc_oPage1.cnt_4c_Botoes.cmd_4c_Buscar.Enabled     = !loc_lModoEdicao
             ENDIF
         CATCH TO loc_oErro
             MsgErro(loc_oErro.Message, "FormBAL.AjustarBotoesPorModo")

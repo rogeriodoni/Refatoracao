@@ -102,9 +102,7 @@ DEFINE CLASS cfiBO AS BusinessBase
 
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_Dados")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Dados") > 1
-                    TABLEREVERT(.T., "cursor_4c_Dados")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_Dados")
                 USE IN cursor_4c_Dados
             ENDIF
 
@@ -189,9 +187,7 @@ DEFINE CLASS cfiBO AS BusinessBase
 
             *-- Fechar cursor anterior se existir (evita "Table buffer contains uncommitted changes")
             IF USED("cursor_4c_Dup")
-                IF CURSORGETPROP("Buffering", "cursor_4c_Dup") > 1
-                    TABLEREVERT(.T., "cursor_4c_Dup")
-                ENDIF
+                TABLEREVERT(.T., "cursor_4c_Dup")
                 USE IN cursor_4c_Dup
             ENDIF
 
@@ -220,11 +216,11 @@ DEFINE CLASS cfiBO AS BusinessBase
         loc_lResultado = .F.
 
         TRY
-            THIS.this_cCidchaves = LEFT(SYS(2015), 20)
+            THIS.this_cCidchaves = fUniqueIds()     && legado: Replace cidchaves With fUniqueIds()
 
             IF THIS.VerificarDuplicidade()
-                MsgErro("Grupo, Estado e Classifica" + CHR(231) + CHR(227) + "o j" + ;
-                        CHR(225) + " cadastrado!", "Duplicidade")
+                MsgAviso("Grupo , Estado, Classificacao j" + ;
+                        CHR(225) + " Cadastrado!", "")
                 loc_lResultado = .F.
             ELSE
                 loc_cSQL = "INSERT INTO SIGCDCFI" + ;
@@ -272,36 +268,31 @@ DEFINE CLASS cfiBO AS BusinessBase
         loc_lResultado = .F.
 
         TRY
-            IF THIS.VerificarDuplicidade()
-                MsgErro("Grupo, Estado e Classifica" + CHR(231) + CHR(227) + "o j" + ;
-                        CHR(225) + " cadastrado!", "Duplicidade")
-                loc_lResultado = .F.
+            *-- legado: a checagem de duplicidade (ChkRegister) so bloqueia no INSERIR
+            loc_cSQL = "UPDATE SIGCDCFI SET" + ;
+                       " ests      = " + EscaparSQL(THIS.this_cEsts)      + "," + ;
+                       " grupos    = " + EscaparSQL(THIS.this_cGrupos)    + "," + ;
+                       " icms      = " + FormatarNumeroSQL(THIS.this_nIcms)   + "," + ;
+                       " tpicms    = " + EscaparSQL(THIS.this_cTpicms)    + "," + ;
+                       " tptribs   = " + EscaparSQL(THIS.this_cTptribs)   + "," + ;
+                       " ordicms   = " + FormatarNumeroSQL(THIS.this_nOrdicms) + "," + ;
+                       " sittricms = " + EscaparSQL(THIS.this_cSittricms) + "," + ;
+                       " cfops     = " + EscaparSQL(THIS.this_cCfops)     + "," + ;
+                       " codtrib   = " + EscaparSQL(THIS.this_cCodtrib)   + "," + ;
+                       " issqn     = " + FormatarNumeroSQL(THIS.this_nIssqn)  + "," + ;
+                       " itemls    = " + EscaparSQL(THIS.this_cItemls)    + "," + ;
+                       " natope    = " + EscaparSQL(THIS.this_cNatope)    + "," + ;
+                       " clfiscals = " + EscaparSQL(THIS.this_cClfiscals) + ;
+                       " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidchaves)
+
+            loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL)
+
+            IF loc_nResult >= 0
+                THIS.RegistrarAuditoria("UPDATE")
+                loc_lResultado = .T.
             ELSE
-                loc_cSQL = "UPDATE SIGCDCFI SET" + ;
-                           " ests      = " + EscaparSQL(THIS.this_cEsts)      + "," + ;
-                           " grupos    = " + EscaparSQL(THIS.this_cGrupos)    + "," + ;
-                           " icms      = " + FormatarNumeroSQL(THIS.this_nIcms)   + "," + ;
-                           " tpicms    = " + EscaparSQL(THIS.this_cTpicms)    + "," + ;
-                           " tptribs   = " + EscaparSQL(THIS.this_cTptribs)   + "," + ;
-                           " ordicms   = " + FormatarNumeroSQL(THIS.this_nOrdicms) + "," + ;
-                           " sittricms = " + EscaparSQL(THIS.this_cSittricms) + "," + ;
-                           " cfops     = " + EscaparSQL(THIS.this_cCfops)     + "," + ;
-                           " codtrib   = " + EscaparSQL(THIS.this_cCodtrib)   + "," + ;
-                           " issqn     = " + FormatarNumeroSQL(THIS.this_nIssqn)  + "," + ;
-                           " itemls    = " + EscaparSQL(THIS.this_cItemls)    + "," + ;
-                           " natope    = " + EscaparSQL(THIS.this_cNatope)    + "," + ;
-                           " clfiscals = " + EscaparSQL(THIS.this_cClfiscals) + ;
-                           " WHERE cidchaves = " + EscaparSQL(THIS.this_cCidchaves)
-
-                loc_nResult = SQLEXEC(gnConnHandle, loc_cSQL)
-
-                IF loc_nResult >= 0
-                    THIS.RegistrarAuditoria("UPDATE")
-                    loc_lResultado = .T.
-                ELSE
-                    MsgErro("Erro ao atualizar ICMS Cupom Fiscal:" + CHR(13) + ;
-                            CapturarErroSQL(), "Erro SQL")
-                ENDIF
+                MsgErro("Erro ao atualizar ICMS Cupom Fiscal:" + CHR(13) + ;
+                        CapturarErroSQL(), "Erro SQL")
             ENDIF
 
         CATCH TO loc_oErro
